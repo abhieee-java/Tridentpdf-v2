@@ -765,9 +765,9 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   '/ocr-pdf': {
     path: '/ocr-pdf',
     toolId: 'ocr',
-    title: 'OCR PDF Online - Extract & Recognize Text from Scanned PDFs',
-    metaDescription: 'Make scanned PDF documents searchable and copyable using Tesseract OCR. Recognize text characters in 100+ languages.',
-    h1Title: 'OCR PDF: Recognize Text in Scanned Documents',
+    title: 'Free Online OCR Scanner - Make Scanned PDFs Searchable',
+    metaDescription: 'Run high-accuracy optical character recognition to detect text in scanned documents and images. 100% private in-browser OCR engine.',
+    h1Title: 'Optical Character Recognition Scanner for Scanned PDFs',
     subtitle: 'Turn scanned paper PDFs and images into searchable, selectable text using AI optical character recognition.',
     categoryName: 'Extract & OCR',
     geoAnswer: {
@@ -989,9 +989,9 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   '/ai-summarize-pdf': {
     path: '/ai-summarize-pdf',
     toolId: 'ai-summarize',
-    title: 'AI PDF Summarizer - Instant Executive Summaries & Key Points',
-    metaDescription: 'Generate instant executive summaries, key takeaways, and structured bullet points from long contracts, research papers, and reports using AI.',
-    h1Title: 'AI PDF Summarizer & Key Insight Extractor',
+    title: 'Summarize PDF with AI Online - Executive Briefs & Bullet Points',
+    metaDescription: 'Summarize long PDF research papers, contracts, and business reports into concise bullet points, executive briefs, and structured takeaways.',
+    h1Title: 'Summarize PDF Documents with Private AI',
     subtitle: 'Extract key points, action items, and executive summaries from lengthy documents in seconds.',
     categoryName: 'AI & Smart Tools',
     geoAnswer: {
@@ -1017,9 +1017,9 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   '/ai-chat-pdf': {
     path: '/ai-chat-pdf',
     toolId: 'ai-chat',
-    title: 'Ask AI (Chat with PDF) - Interactive Document Q&A Assistant',
-    metaDescription: 'Chat interactively with your PDF documents. Ask questions, cross-examine clauses, and find exact page citations instantly.',
-    h1Title: 'Chat & Ask Questions to Your PDF Document',
+    title: 'Chat with PDF AI - Interactive Document Question & Answer',
+    metaDescription: 'Ask questions and discuss any PDF document directly with intelligent AI. Get instant, sourced answers with page citations and zero data storage.',
+    h1Title: 'Chat Directly with Any PDF Document via AI',
     subtitle: 'Interactive AI copilot that answers questions, finds clauses, and cites page references from your PDF.',
     categoryName: 'AI & Smart Tools',
     geoAnswer: {
@@ -1656,9 +1656,9 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   '/ai-pdf-translator': {
     path: '/ai-pdf-translator',
     toolId: 'ai-translate',
-    title: 'AI PDF Translator - Translate Documents across 50+ Languages',
-    metaDescription: 'Translate entire PDF documents across 50+ languages while preserving page layout, typography, and original formatting.',
-    h1Title: 'AI PDF Document Translator across 50+ Languages',
+    title: 'Translate PDF Online with AI - Free Multi-Language Document Translation',
+    metaDescription: 'Accurately translate contracts, research papers, and technical manuals into 50+ languages with client-side AI while preserving layout.',
+    h1Title: 'Translate PDF Files to 50+ Languages with AI',
     subtitle: 'Translate contracts, reports, and books while keeping original page design intact.',
     categoryName: 'AI & Smart Tools',
     geoAnswer: {
@@ -1684,9 +1684,9 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   '/ai-table-extractor': {
     path: '/ai-table-extractor',
     toolId: 'ai-extract',
-    title: 'AI Table & Invoice Extractor - Convert Invoices & Tables to CSV/JSON',
-    metaDescription: 'Extract structured financial data, invoices, line items, and nested tables directly into clean CSV and JSON spreadsheets.',
-    h1Title: 'AI Invoice & Table Data Extractor',
+    title: 'Extract Tables from PDF with AI - Automated Table & Data Parsing',
+    metaDescription: 'Automatically detect tabular data and financial statements in PDF files. Export clean tabular rows directly to CSV or JSON formats.',
+    h1Title: 'Extract Structured Tables from PDF via AI',
     subtitle: 'Turn unstructured PDF invoices, receipts, and financial tables into structured CSV and JSON data.',
     categoryName: 'AI & Smart Tools',
     geoAnswer: {
@@ -1712,9 +1712,9 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   '/fill-pdf-forms': {
     path: '/fill-pdf-forms',
     toolId: 'forms',
-    title: 'Fill PDF Forms Online - Interactive AcroForm Editor',
-    metaDescription: 'Fill interactive AcroForm fields (text boxes, checkboxes, radio buttons, dropdowns) or design brand new fillable forms easily.',
-    h1Title: 'Fill & Create Interactive PDF Forms',
+    title: 'Fill PDF Forms Online - Free Interactive AcroForm Filler',
+    metaDescription: 'Complete and save official PDF forms, tax documents, and job applications with interactive form field detection in browser memory.',
+    h1Title: 'Fill Out Interactive PDF Forms & Save',
     subtitle: 'Fill out official form fields or add new text inputs, checkboxes, and dropdowns to any PDF.',
     categoryName: 'Sign & Forms',
     geoAnswer: {

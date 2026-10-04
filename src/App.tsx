@@ -290,6 +290,8 @@ export default function App() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (currentTool === 'home') return;
+      if (e.defaultPrevented) return;
+
       const target = e.target as HTMLElement;
       const isEditingText =
         target &&
@@ -298,6 +300,12 @@ export default function App() {
           target.isContentEditable);
 
       if (isEditingText) return;
+
+      // If Escape was pressed, do not navigate back to home if any dialog or modal is open
+      if (e.key === 'Escape') {
+        const hasOpenModal = document.querySelector('[role="dialog"], [aria-modal="true"], [data-state="open"]');
+        if (hasOpenModal || showAppendModal) return;
+      }
 
       if (e.key === 'Backspace' || e.key === 'Escape' || (e.altKey && e.key === 'ArrowLeft')) {
         e.preventDefault();

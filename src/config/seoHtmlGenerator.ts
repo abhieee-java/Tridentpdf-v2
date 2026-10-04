@@ -122,14 +122,23 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
  * and guards against legacy or misconfigured environment variables.
  */
 export function getAuthoritativeDomain(): string {
-  const envDomain =
-    process.env.VITE_APP_URL ||
-    process.env.PUBLIC_URL ||
-    process.env.SITE_URL ||
-    process.env.DOMAIN ||
-    BRAND_ENTITY.websiteUrl;
+  let envDomain: string | undefined;
+  if (typeof process !== 'undefined' && process.env) {
+    envDomain =
+      process.env.VITE_APP_URL ||
+      process.env.PUBLIC_URL ||
+      process.env.SITE_URL ||
+      process.env.DOMAIN;
+  }
+  if (!envDomain && typeof import.meta !== 'undefined' && (import.meta as any).env) {
+    envDomain =
+      (import.meta as any).env.VITE_APP_URL ||
+      (import.meta as any).env.PUBLIC_URL ||
+      (import.meta as any).env.SITE_URL ||
+      (import.meta as any).env.DOMAIN;
+  }
 
-  const clean = (envDomain || '').trim().replace(/\/$/, '');
+  const clean = (envDomain || BRAND_ENTITY.websiteUrl || '').trim().replace(/\/$/, '');
   if (!clean || clean.includes('ravi') || clean.includes('tridentpdf.com')) {
     return 'https://tridentpdf.vercel.app';
   }
@@ -140,16 +149,14 @@ export function getAuthoritativeDomain(): string {
  * Injects on-page SEO meta tags, Open Graph, Twitter cards, and Schema.org JSON-LD
  * directly into the static HTML template for search crawlers and AI bots.
  */
-export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: string): string {
-  const cleanPath = reqPath.toLowerCase().replace(/\/$/, '') || '/';
-  const config = getSeoConfigByPath(cleanPath);
-  const baseDomain = getAuthoritativeDomain();
-
+/**
+ * Builds the canonical Schema.org @graph for a given SEO page configuration.
+ * Consumed by both build-time SSG pre-rendering and client-side runtime head updates.
+ */
+export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): object {
   const fullCanonicalUrl = config.path === '/' ? baseDomain : `${baseDomain}${config.path}`;
-  const fullTitle = `${config.title} | ${BRAND_ENTITY.name}`;
 
-  // Unified Schema.org @graph
-  const schemaGraph = {
+  return {
     '@context': 'https://schema.org',
     '@graph': [
       // WebSite
@@ -163,6 +170,11 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
           '@id': `${baseDomain}/#organization`,
         },
         'inLanguage': 'en-US',
+        'potentialAction': {
+          '@type': 'SearchAction',
+          'target': `${baseDomain}/#tools?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
       },
       // Organization
       {
@@ -178,8 +190,9 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
           'email': BRAND_ENTITY.contactEmail,
         },
         'sameAs': [
-          'https://github.com/kalitaabhijit'
-        ]
+          'https://github.com/abhieee-java/Tridentpdf-v2',
+          'https://github.com/kalitaabhijit',
+        ],
       },
       // WebApplication
       {
@@ -191,12 +204,18 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
         'applicationCategory': 'UtilitiesApplication',
         'operatingSystem': 'All (Web Browser)',
         'browserRequirements': 'Requires HTML5, WebAssembly, and JavaScript support',
+        'isAccessibleForFree': true,
         'offers': {
           '@type': 'Offer',
           'price': '0',
           'priceCurrency': 'USD',
-          'availability': 'https://schema.org/InStock',
         },
+        'featureList': [
+          '100% Client-Side WebAssembly Processing',
+          'Zero Server Document Uploads',
+          'DPDP Act 2023 Data Privacy Compliance',
+          config.geoAnswer.whatItDoes,
+        ],
         'publisher': {
           '@id': `${baseDomain}/#organization`,
         },
@@ -231,18 +250,22 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
         ],
       },
       // HowTo
-      {
-        '@type': 'HowTo',
-        '@id': `${fullCanonicalUrl}/#howto`,
-        'name': `How to use ${config.h1Title}`,
-        'description': config.geoAnswer.whatItDoes,
-        'step': config.geoAnswer.howToUseSteps.map((stepText, idx) => ({
-          '@type': 'HowToStep',
-          'position': idx + 1,
-          'name': `Step ${idx + 1}`,
-          'text': stepText,
-        })),
-      },
+      ...(config.geoAnswer.howToUseSteps && config.geoAnswer.howToUseSteps.length > 0 && config.path !== '/'
+        ? [
+            {
+              '@type': 'HowTo',
+              '@id': `${fullCanonicalUrl}/#howto`,
+              'name': `How to use ${config.h1Title}`,
+              'description': config.geoAnswer.whatItDoes,
+              'step': config.geoAnswer.howToUseSteps.map((stepText, idx) => ({
+                '@type': 'HowToStep',
+                'position': idx + 1,
+                'name': `Step ${idx + 1}`,
+                'text': stepText,
+              })),
+            },
+          ]
+        : []),
       // FAQPage (if applicable)
       ...(config.faqs && config.faqs.length > 0
         ? [
@@ -262,8 +285,20 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
         : []),
     ],
   };
+}
 
-  const jsonLdScript = `<script type="application/ld+json">${JSON.stringify(schemaGraph)}</script>`;
+export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: string): string {
+  const cleanPath = reqPath.toLowerCase().replace(/\/$/, '') || '/';
+  const config = getSeoConfigByPath(cleanPath);
+  const baseDomain = getAuthoritativeDomain();
+
+  const fullCanonicalUrl = config.path === '/' ? baseDomain : `${baseDomain}${config.path}`;
+  const fullTitle = `${config.title} | ${BRAND_ENTITY.name}`;
+
+  // Unified Schema.org @graph
+  const schemaGraph = buildSchemaGraph(config, baseDomain);
+
+  const jsonLdScript = `<script id="json-ld-structured-data" type="application/ld+json">${JSON.stringify(schemaGraph)}</script>`;
 
   const headReplacements = `
     <title>${fullTitle}</title>

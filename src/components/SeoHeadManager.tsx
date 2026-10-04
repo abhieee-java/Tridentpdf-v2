@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { BRAND_ENTITY, SeoPageConfig } from '../config/seoRegistry';
+import { buildSchemaGraph, getAuthoritativeDomain } from '../config/seoHtmlGenerator';
 
 interface SeoHeadManagerProps {
   config: SeoPageConfig;
@@ -32,31 +33,7 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
       el.setAttribute('href', href);
     };
 
-    const getBaseDomain = (): string => {
-      const envDomain =
-        import.meta.env.VITE_APP_URL ||
-        import.meta.env.PUBLIC_URL ||
-        import.meta.env.SITE_URL ||
-        import.meta.env.DOMAIN;
-
-      if (envDomain && typeof envDomain === 'string' && envDomain.trim().length > 0) {
-        const clean = envDomain.trim().replace(/\/$/, '');
-        if (!clean.includes('ravi') && !clean.includes('tridentpdf.com')) {
-          return clean;
-        }
-      }
-
-      if (typeof window !== 'undefined' && window.location && window.location.origin) {
-        const origin = window.location.origin.replace(/\/$/, '');
-        if (!origin.includes('ravi') && !origin.includes('tridentpdf.com') && origin.includes('tridentpdf.vercel.app')) {
-          return origin;
-        }
-      }
-
-      return BRAND_ENTITY.websiteUrl.replace(/\/$/, '');
-    };
-
-    const baseDomain = getBaseDomain();
+    const baseDomain = getAuthoritativeDomain();
     const currentPath = typeof window !== 'undefined' && window.location ? window.location.pathname : (config.path || '/');
     const cleanPath = currentPath.startsWith('/') ? currentPath : `/${currentPath}`;
     const fullCanonicalUrl = `${baseDomain}${cleanPath === '/' ? '' : cleanPath}`;
@@ -101,147 +78,7 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
       document.head.appendChild(scriptEl);
     }
 
-    // Organization & Brand Knowledge Graph
-    const organizationSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      '@id': `${baseDomain}/#organization`,
-      'name': BRAND_ENTITY.publisher,
-      'legalName': BRAND_ENTITY.publisher,
-      'url': baseDomain,
-      'logo': `${baseDomain}/assets/logo.png`,
-      'email': BRAND_ENTITY.contactEmail,
-      'description': BRAND_ENTITY.description,
-      'sameAs': [
-        'https://github.com/kalitaabhijit'
-      ]
-    };
-
-    // WebSite Knowledge Graph
-    const websiteSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      '@id': `${baseDomain}/#website`,
-      'url': baseDomain,
-      'name': BRAND_ENTITY.name,
-      'description': BRAND_ENTITY.description,
-      'publisher': {
-        '@id': `${baseDomain}/#organization`
-      },
-      'potentialAction': {
-        '@type': 'SearchAction',
-        'target': `${baseDomain}/#search?q={search_term_string}`,
-        'query-input': 'required name=search_term_string'
-      }
-    };
-
-    // WebApplication / SoftwareApplication Schema
-    const softwareSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      '@id': `${fullCanonicalUrl}/#software`,
-      'name': `${BRAND_ENTITY.name} - ${config.h1Title}`,
-      'applicationCategory': 'UtilitiesApplication',
-      'operatingSystem': 'All (Web Browser)',
-      'browserRequirements': 'Requires HTML5, WebAssembly, and JavaScript support',
-      'url': fullCanonicalUrl,
-      'description': config.metaDescription,
-      'featureList': [
-        '100% Client-Side WebAssembly Processing',
-        'Zero Server Document Uploads',
-        'DPDP Act 2023 Data Privacy Compliance',
-        config.geoAnswer.whatItDoes
-      ],
-      'publisher': {
-        '@id': `${baseDomain}/#organization`
-      },
-      'offers': {
-        '@type': 'Offer',
-        'price': '0',
-        'priceCurrency': 'USD',
-        'availability': 'https://schema.org/InStock'
-      }
-    };
-
-    // BreadcrumbList Schema
-    const breadcrumbSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      'itemListElement': [
-        {
-          '@type': 'ListItem',
-          'position': 1,
-          'name': 'Home',
-          'item': baseDomain,
-        },
-        {
-          '@type': 'ListItem',
-          'position': 2,
-          'name': config.categoryName,
-          'item': `${baseDomain}/#tools`,
-        },
-        ...(config.path !== '/'
-          ? [
-              {
-                '@type': 'ListItem',
-                'position': 3,
-                'name': config.h1Title,
-                'item': fullCanonicalUrl,
-              },
-            ]
-          : []),
-      ],
-    };
-
-    // FAQPage Schema (AEO Engine)
-    const faqSchema = config.faqs.length > 0 ? {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      'mainEntity': config.faqs.map(faq => ({
-        '@type': 'Question',
-        'name': faq.question,
-        'acceptedAnswer': {
-          '@type': 'Answer',
-          'text': faq.answer,
-        },
-      })),
-    } : null;
-
-    // HowTo Schema for Tool Pages
-    const howToSchema = config.geoAnswer.howToUseSteps.length > 0 && config.path !== '/' ? {
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      'name': `How to use ${config.h1Title}`,
-      'description': config.metaDescription,
-      'step': config.geoAnswer.howToUseSteps.map((stepText, idx) => ({
-        '@type': 'HowToStep',
-        'position': idx + 1,
-        'name': `Step ${idx + 1}`,
-        'text': stepText,
-      })),
-    } : null;
-
-    // Speakable Specification (AEO / Voice Search Engine)
-    const speakableSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'SpeakableSpecification',
-      'cssSelector': ['h1', 'h2', 'p', '.faq-answer']
-    };
-
-    // Combine all valid schemas into JSON-LD @graph
-    const graphData = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        organizationSchema,
-        websiteSchema,
-        softwareSchema,
-        breadcrumbSchema,
-        speakableSchema,
-        ...(faqSchema ? [faqSchema] : []),
-        ...(howToSchema ? [howToSchema] : []),
-      ],
-    };
-
+    const graphData = buildSchemaGraph(config, baseDomain);
     scriptEl.textContent = JSON.stringify(graphData, null, 2);
 
   }, [config]);
