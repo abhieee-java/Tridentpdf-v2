@@ -123,8 +123,7 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
   onLoadGlobalDocument,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  // Conversion Selector State
+  const conversionIdRef = useRef<number>(0);
   const [fromFormat, setFromFormat] = useState<ConvertFromFormat>('pdf');
   const [toFormat, setToFormat] = useState<ConvertToFormat>(initialTargetFormat || 'word');
 
@@ -172,6 +171,29 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
     }
   }, [conversionResult]);
 
+  // Prevent memory leaks by revoking generated object URLs when result changes or component unmounts
+  useEffect(() => {
+    const currentBlobUrl = conversionResult?.blobUrl;
+    return () => {
+      if (currentBlobUrl) {
+        try {
+          URL.revokeObjectURL(currentBlobUrl);
+        } catch (e) {
+          console.warn('Failed to revoke object URL:', e);
+        }
+      }
+    };
+  }, [conversionResult]);
+
+  // Cancel any active conversions on component unmount
+  useEffect(() => {
+    return () => {
+      conversionIdRef.current++;
+    };
+  }, []);
+
+  const prevInitialPdfBytesRef = useRef<Uint8Array | undefined>(initialPdfBytes);
+
   // Sync initial PDF or global active document
   useEffect(() => {
     if (initialPdfBytes && initialDocName && fromFormat === 'pdf') {
@@ -195,11 +217,13 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
           }
         })();
       }
-    } else if (!initialPdfBytes && uploadedFile) {
+    } else if (prevInitialPdfBytesRef.current && !initialPdfBytes) {
+      // Only clear local file if the global active document was explicitly removed/cleared
       setUploadedFile(null);
       setConversionResult(null);
       setPdfClassification(null);
     }
+    prevInitialPdfBytesRef.current = initialPdfBytes;
   }, [initialPdfBytes, initialDocName, fromFormat]);
 
   // Handle format change and maintain valid 'toFormat'
@@ -327,6 +351,8 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
   const handleExecuteConversion = async () => {
     if (!uploadedFile || isConverting) return;
 
+    const currentId = ++conversionIdRef.current;
+
     setIsConverting(true);
     setProgressPercent(5);
     setProgressMessage('Initializing conversion engine...');
@@ -334,6 +360,7 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
     setErrorMessage(null);
 
     const onProgress = (percent: number, msg: string) => {
+      if (conversionIdRef.current !== currentId) return;
       setProgressPercent(percent);
       setProgressMessage(msg);
       reportProcessingProgress(percent, msg, true);
@@ -422,6 +449,8 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
         }
       }
 
+      if (conversionIdRef.current !== currentId) return;
+
       setConversionResult(result);
       reportProcessingProgress(100, 'Conversion completed!', false);
       revealElement('#converter-result-card', { offset: 80, onlyIfNotVisible: true, focus: true });
@@ -436,10 +465,13 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
         });
       } catch {}
     } catch (err: any) {
+      if (conversionIdRef.current !== currentId) return;
       console.error('Conversion failed:', err);
       setErrorMessage(err?.message || 'Conversion failed. Please verify the document structure and try again.');
     } finally {
-      setIsConverting(false);
+      if (conversionIdRef.current === currentId) {
+        setIsConverting(false);
+      }
     }
   };
 

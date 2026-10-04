@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import confetti from 'canvas-confetti';
 import {
   FileText,
@@ -25,28 +25,35 @@ import {
 import { AppTool, DocumentInfo, DocumentPage, SignatureData, SignaturePlacement } from './types';
 import { Navbar } from './components/Navbar';
 import { HomeScreen } from './components/HomeScreen';
-import { PdfSplitterTool } from './components/PdfSplitterTool';
-import { PdfMergerTool } from './components/PdfMergerTool';
-import { PdfOrganizerTool } from './components/PdfOrganizerTool';
-import { PdfCompressorTool } from './components/PdfCompressorTool';
-import { PdfConverterTool } from './components/PdfConverterTool';
-import { PdfEditorTool } from './components/PdfEditorTool';
-import { PdfOcrTool } from './components/PdfOcrTool';
-import { AiStudioTool } from './components/AiStudioTool';
-import { PdfSecurityTool } from './components/PdfSecurityTool';
-import { PdfWatermarkTool } from './components/PdfWatermarkTool';
-import { PdfCropResizeTool } from './components/PdfCropResizeTool';
-import { PdfCompareTool } from './components/PdfCompareTool';
-import { PdfFormsTool } from './components/PdfFormsTool';
-import { PdfRedactTool } from './components/PdfRedactTool';
-import { PdfMetadataTool } from './components/PdfMetadataTool';
-import { PdfExtractTool } from './components/PdfExtractTool';
-import { PdfSignFillTool } from './components/PdfSignFillTool';
-import { PdfScannerTool } from './components/PdfScannerTool';
-import { PdfWebpageTool } from './components/PdfWebpageTool';
-import { JpgCompressorTool } from './components/JpgCompressorTool';
+
+// Lazy-loaded dynamic imports for heavy PDF components
+const PdfSplitterTool = lazy(() => import('./components/PdfSplitterTool').then(module => ({ default: module.PdfSplitterTool })));
+const PdfMergerTool = lazy(() => import('./components/PdfMergerTool').then(module => ({ default: module.PdfMergerTool })));
+const PdfOrganizerTool = lazy(() => import('./components/PdfOrganizerTool').then(module => ({ default: module.PdfOrganizerTool })));
+const PdfCompressorTool = lazy(() => import('./components/PdfCompressorTool').then(module => ({ default: module.PdfCompressorTool })));
+const PdfConverterTool = lazy(() => import('./components/PdfConverterTool').then(module => ({ default: module.PdfConverterTool })));
+const PdfEditorTool = lazy(() => import('./components/PdfEditorTool').then(module => ({ default: module.PdfEditorTool })));
+const PdfOcrTool = lazy(() => import('./components/PdfOcrTool').then(module => ({ default: module.PdfOcrTool })));
+const AiStudioTool = lazy(() => import('./components/AiStudioTool').then(module => ({ default: module.AiStudioTool })));
+const PdfSecurityTool = lazy(() => import('./components/PdfSecurityTool').then(module => ({ default: module.PdfSecurityTool })));
+const PdfWatermarkTool = lazy(() => import('./components/PdfWatermarkTool').then(module => ({ default: module.PdfWatermarkTool })));
+const PdfCropResizeTool = lazy(() => import('./components/PdfCropResizeTool').then(module => ({ default: module.PdfCropResizeTool })));
+const PdfCompareTool = lazy(() => import('./components/PdfCompareTool').then(module => ({ default: module.PdfCompareTool })));
+const PdfFormsTool = lazy(() => import('./components/PdfFormsTool').then(module => ({ default: module.PdfFormsTool })));
+const PdfRedactTool = lazy(() => import('./components/PdfRedactTool').then(module => ({ default: module.PdfRedactTool })));
+const PdfMetadataTool = lazy(() => import('./components/PdfMetadataTool').then(module => ({ default: module.PdfMetadataTool })));
+const PdfExtractTool = lazy(() => import('./components/PdfExtractTool').then(module => ({ default: module.PdfExtractTool })));
+const PdfSignFillTool = lazy(() => import('./components/PdfSignFillTool').then(module => ({ default: module.PdfSignFillTool })));
+const PdfScannerTool = lazy(() => import('./components/PdfScannerTool').then(module => ({ default: module.PdfScannerTool })));
+const PdfWebpageTool = lazy(() => import('./components/PdfWebpageTool').then(module => ({ default: module.PdfWebpageTool })));
+const JpgCompressorTool = lazy(() => import('./components/JpgCompressorTool').then(module => ({ default: module.JpgCompressorTool })));
+
+const CommandPalette = lazy(() => import('./components/CommandPalette').then(module => ({ default: module.CommandPalette })));
+const DpdpComplianceModal = lazy(() => import('./components/DpdpComplianceModal').then(module => ({ default: module.DpdpComplianceModal })));
+const OnboardingExplainerModal = lazy(() => import('./components/OnboardingExplainerModal').then(module => ({ default: module.OnboardingExplainerModal })));
+const ButtonToolDirectoryModal = lazy(() => import('./components/ButtonToolDirectoryModal').then(module => ({ default: module.ButtonToolDirectoryModal })));
+
 import { RippleEffect } from './components/RippleEffect';
-import { CommandPalette } from './components/CommandPalette';
 import { ActiveDocumentBar } from './components/ActiveDocumentBar';
 import { DesktopDocumentationExperience } from './components/DesktopDocumentationExperience';
 import { DocumentUploader } from './components/DocumentUploader';
@@ -55,11 +62,8 @@ import { PlacementControls } from './components/PlacementControls';
 import { DocumentViewer } from './components/DocumentViewer';
 import { ExportModal } from './components/ExportModal';
 import { PdfLoadingSkeleton } from './components/PdfLoadingSkeleton';
-import { DpdpComplianceModal } from './components/DpdpComplianceModal';
 import { DpdpConsentBanner } from './components/DpdpConsentBanner';
 import { Footer } from './components/Footer';
-import { OnboardingExplainerModal } from './components/OnboardingExplainerModal';
-import { ButtonToolDirectoryModal } from './components/ButtonToolDirectoryModal';
 import { TopProgressBar } from './components/TopProgressBar';
 import { SeoHeadManager } from './components/SeoHeadManager';
 import { ToolSeoSection } from './components/ToolSeoSection';
@@ -69,6 +73,16 @@ import { renderPdfToPages, safeCloneBytes } from './utils/pdfHelper';
 import { setActiveDocument, getActiveDocument, subscribeToActiveDocument } from './utils/activeDocumentStore';
 import { scrollToWorkspaceTop, scrollToUploadArea, revealElement } from './utils/scrollHelper';
 import { useTheme } from './context/ThemeContext';
+
+const LoadingFallback = () => (
+  <div className="py-24 flex flex-col items-center justify-center space-y-4 animate-in fade-in duration-300">
+    <div className="w-12 h-12 border-4 border-blue-600/20 border-t-blue-600 dark:border-cyan-500/20 dark:border-t-cyan-400 rounded-full animate-spin" />
+    <div className="text-center">
+      <p className="text-xs font-black text-[#1F1F24] dark:text-zinc-200">Loading Secure Tool Engine...</p>
+      <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono mt-1">100% private local browser sandbox</p>
+    </div>
+  </div>
+);
 
 export default function App() {
   const { isDark } = useTheme();
@@ -934,18 +948,19 @@ export default function App() {
         )}
 
         {/* VIEW 1: HOME SCREEN */}
-            {currentTool === 'home' && (
-              <HomeScreen
-                onSelectTool={setCurrentTool}
-                onLoadDocument={handleLoadDocumentBuffer}
-                onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-                onOpenComplianceCenter={handleOpenCompliance}
-                isLoading={isLoading}
-                documentInfo={documentInfo}
-                onReset={handleReset}
-                onSwitchDocument={handleSwitchDocument}
-              />
-            )}
+        <Suspense fallback={<LoadingFallback />}>
+          {currentTool === 'home' && (
+            <HomeScreen
+              onSelectTool={setCurrentTool}
+              onLoadDocument={handleLoadDocumentBuffer}
+              onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+              onOpenComplianceCenter={handleOpenCompliance}
+              isLoading={isLoading}
+              documentInfo={documentInfo}
+              onReset={handleReset}
+              onSwitchDocument={handleSwitchDocument}
+            />
+          )}
 
         {/* VIEW 2: PDF SPLITTER TOOL */}
         {currentTool === 'split' && (
@@ -1360,8 +1375,9 @@ export default function App() {
             onLoadDocument={handleLoadDocumentBuffer}
           />
         )}
+      </Suspense>
 
-        {/* Factual SEO & GEO/AEO Tool Specifications Section */}
+      {/* Factual SEO & GEO/AEO Tool Specifications Section */}
         <ToolSeoSection
           config={currentSeoConfig}
           onSwitchTool={setCurrentTool}
@@ -1449,45 +1465,47 @@ export default function App() {
       )}
 
       {/* Global Quick-Access Command Palette (Cmd+K / Ctrl+K / "/") */}
-      <CommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onSelectTool={(tool) => setCurrentTool(tool)}
-        onOpenCompliance={handleOpenCompliance}
-      />
+      <Suspense fallback={null}>
+        <CommandPalette
+          isOpen={isCommandPaletteOpen}
+          onClose={() => setIsCommandPaletteOpen(false)}
+          onSelectTool={(tool) => setCurrentTool(tool)}
+          onOpenCompliance={handleOpenCompliance}
+        />
+
+        {/* First-Time User Onboarding Guidance Popup */}
+        <OnboardingExplainerModal
+          isOpen={isOnboardingOpen}
+          onClose={() => {
+            setIsOnboardingOpen(false);
+            localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
+          }}
+          onLaunchExplainer={() => {
+            setIsOnboardingOpen(false);
+            localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
+            setIsExplainerOpen(true);
+          }}
+        />
+
+        {/* Button & Tool Explainer Directory Modal */}
+        <ButtonToolDirectoryModal
+          isOpen={isExplainerOpen}
+          onClose={() => setIsExplainerOpen(false)}
+        />
+
+        {/* DPDP Act Compliance & Data Principal Governance Modal */}
+        <DpdpComplianceModal
+          isOpen={isComplianceModalOpen}
+          onClose={() => setIsComplianceModalOpen(false)}
+          defaultTab={complianceDefaultTab}
+        />
+      </Suspense>
 
       {/* Global Light Haptic & Ripple Feedback System */}
       <RippleEffect />
 
       {/* First-time DPDP Act 2023 Consent Toast Banner */}
       <DpdpConsentBanner onOpenComplianceCenter={handleOpenCompliance} />
-
-      {/* First-Time User Onboarding Guidance Popup */}
-      <OnboardingExplainerModal
-        isOpen={isOnboardingOpen}
-        onClose={() => {
-          setIsOnboardingOpen(false);
-          localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
-        }}
-        onLaunchExplainer={() => {
-          setIsOnboardingOpen(false);
-          localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
-          setIsExplainerOpen(true);
-        }}
-      />
-
-      {/* Button & Tool Explainer Directory Modal */}
-      <ButtonToolDirectoryModal
-        isOpen={isExplainerOpen}
-        onClose={() => setIsExplainerOpen(false)}
-      />
-
-      {/* DPDP Act Compliance & Data Principal Governance Modal */}
-      <DpdpComplianceModal
-        isOpen={isComplianceModalOpen}
-        onClose={() => setIsComplianceModalOpen(false)}
-        defaultTab={complianceDefaultTab}
-      />
     </div>
   );
 }

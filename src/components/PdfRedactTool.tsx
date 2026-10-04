@@ -187,15 +187,18 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
     }
   };
 
+  const prevInitialPdfBytesRef = useRef<Uint8Array | undefined>(initialPdfBytes);
+
   // Preload initial document or sync from global active store
   useEffect(() => {
     if (initialPdfBytes && initialDocName) {
       if (!pdfBytes || docName !== initialDocName) {
         loadDocument(initialPdfBytes, initialDocName, false);
       }
-    } else if (!initialPdfBytes && pdfBytes) {
+    } else if (prevInitialPdfBytesRef.current && !initialPdfBytes) {
       handleRemoveFile();
     }
+    prevInitialPdfBytesRef.current = initialPdfBytes;
   }, [initialPdfBytes, initialDocName]);
 
   // Render Page to Canvas

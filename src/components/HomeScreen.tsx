@@ -329,6 +329,7 @@ interface HomeScreenProps {
   documentInfo?: DocumentInfo | null;
   onReset?: () => void;
   onSwitchDocument?: () => void;
+  onOpenExplainer?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -340,6 +341,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   documentInfo,
   onReset,
   onSwitchDocument,
+  onOpenExplainer,
 }) => {
   const { isDark } = useTheme();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -352,6 +354,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory>('all');
   const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  // One-time mobile onboarding toast notification state
+  const [showMobileOnboardingToast, setShowMobileOnboardingToast] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('trident_mobile_onboarding_toast_dismissed_v4') !== 'true';
+  });
 
   // Set keyboard shortcuts '/' and 'Cmd+K' to focus search
   useEffect(() => {
@@ -522,6 +530,59 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* 1. MOBILE-ONLY HOME SCREEN (Clean, perfectly aligned, thumb-friendly)     */}
       {/* ========================================================================= */}
       <div className="lg:hidden space-y-5 w-full max-w-full">
+        
+        {/* One-Time Mobile Onboarding Toast Notification */}
+        {showMobileOnboardingToast && (
+          <div className="mx-1 p-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-xl relative animate-in fade-in slide-in-from-top-4 duration-300 space-y-3 border border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                setShowMobileOnboardingToast(false);
+                localStorage.setItem('trident_mobile_onboarding_toast_dismissed_v4', 'true');
+              }}
+              className="absolute right-3 top-3 p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors cursor-pointer"
+              aria-label="Dismiss toast"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex gap-2.5 items-start pr-6">
+              <Sparkles className="w-5 h-5 text-amber-300 shrink-0 mt-0.5 animate-pulse" />
+              <div className="space-y-1">
+                <h4 className="text-xs font-black uppercase tracking-wider text-amber-200">
+                  Quick Mobile Guide
+                </h4>
+                <p className="text-[11px] leading-relaxed text-blue-50/95 font-medium">
+                  Need help understanding the buttons? Open the <strong>'Tool Directory'</strong> menu anytime via the main navigation menu at the top-right to see complete explanations of every button and feature!
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMobileOnboardingToast(false);
+                  localStorage.setItem('trident_mobile_onboarding_toast_dismissed_v4', 'true');
+                  onOpenExplainer?.();
+                }}
+                className="flex-1 py-2 bg-white text-blue-600 hover:bg-blue-50 text-center font-bold text-[11px] rounded-xl active:scale-95 transition-all cursor-pointer"
+              >
+                Open Tool Directory
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMobileOnboardingToast(false);
+                  localStorage.setItem('trident_mobile_onboarding_toast_dismissed_v4', 'true');
+                }}
+                className="px-4 py-2 bg-white/10 hover:bg-white/25 text-white text-center font-bold text-[11px] rounded-xl active:scale-95 transition-all cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
         
         {/* Mobile Header & Action */}
         {!documentInfo ? (

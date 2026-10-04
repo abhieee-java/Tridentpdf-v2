@@ -147,6 +147,8 @@ export const AiStudioTool: React.FC<AiStudioToolProps> = ({
   // AI Usage Rate Limiting State
   const [usageStatus, setUsageStatus] = useState<AiUsageStatus | null>(null);
 
+  const prevInitialPdfBytesRef = useRef<Uint8Array | undefined>(initialPdfBytes);
+
   const refreshUsageStatus = () => {
     setUsageStatus(getAiUsageStatus());
   };
@@ -163,9 +165,10 @@ export const AiStudioTool: React.FC<AiStudioToolProps> = ({
       if (!pdfBytes || fileName !== initialDocName) {
         loadDocument(initialPdfBytes, initialDocName, false);
       }
-    } else if (!initialPdfBytes && pdfBytes) {
+    } else if (prevInitialPdfBytesRef.current && !initialPdfBytes) {
       handleReset();
     }
+    prevInitialPdfBytesRef.current = initialPdfBytes;
   }, [initialPdfBytes, initialDocName]);
 
   const loadDocument = async (bytes: Uint8Array, name: string, notifyGlobal = true) => {

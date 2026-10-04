@@ -251,15 +251,18 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
     }
   };
 
+  const prevInitialPdfBytesRef = useRef<Uint8Array | undefined>(initialPdfBytes);
+
   // Preload initial PDF or sync from global active store
   useEffect(() => {
     if (initialPdfBytes && initialDocName) {
       if (!pdfBytes || fileName !== initialDocName) {
         loadPdfDocument(initialPdfBytes, initialDocName, false);
       }
-    } else if (!initialPdfBytes && pdfBytes) {
+    } else if (prevInitialPdfBytesRef.current && !initialPdfBytes) {
       handleReset();
     }
+    prevInitialPdfBytesRef.current = initialPdfBytes;
   }, [initialPdfBytes, initialDocName]);
 
   // Render current PDF page on canvas

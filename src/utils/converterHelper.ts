@@ -1207,6 +1207,10 @@ export async function convertPdfToImages(
     }
     const bytes = dataUrlToUint8Array(dataUrl);
 
+    // Reclaim heavy canvas raster store immediately
+    canvas.width = 1;
+    canvas.height = 1;
+
     const outName = `${cleanBase}_p${pageNum}.${ext}`;
     const blob = toBlob(bytes, mimeType);
     const blobUrl = URL.createObjectURL(blob);
@@ -1439,7 +1443,7 @@ export async function convertWordToPdf(
   let currentY = height - 50;
 
   // Header Title
-  currentPage.drawText(cleanDocTitle, {
+  currentPage.drawText(cleanDocTitle.replace(/[^\x20-\x7E]/g, ' '), {
     x: 50,
     y: currentY,
     size: 16,
@@ -1461,9 +1465,9 @@ export async function convertWordToPdf(
 
     for (const w of words) {
       const testLine = currentLine ? `${currentLine} ${w}` : w;
-      const textWidth = fontRegular.widthOfTextAtSize(testLine, 10);
+      const textWidth = fontRegular.widthOfTextAtSize(testLine.replace(/[^\x20-\x7E]/g, ' '), 10);
       if (textWidth > maxWidth) {
-        currentPage.drawText(currentLine, {
+        currentPage.drawText(currentLine.replace(/[^\x20-\x7E]/g, ' '), {
           x: 50,
           y: currentY,
           size: 10,
@@ -1482,7 +1486,7 @@ export async function convertWordToPdf(
     }
 
     if (currentLine) {
-      currentPage.drawText(currentLine, {
+      currentPage.drawText(currentLine.replace(/[^\x20-\x7E]/g, ' '), {
         x: 50,
         y: currentY,
         size: 10,
@@ -1730,7 +1734,7 @@ export async function convertPowerPointToPdf(
     });
 
     // Slide Header
-    page.drawText(slide.title, {
+    page.drawText(slide.title.replace(/[^\x20-\x7E]/g, ' '), {
       x: 60,
       y: height - 90,
       size: 20,
@@ -1741,7 +1745,7 @@ export async function convertPowerPointToPdf(
     // Slide Bullets
     let currentY = height - 140;
     for (const b of slide.bullets.slice(0, 8)) {
-      page.drawText(`•  ${b}`, {
+      page.drawText(`•  ${b.replace(/[^\x20-\x7E]/g, ' ')}`, {
         x: 70,
         y: currentY,
         size: 13,
@@ -1904,7 +1908,7 @@ export async function convertHtmlToPdf(
   let currentY = height - 50;
 
   // Title
-  currentPage.drawText(title, {
+  currentPage.drawText(title.replace(/[^\x20-\x7E]/g, ' '), {
     x: 50,
     y: currentY,
     size: 16,
@@ -1919,7 +1923,7 @@ export async function convertHtmlToPdf(
       currentY = height - 50;
     }
 
-    currentPage.drawText(p.substring(0, 90), {
+    currentPage.drawText(p.substring(0, 90).replace(/[^\x20-\x7E]/g, ' '), {
       x: 50,
       y: currentY,
       size: 10,

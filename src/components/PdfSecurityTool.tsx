@@ -89,15 +89,18 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
     }
   }, [result]);
 
+  const prevInitialPdfBytesRef = useRef<Uint8Array | undefined>(initialPdfBytes);
+
   // Preload initial document or sync from global active store
   useEffect(() => {
     if (initialPdfBytes && initialDocName) {
       if (!pdfBytes || fileName !== initialDocName) {
         loadDocument(initialPdfBytes, initialDocName, false);
       }
-    } else if (!initialPdfBytes && pdfBytes) {
+    } else if (prevInitialPdfBytesRef.current && !initialPdfBytes) {
       handleReset();
     }
+    prevInitialPdfBytesRef.current = initialPdfBytes;
   }, [initialPdfBytes, initialDocName]);
 
   const loadDocument = async (bytes: Uint8Array, name: string, notifyGlobal = true) => {
