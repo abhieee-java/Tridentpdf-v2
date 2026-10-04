@@ -49,7 +49,7 @@ interface PdfOcrToolProps {
   onLoadGlobalDocument?: (bytes: Uint8Array, name: string) => void;
 }
 
-const RECENT_LANGS_KEY = 'ravi_ocr_recent_languages_v1';
+const RECENT_LANGS_KEY = 'trident_ocr_recent_languages_v1';
 
 export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
   initialPdfBytes,

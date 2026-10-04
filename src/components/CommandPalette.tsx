@@ -46,7 +46,7 @@ interface CommandPaletteProps {
   onOpenCompliance?: (tab?: 'notice' | 'rights' | 'consent' | 'grievance' | 'nomination' | 'children') => void;
 }
 
-const RECENT_TOOLS_KEY = 'ravi_pdf_recent_tools';
+const RECENT_TOOLS_KEY = 'trident_pdf_recent_tools';
 
 /**
  * Highlights matching search query tokens safely without regex crashes

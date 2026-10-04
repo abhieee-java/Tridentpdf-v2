@@ -161,7 +161,7 @@ export function setActiveDocument(info: DocumentInfo | null, pages: DocumentPage
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
-      new CustomEvent('ravi:active-document-changed', {
+      new CustomEvent('trident:active-document-changed', {
         detail: {
           info,
           hasPdfBytes: Boolean(info?.pdfBytes),
@@ -213,7 +213,7 @@ if (typeof window !== 'undefined') {
 
       // Fire global system event
       window.dispatchEvent(
-        new CustomEvent('ravi:active-document-changed', {
+        new CustomEvent('trident:active-document-changed', {
           detail: {
             info: stored.info,
             hasPdfBytes: Boolean(stored.info?.pdfBytes),
