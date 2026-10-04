@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   X,
@@ -284,10 +285,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     .map((id) => TOOL_REGISTRY.find((t) => t.id === id))
     .filter((t): t is ToolDefinition => !!t);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-4 xs:pt-6 sm:pt-20 p-2.5 sm:p-4 bg-black/40 dark:bg-black/75 backdrop-blur-md animate-backdrop-in"
+      className="fixed inset-0 z-[9999] flex items-start justify-center pt-4 xs:pt-6 sm:pt-20 p-2.5 sm:p-4 bg-black/40 dark:bg-black/75 backdrop-blur-md animate-backdrop-in"
       onClick={onClose}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 9999,
+        margin: 0,
+      }}
     >
       <div
         className="w-full max-w-2xl bg-white dark:bg-[#0f0f18] border border-[#E1E3EC] dark:border-zinc-700/80 rounded-2xl shadow-[0_12px_40px_rgba(60,70,120,0.12)] dark:shadow-2xl overflow-hidden flex flex-col max-h-[80vh] sm:max-h-[90vh] text-[#1F1F24] dark:text-zinc-100 animate-modal-in gpu-accelerated"
@@ -528,7 +540,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   BookOpen,
@@ -29,6 +30,25 @@ export const ButtonToolDirectoryModal: React.FC<ButtonToolDirectoryModalProps> =
 }) => {
   const [activeTab, setActiveTab] = useState<'home' | 'actions' | 'tools'>('home');
   const [searchQuery, setSearchQuery] = useState('');
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   if (!isOpen) return null;
 
@@ -116,17 +136,29 @@ export const ButtonToolDirectoryModal: React.FC<ButtonToolDirectoryModalProps> =
     item.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="explainer-title"
-      className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-backdrop-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-backdrop-in"
       onClick={onClose}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 9999,
+        margin: 0,
+      }}
     >
       <div
-        className="bg-white dark:bg-[#0c0d14] border border-[#E2E6EA] dark:border-zinc-800 rounded-3xl shadow-2xl w-full max-w-lg p-5 sm:p-6 my-auto relative animate-modal-in max-h-[90vh] overflow-hidden flex flex-col"
+        className="bg-white dark:bg-[#0c0d14] border border-[#E2E6EA] dark:border-zinc-800 rounded-3xl shadow-2xl w-full max-w-lg p-5 sm:p-6 relative animate-modal-in max-h-[85vh] sm:max-h-[90vh] overflow-hidden flex flex-col mx-auto shrink-0"
         onClick={(e) => e.stopPropagation()}
+        style={{ maxHeight: 'min(90vh, 760px)' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[#E2E6EA] dark:border-zinc-850 shrink-0">
@@ -188,7 +220,7 @@ export const ButtonToolDirectoryModal: React.FC<ButtonToolDirectoryModalProps> =
         </div>
 
         {/* Explainer Scroll Area */}
-        <div className="flex-1 overflow-y-auto mt-4 pr-1 space-y-4 max-h-[50vh] min-h-[250px] no-scrollbar">
+        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto mt-4 pr-1 space-y-4 max-h-[50vh] min-h-[220px] no-scrollbar">
           {currentItems.length > 0 ? (
             currentItems.map((item) => {
               const Icon = item.icon;
@@ -238,6 +270,7 @@ export const ButtonToolDirectoryModal: React.FC<ButtonToolDirectoryModalProps> =
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

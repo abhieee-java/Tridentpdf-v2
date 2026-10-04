@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Home,
   Download,
@@ -520,9 +521,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     )}
 
     {/* Keyboard Shortcuts Modal */}
-    {isShortcutsOpen && (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in" onClick={() => setIsShortcutsOpen(false)}>
-        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-800 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 my-auto relative animate-sub-modal-in" onClick={(e) => e.stopPropagation()}>
+    {isShortcutsOpen && createPortal(
+      <div
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in"
+        onClick={() => setIsShortcutsOpen(false)}
+        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
+      >
+        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-800 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 relative animate-sub-modal-in mx-auto shrink-0" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between pb-2 border-b border-[#E6E6EA] dark:border-zinc-800">
             <h3 className="text-sm font-extrabold text-[#111827] dark:text-white flex items-center gap-1.5">
               <Command className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
@@ -554,13 +559,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             Done
           </button>
         </div>
-      </div>
+      </div>,
+      document.body
     )}
 
     {/* Help / FAQ Modal */}
-    {isHelpOpen && (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in" onClick={() => setIsHelpOpen(false)}>
-        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-850 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 my-auto relative animate-sub-modal-in" onClick={(e) => e.stopPropagation()}>
+    {isHelpOpen && createPortal(
+      <div
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in"
+        onClick={() => setIsHelpOpen(false)}
+        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
+      >
+        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-850 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 relative animate-sub-modal-in mx-auto shrink-0" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between pb-2 border-b border-[#E6E6EA] dark:border-zinc-800">
             <h3 className="text-sm font-extrabold text-[#111827] dark:text-white flex items-center gap-1.5">
               <HelpCircle className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
@@ -588,13 +598,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             Back to Sidebar
           </button>
         </div>
-      </div>
+      </div>,
+      document.body
     )}
 
     {/* Feedback Modal */}
-    {isFeedbackOpen && (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in" onClick={() => { setIsFeedbackOpen(false); setFeedbackSubmitted(false); }}>
-        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-850 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 my-auto relative animate-sub-modal-in" onClick={(e) => e.stopPropagation()}>
+    {isFeedbackOpen && createPortal(
+      <div
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in"
+        onClick={() => { setIsFeedbackOpen(false); setFeedbackSubmitted(false); }}
+        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
+      >
+        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-850 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 relative animate-sub-modal-in mx-auto shrink-0" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between pb-2 border-b border-[#E6E6EA] dark:border-zinc-800">
             <h3 className="text-sm font-extrabold text-[#111827] dark:text-white flex items-center gap-1.5">
               <MessageSquare className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
@@ -633,7 +648,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           )}
         </div>
-      </div>
+      </div>,
+      document.body
     )}
 
     {/* Authentication Overlay dialog disabled per request */}

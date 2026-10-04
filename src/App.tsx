@@ -48,11 +48,6 @@ const PdfScannerTool = lazy(() => import('./components/PdfScannerTool').then(mod
 const PdfWebpageTool = lazy(() => import('./components/PdfWebpageTool').then(module => ({ default: module.PdfWebpageTool })));
 const JpgCompressorTool = lazy(() => import('./components/JpgCompressorTool').then(module => ({ default: module.JpgCompressorTool })));
 
-const CommandPalette = lazy(() => import('./components/CommandPalette').then(module => ({ default: module.CommandPalette })));
-const DpdpComplianceModal = lazy(() => import('./components/DpdpComplianceModal').then(module => ({ default: module.DpdpComplianceModal })));
-const OnboardingExplainerModal = lazy(() => import('./components/OnboardingExplainerModal').then(module => ({ default: module.OnboardingExplainerModal })));
-const ButtonToolDirectoryModal = lazy(() => import('./components/ButtonToolDirectoryModal').then(module => ({ default: module.ButtonToolDirectoryModal })));
-
 import { RippleEffect } from './components/RippleEffect';
 import { ActiveDocumentBar } from './components/ActiveDocumentBar';
 import { DesktopDocumentationExperience } from './components/DesktopDocumentationExperience';
@@ -63,6 +58,10 @@ import { DocumentViewer } from './components/DocumentViewer';
 import { ExportModal } from './components/ExportModal';
 import { PdfLoadingSkeleton } from './components/PdfLoadingSkeleton';
 import { DpdpConsentBanner } from './components/DpdpConsentBanner';
+import { CommandPalette } from './components/CommandPalette';
+import { DpdpComplianceModal } from './components/DpdpComplianceModal';
+import { OnboardingExplainerModal } from './components/OnboardingExplainerModal';
+import { ButtonToolDirectoryModal } from './components/ButtonToolDirectoryModal';
 import { Footer } from './components/Footer';
 import { TopProgressBar } from './components/TopProgressBar';
 import { SeoHeadManager } from './components/SeoHeadManager';
@@ -741,7 +740,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen text-[#0F0E1A] dark:text-zinc-100 flex flex-col antialiased selection:bg-blue-600 selection:text-white transition-colors duration-200 relative app-boot ${
+      className={`min-h-screen text-[#0F0E1A] dark:text-zinc-100 flex flex-col antialiased selection:bg-blue-600 selection:text-white transition-colors duration-200 relative ${
         currentTool === 'home' && !isDark
           ? ''
           : 'bg-[#F8F9FA] bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(120,119,198,0.06),rgba(255,255,255,0))] dark:bg-[#07070a] dark:bg-none'
@@ -1465,41 +1464,39 @@ export default function App() {
       )}
 
       {/* Global Quick-Access Command Palette (Cmd+K / Ctrl+K / "/") */}
-      <Suspense fallback={null}>
-        <CommandPalette
-          isOpen={isCommandPaletteOpen}
-          onClose={() => setIsCommandPaletteOpen(false)}
-          onSelectTool={(tool) => setCurrentTool(tool)}
-          onOpenCompliance={handleOpenCompliance}
-        />
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onSelectTool={(tool) => setCurrentTool(tool)}
+        onOpenCompliance={handleOpenCompliance}
+      />
 
-        {/* First-Time User Onboarding Guidance Popup */}
-        <OnboardingExplainerModal
-          isOpen={isOnboardingOpen}
-          onClose={() => {
-            setIsOnboardingOpen(false);
-            localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
-          }}
-          onLaunchExplainer={() => {
-            setIsOnboardingOpen(false);
-            localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
-            setIsExplainerOpen(true);
-          }}
-        />
+      {/* First-Time User Onboarding Guidance Popup */}
+      <OnboardingExplainerModal
+        isOpen={isOnboardingOpen}
+        onClose={() => {
+          setIsOnboardingOpen(false);
+          localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
+        }}
+        onLaunchExplainer={() => {
+          setIsOnboardingOpen(false);
+          localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
+          setIsExplainerOpen(true);
+        }}
+      />
 
-        {/* Button & Tool Explainer Directory Modal */}
-        <ButtonToolDirectoryModal
-          isOpen={isExplainerOpen}
-          onClose={() => setIsExplainerOpen(false)}
-        />
+      {/* Button & Tool Explainer Directory Modal */}
+      <ButtonToolDirectoryModal
+        isOpen={isExplainerOpen}
+        onClose={() => setIsExplainerOpen(false)}
+      />
 
-        {/* DPDP Act Compliance & Data Principal Governance Modal */}
-        <DpdpComplianceModal
-          isOpen={isComplianceModalOpen}
-          onClose={() => setIsComplianceModalOpen(false)}
-          defaultTab={complianceDefaultTab}
-        />
-      </Suspense>
+      {/* DPDP Act Compliance & Data Principal Governance Modal */}
+      <DpdpComplianceModal
+        isOpen={isComplianceModalOpen}
+        onClose={() => setIsComplianceModalOpen(false)}
+        defaultTab={complianceDefaultTab}
+      />
 
       {/* Global Light Haptic & Ripple Feedback System */}
       <RippleEffect />

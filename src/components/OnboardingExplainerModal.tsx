@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import {
   HelpCircle,
   X,
@@ -24,17 +25,29 @@ export const OnboardingExplainerModal: React.FC<OnboardingExplainerModalProps> =
 }) => {
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
-      className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-backdrop-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-backdrop-in"
       onClick={onClose}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 9999,
+        margin: 0,
+      }}
     >
       <div
-        className="bg-white dark:bg-[#0c0d14] border-2 border-blue-500/30 dark:border-zinc-800 rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-7 my-auto relative animate-modal-in overflow-hidden"
+        className="bg-white dark:bg-[#0c0d14] border-2 border-blue-500/30 dark:border-zinc-800 rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-7 relative animate-modal-in overflow-hidden mx-auto shrink-0"
         onClick={(e) => e.stopPropagation()}
+        style={{ maxHeight: 'min(90vh, 720px)' }}
       >
         {/* Soft Background Accent Glows */}
         <div className="absolute -top-24 -left-24 w-48 h-48 bg-blue-500/10 dark:bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -133,6 +146,7 @@ export const OnboardingExplainerModal: React.FC<OnboardingExplainerModalProps> =
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
