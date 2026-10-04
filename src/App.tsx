@@ -69,7 +69,7 @@ import { Footer } from './components/Footer';
 import { TopProgressBar } from './components/TopProgressBar';
 import { SeoHeadManager } from './components/SeoHeadManager';
 import { ToolSeoSection } from './components/ToolSeoSection';
-import { getSeoConfigByPath, SEO_PAGES_REGISTRY } from './config/seoRegistry';
+import { getSeoConfigByPath, SEO_PAGES_REGISTRY, TOOL_PRIMARY_PATH_MAP } from './config/seoRegistry';
 import { rotatePageImage } from './utils/imageHelper';
 import { renderPdfToPages, safeCloneBytes } from './utils/pdfHelper';
 import { setActiveDocument, getActiveDocument, subscribeToActiveDocument } from './utils/activeDocumentStore';
@@ -94,8 +94,7 @@ export default function App() {
   // Sync tool change with browser URL history
   const setCurrentTool = useCallback((tool: AppTool) => {
     setCurrentToolState(tool);
-    const entry = Object.values(SEO_PAGES_REGISTRY).find((c) => c.toolId === tool);
-    const targetPath = entry ? entry.path : '/';
+    const targetPath = tool === 'home' ? '/' : (TOOL_PRIMARY_PATH_MAP[tool] || '/');
     setCurrentPath(targetPath);
     if (window.location.pathname !== targetPath) {
       window.history.pushState({ tool }, '', targetPath);
