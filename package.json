@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "generate:sitemap": "tsx scripts/generate-sitemap.ts",
-    "build": "tsx scripts/generate-sitemap.ts && vite build",
+    "build": "tsx scripts/generate-sitemap.ts && vite build && tsx scripts/prerender-routes.ts",
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

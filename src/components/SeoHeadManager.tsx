@@ -107,8 +107,7 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
       'email': BRAND_ENTITY.contactEmail,
       'description': BRAND_ENTITY.description,
       'sameAs': [
-        'https://github.com/kalitaabhijit',
-        'https://tridentpdf.vercel.app'
+        'https://github.com/kalitaabhijit'
       ]
     };
 
@@ -155,13 +154,6 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
         'price': '0',
         'priceCurrency': 'USD',
         'availability': 'https://schema.org/InStock'
-      },
-      'aggregateRating': {
-        '@type': 'AggregateRating',
-        'ratingValue': '4.9',
-        'ratingCount': '2840',
-        'bestRating': '5',
-        'worstRating': '1'
       }
     };
 
