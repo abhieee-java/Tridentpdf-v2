@@ -19,6 +19,7 @@ import {
   generateSemanticCrawlerBody,
   injectSeoIntoHtml,
   generate404Html,
+  getAuthoritativeDomain,
 } from './src/config/seoHtmlGenerator';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1437,12 +1438,7 @@ app.post('/api/webpage-to-pdf', async (req: Request, res: Response) => {
 
 // Configure Vite / Static serving
 async function startServer() {
-  const baseDomain = (
-    process.env.VITE_APP_URL ||
-    process.env.PUBLIC_URL ||
-    process.env.SITE_URL ||
-    BRAND_ENTITY.websiteUrl
-  ).replace(/\/$/, '');
+  const baseDomain = getAuthoritativeDomain();
 
   // 2. IndexNow Verification File Route (Bing / Yandex Discovery)
   app.get('/30b42f6b89c7438198f2178e2d4f828a.txt', (req, res) => {
@@ -1452,12 +1448,7 @@ async function startServer() {
   // 3. IndexNow Submission API Endpoint
   app.post('/api/indexnow', async (req, res) => {
     try {
-      const host = (
-        process.env.VITE_APP_URL ||
-        process.env.PUBLIC_URL ||
-        process.env.SITE_URL ||
-        BRAND_ENTITY.websiteUrl
-      ).replace(/^https?:\/\//, '').replace(/\/$/, '');
+      const host = baseDomain.replace(/^https?:\/\//, '').replace(/\/$/, '');
       const key = '30b42f6b89c7438198f2178e2d4f828a';
       const urlList = Object.keys(SEO_PAGES_REGISTRY).map(
         (p) => `https://${host}${p === '/' ? '' : p}`

@@ -40,11 +40,17 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
         import.meta.env.DOMAIN;
 
       if (envDomain && typeof envDomain === 'string' && envDomain.trim().length > 0) {
-        return envDomain.trim().replace(/\/$/, '');
+        const clean = envDomain.trim().replace(/\/$/, '');
+        if (!clean.includes('ravi') && !clean.includes('tridentpdf.com')) {
+          return clean;
+        }
       }
 
       if (typeof window !== 'undefined' && window.location && window.location.origin) {
-        return window.location.origin.replace(/\/$/, '');
+        const origin = window.location.origin.replace(/\/$/, '');
+        if (!origin.includes('ravi') && !origin.includes('tridentpdf.com') && origin.includes('tridentpdf.vercel.app')) {
+          return origin;
+        }
       }
 
       return BRAND_ENTITY.websiteUrl.replace(/\/$/, '');

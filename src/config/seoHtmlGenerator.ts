@@ -118,18 +118,32 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
 }
 
 /**
+ * Returns the strictly authoritative production domain (https://tridentpdf.vercel.app)
+ * and guards against legacy or misconfigured environment variables.
+ */
+export function getAuthoritativeDomain(): string {
+  const envDomain =
+    process.env.VITE_APP_URL ||
+    process.env.PUBLIC_URL ||
+    process.env.SITE_URL ||
+    process.env.DOMAIN ||
+    BRAND_ENTITY.websiteUrl;
+
+  const clean = (envDomain || '').trim().replace(/\/$/, '');
+  if (!clean || clean.includes('ravi') || clean.includes('tridentpdf.com')) {
+    return 'https://tridentpdf.vercel.app';
+  }
+  return clean;
+}
+
+/**
  * Injects on-page SEO meta tags, Open Graph, Twitter cards, and Schema.org JSON-LD
  * directly into the static HTML template for search crawlers and AI bots.
  */
 export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: string): string {
   const cleanPath = reqPath.toLowerCase().replace(/\/$/, '') || '/';
   const config = getSeoConfigByPath(cleanPath);
-  const baseDomain = (
-    process.env.VITE_APP_URL ||
-    process.env.PUBLIC_URL ||
-    process.env.SITE_URL ||
-    BRAND_ENTITY.websiteUrl
-  ).replace(/\/$/, '');
+  const baseDomain = getAuthoritativeDomain();
 
   const fullCanonicalUrl = config.path === '/' ? baseDomain : `${baseDomain}${config.path}`;
   const fullTitle = `${config.title} | ${BRAND_ENTITY.name}`;

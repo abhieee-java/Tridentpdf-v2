@@ -14,7 +14,10 @@ const rawDomain =
   process.env.DOMAIN ||
   BRAND_ENTITY.websiteUrl;
 
-const domain = rawDomain.replace(/\/$/, '');
+let domain = (rawDomain || '').replace(/\/$/, '');
+if (!domain || domain.includes('ravi') || domain.includes('tridentpdf.com')) {
+  domain = 'https://tridentpdf.vercel.app';
+}
 const currentDate = new Date().toISOString().split('T')[0];
 
 console.log(`[Sitemap Generator] Target Domain: ${domain}`);
