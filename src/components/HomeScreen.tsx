@@ -42,7 +42,6 @@ import { EmptySearchIllustration } from './EmptySearchIllustration';
 import { useRafHover } from '../hooks/useRafHover';
 import { formatFileSize, getPerformanceAssessment } from '../utils/pdfHelper';
 import { revealElement } from '../utils/scrollHelper';
-import { useTheme } from '../context/ThemeContext';
 
 /**
  * Highlights matching search query tokens safely without regex crashes
@@ -329,7 +328,6 @@ interface HomeScreenProps {
   documentInfo?: DocumentInfo | null;
   onReset?: () => void;
   onSwitchDocument?: () => void;
-  onOpenExplainer?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -341,9 +339,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   documentInfo,
   onReset,
   onSwitchDocument,
-  onOpenExplainer,
 }) => {
-  const { isDark } = useTheme();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement | null>(null);
@@ -354,12 +350,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory>('all');
   const [isDragging, setIsDragging] = useState<boolean>(false);
-
-  // One-time mobile onboarding toast notification state
-  const [showMobileOnboardingToast, setShowMobileOnboardingToast] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('trident_mobile_onboarding_toast_dismissed_v4') !== 'true';
-  });
 
   // Set keyboard shortcuts '/' and 'Cmd+K' to focus search
   useEffect(() => {
@@ -530,59 +520,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* 1. MOBILE-ONLY HOME SCREEN (Clean, perfectly aligned, thumb-friendly)     */}
       {/* ========================================================================= */}
       <div className="lg:hidden space-y-5 w-full max-w-full">
-        
-        {/* One-Time Mobile Onboarding Toast Notification */}
-        {showMobileOnboardingToast && (
-          <div className="mx-1 p-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-xl relative animate-in fade-in slide-in-from-top-4 duration-300 space-y-3 border border-white/10">
-            <button
-              type="button"
-              onClick={() => {
-                setShowMobileOnboardingToast(false);
-                localStorage.setItem('trident_mobile_onboarding_toast_dismissed_v4', 'true');
-              }}
-              className="absolute right-3 top-3 p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors cursor-pointer"
-              aria-label="Dismiss toast"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="flex gap-2.5 items-start pr-6">
-              <Sparkles className="w-5 h-5 text-amber-300 shrink-0 mt-0.5 animate-pulse" />
-              <div className="space-y-1">
-                <h4 className="text-xs font-black uppercase tracking-wider text-amber-200">
-                  Quick Mobile Guide
-                </h4>
-                <p className="text-[11px] leading-relaxed text-blue-50/95 font-medium">
-                  Need help understanding the buttons? Open the <strong>'Tool Directory'</strong> menu anytime via the main navigation menu at the top-right to see complete explanations of every button and feature!
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowMobileOnboardingToast(false);
-                  localStorage.setItem('trident_mobile_onboarding_toast_dismissed_v4', 'true');
-                  onOpenExplainer?.();
-                }}
-                className="flex-1 py-2 bg-white text-blue-600 hover:bg-blue-50 text-center font-bold text-[11px] rounded-xl active:scale-95 transition-all cursor-pointer"
-              >
-                Open Tool Directory
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowMobileOnboardingToast(false);
-                  localStorage.setItem('trident_mobile_onboarding_toast_dismissed_v4', 'true');
-                }}
-                className="px-4 py-2 bg-white/10 hover:bg-white/25 text-white text-center font-bold text-[11px] rounded-xl active:scale-95 transition-all cursor-pointer"
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
-        )}
         
         {/* Mobile Header & Action */}
         {!documentInfo ? (
@@ -761,16 +698,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* Desktop Hero Banner with Drag-and-Drop Dropzone UI */}
         {!documentInfo && (
           <div
-            className={`home-screen-hero-banner relative rounded-3xl dark:from-[#11111b] dark:via-[#09090f] dark:to-[#050508] p-10 lg:p-12 overflow-hidden border ${
-              isDark ? 'bg-gradient-to-r border-zinc-850 shadow-2xl' : 'border-[#EBE7F7] shadow-xl'
-            }`}
-            style={
-              !isDark
-                ? {
-                    background: 'linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 50%, #EFF6FF 100%)',
-                  }
-                : undefined
-            }
+            className="home-screen-hero-banner relative rounded-3xl bg-gradient-to-r from-[#F8FAFC] via-[#F1F5F9] to-[#EFF6FF] dark:from-[#11111b] dark:via-[#09090f] dark:to-[#050508] p-10 lg:p-12 overflow-hidden border border-[#EBE7F7] dark:border-zinc-850 shadow-xl dark:shadow-2xl"
           >
             {/* Ambient Glows */}
             <div className="absolute -top-32 right-1/4 w-72 h-72 bg-blue-600/5 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none animate-pulse duration-[6000ms]" />
@@ -780,11 +708,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               
               {/* Hero Left: Product Copy & Trust Flags */}
               <div className="col-span-12 xl:col-span-7 2xl:col-span-8 space-y-6 text-left">
-                <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold shadow-2xs ${
-                  isDark 
-                    ? 'bg-zinc-900/90 border-zinc-800 text-zinc-300' 
-                    : 'bg-blue-50/75 border-blue-100 text-blue-800'
-                }`}>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold shadow-2xs bg-blue-50/75 dark:bg-zinc-900/90 border-blue-100 dark:border-zinc-800 text-blue-800 dark:text-zinc-300">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span>100% Secure & Compliant</span>
                   <span className="w-1 h-1 rounded-full bg-zinc-400" />
@@ -794,14 +718,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </div>
 
                 <div className="space-y-3">
-                  <h1 className={`text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight leading-none ${
-                    isDark ? 'text-white' : 'text-[#111827]'
-                  }`}>
+                  <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight leading-none text-[#111827] dark:text-white">
                     TridentPDF
                   </h1>
-                  <p className={`text-base lg:text-lg xl:text-xl font-medium leading-relaxed max-w-3xl ${
-                    isDark ? 'text-zinc-300' : 'text-[#4B5563]'
-                  }`}>
+                  <p className="text-base lg:text-lg xl:text-xl font-medium leading-relaxed max-w-3xl text-[#4B5563] dark:text-zinc-300">
                     Professional document workspace executing completely inside your browser memory. Fast, robust, and beautifully optimized.
                   </p>
                 </div>
@@ -845,9 +765,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   className={`relative group/zone border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center min-h-[220px] ${
                     isDragging
                       ? 'border-blue-500 bg-blue-500/5 scale-[1.01] shadow-lg'
-                      : isDark
-                      ? 'border-zinc-800 hover:border-zinc-700 bg-zinc-900/40 hover:bg-zinc-900/70'
-                      : 'border-[#D1D5DB] hover:border-blue-500 bg-white hover:bg-slate-50/50'
+                      : 'border-[#D1D5DB] dark:border-zinc-800 hover:border-blue-500 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900/40 hover:bg-slate-50/50 dark:hover:bg-zinc-900/70'
                   }`}
                 >
                   <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-transform duration-200 ${
@@ -856,7 +774,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <Upload className="w-6 h-6" />
                   </div>
 
-                  <p className={`text-sm font-bold ${isDark ? 'text-zinc-200' : 'text-[#111827]'}`}>
+                  <p className="text-sm font-bold text-[#111827] dark:text-zinc-200">
                     {isDragging ? 'Drop file to load instantly' : 'Drag and drop PDF here'}
                   </p>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed max-w-xs mx-auto">
@@ -891,7 +809,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   {performanceRating && (
                     <span 
                       className={`px-2.5 py-0.5 rounded-full border font-extrabold text-[10px] uppercase tracking-wider shadow-inner ${performanceRating.colorClass}`}
-                      style={!isDark ? { color: '#dcdcdc' } : undefined}
                     >
                       {performanceRating.label}
                     </span>
@@ -899,16 +816,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </div>
 
                 <h2 
-                  className="text-xl font-extrabold truncate w-full" 
+                  className="text-xl font-extrabold truncate w-full text-white" 
                   title={documentInfo.name}
-                  style={!isDark ? { color: '#ffffff' } : undefined}
                 >
                   {documentInfo.name}
                 </h2>
 
                 <p 
-                  className="text-xs text-blue-100 font-semibold flex items-center gap-1"
-                  style={!isDark ? { color: '#ffffff' } : undefined}
+                  className="text-xs text-blue-100 font-semibold flex items-center gap-1 text-white"
                 >
                   <span className="font-mono tabular-nums">{formatFileSize(documentInfo.fileSize)}</span>
                   <span>·</span>

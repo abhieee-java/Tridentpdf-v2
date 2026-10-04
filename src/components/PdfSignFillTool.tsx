@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   PenTool,
   Type,
@@ -141,6 +142,21 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
   }, [exportComplete]);
   const [exportedPdfBytes, setExportedPdfBytes] = useState<Uint8Array | null>(null);
   const [exportedFileName, setExportedFileName] = useState<string>('');
+
+  // Lock body scroll and listen for Escape key when Signature Studio modal is active
+  useEffect(() => {
+    if (!showSignatureModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSignatureModal(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showSignatureModal]);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pdfCanvasRef = useRef<HTMLDivElement | null>(null);
@@ -1427,9 +1443,29 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
       )}
 
       {/* SIGNATURE STUDIO MODAL (Draw, Type, Upload) */}
-      {showSignatureModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 xs:p-4 overflow-y-auto">
-          <div className="bg-[#12121c] border border-zinc-800 rounded-2xl xs:rounded-3xl max-w-xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 xs:p-5 sm:p-6 space-y-4 xs:space-y-5 shadow-2xl relative animate-scaleIn my-auto">
+      {showSignatureModal && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create Signature"
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 xs:p-4 overflow-y-auto animate-backdrop-in"
+          onClick={() => setShowSignatureModal(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+        >
+          <div
+            className="bg-[#12121c] border border-zinc-800 rounded-2xl xs:rounded-3xl max-w-xl w-full max-h-[min(90vh,760px)] overflow-y-auto p-4 xs:p-5 sm:p-6 space-y-4 xs:space-y-5 shadow-2xl relative animate-scaleIn mx-auto shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-cyan-950 text-cyan-400 border border-cyan-800/60 flex items-center justify-center">
@@ -1643,7 +1679,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

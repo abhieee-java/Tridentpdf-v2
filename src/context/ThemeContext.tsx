@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
 
 type ThemeMode = 'dark' | 'light' | 'system';
 
@@ -69,46 +68,23 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   ) => {
     const root = document.documentElement;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const docWithVT = document as unknown as {
-      startViewTransition?: (callback: () => void) => { ready: Promise<void> };
-    };
-
-    const applyStateAndDOM = () => {
-      setThemeState(newTheme);
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, newTheme);
-      } catch {}
-      setIsDark(nextDark);
-      if (nextDark) {
-        root.classList.add('dark');
-        root.style.colorScheme = 'dark';
-      } else {
-        root.classList.remove('dark');
-        root.style.colorScheme = 'light';
-      }
-    };
-
-    if (
-      typeof document !== 'undefined' &&
-      docWithVT.startViewTransition &&
-      !prefersReducedMotion
-    ) {
-      // Clean, hardware-accelerated, high-performance native cross-fade transition
-      docWithVT.startViewTransition(() => {
-        try {
-          flushSync(applyStateAndDOM);
-        } catch {
-          applyStateAndDOM();
-        }
-      });
+    // 1. Immediately apply class and style to DOM (0ms visual latency)
+    if (nextDark) {
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
     } else {
-      // Immediate state apply for browsers/devices that prefer reduced motion or do not support View Transitions
-      applyStateAndDOM();
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
     }
+
+    // 2. Persist to storage synchronously
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+    } catch {}
+
+    // 3. Fast React state update (no thread-blocking flushSync)
+    setThemeState(newTheme);
+    setIsDark(nextDark);
   };
 
   const setTheme = (newTheme: ThemeMode) => {

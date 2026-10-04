@@ -8,7 +8,13 @@ import { PDFDocument } from 'pdf-lib';
 import { GoogleGenAI } from '@google/genai';
 import Groq from 'groq-sdk';
 import { Resend } from 'resend';
-import { getSeoConfigByPath, BRAND_ENTITY } from './src/config/seoRegistry';
+import {
+  getSeoConfigByPath,
+  BRAND_ENTITY,
+  SEO_PAGES_REGISTRY,
+  TOOL_PRIMARY_PATH_MAP,
+  SeoPageConfig,
+} from './src/config/seoRegistry';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,6 +23,26 @@ const isProduction = process.env.NODE_ENV === 'production';
 const app = express();
 
 app.use(express.json({ limit: '10mb' }));
+
+// 301 Canonical URL Normalization (Strip trailing slashes & enforce lowercase for SEO)
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.originalUrl.startsWith('/api') || req.originalUrl.includes('.')) {
+    return next();
+  }
+  const [rawPath, queryString] = req.originalUrl.split('?');
+  const query = queryString ? `?${queryString}` : '';
+
+  // Trailing slash redirect (e.g. /merge-pdf/ -> /merge-pdf)
+  if (rawPath !== '/' && rawPath.endsWith('/')) {
+    const cleanPath = rawPath.replace(/\/+$/, '');
+    return res.redirect(301, cleanPath + query);
+  }
+  // Uppercase to lowercase redirect (e.g. /Merge-PDF -> /merge-pdf)
+  if (rawPath !== rawPath.toLowerCase()) {
+    return res.redirect(301, rawPath.toLowerCase() + query);
+  }
+  next();
+});
 
 // Initialize primary server-side Gemini AI client
 function getAiClient() {
@@ -340,6 +366,366 @@ app.post('/api/notify/limit-reached', (req: Request, res: Response) => {
   const { reason } = req.body || {};
   triggerLimitNotificationEmail(clientIp, reason || 'Daily AI Limit Reached');
   res.json({ success: true, notifiedRecipient: TARGET_OWNER_EMAIL });
+});
+
+// ==========================================
+// DIRECT RESEND FEEDBACK DISPATCHER (SILENT)
+// ==========================================
+const FEEDBACK_FILE_PATH = path.join(__dirname, 'feedback.json');
+
+interface FeedbackRecord {
+  id: string;
+  category: string;
+  message: string;
+  clientIp: string;
+  userAgent: string;
+  currentTool?: string;
+  pageUrl?: string;
+  viewport?: string;
+  timestamp: string;
+  emailed: boolean;
+}
+
+function saveFeedbackLocally(record: FeedbackRecord) {
+  try {
+    let list: FeedbackRecord[] = [];
+    if (fs.existsSync(FEEDBACK_FILE_PATH)) {
+      try {
+        list = JSON.parse(fs.readFileSync(FEEDBACK_FILE_PATH, 'utf-8'));
+      } catch {}
+    }
+    list.unshift(record);
+    if (list.length > 500) list = list.slice(0, 500);
+    fs.writeFileSync(FEEDBACK_FILE_PATH, JSON.stringify(list, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('Failed to save feedback record locally:', err);
+  }
+}
+
+async function sendFeedbackEmailToOwner({
+  category,
+  message,
+  clientIp,
+  userAgent,
+  currentTool,
+  pageUrl,
+  viewport,
+}: {
+  category: string;
+  message: string;
+  clientIp: string;
+  userAgent: string;
+  currentTool?: string;
+  pageUrl?: string;
+  viewport?: string;
+}) {
+  const timestampStr = new Date().toLocaleString('en-US', {
+    timeZone: 'America/Los_Angeles',
+    dateStyle: 'full',
+    timeStyle: 'medium',
+  });
+
+  const categoryLabels: Record<string, { label: string; color: string; bg: string }> = {
+    suggestion: { label: '💡 Feature Suggestion', color: '#2563eb', bg: '#eff6ff' },
+    bug: { label: '🐛 Bug Report', color: '#dc2626', bg: '#fef2f2' },
+    praise: { label: '❤️ User Praise', color: '#16a34a', bg: '#f0fdf4' },
+    general: { label: '💬 General Feedback', color: '#7c3aed', bg: '#f5f3ff' },
+  };
+
+  const catMeta = categoryLabels[category.toLowerCase()] || {
+    label: `Feedback: ${category}`,
+    color: '#2563eb',
+    bg: '#eff6ff',
+  };
+
+  const id = `fb_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  let emailed = false;
+
+  console.log(`[Resend Feedback Triggered] Received feedback (${catMeta.label}). Dispatching directly to ${TARGET_OWNER_EMAIL}...`);
+
+  if (!resendClient) {
+    console.log(`[Resend Feedback Notice] RESEND_API_KEY environment variable not set. Feedback stored locally and queued for ${TARGET_OWNER_EMAIL}. Message: "${message.substring(0, 100)}..."`);
+  } else {
+    try {
+      await resendClient.emails.send({
+        from: 'TridentPDF Feedback <onboarding@resend.dev>',
+        to: TARGET_OWNER_EMAIL,
+        subject: `📩 [TridentPDF Feedback] ${catMeta.label}`,
+        html: `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; padding: 24px; background-color: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; color: #111827;">
+            <div style="border-bottom: 2px solid ${catMeta.color}; padding-bottom: 14px; margin-bottom: 20px;">
+              <span style="display: inline-block; background-color: ${catMeta.bg}; color: ${catMeta.color}; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 9999px; margin-bottom: 8px;">
+                ${catMeta.label}
+              </span>
+              <h2 style="margin: 4px 0 0 0; color: #111827; font-size: 20px; font-weight: 800;">
+                New User Feedback Received
+              </h2>
+              <p style="margin: 4px 0 0 0; color: #6b7280; font-size: 13px;">
+                TridentPDF Direct User Dispatcher · Received on ${timestampStr}
+              </p>
+            </div>
+
+            <div style="background-color: #f8fafc; border-left: 4px solid ${catMeta.color}; padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 20px 0;">
+              <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #1e293b; white-space: pre-wrap; font-weight: 500;">
+                ${message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+              </p>
+            </div>
+
+            <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin: 20px 0;">
+              <h4 style="margin: 0 0 10px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7280;">User & Device Metadata</h4>
+              <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                <tr>
+                  <td style="padding: 5px 0; color: #6b7280; font-weight: 600; width: 130px;">Category:</td>
+                  <td style="padding: 5px 0; color: #111827; font-weight: 700;">${catMeta.label}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 5px 0; color: #6b7280; font-weight: 600;">Active Tool:</td>
+                  <td style="padding: 5px 0; color: #2563eb; font-weight: 700;">${currentTool || 'Home / Global'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 5px 0; color: #6b7280; font-weight: 600;">User IP:</td>
+                  <td style="padding: 5px 0; color: #111827; font-weight: 600;">${clientIp}</td>
+                </tr>
+                ${pageUrl ? `
+                <tr>
+                  <td style="padding: 5px 0; color: #6b7280; font-weight: 600;">Page URL:</td>
+                  <td style="padding: 5px 0; color: #111827; word-break: break-all;">${pageUrl}</td>
+                </tr>` : ''}
+                ${viewport ? `
+                <tr>
+                  <td style="padding: 5px 0; color: #6b7280; font-weight: 600;">Screen Viewport:</td>
+                  <td style="padding: 5px 0; color: #111827;">${viewport}</td>
+                </tr>` : ''}
+                <tr>
+                  <td style="padding: 5px 0; color: #6b7280; font-weight: 600;">Browser / OS:</td>
+                  <td style="padding: 5px 0; color: #4b5563; word-break: break-word;">${userAgent}</td>
+                </tr>
+              </table>
+            </div>
+
+            <p style="font-size: 11px; color: #9ca3af; margin-top: 24px; text-align: center; border-top: 1px solid #f3f4f6; padding-top: 16px;">
+              TridentPDF Private Suite · Confidential Owner Dispatcher (${TARGET_OWNER_EMAIL})
+            </p>
+          </div>
+        `,
+      });
+      emailed = true;
+      console.log(`[Resend Feedback Delivered] Feedback successfully mailed to ${TARGET_OWNER_EMAIL}`);
+    } catch (emailErr) {
+      console.error('[Resend Feedback Error]', emailErr);
+    }
+  }
+
+  saveFeedbackLocally({
+    id,
+    category,
+    message,
+    clientIp,
+    userAgent,
+    currentTool,
+    pageUrl,
+    viewport,
+    timestamp: new Date().toISOString(),
+    emailed,
+  });
+}
+
+// Endpoint: Direct User Feedback (Silently emailed to owner via Resend)
+app.post('/api/feedback', (req: Request, res: Response) => {
+  try {
+    const { category, message, currentTool, pageUrl, viewport } = req.body || {};
+    if (!message || typeof message !== 'string' || !message.trim()) {
+      res.status(400).json({ error: 'Message is required' });
+      return;
+    }
+
+    const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
+    const userAgent = req.headers['user-agent'] || 'unknown';
+
+    // Asynchronously dispatch email to owner via Resend without leaking backend details
+    sendFeedbackEmailToOwner({
+      category: typeof category === 'string' ? category : 'suggestion',
+      message: message.trim(),
+      clientIp,
+      userAgent,
+      currentTool: typeof currentTool === 'string' ? currentTool : undefined,
+      pageUrl: typeof pageUrl === 'string' ? pageUrl : undefined,
+      viewport: typeof viewport === 'string' ? viewport : undefined,
+    }).catch((err) => {
+      console.error('[Feedback Dispatch Error]', err);
+    });
+
+    // Clean generic response: does not leak any info about Resend or owner's email address
+    res.json({ success: true });
+  } catch (err: any) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ==========================================
+// AUTOMATED INTERNAL ERROR DISPATCHER (RESEND)
+// ==========================================
+const recentErrorsCache = new Map<string, number>();
+
+async function sendInternalErrorAlertEmail({
+  tool,
+  action,
+  errorMessage,
+  errorStack,
+  componentStack,
+  clientIp,
+  userAgent,
+  pageUrl,
+  viewport,
+}: {
+  tool?: string;
+  action?: string;
+  errorMessage: string;
+  errorStack?: string;
+  componentStack?: string;
+  clientIp: string;
+  userAgent: string;
+  pageUrl?: string;
+  viewport?: string;
+}) {
+  const errorKey = `${tool || 'global'}_${errorMessage.slice(0, 100)}_${clientIp}`;
+  const now = Date.now();
+  // Rate-limit identical error from same IP to once every 10 minutes to prevent inbox flooding
+  if (recentErrorsCache.has(errorKey) && now - recentErrorsCache.get(errorKey)! < 10 * 60 * 1000) {
+    return;
+  }
+  recentErrorsCache.set(errorKey, now);
+
+  const timestampStr = new Date().toLocaleString('en-US', {
+    timeZone: 'America/Los_Angeles',
+    dateStyle: 'full',
+    timeStyle: 'medium',
+  });
+
+  const toolDisplay = tool ? tool.toUpperCase() : 'UNKNOWN TOOL';
+  const shortError = errorMessage.replace(/\n/g, ' ').slice(0, 60);
+
+  console.log(`[Resend Internal Error Alert] Dispatching error report to ${TARGET_OWNER_EMAIL} for tool [${toolDisplay}]...`);
+
+  if (!resendClient) {
+    console.warn(`[Resend Notice] RESEND_API_KEY not set. Cannot send internal error alert email.`);
+    return;
+  }
+
+  try {
+    await resendClient.emails.send({
+      from: 'TridentPDF Incident Alert <onboarding@resend.dev>',
+      to: TARGET_OWNER_EMAIL,
+      subject: `🚨 [TridentPDF Internal Error] ${toolDisplay}: ${shortError}`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 650px; margin: 0 auto; padding: 24px; background-color: #ffffff; border-radius: 12px; border: 1px solid #fee2e2; color: #111827;">
+          <div style="border-bottom: 2px solid #ef4444; padding-bottom: 14px; margin-bottom: 20px;">
+            <span style="display: inline-block; background-color: #fef2f2; color: #b91c1c; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 9999px; margin-bottom: 8px;">
+              🚨 Internal Error Incident Report
+            </span>
+            <h2 style="margin: 4px 0 0 0; color: #991b1b; font-size: 20px; font-weight: 800;">
+              Internal Error in ${toolDisplay}
+            </h2>
+            <p style="margin: 4px 0 0 0; color: #6b7280; font-size: 13px;">
+              Automated Incident Monitor · Reported on ${timestampStr}
+            </p>
+          </div>
+
+          <div style="background-color: #fff1f2; border-left: 4px solid #e11d48; padding: 16px; border-radius: 0 8px 8px 0; margin: 16px 0;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #be123c; margin-bottom: 6px;">Error Message</div>
+            <p style="margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; color: #881337; word-break: break-all; font-weight: 600;">
+              ${errorMessage.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+            </p>
+          </div>
+
+          ${action ? `
+          <div style="margin: 12px 0; font-size: 13px;">
+            <strong>Operation Failed:</strong> <code style="background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 12px;">${action}</code>
+          </div>` : ''}
+
+          ${errorStack ? `
+          <div style="margin: 16px 0;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #475569; margin-bottom: 6px;">Stack Trace</div>
+            <pre style="margin: 0; padding: 14px; background-color: #0f172a; color: #f8fafc; font-size: 11px; line-height: 1.5; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-all;">${errorStack.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+          </div>` : ''}
+
+          ${componentStack ? `
+          <div style="margin: 16px 0;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #475569; margin-bottom: 6px;">Component Hierarchy</div>
+            <pre style="margin: 0; padding: 14px; background-color: #1e293b; color: #cbd5e1; font-size: 11px; line-height: 1.5; border-radius: 8px; overflow-x: auto; white-space: pre-wrap;">${componentStack.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+          </div>` : ''}
+
+          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
+            <h4 style="margin: 0 0 10px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b;">Incident Environment Details</h4>
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+              <tr>
+                <td style="padding: 4px 0; color: #64748b; font-weight: 600; width: 130px;">Impacted Tool:</td>
+                <td style="padding: 4px 0; color: #0f172a; font-weight: 700;">${toolDisplay}</td>
+              </tr>
+              <tr>
+                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Client IP:</td>
+                <td style="padding: 4px 0; color: #0f172a; font-weight: 600;">${clientIp}</td>
+              </tr>
+              ${pageUrl ? `
+              <tr>
+                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Page URL:</td>
+                <td style="padding: 4px 0; color: #0f172a; word-break: break-all;">${pageUrl}</td>
+              </tr>` : ''}
+              ${viewport ? `
+              <tr>
+                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Viewport:</td>
+                <td style="padding: 4px 0; color: #0f172a;">${viewport}</td>
+              </tr>` : ''}
+              <tr>
+                <td style="padding: 4px 0; color: #64748b; font-weight: 600;">Browser / OS:</td>
+                <td style="padding: 4px 0; color: #334155; word-break: break-word;">${userAgent}</td>
+              </tr>
+            </table>
+          </div>
+
+          <p style="font-size: 11px; color: #94a3b8; margin-top: 24px; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 16px;">
+            TridentPDF Automated Error Telemetry · Sent to Owner (${TARGET_OWNER_EMAIL})
+          </p>
+        </div>
+      `,
+    });
+    console.log(`[Resend Internal Error Alert Delivered] Email successfully delivered to ${TARGET_OWNER_EMAIL}`);
+  } catch (err) {
+    console.error('[Resend Internal Error Alert Failed]', err);
+  }
+}
+
+// Endpoint: Automated Internal Error Reporting
+app.post('/api/internal-error', (req: Request, res: Response) => {
+  try {
+    const { tool, action, errorMessage, errorStack, componentStack, pageUrl, viewport } = req.body || {};
+    if (!errorMessage || typeof errorMessage !== 'string') {
+      res.status(400).json({ error: 'errorMessage required' });
+      return;
+    }
+
+    const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
+    const userAgent = req.headers['user-agent'] || 'unknown';
+
+    // Dispatch email asynchronously without blocking client
+    sendInternalErrorAlertEmail({
+      tool: typeof tool === 'string' ? tool : undefined,
+      action: typeof action === 'string' ? action : undefined,
+      errorMessage: errorMessage.trim(),
+      errorStack: typeof errorStack === 'string' ? errorStack : undefined,
+      componentStack: typeof componentStack === 'string' ? componentStack : undefined,
+      clientIp,
+      userAgent,
+      pageUrl: typeof pageUrl === 'string' ? pageUrl : undefined,
+      viewport: typeof viewport === 'string' ? viewport : undefined,
+    }).catch((err) => {
+      console.error('[Error Dispatcher Failed]', err);
+    });
+
+    res.json({ success: true });
+  } catch {
+    res.json({ success: true });
+  }
 });
 
 // ==========================================
@@ -1042,9 +1428,119 @@ app.post('/api/webpage-to-pdf', async (req: Request, res: Response) => {
   res.send(Buffer.from(pdfBytes));
 });
 
+// Semantic Pre-Rendered HTML Body Generator for Search Engines and Answer Engines
+function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: string): string {
+  const stepsList = config.geoAnswer.howToUseSteps
+    .map((step, idx) => `<li style="margin-bottom: 8px;"><strong>Step ${idx + 1}:</strong> ${step}</li>`)
+    .join('\n          ');
+
+  const faqsList = (config.faqs || [])
+    .map(
+      (faq) => `
+        <details style="margin-bottom: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;" open>
+          <summary style="font-weight: 700; cursor: pointer; color: #1e293b;">${faq.question}</summary>
+          <p style="margin-top: 8px; color: #475569; line-height: 1.6;">${faq.answer}</p>
+        </details>`
+    )
+    .join('');
+
+  const relatedToolsList = (config.relatedToolIds || [])
+    .map((tId) => {
+      const targetPath = TOOL_PRIMARY_PATH_MAP[tId] || `/${tId}`;
+      const name = tId
+        .split('-')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+      return `<li style="display: inline-block; margin: 4px 8px 4px 0;"><a href="${baseDomain}${targetPath}" style="display: inline-block; padding: 6px 12px; background: #f1f5f9; border-radius: 6px; color: #2563eb; text-decoration: none; font-weight: 600;">${name} PDF</a></li>`;
+    })
+    .join('');
+
+  return `
+    <div id="seo-pre-rendered-view" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; color: #0f172a;">
+      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
+        <a href="${baseDomain}/" style="color: #2563eb; text-decoration: none;">Home</a>
+        <span style="margin: 0 8px;">/</span>
+        <a href="${baseDomain}/#tools" style="color: #2563eb; text-decoration: none;">${config.categoryName}</a>
+        ${
+          config.path !== '/'
+            ? `<span style="margin: 0 8px;">/</span><span style="color: #0f172a; font-weight: 600;">${config.h1Title}</span>`
+            : ''
+        }
+      </nav>
+
+      <header style="margin-bottom: 32px;">
+        <h1 style="font-size: 32px; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; margin: 0 0 12px 0;">
+          ${config.h1Title}
+        </h1>
+        <p style="font-size: 18px; color: #475569; line-height: 1.5; margin: 0;">
+          ${config.subtitle}
+        </p>
+      </header>
+
+      <section aria-labelledby="sec-overview" style="margin-bottom: 36px;">
+        <h2 id="sec-overview" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
+          About This Tool & Core Capabilities
+        </h2>
+        <p style="font-size: 15px; color: #334155; line-height: 1.7; margin-bottom: 12px;">
+          ${config.geoAnswer.whatIsIt} ${config.geoAnswer.whatItDoes}
+        </p>
+        <div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 16px; border-radius: 0 8px 8px 0; margin: 16px 0;">
+          <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Technical Architecture:</strong> ${config.geoAnswer.howItWorks}</p>
+          <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Supported Formats:</strong> ${config.geoAnswer.supportedFormats}</p>
+          <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Security & Privacy:</strong> ${config.geoAnswer.whatHappensToFiles}</p>
+          <p style="margin: 0; font-size: 14px;"><strong>Pricing & Access:</strong> ${config.geoAnswer.isFreeAndPrivate}</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-how-to" style="margin-bottom: 36px;">
+        <h2 id="sec-how-to" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
+          Step-by-Step Instructions: How to Use ${config.h1Title}
+        </h2>
+        <ol style="font-size: 15px; color: #334155; line-height: 1.7; padding-left: 20px;">
+          ${stepsList}
+        </ol>
+      </section>
+
+      ${
+        faqsList
+          ? `
+      <section aria-labelledby="sec-faqs" style="margin-bottom: 36px;">
+        <h2 id="sec-faqs" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 16px;">
+          Frequently Asked Questions
+        </h2>
+        ${faqsList}
+      </section>`
+          : ''
+      }
+
+      ${
+        relatedToolsList
+          ? `
+      <nav aria-label="Related PDF Tools" style="margin-bottom: 36px; padding: 20px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 12px 0;">Related PDF Tools</h3>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+          ${relatedToolsList}
+        </ul>
+      </nav>`
+          : ''
+      }
+
+      <footer style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; line-height: 1.6;">
+        <p style="margin: 0 0 8px 0;">
+          <strong>Data Privacy Notice:</strong> TridentPDF operates on a zero-server-upload architecture under the Digital Personal Data Protection (DPDP) Act, 2023. Document processing executes strictly within the user's local web browser environment.
+        </p>
+        <p style="margin: 0;">
+          © ${new Date().getFullYear()} ${BRAND_ENTITY.publisher}. All rights reserved. <a href="${baseDomain}/" style="color: #2563eb; text-decoration: none;">TridentPDF Home</a> · <a href="${baseDomain}/#tools" style="color: #2563eb; text-decoration: none;">Tools Directory</a>
+        </p>
+      </footer>
+    </div>
+  `;
+}
+
 // On-Page SEO HTML Injector for Web Crawlers and Bots
 function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: string): string {
-  const config = getSeoConfigByPath(reqPath);
+  const cleanPath = reqPath.toLowerCase().replace(/\/$/, '') || '/';
+  const config = getSeoConfigByPath(cleanPath);
   const baseDomain = (
     process.env.VITE_APP_URL ||
     process.env.PUBLIC_URL ||
@@ -1055,96 +1551,122 @@ function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: string): 
   const fullCanonicalUrl = config.path === '/' ? baseDomain : `${baseDomain}${config.path}`;
   const fullTitle = `${config.title} | ${BRAND_ENTITY.name}`;
 
-  // JSON-LD WebApplication schema
-  const appSchema = {
+  // Unified Schema.org @graph
+  const schemaGraph = {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    'name': `${config.h1Title} - ${BRAND_ENTITY.name}`,
-    'url': fullCanonicalUrl,
-    'description': config.metaDescription,
-    'applicationCategory': 'BusinessApplication',
-    'operatingSystem': 'All (Web Browser)',
-    'browserRequirements': 'Requires JavaScript. Works in Chrome, Firefox, Safari, Edge.',
-    'offers': {
-      '@type': 'Offer',
-      'price': '0',
-      'priceCurrency': 'USD',
-    },
-    'publisher': {
-      '@type': 'Organization',
-      'name': BRAND_ENTITY.publisher,
-      'url': baseDomain,
-    },
-  };
-
-  // JSON-LD BreadcrumbList schema
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    'itemListElement': [
+    '@graph': [
+      // WebSite
       {
-        '@type': 'ListItem',
-        'position': 1,
-        'name': 'Home',
-        'item': baseDomain,
+        '@type': 'WebSite',
+        '@id': `${baseDomain}/#website`,
+        'url': baseDomain,
+        'name': BRAND_ENTITY.name,
+        'description': BRAND_ENTITY.description,
+        'publisher': {
+          '@id': `${baseDomain}/#organization`,
+        },
+        'inLanguage': 'en-US',
       },
+      // Organization
       {
-        '@type': 'ListItem',
-        'position': 2,
-        'name': config.categoryName,
-        'item': `${baseDomain}/#tools`,
+        '@type': 'Organization',
+        '@id': `${baseDomain}/#organization`,
+        'name': BRAND_ENTITY.publisher,
+        'url': baseDomain,
+        'logo': BRAND_ENTITY.logoUrl,
+        'contactPoint': {
+          '@type': 'ContactPoint',
+          'contactType': 'Customer Support / DPO',
+          'email': BRAND_ENTITY.contactEmail,
+        },
       },
-      ...(config.path !== '/'
+      // WebApplication
+      {
+        '@type': 'WebApplication',
+        '@id': `${fullCanonicalUrl}/#webapp`,
+        'name': `${config.h1Title} - ${BRAND_ENTITY.name}`,
+        'url': fullCanonicalUrl,
+        'description': config.metaDescription,
+        'applicationCategory': 'BusinessApplication',
+        'operatingSystem': 'All (Web Browser)',
+        'browserRequirements': 'Requires JavaScript. Works in Chrome, Firefox, Safari, Edge.',
+        'offers': {
+          '@type': 'Offer',
+          'price': '0',
+          'priceCurrency': 'USD',
+        },
+        'publisher': {
+          '@id': `${baseDomain}/#organization`,
+        },
+      },
+      // BreadcrumbList
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${fullCanonicalUrl}/#breadcrumbs`,
+        'itemListElement': [
+          {
+            '@type': 'ListItem',
+            'position': 1,
+            'name': 'Home',
+            'item': baseDomain,
+          },
+          {
+            '@type': 'ListItem',
+            'position': 2,
+            'name': config.categoryName,
+            'item': `${baseDomain}/#tools`,
+          },
+          ...(config.path !== '/'
+            ? [
+                {
+                  '@type': 'ListItem',
+                  'position': 3,
+                  'name': config.h1Title,
+                  'item': fullCanonicalUrl,
+                },
+              ]
+            : []),
+        ],
+      },
+      // HowTo
+      {
+        '@type': 'HowTo',
+        '@id': `${fullCanonicalUrl}/#howto`,
+        'name': `How to use ${config.h1Title}`,
+        'description': config.geoAnswer.whatItDoes,
+        'step': config.geoAnswer.howToUseSteps.map((stepText, idx) => ({
+          '@type': 'HowToStep',
+          'position': idx + 1,
+          'name': `Step ${idx + 1}`,
+          'text': stepText,
+        })),
+      },
+      // FAQPage (if applicable)
+      ...(config.faqs && config.faqs.length > 0
         ? [
             {
-              '@type': 'ListItem',
-              'position': 3,
-              'name': config.h1Title,
-              'item': fullCanonicalUrl,
+              '@type': 'FAQPage',
+              '@id': `${fullCanonicalUrl}/#faqs`,
+              'mainEntity': config.faqs.map((faq) => ({
+                '@type': 'Question',
+                'name': faq.question,
+                'acceptedAnswer': {
+                  '@type': 'Answer',
+                  'text': faq.answer,
+                },
+              })),
             },
           ]
         : []),
     ],
   };
 
-  // JSON-LD HowTo schema
-  const howToSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'HowTo',
-    'name': `How to use ${config.h1Title}`,
-    'description': config.geoAnswer.whatItDoes,
-    'step': config.geoAnswer.howToUseSteps.map((stepText, idx) => ({
-      '@type': 'HowToStep',
-      'position': idx + 1,
-      'name': `Step ${idx + 1}`,
-      'text': stepText,
-    })),
-  };
-
-  // JSON-LD FAQPage schema
-  const faqSchema = config.faqs && config.faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    'mainEntity': config.faqs.map((faq) => ({
-      '@type': 'Question',
-      'name': faq.question,
-      'acceptedAnswer': {
-        '@type': 'Answer',
-        'text': faq.answer,
-      },
-    })),
-  } : null;
-
-  const jsonLdScripts = `
-    <script type="application/ld+json">${JSON.stringify(appSchema)}</script>
-    <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
-    <script type="application/ld+json">${JSON.stringify(howToSchema)}</script>
-    ${faqSchema ? `<script type="application/ld+json">${JSON.stringify(faqSchema)}</script>` : ''}
-  `;
+  const jsonLdScript = `<script type="application/ld+json">${JSON.stringify(schemaGraph)}</script>`;
 
   const headReplacements = `
     <title>${fullTitle}</title>
     <meta name="description" content="${config.metaDescription}" />
+    <meta name="google-site-verification" content="-eaprYUdxOmD1IOzyYWZejPqTJGPrfMyZcIMoL9ka4k" />
     <link rel="canonical" href="${fullCanonicalUrl}" />
     <meta property="og:title" content="${fullTitle}" />
     <meta property="og:description" content="${config.metaDescription}" />
@@ -1154,40 +1676,160 @@ function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: string): 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${fullTitle}" />
     <meta name="twitter:description" content="${config.metaDescription}" />
-    ${jsonLdScripts}
+    ${jsonLdScript}
   `;
 
   let newHtml = html;
   newHtml = newHtml.replace(/<title>.*?<\/title>/gi, '');
   newHtml = newHtml.replace(/<meta\s+name="description"\s+content=".*?"\s*\/?>/gi, '');
+  newHtml = newHtml.replace(/<meta\s+name="google-site-verification"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<link\s+rel="canonical"\s+href=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:title"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:description"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:url"\s+content=".*?"\s*\/?>/gi, '');
 
-  return newHtml.replace('</head>', `${headReplacements}\n</head>`);
+  newHtml = newHtml.replace('</head>', `${headReplacements}\n</head>`);
+
+  // Inject semantic crawlable body inside <div id="root">
+  const crawlerBody = generateSemanticCrawlerBody(config, baseDomain);
+  newHtml = newHtml.replace(
+    '<div id="root"></div>',
+    `<div id="root">${crawlerBody}</div>`
+  );
+
+  return newHtml;
+}
+
+// 404 HTML Generator for Search Engines
+function generate404Html(baseDomain: string): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found (404) - TridentPDF</title>
+  <meta name="robots" content="noindex, follow" />
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0b0b12; color: #f1f5f9; text-align: center; padding: 60px 20px; }
+    .card { max-width: 540px; margin: 0 auto; background: #131320; border: 1px solid #232338; border-radius: 16px; padding: 36px; }
+    h1 { font-size: 32px; color: #ef4444; margin-bottom: 12px; }
+    p { color: #94a3b8; font-size: 15px; line-height: 1.6; }
+    a.btn { display: inline-block; background: #2563eb; color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 20px; }
+    ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 24px; }
+    li a { color: #38bdf8; text-decoration: none; font-size: 13px; background: #1c1c30; padding: 6px 12px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>404 - Page Not Found</h1>
+    <p>The PDF tool or page you requested does not exist or has been relocated.</p>
+    <a href="${baseDomain}/" class="btn">Return to TridentPDF Studio</a>
+    <p style="margin-top: 28px; font-size: 13px; font-weight: bold; color: #cbd5e1;">Popular PDF Tools:</p>
+    <ul>
+      <li><a href="${baseDomain}/merge-pdf">Merge PDF</a></li>
+      <li><a href="${baseDomain}/split-pdf">Split PDF</a></li>
+      <li><a href="${baseDomain}/compress-pdf">Compress PDF</a></li>
+      <li><a href="${baseDomain}/pdf-to-word">PDF to Word</a></li>
+      <li><a href="${baseDomain}/pdf-ocr">OCR PDF</a></li>
+      <li><a href="${baseDomain}/edit-pdf">Edit PDF</a></li>
+    </ul>
+  </div>
+</body>
+</html>`;
 }
 
 // Configure Vite / Static serving
 async function startServer() {
+  const baseDomain = (
+    process.env.VITE_APP_URL ||
+    process.env.PUBLIC_URL ||
+    process.env.SITE_URL ||
+    BRAND_ENTITY.websiteUrl
+  ).replace(/\/$/, '');
+
+  // 2. IndexNow Verification File Route (Bing / Yandex Discovery)
+  app.get('/30b42f6b89c7438198f2178e2d4f828a.txt', (req, res) => {
+    res.type('text/plain').send('30b42f6b89c7438198f2178e2d4f828a');
+  });
+
+  // 3. IndexNow Submission API Endpoint
+  app.post('/api/indexnow', async (req, res) => {
+    try {
+      const host = 'tridentpdf.com';
+      const key = '30b42f6b89c7438198f2178e2d4f828a';
+      const urlList = Object.keys(SEO_PAGES_REGISTRY).map(
+        (p) => `https://${host}${p === '/' ? '' : p}`
+      );
+      const payload = {
+        host,
+        key,
+        keyLocation: `https://${host}/${key}.txt`,
+        urlList,
+      };
+      const response = await fetch('https://api.indexnow.org/indexnow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify(payload),
+      });
+      res.json({ success: true, status: response.status, count: urlList.length });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+
+    // Dev mode SSR HTML injector with complete crawlable fallback and 404 handler
+    app.get('*', async (req, res, next) => {
+      if (req.path.startsWith('/api') || req.path.includes('.')) {
+        return next();
+      }
+      try {
+        const cleanPath = req.path.toLowerCase().replace(/\/$/, '') || '/';
+        const isKnownRoute = cleanPath === '/' || Boolean(SEO_PAGES_REGISTRY[cleanPath]);
+
+        if (!isKnownRoute) {
+          res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(generate404Html(baseDomain));
+          return;
+        }
+
+        const rawHtml = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf-8');
+        const template = await vite.transformIndexHtml(req.url, rawHtml);
+        const seoHtml = injectSeoIntoHtml(template, req.path, req.get('host'));
+        res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(seoHtml);
+      } catch (e: any) {
+        vite.ssrFixStacktrace(e);
+        next(e);
+      }
+    });
   } else {
     const distIndexHtmlPath = path.resolve(__dirname, 'dist', 'index.html');
     app.use(express.static(path.resolve(__dirname, 'dist'), { index: false }));
 
-    app.get('*', (req, res) => {
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api') || req.path.includes('.')) {
+        return next();
+      }
       try {
+        const cleanPath = req.path.toLowerCase().replace(/\/$/, '') || '/';
+        const isKnownRoute = cleanPath === '/' || Boolean(SEO_PAGES_REGISTRY[cleanPath]);
+
+        if (!isKnownRoute) {
+          res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(generate404Html(baseDomain));
+          return;
+        }
+
         if (fs.existsSync(distIndexHtmlPath)) {
           const rawHtml = fs.readFileSync(distIndexHtmlPath, 'utf-8');
           const seoHtml = injectSeoIntoHtml(rawHtml, req.path, req.get('host'));
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
-          res.send(seoHtml);
+          res.status(200).send(seoHtml);
           return;
         }
       } catch (e) {

@@ -1742,3 +1742,36 @@ export function getSeoConfigByPath(pathname: string): SeoPageConfig {
   const cleanPath = pathname.toLowerCase().replace(/\/$/, '') || '/';
   return SEO_PAGES_REGISTRY[cleanPath] || SEO_PAGES_REGISTRY['/'];
 }
+
+export const TOOL_PRIMARY_PATH_MAP: Record<AppTool, string> = {
+  home: '/',
+  convert: '/pdf-to-word',
+  split: '/split-pdf',
+  merge: '/merge-pdf',
+  compress: '/compress-pdf',
+  ocr: '/pdf-ocr',
+  sign: '/batch-sign-pdf',
+  'sign-fill': '/sign-and-fill-pdf',
+  scanner: '/camera-pdf-scanner',
+  'webpage-pdf': '/webpage-to-pdf',
+  security: '/password-protect-pdf',
+  redact: '/redact-pdf',
+  'ai-summarize': '/ai-pdf-summarizer',
+  'ai-chat': '/ask-ai-pdf',
+  'compress-jpg': '/compress-jpg',
+  organize: '/organize-pdf',
+  edit: '/edit-pdf',
+  watermark: '/watermark-pdf',
+  crop: '/crop-pdf',
+  compare: '/compare-pdf',
+  forms: '/pdf-forms',
+  metadata: '/pdf-metadata',
+  extract: '/extract-pdf',
+  'ai-redact': '/ai-redact-pdf',
+  'ai-translate': '/ai-translate-pdf',
+  'ai-extract': '/ai-extract-pdf',
+};
+
+export function getPrimaryPathForTool(toolId: AppTool): string {
+  return TOOL_PRIMARY_PATH_MAP[toolId] || '/';
+}

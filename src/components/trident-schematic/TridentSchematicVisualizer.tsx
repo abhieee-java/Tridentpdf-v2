@@ -16,7 +16,6 @@ import {
   Activity,
   Terminal
 } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
 
 export type SchematicMode = 'inspect' | 'merge' | 'split' | 'compress' | 'ocr' | 'sign';
 
@@ -33,8 +32,6 @@ export const TridentSchematicVisualizer: React.FC<TridentSchematicVisualizerProp
   selectedLayerId,
   onSelectLayer
 }) => {
-  const { isDark } = useTheme();
-
   const toolModes: { id: SchematicMode; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'inspect', label: 'Core Inspector', icon: Layers },
     { id: 'merge', label: 'Merge Stream', icon: GitMerge },

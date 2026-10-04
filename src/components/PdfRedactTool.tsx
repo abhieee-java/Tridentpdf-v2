@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileText,
   CheckCircle2,
@@ -119,6 +120,21 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
       revealElement('#redact-result-card', { offset: 80, onlyIfNotVisible: false, focus: true });
     }
   }, [exportResult]);
+
+  // Lock body scroll and listen for Escape key when confirmation modal is active
+  useEffect(() => {
+    if (!showConfirmModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowConfirmModal(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showConfirmModal]);
 
   // UI State
   const [zoomLevel, setZoomLevel] = useState<number>(1.0);
@@ -614,9 +630,29 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
       )}
 
       {/* CONFIRMATION MODAL BEFORE PERMANENT REDACTION */}
-      {showConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4 overflow-y-auto">
-          <div className="bg-[#111118] border border-zinc-800 rounded-2xl xs:rounded-3xl max-w-md w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 xs:space-y-5 animate-in zoom-in-95 my-auto">
+      {showConfirmModal && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm Redactions"
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4 overflow-y-auto animate-backdrop-in"
+          onClick={() => setShowConfirmModal(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+        >
+          <div
+            className="bg-[#111118] border border-zinc-800 rounded-2xl xs:rounded-3xl max-w-md w-full max-h-[min(90vh,680px)] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 xs:space-y-5 animate-in zoom-in-95 mx-auto shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-12 h-12 rounded-2xl bg-rose-950/80 border border-rose-800 text-rose-400 flex items-center justify-center mx-auto">
               <ShieldAlert className="w-6 h-6" />
             </div>
@@ -664,7 +700,8 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* RESULT & VERIFICATION SCREEN */}

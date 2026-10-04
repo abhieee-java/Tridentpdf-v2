@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Minimize2,
   Upload,
@@ -95,6 +96,21 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
     inputVal: string;
     error?: string;
   } | null>(null);
+
+  // Lock body scroll and listen for Escape key when password prompt modal is active
+  useEffect(() => {
+    if (!passwordPrompt?.isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPasswordPrompt(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [passwordPrompt?.isOpen]);
 
   // Compression configuration
   const [selectedLevel, setSelectedLevel] = useState<CompressionLevel>('recommended');
@@ -577,9 +593,29 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
       )}
 
       {/* Password Unlock Modal */}
-      {passwordPrompt?.isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4 overflow-y-auto">
-          <div className="bg-[#12121c] border border-cyan-500/40 rounded-2xl xs:rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl space-y-4 animate-in zoom-in-95 my-auto">
+      {passwordPrompt?.isOpen && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Unlock Password Protected PDF"
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4 overflow-y-auto animate-backdrop-in"
+          onClick={() => setPasswordPrompt(null)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+        >
+          <div
+            className="bg-[#12121c] border border-cyan-500/40 rounded-2xl xs:rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[min(90vh,600px)] overflow-y-auto shadow-2xl space-y-4 animate-in zoom-in-95 mx-auto shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center">
                 <Lock className="w-5 h-5" />
@@ -629,7 +665,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* STEP 1: UPLOAD AREA (When no file is selected & no batch queue) */}

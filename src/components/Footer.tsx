@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Lock, Cpu, Heart, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Lock, Cpu, Heart, CheckCircle2, MessageSquare } from 'lucide-react';
 import { StudioLogo } from './StudioLogo';
 
 interface FooterProps {
@@ -150,6 +150,16 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
               </p>
               <p>
                 <strong className="text-[#1F1F24] dark:text-zinc-300">DPO Contact:</strong> ad4064773@gmail.com
+              </p>
+              <p className="pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-feedback-modal'))}
+                  className="inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400 hover:underline font-bold cursor-pointer transition-colors"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Send Product Feedback</span>
+                </button>
               </p>
               <p className="text-[11px] text-[#8A8A95] dark:text-zinc-500 pt-1">
                 Zero telemetry on document contents. Complete compliance with MeitY guidelines.

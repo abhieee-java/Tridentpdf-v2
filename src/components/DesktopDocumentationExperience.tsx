@@ -23,7 +23,6 @@ import {
   ChevronDown,
   ExternalLink
 } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { TOOL_REGISTRY } from '../config/toolRegistry';
 import { AppTool } from '../types';
 import { TridentSchematicVisualizer, SchematicMode } from './trident-schematic/TridentSchematicVisualizer';
@@ -149,8 +148,6 @@ export const DesktopDocumentationExperience: React.FC<DesktopDocumentationExperi
   onClose,
   isOverlay = false
 }) => {
-  const { isDark } = useTheme();
-
   // Scrollspy & Active Section tracking
   const [activeSection, setActiveSection] = useState<'hero' | 'layers' | 'pipeline' | 'tools' | 'security' | 'climax'>('hero');
   const [isClosing, setIsClosing] = useState<boolean>(false);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -45,13 +45,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   const handleClose = () => {
     setError(null);
     setSuccessMessage(null);
     onClose();
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
 
   const handleGoogleLogin = async () => {
     setIsSubmitting(true);
@@ -125,11 +139,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[150] flex items-center justify-center p-3 xs:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-backdrop-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 xs:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-backdrop-in"
       onClick={handleClose}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 9999,
+        margin: 0,
+      }}
     >
       <div
-        className="bg-white dark:bg-[#0c0c14] border border-[#E6E6EA] dark:border-zinc-800 shadow-2xl w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl xs:rounded-3xl animate-modal-in p-5 xs:p-6 sm:p-8 space-y-4 xs:space-y-6 relative my-auto text-[#1F1F24] dark:text-zinc-100"
+        className="bg-white dark:bg-[#0c0c14] border border-[#E6E6EA] dark:border-zinc-800 shadow-2xl w-full max-w-md max-h-[min(90vh,680px)] overflow-y-auto rounded-2xl xs:rounded-3xl animate-modal-in p-5 xs:p-6 sm:p-8 space-y-4 xs:space-y-6 relative mx-auto shrink-0 text-[#1F1F24] dark:text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header section */}

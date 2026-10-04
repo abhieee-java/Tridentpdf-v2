@@ -273,6 +273,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, resultsList, selectedIndex, onClose, onOpenCompliance]);
 
+  // Lock body scroll when palette is active
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
   const handleExecuteTool = (toolId: AppTool) => {
     saveRecentTool(toolId);
     onClose();

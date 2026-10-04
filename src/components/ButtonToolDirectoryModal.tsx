@@ -39,10 +39,15 @@ export const ButtonToolDirectoryModal: React.FC<ButtonToolDirectoryModalProps> =
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (scrollContainerRef.current) {

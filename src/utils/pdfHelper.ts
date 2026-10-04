@@ -1507,6 +1507,17 @@ export function triggerFileDownload(
     link.click();
   }
 
+  // Notify system that user successfully downloaded an output file (triggers micro feedback reminder capsule)
+  if (typeof window !== 'undefined') {
+    try {
+      window.dispatchEvent(
+        new CustomEvent('trident-file-downloaded', {
+          detail: { filename, timestamp: Date.now() },
+        })
+      );
+    } catch {}
+  }
+
   setTimeout(() => {
     if (document.body.contains(link)) {
       document.body.removeChild(link);
@@ -1516,6 +1527,21 @@ export function triggerFileDownload(
   }, 1000);
 
   return url;
+}
+
+/**
+ * Manually trigger feedback reminder capsule after a successful tool operation
+ */
+export function triggerFeedbackReminder(actionName?: string): void {
+  if (typeof window !== 'undefined') {
+    try {
+      window.dispatchEvent(
+        new CustomEvent('trident-file-downloaded', {
+          detail: { filename: actionName || 'Operation Completed', timestamp: Date.now() },
+        })
+      );
+    } catch {}
+  }
 }
 
 /**

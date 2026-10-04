@@ -358,17 +358,28 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Choose Download Format"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 xs:p-4 bg-black/50 dark:bg-black/80 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 xs:p-4 bg-black/50 dark:bg-black/80 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
         }
       }}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 9999,
+        margin: 0,
+      }}
     >
       <div
         ref={modalRef}
         id="download-signed-documents-section"
-        className="bg-white dark:bg-[#111118] rounded-2xl xs:rounded-3xl border border-[#E6E6EA] dark:border-zinc-800 shadow-[0_20px_60px_rgba(0,0,0,0.15)] dark:shadow-2xl w-full max-w-md max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden animate-modal-in my-auto"
+        className="bg-white dark:bg-[#111118] rounded-2xl xs:rounded-3xl border border-[#E6E6EA] dark:border-zinc-800 shadow-[0_20px_60px_rgba(0,0,0,0.15)] dark:shadow-2xl w-full max-w-md max-h-[min(90vh,760px)] flex flex-col overflow-hidden animate-modal-in mx-auto shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}

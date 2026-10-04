@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
 import {
   FileText,
@@ -58,6 +59,8 @@ import { DocumentViewer } from './components/DocumentViewer';
 import { ExportModal } from './components/ExportModal';
 import { PdfLoadingSkeleton } from './components/PdfLoadingSkeleton';
 import { DpdpConsentBanner } from './components/DpdpConsentBanner';
+import { FeedbackCapsule } from './components/FeedbackCapsule';
+import { InternalErrorBoundary } from './components/InternalErrorBoundary';
 import { CommandPalette } from './components/CommandPalette';
 import { DpdpComplianceModal } from './components/DpdpComplianceModal';
 import { OnboardingExplainerModal } from './components/OnboardingExplainerModal';
@@ -71,7 +74,6 @@ import { rotatePageImage } from './utils/imageHelper';
 import { renderPdfToPages, safeCloneBytes } from './utils/pdfHelper';
 import { setActiveDocument, getActiveDocument, subscribeToActiveDocument } from './utils/activeDocumentStore';
 import { scrollToWorkspaceTop, scrollToUploadArea, revealElement } from './utils/scrollHelper';
-import { useTheme } from './context/ThemeContext';
 
 const LoadingFallback = () => (
   <div className="py-24 flex flex-col items-center justify-center space-y-4 animate-in fade-in duration-300">
@@ -84,49 +86,10 @@ const LoadingFallback = () => (
 );
 
 export default function App() {
-  const { isDark } = useTheme();
   const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname);
   const initialSeoConfig = getSeoConfigByPath(window.location.pathname);
   const [currentTool, setCurrentToolState] = useState<AppTool>(initialSeoConfig.toolId);
   const [documentInfo, setDocumentInfo] = useState<DocumentInfo | null>(null);
-
-  const homepageBgStyle = (currentTool === 'home' && !isDark) ? {
-    background: `
-      radial-gradient(
-        800px circle at 15% 10%,
-        rgba(196, 181, 253, 0.55),
-        transparent 60%
-      ),
-      radial-gradient(
-        700px circle at 85% 15%,
-        rgba(165, 243, 252, 0.6),
-        transparent 55%
-      ),
-      radial-gradient(
-        900px circle at 50% 60%,
-        rgba(224, 231, 255, 0.7),
-        transparent 65%
-      ),
-      radial-gradient(
-        800px circle at 80% 90%,
-        rgba(251, 207, 232, 0.45),
-        transparent 55%
-      ),
-      radial-gradient(
-        600px circle at 20% 85%,
-        rgba(199, 210, 254, 0.5),
-        transparent 50%
-      ),
-      linear-gradient(
-        160deg,
-        #F5F3FF 0%,
-        #EEF2FF 25%,
-        #E0F2FE 50%,
-        #EDE9FE 75%,
-        #F0FDFA 100%
-      )
-    `
-  } : undefined;
 
   // Sync tool change with browser URL history
   const setCurrentTool = useCallback((tool: AppTool) => {
@@ -208,11 +171,16 @@ export default function App() {
     return () => window.removeEventListener('resize', handleScreenCheck);
   }, []);
 
-  // Deterministically manage viewport presence and body scroll lock for Add Pages modal
+  // Deterministically manage viewport presence, body scroll lock, and Escape key for Add Pages modal
   useEffect(() => {
     if (showAppendModal) {
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setShowAppendModal(false);
+      };
+      window.addEventListener('keydown', handleKeyDown);
 
       requestAnimationFrame(() => {
         if (appendModalContentRef.current) {
@@ -223,6 +191,7 @@ export default function App() {
 
       return () => {
         document.body.style.overflow = originalOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
       };
     }
   }, [showAppendModal]);
@@ -740,12 +709,11 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen text-[#0F0E1A] dark:text-zinc-100 flex flex-col antialiased selection:bg-blue-600 selection:text-white transition-colors duration-200 relative ${
-        currentTool === 'home' && !isDark
-          ? ''
+      className={`min-h-screen text-[#0F0E1A] dark:text-zinc-100 flex flex-col antialiased selection:bg-blue-600 selection:text-white transition-colors duration-150 relative ${
+        currentTool === 'home'
+          ? 'homepage-canvas-bg'
           : 'bg-[#F8F9FA] bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(120,119,198,0.06),rgba(255,255,255,0))] dark:bg-[#07070a] dark:bg-none'
       }`}
-      style={homepageBgStyle}
     >
       <input
         id="global-pdf-file-input"
@@ -947,7 +915,8 @@ export default function App() {
         )}
 
         {/* VIEW 1: HOME SCREEN */}
-        <Suspense fallback={<LoadingFallback />}>
+        <InternalErrorBoundary toolName={currentTool} onReset={() => setCurrentTool('home')}>
+          <Suspense fallback={<LoadingFallback />}>
           {currentTool === 'home' && (
             <HomeScreen
               onSelectTool={setCurrentTool}
@@ -1374,7 +1343,8 @@ export default function App() {
             onLoadDocument={handleLoadDocumentBuffer}
           />
         )}
-      </Suspense>
+          </Suspense>
+        </InternalErrorBoundary>
 
       {/* Factual SEO & GEO/AEO Tool Specifications Section */}
         <ToolSeoSection
@@ -1409,20 +1379,31 @@ export default function App() {
       )}
 
       {/* Append Pages Modal */}
-      {showAppendModal && (
+      {showAppendModal && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-add-pages-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/80 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/80 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowAppendModal(false);
+          }}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
           }}
         >
           <div
             ref={appendModalContentRef}
             tabIndex={-1}
-            className="bg-white dark:bg-[#111118] rounded-3xl border border-[#E6E6EA] dark:border-zinc-800 shadow-2xl w-full max-w-xl p-5 sm:p-6 space-y-4 animate-modal-in my-auto max-h-[90vh] overflow-y-auto outline-none"
+            className="bg-white dark:bg-[#111118] rounded-3xl border border-[#E6E6EA] dark:border-zinc-800 shadow-2xl w-full max-w-xl p-5 sm:p-6 space-y-4 animate-modal-in mx-auto shrink-0 max-h-[min(90vh,760px)] overflow-y-auto outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-[#E6E6EA] dark:border-zinc-800">
@@ -1447,7 +1428,8 @@ export default function App() {
               mode="append"
             />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Export / Download Modal */}
@@ -1500,6 +1482,9 @@ export default function App() {
 
       {/* Global Light Haptic & Ripple Feedback System */}
       <RippleEffect />
+
+      {/* Post-Download / Tool Success Micro Feedback Reminder Capsule */}
+      <FeedbackCapsule />
 
       {/* First-time DPDP Act 2023 Consent Toast Banner */}
       <DpdpConsentBanner onOpenComplianceCenter={handleOpenCompliance} />

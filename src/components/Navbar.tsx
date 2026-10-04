@@ -28,7 +28,6 @@ import { AppTool, DocumentInfo } from '../types';
 import { ThemeToggle } from './ThemeToggle';
 import { StudioLogo } from './StudioLogo';
 import { TOOL_REGISTRY, ToolDefinition } from '../config/toolRegistry';
-import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { AuthModal } from './AuthModal';
 
@@ -63,7 +62,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenDocumentation,
   onOpenExplainer,
 }) => {
-  const { isDark } = useTheme();
   const { user, signOut } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [toolMenuOpen, setToolMenuOpen] = useState<boolean>(false);
@@ -80,9 +78,38 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [feedbackText, setFeedbackText] = useState<string>('');
   const [feedbackType, setFeedbackType] = useState<string>('suggestion');
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean>(false);
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState<boolean>(false);
   const [cacheConfirmOpen, setCacheConfirmOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastExiting, setToastExiting] = useState<boolean>(false);
+
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!feedbackText.trim() || isSubmittingFeedback) return;
+
+    setIsSubmittingFeedback(true);
+
+    try {
+      await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: feedbackType,
+          message: feedbackText.trim(),
+          currentTool: currentTool,
+          pageUrl: window.location.href,
+          viewport: `${window.innerWidth}x${window.innerHeight}`,
+        }),
+      });
+    } catch {
+      // Graceful silent fallback
+    } finally {
+      setIsSubmittingFeedback(false);
+      setFeedbackSubmitted(true);
+      setFeedbackText('');
+      showToast("Thank you for your feedback!");
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastExiting(false);
@@ -156,6 +183,37 @@ export const Navbar: React.FC<NavbarProps> = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [dropdownOpen]);
+
+  // Global open-feedback-modal event listener
+  React.useEffect(() => {
+    const handleOpenFeedback = () => {
+      setIsFeedbackOpen(true);
+      setFeedbackSubmitted(false);
+    };
+    window.addEventListener('open-feedback-modal', handleOpenFeedback);
+    return () => window.removeEventListener('open-feedback-modal', handleOpenFeedback);
+  }, []);
+
+  // Lock body scroll and close on Escape for shortcuts/help/feedback modals
+  React.useEffect(() => {
+    const isAnyModalOpen = isShortcutsOpen || isHelpOpen || isFeedbackOpen;
+    if (!isAnyModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsShortcutsOpen(false);
+        setIsHelpOpen(false);
+        setIsFeedbackOpen(false);
+        setFeedbackSubmitted(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isShortcutsOpen, isHelpOpen, isFeedbackOpen]);
 
   const tools = TOOL_REGISTRY;
   const currentToolObj = tools.find((t) => t.id === currentTool);
@@ -620,7 +678,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </div>
           {!feedbackSubmitted ? (
-            <form onSubmit={(e) => { e.preventDefault(); setFeedbackSubmitted(true); setFeedbackText(''); showToast("Thank you for your feedback!"); }} className="space-y-3.5">
+            <form onSubmit={handleFeedbackSubmit} className="space-y-3.5">
               <div className="space-y-1">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Category</label>
                 <select value={feedbackType} onChange={(e) => setFeedbackType(e.target.value)} className="w-full p-2 bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800 rounded-xl text-xs text-[#1F1F24] dark:text-zinc-200 outline-none">
@@ -633,15 +691,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Your Feedback</label>
                 <textarea required value={feedbackText} onChange={(e) => setFeedbackText(e.target.value)} rows={3} placeholder="Tell us what you think..." className="w-full p-3 bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800 rounded-xl text-xs text-[#1F1F24] dark:text-zinc-200 outline-none resize-none" />
               </div>
-              <button type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer">
-                Submit Feedback
+              <button
+                type="submit"
+                disabled={isSubmittingFeedback}
+                className="w-full py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                {isSubmittingFeedback ? (
+                  <>
+                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
+                    <span>Submitting...</span>
+                  </>
+                ) : (
+                  <span>Submit Feedback</span>
+                )}
               </button>
             </form>
           ) : (
             <div className="text-center py-4 space-y-2">
               <div className="text-xl">🎉</div>
               <h4 className="font-extrabold text-xs text-[#111827] dark:text-white">Thank you!</h4>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Your feedback has been saved locally. We appreciate your support in improving TridentPDF.</p>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Your feedback has been received. We appreciate your support in improving TridentPDF.</p>
               <button type="button" onClick={() => { setIsFeedbackOpen(false); setFeedbackSubmitted(false); }} className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all active:scale-[0.97] cursor-pointer">
                 Done
               </button>

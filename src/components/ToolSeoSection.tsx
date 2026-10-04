@@ -11,7 +11,7 @@ import {
   ChevronDown,
   Layers
 } from 'lucide-react';
-import { SeoPageConfig } from '../config/seoRegistry';
+import { SeoPageConfig, getPrimaryPathForTool } from '../config/seoRegistry';
 import { getToolById } from '../config/toolRegistry';
 import { AppTool } from '../types';
 
@@ -27,25 +27,32 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
     setOpenFaqIndex(prev => (prev === idx ? null : idx));
   };
 
+  const handleToolNavigation = (tool: AppTool, targetPath: string, e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey) return; // Allow opening in new tab naturally
+    e.preventDefault();
+    onSwitchTool(tool);
+    window.history.pushState(null, '', targetPath);
+  };
+
   return (
     <section className="mt-12 pt-10 border-t border-[#E6E6EA] dark:border-zinc-800/80 space-y-10 text-[#6B6B76] dark:text-zinc-300 antialiased">
-      {/* 1. Visible Breadcrumbs */}
+      {/* 1. Visible Crawlable Breadcrumbs */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#6B6B76] dark:text-zinc-400 flex-wrap">
-        <button
-          type="button"
-          onClick={() => onSwitchTool('home')}
+        <a
+          href="/"
+          onClick={(e) => handleToolNavigation('home', '/', e)}
           className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
         >
           Home
-        </button>
+        </a>
         <ChevronRight className="w-3.5 h-3.5 text-[#8A8A95] dark:text-zinc-600 shrink-0" />
-        <button
-          type="button"
-          onClick={() => onSwitchTool('home')}
+        <a
+          href="/#tools"
+          onClick={(e) => handleToolNavigation('home', '/#tools', e)}
           className="hover:text-blue-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
         >
           {config.categoryName}
-        </button>
+        </a>
         <ChevronRight className="w-3.5 h-3.5 text-[#8A8A95] dark:text-zinc-600 shrink-0" />
         <span className="text-[#1F1F24] dark:text-zinc-200 font-semibold truncate max-w-[130px] xs:max-w-xs">
           {config.h1Title}
@@ -183,16 +190,17 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
             {config.relatedToolIds.map(tId => {
               const toolDef = getToolById(tId);
               if (!toolDef) return null;
+              const targetPath = getPrimaryPathForTool(tId);
               return (
-                <button
+                <a
                   key={tId}
-                  type="button"
-                  onClick={() => onSwitchTool(tId)}
+                  href={targetPath}
+                  onClick={(e) => handleToolNavigation(tId, targetPath, e)}
                   className="px-3 py-1.5 text-xs font-semibold text-[#1F1F24] dark:text-zinc-300 hover:text-blue-600 dark:hover:text-white bg-white dark:bg-zinc-900 hover:bg-[#FAFAFB] dark:hover:bg-zinc-800 border border-[#E6E6EA] dark:border-zinc-700/70 hover:border-blue-500/50 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 group shadow-xs"
                 >
                   <span>{toolDef.name}</span>
                   <ArrowRight className="w-3 h-3 text-[#8A8A95] dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-transform" />
-                </button>
+                </a>
               );
             })}
           </div>
