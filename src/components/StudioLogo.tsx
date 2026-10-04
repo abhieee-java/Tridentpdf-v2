@@ -1,0 +1,44 @@
+import React from 'react';
+
+interface StudioLogoProps {
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  showText?: boolean;
+  className?: string;
+  animateHover?: boolean;
+}
+
+export const StudioLogo: React.FC<StudioLogoProps> = ({
+  size = 'md',
+  showText = true,
+  className = '',
+}) => {
+  const iconDimensions = {
+    sm: 'w-7 h-7',
+    md: 'w-8 h-8 sm:w-8.5 sm:h-8.5',
+    lg: 'w-10 h-10',
+    xl: 'w-12 h-12',
+  }[size] || 'w-8 h-8 sm:w-8.5 sm:h-8.5';
+
+  const textDimensions = {
+    sm: 'text-xs',
+    md: 'text-sm sm:text-base',
+    lg: 'text-base sm:text-lg',
+    xl: 'text-lg sm:text-xl',
+  }[size] || 'text-sm sm:text-base';
+
+  return (
+    <div className={`inline-flex items-center gap-2 sm:gap-2.5 shrink-0 ${className}`}>
+      {showText && (
+        <div className="flex flex-col text-left justify-center shrink-0 leading-tight">
+          <span
+            className={`${textDimensions} font-black tracking-tight text-[#0F0E1A] dark:text-white group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors shrink-0 whitespace-nowrap`}
+          >
+            TridentPDF
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+

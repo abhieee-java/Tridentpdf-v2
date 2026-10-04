@@ -1,0 +1,1241 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --breakpoint-xs: 380px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* ==========================================================================
+   TRIDENTPDF — DESIGN TOKENS SYSTEM
+   ========================================================================== */
+
+:root {
+  /* Spacing Scale (4px Grid Baseline) */
+  --space-xs: 0.25rem;  /* 4px */
+  --space-sm: 0.5rem;   /* 8px */
+  --space-md: 0.75rem;  /* 12px */
+  --space-lg: 1rem;     /* 16px */
+  --space-xl: 1.5rem;   /* 24px */
+  --space-2xl: 2rem;    /* 32px */
+  --space-3xl: 3rem;    /* 48px */
+
+  /* Border Radius Scale */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Animation Timings */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 350ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Creative Light Theme Color Tokens (Multi-spectrum mesh canvas) */
+  --bg-page: #F3F4FD;
+  --bg-body-gradient: linear-gradient(150deg, #F5F3FF 0%, #EEF2FF 35%, #E0F2FE 70%, #F0FDFA 100%);
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-secondary: #FBFAFF;
+  --bg-tertiary: #F6F7FF;
+  
+  --border-subtle: #E1E3F0;
+  --border-strong: #E1E3F0;
+  --border-hover: #CBD2F6;
+
+  --text-primary: #171722;
+  --text-secondary: #5F6170;
+  --text-muted: #858797;
+  --text-inverse: #FFFFFF;
+
+  --accent-primary: #2563EB;
+  --accent-purple: #7C3AED;
+  --accent-violet: #8B5CF6;
+  --accent-cyan: #06B6D4;
+  --accent-mint: #10B981;
+  --accent-pink: #EC4899;
+  --accent-coral: #F43F5E;
+  --accent-amber: #F59E0B;
+  --accent-hover: #1D4ED8;
+  --accent-light: #EFF4FF;
+
+  --shadow-subtle: 0 2px 8px 0 rgba(60, 70, 120, 0.04);
+  --shadow-card: 0 4px 16px 0 rgba(60, 70, 120, 0.08);
+  --shadow-elevated: 0 10px 30px -4px rgba(60, 70, 120, 0.12), 0 4px 10px -2px rgba(60, 70, 120, 0.06);
+}
+
+.dark {
+  /* Dark Theme Color Tokens */
+  --bg-page: #07070a;
+  --bg-body-gradient: #07070a;
+  --bg-surface: #101018;
+  --bg-surface-elevated: #141420;
+  --bg-secondary: #171724;
+  --bg-tertiary: #1f1f30;
+
+  --border-subtle: #1e1e2d;
+  --border-strong: #2c2c42;
+  --border-hover: #3f3f5e;
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-inverse: #0f172a;
+
+  --accent-primary: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-light: #1e293b;
+
+  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 4px 12px 0 rgba(0, 0, 0, 0.4);
+  --shadow-elevated: 0 12px 30px -4px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   BASE & TYPOGRAPHY ENHANCEMENTS
+   ========================================================================== */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-body-gradient, var(--bg-page));
+    background-attachment: fixed;
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+    transition: background var(--duration-base) var(--ease-standard),
+                color var(--duration-base) var(--ease-standard);
+  }
+
+  /* Universal Focus Indicator for Accessibility (WCAG Compliant) */
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: var(--radius-full);
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.45);
+  }
+}
+
+.font-caveat {
+  font-family: 'Caveat', cursive;
+}
+
+.font-dancing {
+  font-family: 'Dancing Script', cursive;
+}
+
+/* ==========================================================================
+   INTERACTION & ANIMATION CONSTANTS
+   ========================================================================== */
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes liquidScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes appBoot {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-boot {
+  animation: appBoot 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shimmer {
+  animation: shimmer 1.6s infinite linear;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s var(--ease-standard) forwards;
+}
+
+.animate-liquidScale {
+  animation: liquidScaleIn 0.22s var(--ease-standard) forwards;
+}
+
+/* Modal Backdrop Entrance */
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Modal Content Slide-Up Entrance */
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Dropdown / Menu Scale-In Reveal */
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Tool Content Page Entrance */
+@keyframes toolContentEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle Pulse for Success Feedback */
+@keyframes successPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Checkmark Draw-In */
+@keyframes checkmarkDraw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.animate-backdrop-in {
+  animation: backdropFadeIn 0.18s ease-out forwards;
+}
+
+.animate-modal-in {
+  animation: modalSlideUp 0.22s var(--ease-standard) forwards;
+}
+
+.animate-dropdown-in {
+  animation: dropdownReveal 0.18s var(--ease-standard) forwards;
+}
+
+.animate-tool-enter {
+  animation: toolContentEnter 0.2s var(--ease-standard) forwards;
+}
+
+.animate-success-pulse {
+  animation: successPulse 0.35s var(--ease-standard);
+}
+
+/* Toast Enter + Exit System */
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+}
+
+.animate-toast-in {
+  animation: toastSlideIn 0.22s var(--ease-standard) forwards;
+}
+
+.animate-toast-out {
+  animation: toastSlideOut 0.18s ease-in forwards;
+}
+
+/* Staggered category chip entrance */
+@keyframes chipEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-chip-enter {
+  animation: chipEnter 0.2s var(--ease-standard) both;
+}
+
+/* Smooth field reveal for form field slide-in (AuthModal Full Name) */
+@keyframes fieldSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-field-in {
+  animation: fieldSlideDown 0.2s var(--ease-standard) forwards;
+}
+
+/* Scroll gradient mask for horizontal quick-strip overflow */
+.scroll-fade-right {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, black calc(100% - 36px), transparent 100%);
+}
+
+/* Tool grid transition when category switches */
+@keyframes toolGridFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tool-grid {
+  animation: toolGridFade 0.18s var(--ease-standard) forwards;
+}
+
+/* Sub-modal content pop-in (for Shortcuts / Help / Feedback panels) */
+@keyframes subModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-sub-modal-in {
+  animation: subModalIn 0.2s var(--ease-standard) forwards;
+}
+
+/* Hardware-Accelerated Smooth Cards */
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  will-change: transform, opacity;
+}
+
+.liquid-transition {
+  transition-property: transform, opacity, background-color, border-color, box-shadow;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-standard);
+}
+
+.liquid-card {
+  transition: transform var(--duration-base) var(--ease-standard),
+              background-color var(--duration-base) var(--ease-standard),
+              border-color var(--duration-base) var(--ease-standard),
+              box-shadow var(--duration-base) var(--ease-standard);
+  will-change: transform, box-shadow;
+}
+
+.liquid-card:hover {
+  transform: translateY(-2px);
+}
+
+.liquid-card:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* ==========================================================================
+   LIVELY BUTTON MICRO-ANIMATIONS & APPLE-GRADE TACTILE PRESS SYSTEM
+   ========================================================================== */
+
+/* Zero touch delay & clean tap highlights across all modern touch devices */
+html,
+body,
+button,
+[role="button"],
+a,
+input,
+select,
+.tool-card-interactive {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Base button physics with spring rebound overshoot curve */
+button,
+[role="button"],
+.btn-animate {
+  position: relative;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              color 0.18s ease,
+              opacity 0.18s ease;
+  will-change: transform, box-shadow;
+  user-select: none;
+}
+
+/* Subtle, lively hover elevation on buttons with micro-lift */
+button:not(:disabled):not(.no-hover):hover,
+[role="button"]:not(:disabled):not(.no-hover):hover,
+.btn-animate:not(:disabled):hover {
+  transform: translateY(-2px) scale(1.012);
+}
+
+/* Tactile compression on click or finger tap (fast 60ms sink with depth) */
+button:not(:disabled):active,
+[role="button"]:not(:disabled):active,
+.btn-animate:not(:disabled):active,
+.is-tactile-pressed {
+  transform: translateY(1.2px) scale(0.955) !important;
+  transition: transform 0.06s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.06s ease !important;
+  filter: brightness(0.96);
+}
+
+/* High-intent CTA buttons with subtle dynamic ambient glow & sheen */
+button.bg-blue-600:not(:disabled),
+button.bg-\[\#2563EB\]:not(:disabled),
+.btn-primary {
+  box-shadow: 0 4px 14px -2px rgba(37, 99, 235, 0.35);
+}
+
+button.bg-blue-600:not(:disabled):hover,
+button.bg-\[\#2563EB\]:not(:disabled):hover,
+.btn-primary:hover {
+  box-shadow: 0 8px 24px -2px rgba(37, 99, 235, 0.48);
+}
+
+/* Smooth contextual transition for internal SVG icons */
+button:not(:disabled) svg,
+[role="button"]:not(:disabled) svg {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  will-change: transform;
+}
+
+/* GENERAL BUTTON ICON SCALE ON HOVER (Excluding active spinners) */
+button:not(:disabled):hover svg:not(.animate-spin),
+[role="button"]:not(:disabled):hover svg:not(.animate-spin) {
+  transform: scale(1.08);
+}
+
+/* UPLOAD BUTTONS: Upward symbol floats upward on hover */
+button[class*="upload"]:not(:disabled):hover svg:not(.animate-spin),
+.btn-upload:not(:disabled):hover svg:not(.animate-spin),
+button:has(svg[class*="upload"]):not(:disabled):hover svg:not(.animate-spin) {
+  transform: translateY(-3.5px) scale(1.1);
+}
+
+/* DOWNLOAD / EXPORT BUTTONS: Downward symbol bounces downward on hover */
+button[class*="download"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="export"]:not(:disabled):hover svg:not(.animate-spin),
+.btn-download:not(:disabled):hover svg:not(.animate-spin) {
+  transform: translateY(3.5px) scale(1.1);
+}
+
+/* FORWARD / NEXT / SUBMIT BUTTONS: Right symbol shifts right with bouncy momentum */
+button[type="submit"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="next"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="forward"]:not(:disabled):hover svg:not(.animate-spin),
+.btn-next:not(:disabled):hover svg:not(.animate-spin) {
+  transform: translateX(4px) scale(1.08);
+}
+
+/* BACK / PREVIOUS BUTTONS: Left symbol shifts left with bouncy momentum */
+button[class*="back"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="prev"]:not(:disabled):hover svg:not(.animate-spin),
+.btn-back:not(:disabled):hover svg:not(.animate-spin) {
+  transform: translateX(-4px) scale(1.08);
+}
+
+/* DELETE / REMOVE / TRASH BUTTONS: Trash symbol lifts & tilts on hover */
+button[class*="danger"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="red"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="trash"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="delete"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="rose"]:not(:disabled):hover svg:not(.animate-spin) {
+  transform: translateY(-2.5px) rotate(-14deg) scale(1.14);
+}
+
+/* REFRESH / ROTATE BUTTONS: Circular symbol spins energetic 90deg on hover */
+button[class*="rotate"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="refresh"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="reload"]:not(:disabled):hover svg:not(.animate-spin) {
+  transform: rotate(90deg) scale(1.12);
+}
+
+/* SEARCH / ZOOM BUTTONS: Lens symbol expands on hover */
+button[class*="search"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="zoom"]:not(:disabled):hover svg:not(.animate-spin) {
+  transform: scale(1.22);
+}
+
+/* AI / SPARKLE / MAGIC BUTTONS: Sparkle symbol floats, tilts & pulses */
+button[class*="purple"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="indigo"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="ai"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="magic"]:not(:disabled):hover svg:not(.animate-spin) {
+  transform: translateY(-2px) rotate(18deg) scale(1.18);
+}
+
+/* SCISSORS / SPLIT BUTTONS: Subtle snip tilt */
+button[class*="split"]:not(:disabled):hover svg:not(.animate-spin),
+button[class*="scissors"]:not(:disabled):hover svg:not(.animate-spin) {
+  transform: rotate(-12deg) scale(1.12);
+}
+
+/* SHIELD / SECURITY BUTTONS: Gentle heartbeat pulse */
+button:has(svg.lucide-shield-check):not(:disabled):hover svg:not(.animate-spin),
+button:has(svg.lucide-lock):not(:disabled):hover svg:not(.animate-spin) {
+  transform: scale(1.16);
+}
+
+/* Focus Visible Rings (Apple-Grade High Contrast Accessibility) */
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-bg, #ffffff), 0 0 0 4px #2563eb !important;
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   VIEW TRANSITION API & WATER SPLASH MORPHING SYSTEM (GPU COMPOSITED)
+   ========================================================================== */
+
+/* Scoped surface transition for browsers without View Transition API */
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning header,
+html.theme-transitioning main,
+html.theme-transitioning footer,
+html.theme-transitioning aside,
+html.theme-transitioning nav,
+html.theme-transitioning .liquid-card {
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-delay: 0s !important;
+}
+
+/* Water Splash Ripple Wave - 100% GPU Hardware Accelerated (Transform & Opacity Only) */
+.theme-splash-wave {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  width: 100px;
+  height: 100px;
+  border-radius: 9999px;
+  border-style: solid;
+  border-width: 2px;
+  transform: translate(-50%, -50%) scale(0);
+  animation: themeSplashRipple var(--splash-duration, 340ms) cubic-bezier(0.18, 0.9, 0.25, 1) forwards;
+  will-change: transform, opacity;
+  contain: layout style paint;
+}
+
+@keyframes themeSplashRipple {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  30% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(var(--splash-scale, 35));
+  }
+}
+
+/* View Transition API Liquid Reveal Styling */
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  display: block;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+  animation: 220ms cubic-bezier(0.4, 0, 0.2, 1) both theme-fade-out;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: 220ms cubic-bezier(0.4, 0, 0.2, 1) both theme-fade-in;
+}
+
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes theme-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==========================================================================
+   MASTER LIGHT-MODE COLOR-PALETTE CORRECTION
+   ========================================================================== */
+html:not(.dark) {
+  /* Page background & Gradient */
+  --bg-page: #EEF0FF;
+  --bg-body-gradient: linear-gradient(135deg, #F3F5FF 0%, #EEF0FF 50%, #E6FAFF 100%);
+  --bg-surface: #FFFFFF;
+  --bg-secondary: #FAFAFF;
+  --bg-tertiary: #F7F7FF;
+  --border-subtle: #DFE1EC;
+
+  body {
+    background: var(--bg-body-gradient, var(--bg-page)) !important;
+  }
+
+  /* Comprehensive surface background overrides: turn any hardcoded near-black background into premium white/light surface */
+  [class*="bg-[#0e0e16]"],
+  [class*="bg-[#0e0e15]"],
+  [class*="bg-[#0c0c14]"],
+  [class*="bg-[#0d0d15]"],
+  [class*="bg-[#14141e]"],
+  [class*="bg-[#12121a]"],
+  [class*="bg-[#050505]"],
+  [class*="bg-[#080808]"],
+  [class*="bg-[#0a0a0a]"],
+  [class*="bg-[#0b0b0f]"],
+  [class*="bg-[#0f0f14]"],
+  [class*="bg-[#0a0a10]"],
+  [class*="bg-[#040408]"],
+  [class*="bg-[#06060a]"],
+  [class*="bg-[#08080c]"],
+  [class*="bg-[#08080d]"],
+  [class*="bg-[#0a0a0f]"],
+  [class*="bg-[#0a0a12]"],
+  [class*="bg-[#0b0b10]"],
+  [class*="bg-[#0b0b14]"],
+  [class*="bg-[#0e0e17]"],
+  [class*="bg-[#0f0f18]"] {
+    background-color: var(--bg-surface) !important;
+  }
+
+  /* Secondary cards or subtle tinted surfaces */
+  [class*="bg-[#101018]"],
+  [class*="bg-[#12121c]"],
+  [class*="bg-[#111118]"],
+  [class*="bg-[#101017]"],
+  [class*="bg-[#13131c]"],
+  [class*="bg-[#151522]"],
+  [class*="bg-[#12121d]"],
+  [class*="bg-[#11111a]"],
+  [class*="bg-[#101015]"],
+  [class*="bg-[#0d0d14]"],
+  [class*="bg-[#0d0d12]"],
+  [class*="bg-[#10101c]"],
+  [class*="bg-[#181822]"],
+  [class*="bg-[#12121e]"],
+  [class*="bg-[#151520]"],
+  [class*="bg-[#11111c]"],
+  [class*="bg-[#131320]"],
+  [class*="bg-[#141420]"],
+  [class*="bg-[#1a1a26]"],
+  [class*="bg-[#171724]"] {
+    background-color: var(--bg-secondary) !important;
+  }
+
+  [class*="bg-[#09090e]"],
+  [class*="bg-[#09090f]"],
+  [class*="bg-[#0c0c14]"],
+  [class*="bg-[#0c0c12]"],
+  [class*="bg-[#07070b]"],
+  [class*="bg-[#080810]"],
+  [class*="bg-[#0e0e14]"],
+  [class*="bg-[#090912]"],
+  [class*="bg-[#0b0b12]"],
+  [class*="bg-[#090910]"],
+  [class*="bg-[#07070a]"] {
+    background-color: var(--bg-tertiary) !important;
+  }
+
+  /* Match general Tailwind dark colors */
+  .bg-zinc-950, [class*="bg-zinc-950"] {
+    background-color: var(--bg-surface) !important;
+  }
+  .bg-zinc-900, [class*="bg-zinc-900"] {
+    background-color: var(--bg-secondary) !important;
+  }
+  .bg-zinc-800, [class*="bg-zinc-800"] {
+    background-color: var(--bg-secondary) !important;
+  }
+  .bg-slate-950, [class*="bg-slate-950"] {
+    background-color: var(--bg-surface) !important;
+  }
+  .bg-slate-900, [class*="bg-slate-900"] {
+    background-color: var(--bg-secondary) !important;
+  }
+
+  /* Reset and replace background uploader/panel dark gradients with light modes, while preserving vibrant primary buttons */
+  [class*="bg-gradient-to-"]:not(button):not(a):not([class*="from-blue-"]):not([class*="from-indigo-"]):not([class*="from-amber-"]):not([class*="from-emerald-"]):not([class*="from-rose-"]):not([class*="from-purple-"]):not([class*="from-pink-"]) {
+    background-image: none !important;
+    background-color: var(--bg-surface) !important;
+  }
+
+  /* High-contrast accessible status & preview tint maps (Cyan, Blue, Indigo, Emerald, Amber) */
+  [class*="bg-cyan-950"] {
+    background-color: #ECFEFF !important;
+    border-color: #CFFAFE !important;
+  }
+  [class*="bg-blue-950"] {
+    background-color: #EFF6FF !important;
+    border-color: #DBEAFE !important;
+  }
+  [class*="bg-indigo-950"] {
+    background-color: #EEF2FF !important;
+    border-color: #E0E7FF !important;
+  }
+  [class*="bg-emerald-950"] {
+    background-color: #ECFDF5 !important;
+    border-color: #D1FAE5 !important;
+  }
+  [class*="bg-amber-950"] {
+    background-color: #FFFDF5 !important;
+    border-color: #FEF3C7 !important;
+  }
+
+  /* Dash zones */
+  .border-dashed:not(.pointer-events-none) {
+    border-color: var(--border-subtle) !important;
+    background-color: var(--bg-surface) !important;
+  }
+  .border-dashed:not(.pointer-events-none):hover {
+    border-color: var(--accent-primary) !important;
+    background-color: var(--bg-secondary) !important;
+  }
+
+  /* Dynamic Border Overrides for Light Mode */
+  [class*="border-zinc-800"],
+  [class*="border-zinc-700"],
+  [class*="border-zinc-600"],
+  [class*="border-slate-700"],
+  [class*="border-slate-800"] {
+    border-color: var(--border-subtle) !important;
+  }
+
+  /* Input fields and text areas background & text */
+  input,
+  textarea,
+  select {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-subtle) !important;
+  }
+
+  /* Subtle Creative Shadow system for cards in Light Mode */
+  [class*="shadow-"] {
+    box-shadow: 0 4px 16px rgba(60, 70, 120, 0.08) !important;
+  }
+
+  /* Dynamic Text Accessibility & Contrast Overrides inside Light cards */
+  h1.text-white,
+  h2.text-white,
+  h3.text-white,
+  h4.text-white,
+  h5.text-white,
+  h6.text-white,
+  p.text-white,
+  p.text-zinc-100,
+  p.text-zinc-200,
+  p.text-zinc-300,
+  p.text-zinc-400,
+  div.text-white,
+  label.text-white,
+  span.text-white:not([class*="bg-"]):not([class*="from-"]),
+  span.text-zinc-100:not([class*="bg-"]):not([class*="from-"]),
+  span.text-zinc-200:not([class*="bg-"]):not([class*="from-"]),
+  span.text-zinc-300:not([class*="bg-"]):not([class*="from-"]) {
+    color: var(--text-primary) !important;
+  }
+
+  /* Restore contrast for neutral gray text inside cards */
+  [class*="text-zinc-100"] {
+    color: var(--text-primary) !important;
+  }
+  [class*="text-zinc-200"] {
+    color: var(--text-primary) !important;
+  }
+  [class*="text-zinc-300"] {
+    color: var(--text-secondary) !important;
+  }
+  [class*="text-zinc-400"] {
+    color: var(--text-muted) !important;
+  }
+  [class*="text-zinc-500"] {
+    color: var(--text-muted) !important;
+  }
+
+  /* Status tinted card titles text colors */
+  [class*="text-cyan-300"] {
+    color: #0891B2 !important;
+  }
+  [class*="text-blue-300"] {
+    color: #2563EB !important;
+  }
+  [class*="text-indigo-300"] {
+    color: #4F46E5 !important;
+  }
+  [class*="text-emerald-300"] {
+    color: #059669 !important;
+  }
+  [class*="text-amber-300"] {
+    color: #D97706 !important;
+  }
+
+  /* Specific reset for select custom tags / badges */
+  span.bg-zinc-800\/80 {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-secondary) !important;
+    border-color: var(--border-subtle) !important;
+  }
+  
+  span.bg-amber-950\/60,
+  span.bg-rose-950\/60,
+  span.bg-blue-950\/60,
+  span.bg-emerald-950\/60 {
+    background-color: rgba(245, 158, 11, 0.08) !important;
+    color: #b45309 !important;
+    border-color: rgba(245, 158, 11, 0.2) !important;
+  }
+
+  /* Switch / secondary action buttons in Light Mode workspace */
+  button.bg-zinc-900,
+  button.bg-zinc-800 {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-secondary) !important;
+    border-color: var(--border-subtle) !important;
+  }
+  button.bg-zinc-900:hover,
+  button.bg-zinc-800:hover {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+  }
+
+  /* Ensure active CTA buttons, gradient pills and links maintain crisp white text in Light Mode */
+  button.text-white,
+  button.text-white *,
+  button[class*="bg-blue-6"] *,
+  button[class*="from-blue-6"] *,
+  button[class*="bg-indigo-6"] *,
+  button[class*="from-indigo-6"] *,
+  button[class*="bg-emerald-6"] *,
+  button[class*="from-emerald-6"] *,
+  button[class*="bg-rose-6"] *,
+  button[class*="from-rose-6"] *,
+  button[class*="bg-purple-6"] *,
+  button[class*="from-purple-6"] *,
+  a.text-white,
+  a.text-white * {
+    color: #FFFFFF !important;
+  }
+
+  /* ==========================================================================
+     HOME SCREEN VISUAL POLISH & COLOR SYSTEM - LIGHT THEME OPTIMIZATION
+     Implements:
+     1. SUBTLE BACKGROUND GRADIENT: Elegant ambient color blending.
+     2. SOFT LIGHTING: Radial depth highlights to lift the content naturally.
+     3. CLEAN TYPOGRAPHY: Strict vertical hierarchy, custom tracking & weight pairing.
+     4. BUTTON VISIBILITY: Fully accessible, high-contrast, beautiful interactive controls.
+     ========================================================================== */
+
+  /* 1. Root container background with subtle gradient & soft radial lighting */
+  .home-screen-container {
+    background-image: radial-gradient(circle at 10% 12%, rgba(125, 42, 232, 0.045) 0%, transparent 45%),
+                      radial-gradient(circle at 90% 18%, rgba(0, 196, 204, 0.045) 0%, transparent 45%),
+                      radial-gradient(circle at 50% 82%, rgba(125, 42, 232, 0.02) 0%, transparent 50%),
+                      linear-gradient(to bottom, #FAF9FD, #FAFAFD) !important;
+    border-radius: 28px !important;
+    border: 1px solid rgba(228, 224, 252, 0.6) !important;
+    box-shadow: 0 4px 30px rgba(125, 42, 232, 0.01) !important;
+  }
+
+  /* 2. Hero Section Banner Card */
+  .home-screen-hero-banner {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5F2FF 100%) !important;
+    border: 1px solid #DFD9FF !important;
+    box-shadow: 0 12px 36px -4px rgba(125, 42, 232, 0.07), 0 4px 10px -2px rgba(125, 42, 232, 0.03) !important;
+  }
+  
+  /* CLEAN HERO TYPOGRAPHY */
+  .home-screen-hero-banner h1 {
+    color: #171635 !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.15 !important;
+    text-shadow: none !important;
+  }
+  .home-screen-hero-banner p {
+    color: #434161 !important;
+    font-weight: 500 !important;
+    line-height: 1.6 !important;
+    letter-spacing: -0.015em !important;
+    text-shadow: none !important;
+  }
+
+  /* 3. Canva Privacy Pill Badge (High contrast emerald green trust tag) */
+  .home-screen-privacy-badge {
+    background-color: #ECFDF5 !important;
+    border: 1px solid #A7F3D0 !important;
+    color: #047857 !important;
+    box-shadow: 0 1px 2px 0 rgba(4, 120, 87, 0.04) !important;
+  }
+  .home-screen-privacy-badge span,
+  .home-screen-privacy-badge span * {
+    color: #047857 !important;
+  }
+  .home-screen-privacy-badge svg {
+    color: #059669 !important;
+    fill: none !important;
+  }
+  .home-screen-privacy-badge span:last-child svg {
+    fill: #34D399 !important;
+  }
+
+  /* 4. Primary CTA button inside Hero Banner ("Select a PDF Document") */
+  .home-screen-hero-primary-btn {
+    background-color: #7D2AE8 !important;
+    border: 1px solid #7D2AE8 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px -2px rgba(125, 42, 232, 0.3) !important;
+  }
+  .home-screen-hero-primary-btn:hover {
+    background-color: #6921CE !important;
+    border-color: #6921CE !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 24px -2px rgba(125, 42, 232, 0.45) !important;
+  }
+  .home-screen-hero-primary-btn:active {
+    background-color: #5A19B5 !important;
+    border-color: #5A19B5 !important;
+    color: #FFFFFF !important;
+  }
+  .home-screen-hero-primary-btn svg {
+    color: #FFFFFF !important;
+  }
+
+  /* 5. Secondary CTA button inside Hero Banner ("Explore Tools") */
+  .home-screen-hero-secondary-btn {
+    background-color: #912d90 !important;
+    border: 1px solid #912d90 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px -2px rgba(145, 45, 144, 0.2) !important;
+  }
+  .home-screen-hero-secondary-btn:hover {
+    background-color: #7b217a !important;
+    border-color: #7b217a !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 18px -2px rgba(145, 45, 144, 0.3) !important;
+  }
+  .home-screen-hero-secondary-btn:active {
+    background-color: #641563 !important;
+    border-color: #641563 !important;
+    color: #FFFFFF !important;
+  }
+  .home-screen-hero-secondary-btn svg {
+    color: #FFFFFF !important;
+  }
+
+  /* 6. Active Document Banner - Maintain crisp readability & high contrast white text over its gradient */
+  .active-document-banner {
+    background: linear-gradient(135deg, #1E40AF 0%, #4338CA 50%, #6D28D9 100%) !important;
+    box-shadow: 0 10px 25px -3px rgba(67, 56, 202, 0.3), 0 4px 6px -4px rgba(67, 56, 202, 0.2) !important;
+  }
+  .active-document-banner h3,
+  .active-document-banner p,
+  .active-document-banner span,
+  .active-document-banner span * {
+    color: #FFFFFF !important;
+  }
+  .active-document-banner svg {
+    color: #FFFFFF !important;
+  }
+
+  /* 7. Inline Quick Filter Search Bar Input */
+  .home-screen-search-input {
+    background-color: #FFFFFF !important;
+    border: 1.5px solid #C9C1F5 !important;
+    color: #171725 !important;
+    box-shadow: 0 2px 8px 0 rgba(60, 70, 120, 0.03) !important;
+  }
+  .home-screen-search-input::placeholder {
+    color: #8C8B9F !important;
+  }
+  .home-screen-search-input:focus {
+    border-color: #7D2AE8 !important;
+    box-shadow: 0 0 0 3px rgba(125, 42, 232, 0.15) !important;
+  }
+
+  /* 8. Empty Search Results Illustration Card */
+  .home-screen-empty-search-card {
+    background-color: #FFFFFF !important;
+    border: 1px solid #DFE1EC !important;
+    box-shadow: 0 4px 16px 0 rgba(60, 70, 120, 0.04) !important;
+  }
+
+  /* 9. Bottom Grid Trust Cards */
+  .home-screen-trust-card {
+    background-color: #FFFFFF !important;
+    border: 1px solid #DFE1EC !important;
+    box-shadow: 0 4px 16px 0 rgba(60, 70, 120, 0.03) !important;
+  }
+  .home-screen-trust-card:hover {
+    background-color: #FFFFFF !important;
+    border-color: #7D2AE8 !important;
+    box-shadow: 0 8px 24px 0 rgba(125, 42, 232, 0.07) !important;
+  }
+
+  /* 10. Home Screen Tool Cards - Elegant Surface Separations */
+  .home-screen-container .group.p-5.rounded-2xl {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E2E1EE !important;
+    box-shadow: 0 4px 12px 0 rgba(60, 70, 120, 0.02) !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  .home-screen-container .group.p-5.rounded-2xl:hover {
+    border-color: #A99DF2 !important;
+    box-shadow: 0 8px 24px -4px rgba(125, 42, 232, 0.08) !important;
+  }
+
+  /* TYPOGRAPHY OPTIMIZATION - SECTION HEADINGS & MUTED TEXT */
+  .home-screen-container h2 {
+    color: #121124 !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.025em !important;
+  }
+  .home-screen-container p {
+    color: #55536F !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.01em !important;
+  }
+  .home-screen-container h3 {
+    font-weight: 800 !important;
+    letter-spacing: -0.015em !important;
+  }
+  .home-screen-container h3 + p {
+    color: #55536F !important;
+    font-weight: 500 !important;
+    line-height: 1.55 !important;
+  }
+  .home-screen-container .text-xs.font-black {
+    font-weight: 800 !important;
+    letter-spacing: -0.01em !important;
+  }
+  .home-screen-trust-card h4 {
+    color: #171635 !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.015em !important;
+  }
+  .home-screen-trust-card p {
+    color: #5F5E7E !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+  }
+}
+
+/* LAPTOP AND PC SCREEN SPECIFIC STYLES OVERRIDES (ALWAYS ACTIVE, NO HOVER/SELECTION REQUIRED) */
+@media (min-width: 1024px) {
+  /* Ensure backgrounds are always deep dark slate-900 so white text is highly visible and never blends */
+  #replacement-uploader-section > div {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+  }
+
+  /* CSS selector 1: Colon span in subtitle */
+  div#root:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > p:nth-of-type(1) > span:nth-of-type(3) {
+    color: #ffffff !important;
+  }
+
+  /* CSS selector: Targeted h2 element to be permanently white on laptop/PC screen sizes */
+  div#root:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > h2:nth-of-type(1) {
+    color: #ffffff !important;
+  }
+
+  /* CSS selector 2: Currently Selected PDF label span */
+  div#root:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > p:nth-of-type(1) > span:nth-of-type(1) {
+    color: #ffffff !important;
+  }
+
+  /* CSS selector 3: Active filename span */
+  div#root:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2) {
+    color: #ffffff !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+
+  /* CSS selector 4: Cancel button span */
+  div#root:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1) > span:nth-of-type(1) {
+    color: #f8f8ff !important;
+  }
+
+  /* CSS selector 5: Cancel button SVG icon */
+  div#root:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1) > svg:nth-of-type(1) {
+    color: #ffffff !important;
+  }
+
+  /* Secondary class/ID based definitions for maximum CSS compatibility across renders */
+  #replacement-subtitle-colon {
+    color: #ffffff !important;
+  }
+  #replacement-subtitle-label {
+    color: #ffffff !important;
+  }
+  #replacement-filename {
+    color: #ffffff !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+  #replacement-cancel-btn-text {
+    color: #f8f8ff !important;
+  }
+  #replacement-cancel-btn-icon {
+    color: #ffffff !important;
+  }
+  #replacement-card-title {
+    color: #ffffff !important;
+  }
+  #replacement-card-subtitle {
+    color: #ffd3d3 !important;
+  }
+  #replacement-card-subtitle span {
+    color: #ffffff !important;
+  }
+}
+
+/* ==========================================================================
+   REPLACEMENT UPLOADER SECTION SMOOTH DESKTOP HOVER SCALING ANIMATION
+   ========================================================================== */
+#replacement-uploader-section {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1), border-color 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 300ms ease !important;
+  will-change: transform, box-shadow;
+  transform: translateZ(0);
+}
+
+@media (min-width: 768px) {
+  #replacement-uploader-section:hover {
+    transform: scale(1.02) !important;
+    box-shadow: 0 20px 35px -10px rgba(37, 99, 235, 0.16), 0 10px 20px -5px rgba(0, 0, 0, 0.08) !important;
+  }
+  #replacement-uploader-section:active {
+    transform: scale(0.99) !important;
+  }
+}
+
+
+
+
+
+
+
+

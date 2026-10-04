@@ -1,0 +1,6 @@
+{
+  "name": "TridentPDF",
+  "description": "Everything you need to work with PDFs — directly in your browser. Compress, convert, edit, sign, scan, organize, secure and transform your documents with fast, privacy-focused tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

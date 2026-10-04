@@ -1,0 +1,97 @@
+# Robots.txt for TridentPDF — Search Engine & Generative AI Indexing Specification
+# https://tridentpdf.com
+
+User-agent: *
+Allow: /
+Allow: /split-pdf
+Allow: /batch-sign-pdf
+Allow: /sign-and-fill-pdf
+Allow: /camera-pdf-scanner
+Allow: /webpage-to-pdf
+Allow: /merge-pdf
+Allow: /organize-pdf
+Allow: /organize-pdf-pages
+Allow: /rotate-pdf
+Allow: /compress-pdf
+Allow: /compress-jpg
+Allow: /crop-pdf
+Allow: /crop-resize-pdf
+Allow: /pdf-forms
+Allow: /fill-pdf-forms
+Allow: /pdf-metadata
+Allow: /pdf-metadata-editor
+Allow: /extract-pdf
+Allow: /extract-pdf-content
+Allow: /extract-text-from-pdf
+Allow: /extract-images-from-pdf
+Allow: /extract-tables-from-pdf
+Allow: /ai-redact-pdf
+Allow: /ai-pii-redactor
+Allow: /ai-translate-pdf
+Allow: /ai-pdf-translator
+Allow: /ai-extract-pdf
+Allow: /ai-table-extractor
+Allow: /ai-pdf-summarizer
+Allow: /ai-summarize-pdf
+Allow: /ask-ai-pdf
+Allow: /ai-chat-pdf
+Allow: /pdf-converter
+Allow: /pdf-to-word
+Allow: /pdf-to-excel
+Allow: /pdf-to-ppt
+Allow: /pdf-to-jpg
+Allow: /pdf-to-png
+Allow: /pdf-to-text
+Allow: /pdf-to-csv
+Allow: /pdf-to-html
+Allow: /pdf-to-markdown
+Allow: /pdf-to-json
+Allow: /pdf-to-xml
+Allow: /pdf-to-webp
+Allow: /pdf-to-tiff
+Allow: /pdf-to-bmp
+Allow: /edit-pdf
+Allow: /pdf-ocr
+Allow: /ocr-pdf
+Allow: /password-protect-pdf
+Allow: /unlock-pdf
+Allow: /pdf-security
+Allow: /watermark-pdf
+Allow: /compare-pdf
+Allow: /redact-pdf
+
+# Explicitly Allow Generative AI & AI Search Indexers (GEO / AEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+# Disallow private or non-renderable API endpoints
+Disallow: /api/
+Disallow: /processing/
+Disallow: /temporary/
+Disallow: /download-temp/
+Disallow: /user-files/
+Disallow: /dashboard/
+Disallow: /internal/
+
+Sitemap: https://tridentpdf.com/sitemap.xml
