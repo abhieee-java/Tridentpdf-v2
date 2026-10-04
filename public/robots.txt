@@ -1,5 +1,5 @@
 # Robots.txt for TridentPDF — Search Engine & Generative AI Indexing Specification
-# https://tridentpdf.com
+# https://tridentpdf.vercel.app
 
 User-agent: *
 Allow: /
@@ -94,4 +94,4 @@ Disallow: /user-files/
 Disallow: /dashboard/
 Disallow: /internal/
 
-Sitemap: https://tridentpdf.com/sitemap.xml
+Sitemap: https://tridentpdf.vercel.app/sitemap.xml

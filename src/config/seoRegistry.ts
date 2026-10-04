@@ -34,8 +34,8 @@ export interface SeoPageConfig {
 export const BRAND_ENTITY = {
   name: 'TridentPDF',
   publisher: 'Abhijit Kalita Technologies',
-  websiteUrl: 'https://tridentpdf.com',
-  logoUrl: 'https://tridentpdf.com/assets/logo.png',
+  websiteUrl: 'https://tridentpdf.vercel.app',
+  logoUrl: 'https://tridentpdf.vercel.app/assets/logo.png',
   contactEmail: 'ad4064773@gmail.com',
   description: 'Complete, private, browser-based PDF utility suite with zero server uploads and DPDP Act 2023 compliance.',
 };

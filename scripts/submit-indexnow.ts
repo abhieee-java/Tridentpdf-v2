@@ -1,7 +1,7 @@
 import { SEO_PAGES_REGISTRY, BRAND_ENTITY } from '../src/config/seoRegistry';
 
 const INDEXNOW_KEY = '30b42f6b89c7438198f2178e2d4f828a';
-const HOST = 'tridentpdf.com';
+const HOST = 'tridentpdf.vercel.app';
 const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
 
 async function submitToIndexNow() {

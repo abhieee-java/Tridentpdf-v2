@@ -108,7 +108,7 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
       'description': BRAND_ENTITY.description,
       'sameAs': [
         'https://github.com/kalitaabhijit',
-        'https://tridentpdf.com'
+        'https://tridentpdf.vercel.app'
       ]
     };
 

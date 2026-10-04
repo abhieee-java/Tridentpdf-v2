@@ -1755,7 +1755,12 @@ async function startServer() {
   // 3. IndexNow Submission API Endpoint
   app.post('/api/indexnow', async (req, res) => {
     try {
-      const host = 'tridentpdf.com';
+      const host = (
+        process.env.VITE_APP_URL ||
+        process.env.PUBLIC_URL ||
+        process.env.SITE_URL ||
+        BRAND_ENTITY.websiteUrl
+      ).replace(/^https?:\/\//, '').replace(/\/$/, '');
       const key = '30b42f6b89c7438198f2178e2d4f828a';
       const urlList = Object.keys(SEO_PAGES_REGISTRY).map(
         (p) => `https://${host}${p === '/' ? '' : p}`
