@@ -537,7 +537,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none invisible'
             }`}
             aria-hidden={!toolMenuOpen}
-            {...(!toolMenuOpen ? { inert: '' } : {})}
+            inert={!toolMenuOpen}
           >
             {renderSidebarContent()}
           </div>
@@ -549,7 +549,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none invisible'
             }`}
             aria-hidden={!toolMenuOpen}
-            {...(!toolMenuOpen ? { inert: '' } : {})}
+            inert={!toolMenuOpen}
           >
             {renderSidebarContent()}
           </div>
