@@ -260,7 +260,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Jane Doe"
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#E6E6EA] dark:border-zinc-800 bg-[#FAFAFB] dark:bg-zinc-900/60 text-xs text-[#1F1F24] dark:text-white placeholder-[#8A8A95] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#E6E6EA] dark:border-zinc-800 bg-[#FAFAFB] dark:bg-zinc-900/60 text-xs text-[#1F1F24] dark:text-white placeholder-[#8A8A95] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
                     />
                   </div>
                 </div>
@@ -278,7 +278,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="user@domain.com"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#E6E6EA] dark:border-zinc-800 bg-[#FAFAFB] dark:bg-zinc-900/60 text-xs text-[#1F1F24] dark:text-white placeholder-[#8A8A95] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#E6E6EA] dark:border-zinc-800 bg-[#FAFAFB] dark:bg-zinc-900/60 text-xs text-[#1F1F24] dark:text-white placeholder-[#8A8A95] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
                   />
                 </div>
               </div>
@@ -296,7 +296,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#E6E6EA] dark:border-zinc-800 bg-[#FAFAFB] dark:bg-zinc-900/60 text-xs text-[#1F1F24] dark:text-white placeholder-[#8A8A95] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#E6E6EA] dark:border-zinc-800 bg-[#FAFAFB] dark:bg-zinc-900/60 text-xs text-[#1F1F24] dark:text-white placeholder-[#8A8A95] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
                     />
                   </div>
                 </div>

@@ -522,7 +522,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div
             ref={sidebarRef}
             className={`hidden lg:block fixed top-0 right-0 h-screen w-80 bg-white dark:bg-[#09090e] border-l border-[#D4CFE8] dark:border-zinc-800 shadow-2xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
-              toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none invisible'
+              toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
             }`}
             aria-hidden={!toolMenuOpen}
             inert={!toolMenuOpen}
@@ -534,7 +534,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div
             ref={mobileSidebarRef}
             className={`lg:hidden fixed top-0 right-0 h-screen w-[280px] max-w-[85vw] bg-white dark:bg-[#09090e] border-l border-[#D4CFE8] dark:border-zinc-800 shadow-2xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
-              toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none invisible'
+              toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
             }`}
             aria-hidden={!toolMenuOpen}
             inert={!toolMenuOpen}

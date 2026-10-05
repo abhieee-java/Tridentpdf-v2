@@ -43,7 +43,6 @@ import { EmptySearchIllustration } from './EmptySearchIllustration';
 import { useRafHover } from '../hooks/useRafHover';
 import { formatFileSize, getPerformanceAssessment } from '../utils/byteHelper';
 import { revealElement } from '../utils/scrollHelper';
-import { useMediaQuery } from '../hooks/useMediaQuery';
 
 /**
  * Highlights matching search query tokens safely without regex crashes
@@ -358,7 +357,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory>('all');
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   // Set keyboard shortcuts '/' and 'Cmd+K' to focus search
   useEffect(() => {
@@ -528,8 +526,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* ========================================================================= */}
       {/* 1. MOBILE-ONLY HOME SCREEN (Clean, perfectly aligned, thumb-friendly)     */}
       {/* ========================================================================= */}
-      {!isDesktop && (
-        <div className="lg:hidden space-y-5 w-full max-w-full">
+      <div className="lg:hidden space-y-5 w-full max-w-full">
         
         {/* Mobile Header & Action */}
         {!documentInfo ? (
@@ -606,8 +603,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         )}
 
         {/* Mobile Search Input */}
-        <div className="relative w-full">
-          <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative w-full group/mobsearch">
+          <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-200 group-focus-within/mobsearch:scale-110" />
           <input
             id="mobile-tool-search-input"
             name="mobileToolSearch"
@@ -617,13 +614,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search tools (split, sign, ocr, edit...)"
-            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white/90 dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs font-medium transition-[border-color,box-shadow]"
+            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white/90 dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs font-medium transition-all duration-200"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:scale-110 active:scale-95 transition-all duration-150 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -702,13 +699,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </button>
         </div>
       </div>
-      )}
 
       {/* ========================================================================= */}
       {/* 2. DESKTOP / LAPTOP HOME SCREEN (Spacious, rich, drag & drop, HUD cards)  */}
       {/* ========================================================================= */}
-      {isDesktop && (
-        <div className="hidden lg:block space-y-12 w-full">
+      <div className="hidden lg:block space-y-12 w-full">
         
         {/* Desktop Hero Banner with Drag-and-Drop Dropzone UI */}
         {!documentInfo && (
@@ -936,8 +931,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
 
             {/* Desktop Search HUD */}
-            <div className="relative w-80 lg:w-96 xl:w-[440px]">
-              <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative w-80 lg:w-96 xl:w-[440px] group/search">
+              <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-200 group-focus-within/search:scale-110" />
               <input
                 id="desktop-tool-search-input"
                 name="desktopToolSearch"
@@ -952,14 +947,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   }
                 }}
                 placeholder="Search tools (split, sign, ocr, edit...)"
-                className="w-full pl-9 pr-14 py-2.5 rounded-xl bg-white dark:bg-[#11111b] border border-[#E2E6EA] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500/10 shadow-3xs font-semibold transition-[border-color,box-shadow]"
+                className="w-full pl-9 pr-14 py-2.5 rounded-xl bg-white dark:bg-[#11111b] border border-[#E2E6EA] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15 shadow-3xs font-semibold transition-all duration-200"
               />
               <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 {searchQuery ? (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer transition-colors"
+                    className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:scale-110 active:scale-95 cursor-pointer transition-all duration-150"
                     title="Clear search (ESC)"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -1205,7 +1200,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
       </div>
-      )}
     </div>
   );
 };

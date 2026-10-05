@@ -78,9 +78,15 @@ export class InternalErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={() => {
-                  window.location.pathname = '/';
+                  this.handleReset();
+                  if (typeof window !== 'undefined') {
+                    if (window.location.pathname !== '/') {
+                      window.history.pushState({}, '', '/');
+                      window.dispatchEvent(new PopStateEvent('popstate'));
+                    }
+                  }
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-[#1F1F24] dark:text-zinc-200 font-bold text-xs rounded-xl transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 active:scale-95 text-[#1F1F24] dark:text-zinc-200 font-bold text-xs rounded-xl transition-all cursor-pointer"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>Return Home</span>
