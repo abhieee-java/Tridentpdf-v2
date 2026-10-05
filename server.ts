@@ -710,8 +710,18 @@ app.post('/api/internal-error', (req: Request, res: Response) => {
       return;
     }
 
-    // Strictly ignore benign WebSocket reconnection and lifecycle closure notices
-    if (/websocket/i.test(errorMessage) || /ws:\/\/|wss:\/\//i.test(errorMessage)) {
+    // Strictly ignore benign WebSocket reconnection, monetization/adblock, and browser extension notices
+    if (
+      /websocket/i.test(errorMessage) ||
+      /ws:\/\/|wss:\/\//i.test(errorMessage) ||
+      /adsbygoogle/i.test(errorMessage) ||
+      /fundingchoices/i.test(errorMessage) ||
+      /fc-recovery/i.test(errorMessage) ||
+      /monetization/i.test(errorMessage) ||
+      /chrome-extension/i.test(errorMessage) ||
+      /moz-extension/i.test(errorMessage) ||
+      /resizeobserver/i.test(errorMessage)
+    ) {
       res.json({ success: true, ignored: true });
       return;
     }

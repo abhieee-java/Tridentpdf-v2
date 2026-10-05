@@ -31,9 +31,13 @@ const BENIGN_OR_VALIDATION_PATTERNS: RegExp[] = [
   /adsbygoogle/i,
   /fundingchoices/i,
   /googlefc/i,
+  /monetization/i,
+  /fc-recovery/i,
   /script error/i,
   /websocket/i,
   /ws:\/\/|wss:\/\//i,
+  /chrome-extension/i,
+  /moz-extension/i,
 ];
 
 const reportedFingerprints = new Set<string>();

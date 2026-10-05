@@ -56,8 +56,6 @@ const DocumentViewer = lazy(() => import('./components/DocumentViewer').then(m =
 const ExportModal = lazy(() => import('./components/ExportModal').then(m => ({ default: m.ExportModal })));
 const CommandPalette = lazy(() => import('./components/CommandPalette').then(m => ({ default: m.CommandPalette })));
 const DpdpComplianceModal = lazy(() => import('./components/DpdpComplianceModal').then(m => ({ default: m.DpdpComplianceModal })));
-const OnboardingExplainerModal = lazy(() => import('./components/OnboardingExplainerModal').then(m => ({ default: m.OnboardingExplainerModal })));
-const ButtonToolDirectoryModal = lazy(() => import('./components/ButtonToolDirectoryModal').then(m => ({ default: m.ButtonToolDirectoryModal })));
 
 import { RippleEffect } from './components/RippleEffect';
 import { ActiveDocumentBar } from './components/ActiveDocumentBar';
@@ -153,12 +151,6 @@ export default function App() {
   const [isComplianceModalOpen, setIsComplianceModalOpen] = useState<boolean>(false);
   const [complianceDefaultTab, setComplianceDefaultTab] = useState<'notice' | 'rights' | 'consent' | 'grievance' | 'nomination' | 'children'>('notice');
   const [uploadError, setUploadError] = useState<string | null>(null);
-
-  // Volatile state trackers for interactive guidance explainer Pop-up
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
-  const [isExplainerOpen, setIsExplainerOpen] = useState<boolean>(false);
-
-
 
   // Deterministically manage viewport presence, body scroll lock, and Escape key for Add Pages modal
   useEffect(() => {
@@ -758,7 +750,6 @@ export default function App() {
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         onOpenCompliance={handleOpenCompliance}
         onLoadDocument={handleLoadDocumentBuffer}
-        onOpenExplainer={() => setIsExplainerOpen(true)}
       />
 
       {/* Main Container (Utilizes full screen width on PC for home page) */}
@@ -1434,26 +1425,6 @@ export default function App() {
           onClose={() => setIsCommandPaletteOpen(false)}
           onSelectTool={(tool) => setCurrentTool(tool)}
           onOpenCompliance={handleOpenCompliance}
-        />
-
-        {/* First-Time User Onboarding Guidance Popup */}
-        <OnboardingExplainerModal
-          isOpen={isOnboardingOpen}
-          onClose={() => {
-            setIsOnboardingOpen(false);
-            localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
-          }}
-          onLaunchExplainer={() => {
-            setIsOnboardingOpen(false);
-            localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
-            setIsExplainerOpen(true);
-          }}
-        />
-
-        {/* Button & Tool Explainer Directory Modal */}
-        <ButtonToolDirectoryModal
-          isOpen={isExplainerOpen}
-          onClose={() => setIsExplainerOpen(false)}
         />
 
         {/* DPDP Act Compliance & Data Principal Governance Modal */}

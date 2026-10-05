@@ -43,7 +43,6 @@ interface NavbarProps {
   onOpenCommandPalette: () => void;
   onOpenCompliance?: (tab?: 'notice' | 'rights' | 'consent' | 'grievance' | 'nomination' | 'children') => void;
   onLoadDocument?: (info: DocumentInfo, arrayBuffer: ArrayBuffer, password?: string) => Promise<void>;
-  onOpenExplainer?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -58,7 +57,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenCommandPalette,
   onOpenCompliance,
   onLoadDocument,
-  onOpenExplainer,
 }) => {
   const { user, signOut } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
@@ -291,21 +289,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <HelpCircle className="w-4 h-4 text-purple-500 shrink-0" />
               <span>Help / FAQ</span>
             </button>
-
-            {/* Control 4.5: Explainer Directory */}
-            {onOpenExplainer && (
-              <button
-                type="button"
-                onClick={() => {
-                  setToolMenuOpen(false);
-                  onOpenExplainer();
-                }}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-left hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] text-[#1F1F24] dark:text-zinc-200"
-              >
-                <BookOpen className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Button & Tool Explainer</span>
-              </button>
-            )}
 
             {/* Control 5: Feedback */}
             <button
