@@ -133,6 +133,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   // Close tool dropdown/sidebar on click outside or Escape key
   React.useEffect(() => {
     if (!toolMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      document.body.style.overflow = 'hidden';
+    }
     const handleClickOutside = (e: MouseEvent) => {
       // If click was on the toggle button itself, inside either sidebar, or inside tool dropdown, let their own handlers process it
       if (menuButtonRef.current && menuButtonRef.current.contains(e.target as Node)) {
@@ -155,6 +159,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };

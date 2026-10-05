@@ -97,20 +97,24 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
     error?: string;
   } | null>(null);
 
-  // Lock body scroll and listen for Escape key when password prompt modal is active
+  // Lock body scroll and listen for Escape key when password prompt or preview modal is active
   useEffect(() => {
-    if (!passwordPrompt?.isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPasswordPrompt(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [passwordPrompt?.isOpen]);
+    if (passwordPrompt?.isOpen || isPreviewOpen) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          if (passwordPrompt?.isOpen) setPasswordPrompt(null);
+          if (isPreviewOpen) setIsPreviewOpen(false);
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+  }, [passwordPrompt?.isOpen, isPreviewOpen]);
 
   // Compression configuration
   const [selectedLevel, setSelectedLevel] = useState<CompressionLevel>('recommended');
@@ -1682,9 +1686,31 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
       )}
 
       {/* Fullscreen Interactive Document Preview Modal */}
-      {isPreviewOpen && compressionResult && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
-          <div className="bg-[#101018] border border-zinc-800 rounded-3xl w-full max-w-4xl h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      {isPreviewOpen && compressionResult && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Compressed Document Preview"
+          className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-backdrop-in"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsPreviewOpen(false);
+          }}
+        >
+          <div
+            className="bg-[#101018] border border-zinc-800 rounded-3xl w-full max-w-4xl h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-modal-in"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Modal Header */}
             <div className="p-4 border-b border-zinc-800 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -1750,7 +1776,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FilePlus,
   ArrowUp,
@@ -86,6 +87,24 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
   const [previewThumbUri, setPreviewThumbUri] = useState<string | null>(null);
   const [isLoadingPreviewThumb, setIsLoadingPreviewThumb] = useState<boolean>(false);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
+
+  // Lock body scroll and listen for Escape key when previewItem or isMerging modal is active
+  useEffect(() => {
+    if (previewItem || isMerging) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && previewItem) {
+          setPreviewItem(null);
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+  }, [previewItem, isMerging]);
 
   // Initialize with initial document if passed or from global active document store
   useEffect(() => {
@@ -774,9 +793,28 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
       </div>
 
       {/* Live Merge Progress Modal (Appears when merging) */}
-      {isMerging && mergeProgress && (
-        <div className="fixed inset-0 z-50 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-700 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 animate-in zoom-in-95 transition-colors">
+      {isMerging && mergeProgress && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Merging PDF Files"
+          className="fixed inset-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-backdrop-in"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+        >
+          <div
+            className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-700 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 animate-in zoom-in-95 transition-colors"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-200 dark:border-emerald-500/40">
                 <RefreshCw className="w-6 h-6 animate-spin" />
@@ -819,13 +857,36 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Single File Quick Preview Modal */}
-      {previewItem && (
-        <div className="fixed inset-0 z-50 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-700 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 animate-in zoom-in-95 transition-colors">
+      {previewItem && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="PDF Page Preview"
+          className="fixed inset-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-backdrop-in"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewItem(null);
+          }}
+        >
+          <div
+            className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-700 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 animate-in zoom-in-95 transition-colors"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[280px]">
                 {previewItem.name}
@@ -877,7 +938,8 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
               Close
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

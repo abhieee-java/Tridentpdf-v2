@@ -129,17 +129,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
     };
   }, [cameraStream]);
 
-  // Lock body scroll when camera is active to prevent scrolling/bouncing background
-  useEffect(() => {
-    if (isCameraActive) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isCameraActive]);
+
 
   // Handle Opening Camera
   const handleStartCamera = async (deviceId?: string) => {
@@ -286,6 +276,28 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
     setHasCameraPermission(null);
     setCameraPhotoPreview(null);
   };
+
+  // Lock body scroll and handle Escape when camera or cropping modal is active
+  useEffect(() => {
+    if (isCameraActive || isCroppingMode) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          if (isCroppingMode) {
+            setIsCroppingMode(false);
+          } else if (isCameraActive) {
+            handleStopCamera();
+          }
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+  }, [isCameraActive, isCroppingMode]);
 
   // Capture Photo from Video Stream with flash shutter effect
   const handleCapturePhoto = useCallback(async () => {
@@ -738,8 +750,30 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
 
       {/* VIEW 1: CAMERA VIEWFINDER MODAL */}
       {isCameraActive && createPortal(
-        <div className="fixed inset-0 z-50 bg-black md:bg-black/90 md:backdrop-blur-md flex items-center justify-center md:p-4 overflow-hidden select-none">
-          <div className="bg-[#12121c] border-0 md:border md:border-zinc-800 rounded-none md:rounded-3xl max-w-2xl w-full h-[100dvh] md:h-auto md:max-h-[95vh] p-4 md:p-6 flex flex-col justify-between md:space-y-4 shadow-2xl relative animate-scaleIn overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Device Document Camera"
+          className="fixed inset-0 z-[9999] bg-black md:bg-black/90 md:backdrop-blur-md flex items-center justify-center md:p-4 overflow-hidden select-none animate-backdrop-in"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleStopCamera();
+          }}
+        >
+          <div
+            className="bg-[#12121c] border-0 md:border md:border-zinc-800 rounded-none md:rounded-3xl max-w-2xl w-full h-[100dvh] md:h-auto md:max-h-[95vh] p-4 md:p-6 flex flex-col justify-between md:space-y-4 shadow-2xl relative animate-scaleIn overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex flex-wrap items-center justify-between border-b border-zinc-800/80 pb-3 gap-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <Camera className="w-4 h-4 text-cyan-400" />
@@ -1005,8 +1039,30 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
 
       {/* VIEW 2: INTERACTIVE 4-CORNER PERSPECTIVE CROP MODAL */}
       {isCroppingMode && activePage && createPortal(
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#12121c] border border-zinc-800 rounded-3xl max-w-3xl w-full p-6 space-y-4 shadow-2xl relative animate-scaleIn">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Adjust 4-Corner Perspective Crop"
+          className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-backdrop-in"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCroppingMode(false);
+          }}
+        >
+          <div
+            className="bg-[#12121c] border border-zinc-800 rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-6 space-y-4 shadow-2xl relative animate-scaleIn max-h-[min(92vh,780px)] overflow-y-auto mx-auto shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
               <div className="flex items-center gap-2">
                 <Crop className="w-4 h-4 text-cyan-400" />

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileText,
   CheckCircle2,
@@ -82,6 +83,21 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
       revealElement('#metadata-result-card', { offset: 80, onlyIfNotVisible: false, focus: true });
     }
   }, [exportResult]);
+
+  // Lock body scroll and listen for Escape key when remove modal is active
+  useEffect(() => {
+    if (!showRemoveConfirmModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowRemoveConfirmModal(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showRemoveConfirmModal]);
 
   // Load document and parse metadata
   const loadDocument = async (bytes: Uint8Array, name: string, notifyGlobal = true) => {
@@ -336,9 +352,31 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
       )}
 
       {/* CONFIRMATION MODAL: REMOVE ALL METADATA */}
-      {showRemoveConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4">
-          <div className="bg-[#111118] border border-zinc-800 rounded-2xl max-w-md w-full p-4 xs:p-6 shadow-2xl space-y-4 xs:space-y-5 animate-in zoom-in-95 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      {showRemoveConfirmModal && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Remove All Metadata Confirmation"
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4 animate-backdrop-in"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 9999,
+            margin: 0,
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRemoveConfirmModal(false);
+          }}
+        >
+          <div
+            className="bg-[#111118] border border-zinc-800 rounded-2xl max-w-md w-full p-4 xs:p-6 shadow-2xl space-y-4 xs:space-y-5 animate-in zoom-in-95 max-h-[calc(100dvh-2rem)] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-12 h-12 rounded-2xl bg-amber-950/80 border border-amber-800 text-amber-400 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -379,7 +417,8 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* RESULT & VERIFICATION SCREEN */}

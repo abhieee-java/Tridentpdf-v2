@@ -118,8 +118,19 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
         setStorageItemsCount(0);
       }
       setPurgeSuccess(null);
+
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') onClose();
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
+      };
     }
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     setActiveTab(defaultTab);
@@ -230,9 +241,26 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="DPDP Act 2023 Compliance Center"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-backdrop-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-backdrop-in"
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 9999,
+        margin: 0,
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="bg-white dark:bg-[#0c0c14] border border-[#E2E6EA] dark:border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden text-[#111827] dark:text-zinc-200 animate-modal-in">
+      <div
+        className="bg-white dark:bg-[#0c0c14] border border-[#E2E6EA] dark:border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden text-[#111827] dark:text-zinc-200 animate-modal-in"
+        onClick={(e) => e.stopPropagation()}
+      >
         
         {/* MODAL HEADER */}
         <div className="p-4 sm:p-6 bg-[#F8F9FA] dark:bg-gradient-to-r dark:from-emerald-950/40 dark:via-zinc-900 dark:to-[#0c0c14] border-b border-[#E2E6EA] dark:border-zinc-800 flex items-start justify-between gap-3 shrink-0">
