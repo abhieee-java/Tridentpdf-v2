@@ -15,10 +15,15 @@ export const DpdpConsentBanner: React.FC<DpdpConsentBannerProps> = ({
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Only show if affirmative consent has not been recorded
-    if (!hasRecordedDpdpConsent()) {
-      const timer = setTimeout(() => setIsVisible(true), 600);
-      return () => clearTimeout(timer);
+    try {
+      if (!hasRecordedDpdpConsent()) {
+        const timer = setTimeout(() => {
+          setIsVisible(true);
+        }, 1200);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      // ignore
     }
   }, []);
 
@@ -50,7 +55,8 @@ export const DpdpConsentBanner: React.FC<DpdpConsentBannerProps> = ({
   return (
     <aside
       aria-label="DPDP Act 2023 Statutory Privacy Notice"
-      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:max-w-lg z-40 animate-in slide-in-from-bottom-3 duration-300"
+      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:max-w-lg z-40 transition-opacity duration-300"
+      style={{ contain: 'layout paint' }}
     >
       <div className="bg-white/95 dark:bg-[#0c0c14]/95 backdrop-blur-md border border-emerald-300 dark:border-emerald-800/80 hover:border-emerald-500 dark:hover:border-emerald-600 shadow-xl rounded-2xl p-3 sm:p-4 text-[#111827] dark:text-zinc-200 flex flex-col gap-2.5">
         {/* Shield Icon + Main Copy */}
@@ -66,7 +72,7 @@ export const DpdpConsentBanner: React.FC<DpdpConsentBannerProps> = ({
               <span className="text-emerald-700 dark:text-emerald-400 font-semibold text-[11px]">100% In-Browser RAM</span>
             </div>
             <p className="text-[#4B5563] dark:text-zinc-400 text-[11px] mt-1 leading-relaxed">
-              In accordance with Section 5 &amp; 6 of the DPDP Act 2023, personal data and PDFs are processed strictly within your device&apos;s volatile RAM with zero server-side retention.{' '}
+              In accordance with Section 5 &amp; 6 of DPDP Act 2023, documents are processed 100% locally in device RAM with zero server retention.{' '}
               <button
                 type="button"
                 onClick={() => onOpenComplianceCenter('notice')}
@@ -103,7 +109,7 @@ export const DpdpConsentBanner: React.FC<DpdpConsentBannerProps> = ({
           <button
             type="button"
             onClick={handleAcceptAll}
-            className="px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-700 dark:hover:bg-emerald-400 active:scale-95 rounded-xl transition-all cursor-pointer shadow-xs flex items-center gap-1.5"
+            className="px-4 py-1.5 text-xs font-bold text-white bg-emerald-700 dark:bg-emerald-600 hover:bg-emerald-800 dark:hover:bg-emerald-500 active:scale-95 rounded-xl transition-all cursor-pointer shadow-xs flex items-center gap-1.5"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Accept &amp; Continue</span>

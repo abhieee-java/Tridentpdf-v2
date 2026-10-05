@@ -1,6 +1,3 @@
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
@@ -18,16 +15,22 @@ export const isFirebaseConfigured = !!(
   !firebaseConfig.apiKey.includes("YOUR_")
 );
 
-let app;
+let app: any = null;
 let auth: any = null;
 
-if (isFirebaseConfigured) {
-  try {
-    app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-    auth = getAuth(app);
-  } catch (err) {
-    console.error("Firebase SDK failed to initialize with provided config:", err);
+export async function getFirebaseAuth(): Promise<any> {
+  if (!isFirebaseConfigured) return null;
+  if (!auth) {
+    try {
+      const { initializeApp, getApps, getApp } = await import('firebase/app');
+      const { getAuth } = await import('firebase/auth');
+      app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+      auth = getAuth(app);
+    } catch (err) {
+      console.error("Firebase SDK failed to initialize with provided config:", err);
+    }
   }
+  return auth;
 }
 
 export { auth, firebaseConfig };

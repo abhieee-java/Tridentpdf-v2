@@ -1,23 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
-  auth,
-  isFirebaseConfigured
+  isFirebaseConfigured,
+  getFirebaseAuth
 } from '../lib/firebase';
-import {
-  signInWithPopup,
-  GoogleAuthProvider,
-  OAuthProvider,
-  signInWithEmailAndPassword as fbSignInWithEmail,
-  createUserWithEmailAndPassword as fbSignUpWithEmail,
-  signOut as fbSignOut,
-  sendPasswordResetEmail as fbResetPassword,
-  sendEmailVerification as fbVerifyEmail,
-  updateProfile,
-  linkWithCredential,
-  onAuthStateChanged,
-  User as FirebaseUser,
-  AuthError
-} from 'firebase/auth';
 
 export interface UserProfile {
   uid: string;
@@ -67,7 +52,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Translate Firebase Auth errors to user-friendly error messages
   const getFriendlyErrorMessage = (err: any): string => {
-    const code = (err as AuthError)?.code || err?.message || '';
+    const code = err?.code || err?.message || '';
     switch (code) {
       case 'auth/invalid-email':
         return 'The email address is invalid. Please enter a valid email.';
@@ -96,27 +81,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Synchronize authentication state on initialization
   useEffect(() => {
-    if (isFirebaseConfigured && auth) {
-      const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
-        if (firebaseUser) {
-          setUser({
-            uid: firebaseUser.uid,
-            email: firebaseUser.email,
-            displayName: firebaseUser.displayName,
-            photoURL: firebaseUser.photoURL,
-            emailVerified: firebaseUser.emailVerified,
-            providerId: firebaseUser.providerData[0]?.providerId || 'email',
+    let isMounted = true;
+    let unsubscribe: (() => void) | null = null;
+
+    if (isFirebaseConfigured) {
+      (async () => {
+        try {
+          const authInstance = await getFirebaseAuth();
+          if (!authInstance || !isMounted) return;
+          const { onAuthStateChanged } = await import('firebase/auth');
+          unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
+            if (!isMounted) return;
+            if (firebaseUser) {
+              setUser({
+                uid: firebaseUser.uid,
+                email: firebaseUser.email,
+                displayName: firebaseUser.displayName,
+                photoURL: firebaseUser.photoURL,
+                emailVerified: firebaseUser.emailVerified,
+                providerId: firebaseUser.providerData[0]?.providerId || 'email',
+              });
+            } else {
+              setUser(null);
+            }
+            setLoading(false);
+          }, (err) => {
+            if (!isMounted) return;
+            console.error("Auth state listener error:", err);
+            setError(getFriendlyErrorMessage(err));
+            setLoading(false);
           });
-        } else {
-          setUser(null);
+        } catch {
+          if (isMounted) setLoading(false);
         }
-        setLoading(false);
-      }, (err) => {
-        console.error("Auth state listener error:", err);
-        setError(getFriendlyErrorMessage(err));
-        setLoading(false);
-      });
-      return () => unsubscribe();
+      })();
+      return () => {
+        isMounted = false;
+        if (unsubscribe) unsubscribe();
+      };
     } else {
       // Mock Authentication Flow
       try {
@@ -134,13 +136,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  // --- Real Firebase Handlers ---
+  // --- Real Firebase Handlers (Loaded dynamically on demand) ---
 
   const firebaseSignInWithGoogle = async (): Promise<UserProfile> => {
     setError(null);
     try {
+      const authInstance = await getFirebaseAuth();
+      const { signInWithPopup, GoogleAuthProvider } = await import('firebase/auth');
       const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(authInstance, provider);
       const profile: UserProfile = {
         uid: result.user.uid,
         email: result.user.email,
@@ -161,8 +165,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const firebaseSignInWithApple = async (): Promise<UserProfile> => {
     setError(null);
     try {
+      const authInstance = await getFirebaseAuth();
+      const { signInWithPopup, OAuthProvider } = await import('firebase/auth');
       const provider = new OAuthProvider('apple.com');
-      const result = await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(authInstance, provider);
       const profile: UserProfile = {
         uid: result.user.uid,
         email: result.user.email,
@@ -183,7 +189,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const firebaseSignInWithEmail = async (email: string, password: string): Promise<UserProfile> => {
     setError(null);
     try {
-      const result = await fbSignInWithEmail(auth, email, password);
+      const authInstance = await getFirebaseAuth();
+      const { signInWithEmailAndPassword } = await import('firebase/auth');
+      const result = await signInWithEmailAndPassword(authInstance, email, password);
       const profile: UserProfile = {
         uid: result.user.uid,
         email: result.user.email,
@@ -204,7 +212,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const firebaseSignUpWithEmail = async (email: string, password: string, name?: string): Promise<UserProfile> => {
     setError(null);
     try {
-      const result = await fbSignUpWithEmail(auth, email, password);
+      const authInstance = await getFirebaseAuth();
+      const { createUserWithEmailAndPassword, updateProfile } = await import('firebase/auth');
+      const result = await createUserWithEmailAndPassword(authInstance, email, password);
       if (name) {
         await updateProfile(result.user, { displayName: name });
       }
@@ -228,7 +238,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const firebaseResetPassword = async (email: string): Promise<void> => {
     setError(null);
     try {
-      await fbResetPassword(auth, email);
+      const authInstance = await getFirebaseAuth();
+      const { sendPasswordResetEmail } = await import('firebase/auth');
+      await sendPasswordResetEmail(authInstance, email);
     } catch (err: any) {
       const friendly = getFriendlyErrorMessage(err);
       setError(friendly);
@@ -238,9 +250,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const firebaseVerifyEmail = async (): Promise<void> => {
     setError(null);
-    if (!auth.currentUser) return;
+    const authInstance = await getFirebaseAuth();
+    if (!authInstance?.currentUser) return;
     try {
-      await fbVerifyEmail(auth.currentUser);
+      const { sendEmailVerification } = await import('firebase/auth');
+      await sendEmailVerification(authInstance.currentUser);
     } catch (err: any) {
       const friendly = getFriendlyErrorMessage(err);
       setError(friendly);
@@ -251,7 +265,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const firebaseSignOut = async (): Promise<void> => {
     setError(null);
     try {
-      await fbSignOut(auth);
+      const authInstance = await getFirebaseAuth();
+      const { signOut } = await import('firebase/auth');
+      await signOut(authInstance);
       setUser(null);
     } catch (err: any) {
       const friendly = getFriendlyErrorMessage(err);

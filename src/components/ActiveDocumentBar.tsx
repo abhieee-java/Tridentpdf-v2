@@ -19,7 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { AppTool, DocumentInfo } from '../types';
-import { formatFileSize } from '../utils/pdfHelper';
+import { formatFileSize } from '../utils/byteHelper';
 
 interface ActiveDocumentBarProps {
   currentTool: AppTool;

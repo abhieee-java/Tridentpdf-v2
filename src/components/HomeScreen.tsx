@@ -40,8 +40,9 @@ import {
 import { PdfLoadingSkeleton } from './PdfLoadingSkeleton';
 import { EmptySearchIllustration } from './EmptySearchIllustration';
 import { useRafHover } from '../hooks/useRafHover';
-import { formatFileSize, getPerformanceAssessment } from '../utils/pdfHelper';
+import { formatFileSize, getPerformanceAssessment } from '../utils/byteHelper';
 import { revealElement } from '../utils/scrollHelper';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 /**
  * Highlights matching search query tokens safely without regex crashes
@@ -278,21 +279,21 @@ const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
           </div>
         </div>
 
-        {/* Title & Description with guaranteed minimum heights for row alignment */}
+        {/* Title & Description with guaranteed fixed heights for row alignment & zero CLS */}
         <div className="space-y-1 w-full min-w-0">
-          <h4 className="text-xs font-bold text-[#111827] dark:text-white line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+          <h2 className="text-xs font-bold text-[#111827] dark:text-white line-clamp-1 h-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
             {highlightMatch(tool.name, searchQuery)}
-          </h4>
-          <p className="text-[10px] xs:text-[10.5px] text-[#4B5563] dark:text-zinc-400 line-clamp-2 leading-tight min-h-[2rem] xs:min-h-[2.1rem]">
+          </h2>
+          <p className="text-xs text-[#4B5563] dark:text-zinc-400 line-clamp-2 leading-snug h-[2.35rem]">
             {highlightMatch(tool.description, searchQuery)}
           </p>
         </div>
       </div>
 
       {/* Compact Bottom Footer */}
-      <div className="pt-2 border-t border-[#F1F3F5] dark:border-zinc-800/60 flex items-center justify-between text-[10px] font-bold text-[#6B7280] dark:text-zinc-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+      <div className="pt-2 border-t border-[#F1F3F5] dark:border-zinc-800/60 flex items-center justify-between text-xs font-semibold text-[#6B7280] dark:text-zinc-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
         <span>Open</span>
-        <ArrowRight className="w-3 h-3 text-[#9CA3AF] dark:text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-active:translate-x-0.5" />
+        <ArrowRight className="w-3.5 h-3.5 text-[#9CA3AF] dark:text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-active:translate-x-0.5" />
       </div>
     </div>
   );
@@ -350,6 +351,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory>('all');
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   // Set keyboard shortcuts '/' and 'Cmd+K' to focus search
   useEffect(() => {
@@ -519,7 +521,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* ========================================================================= */}
       {/* 1. MOBILE-ONLY HOME SCREEN (Clean, perfectly aligned, thumb-friendly)     */}
       {/* ========================================================================= */}
-      <div className="lg:hidden space-y-5 w-full max-w-full">
+      {!isDesktop && (
+        <div className="lg:hidden space-y-5 w-full max-w-full">
         
         {/* Mobile Header & Action */}
         {!documentInfo ? (
@@ -529,12 +532,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <span>100% Private Client-Side PDF Tools</span>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-2">
               <h1 className="text-2.5xl xs:text-3.5xl font-black tracking-tight text-[#111827] dark:text-white">
                 <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-blue-400 dark:via-cyan-400 dark:to-violet-400 bg-clip-text text-transparent">TridentPDF</span>
+                <span className="block text-xs xs:text-sm font-bold text-[#4B5563] dark:text-zinc-300 mt-1">
+                  Complete Private PDF Toolkit in Your Browser
+                </span>
               </h1>
-              <p className="text-xs text-[#4B5563] dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
-                Every tool you need to work with PDFs in one place — all processing runs directly in your device memory.
+              <p className="text-xs sm:text-sm text-[#4B5563] dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
+                Everything you need to work with PDFs directly in your browser. Split, merge, compress, convert, sign, and edit documents with 100% private, client-side WebAssembly processing. Zero server uploads.
               </p>
             </div>
 
@@ -627,10 +633,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   key={`mob-cat-${cat.id}`}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer border ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer border ${
                     isActive
-                      ? 'bg-blue-600 dark:bg-blue-500 text-white border-blue-600 dark:border-blue-500 shadow-xs'
-                      : 'bg-white dark:bg-[#11111b] hover:bg-slate-50 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-[#EBE7F7] dark:border-zinc-800 shadow-2xs'
+                      ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-700 dark:border-blue-600 shadow-xs'
+                      : 'bg-white dark:bg-[#11111b] hover:bg-slate-50 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-[#EBE7F7] dark:border-zinc-800 shadow-2xs'
                   }`}
                 >
                   {cat.label}
@@ -689,11 +695,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </button>
         </div>
       </div>
+      )}
 
       {/* ========================================================================= */}
       {/* 2. DESKTOP / LAPTOP HOME SCREEN (Spacious, rich, drag & drop, HUD cards)  */}
       {/* ========================================================================= */}
-      <div className="hidden lg:block space-y-12 w-full">
+      {isDesktop && (
+        <div className="hidden lg:block space-y-12 w-full">
         
         {/* Desktop Hero Banner with Drag-and-Drop Dropzone UI */}
         {!documentInfo && (
@@ -1182,6 +1190,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
       </div>
+      )}
     </div>
   );
 };

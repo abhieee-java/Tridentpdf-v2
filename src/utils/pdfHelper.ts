@@ -14,80 +14,8 @@ if (typeof window !== 'undefined') {
  * Robust pure synchronous Base64/DataURL to Uint8Array decoder.
  * Avoids window.fetch() which fails on data: URLs in sandboxed environments.
  */
-export function formatFileSize(bytes?: number | null): string {
-  if (bytes === undefined || bytes === null || bytes <= 0) return '0 KB';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-}
-
-/**
- * Returns performance level assessment based on size and page count
- */
-export function getPerformanceAssessment(bytes?: number, totalPages: number = 1): {
-  level: 'optimal' | 'moderate' | 'heavy';
-  label: string;
-  colorClass: string;
-} {
-  const sizeMb = (bytes || 0) / (1024 * 1024);
-  if (sizeMb < 15 && totalPages <= 50) {
-    return {
-      level: 'optimal',
-      label: 'Optimal RAM / GPU Speed',
-      colorClass: 'text-emerald-400 bg-emerald-950/60 border-emerald-800',
-    };
-  } else if (sizeMb < 60 && totalPages <= 200) {
-    return {
-      level: 'moderate',
-      label: 'Fast Vector Processing',
-      colorClass: 'text-amber-400 bg-amber-950/60 border-amber-800',
-    };
-  } else {
-    return {
-      level: 'heavy',
-      label: 'Large Batch Document',
-      colorClass: 'text-cyan-400 bg-cyan-950/60 border-cyan-800',
-    };
-  }
-}
-
-export function safeCloneBytes(input: Uint8Array | ArrayBuffer | number[] | null | undefined): Uint8Array {
-  if (!input) return new Uint8Array(0);
-
-  try {
-    if (input instanceof Uint8Array) {
-      if (input.byteLength === 0) return new Uint8Array(0);
-      try {
-        if (input.buffer.byteLength === 0 && input.byteLength === 0) {
-          return new Uint8Array(0);
-        }
-      } catch {}
-      const copy = new Uint8Array(input.byteLength);
-      copy.set(input);
-      return copy;
-    }
-
-    if (input instanceof ArrayBuffer) {
-      if (input.byteLength === 0) return new Uint8Array(0);
-      const copy = new Uint8Array(input.byteLength);
-      copy.set(new Uint8Array(input));
-      return copy;
-    }
-
-    if (ArrayBuffer.isView(input)) {
-      const u8 = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-      const copy = new Uint8Array(u8.byteLength);
-      copy.set(u8);
-      return copy;
-    }
-
-    return new Uint8Array(input);
-  } catch (err) {
-    console.warn('safeCloneBytes caught error on buffer:', err);
-    return new Uint8Array(0);
-  }
-}
+import { formatFileSize, getPerformanceAssessment, safeCloneBytes } from './byteHelper';
+export { formatFileSize, getPerformanceAssessment, safeCloneBytes };
 
 export function dataUrlToUint8Array(dataUrl: string): Uint8Array {
   if (dataUrl.startsWith('data:')) {

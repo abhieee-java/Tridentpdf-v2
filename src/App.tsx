@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
-import confetti from 'canvas-confetti';
 import {
   FileText,
   Upload,
@@ -49,31 +48,42 @@ const PdfScannerTool = lazy(() => import('./components/PdfScannerTool').then(mod
 const PdfWebpageTool = lazy(() => import('./components/PdfWebpageTool').then(module => ({ default: module.PdfWebpageTool })));
 const JpgCompressorTool = lazy(() => import('./components/JpgCompressorTool').then(module => ({ default: module.JpgCompressorTool })));
 
+// Lazy-loaded modal and specialized tooling components (kept out of initial homepage critical path)
+const DesktopDocumentationExperience = lazy(() => import('./components/DesktopDocumentationExperience').then(m => ({ default: m.DesktopDocumentationExperience })));
+const DocumentUploader = lazy(() => import('./components/DocumentUploader').then(m => ({ default: m.DocumentUploader })));
+const SignatureCreator = lazy(() => import('./components/SignatureCreator').then(m => ({ default: m.SignatureCreator })));
+const PlacementControls = lazy(() => import('./components/PlacementControls').then(m => ({ default: m.PlacementControls })));
+const DocumentViewer = lazy(() => import('./components/DocumentViewer').then(m => ({ default: m.DocumentViewer })));
+const ExportModal = lazy(() => import('./components/ExportModal').then(m => ({ default: m.ExportModal })));
+const CommandPalette = lazy(() => import('./components/CommandPalette').then(m => ({ default: m.CommandPalette })));
+const DpdpComplianceModal = lazy(() => import('./components/DpdpComplianceModal').then(m => ({ default: m.DpdpComplianceModal })));
+const OnboardingExplainerModal = lazy(() => import('./components/OnboardingExplainerModal').then(m => ({ default: m.OnboardingExplainerModal })));
+const ButtonToolDirectoryModal = lazy(() => import('./components/ButtonToolDirectoryModal').then(m => ({ default: m.ButtonToolDirectoryModal })));
+
 import { RippleEffect } from './components/RippleEffect';
 import { ActiveDocumentBar } from './components/ActiveDocumentBar';
-import { DesktopDocumentationExperience } from './components/DesktopDocumentationExperience';
-import { DocumentUploader } from './components/DocumentUploader';
-import { SignatureCreator } from './components/SignatureCreator';
-import { PlacementControls } from './components/PlacementControls';
-import { DocumentViewer } from './components/DocumentViewer';
-import { ExportModal } from './components/ExportModal';
 import { PdfLoadingSkeleton } from './components/PdfLoadingSkeleton';
 import { DpdpConsentBanner } from './components/DpdpConsentBanner';
 import { FeedbackCapsule } from './components/FeedbackCapsule';
 import { InternalErrorBoundary } from './components/InternalErrorBoundary';
-import { CommandPalette } from './components/CommandPalette';
-import { DpdpComplianceModal } from './components/DpdpComplianceModal';
-import { OnboardingExplainerModal } from './components/OnboardingExplainerModal';
-import { ButtonToolDirectoryModal } from './components/ButtonToolDirectoryModal';
 import { Footer } from './components/Footer';
 import { TopProgressBar } from './components/TopProgressBar';
 import { SeoHeadManager } from './components/SeoHeadManager';
 import { ToolSeoSection } from './components/ToolSeoSection';
 import { getSeoConfigByPath, SEO_PAGES_REGISTRY, TOOL_PRIMARY_PATH_MAP } from './config/seoRegistry';
 import { rotatePageImage } from './utils/imageHelper';
-import { renderPdfToPages, safeCloneBytes } from './utils/pdfHelper';
+import { safeCloneBytes } from './utils/byteHelper';
 import { setActiveDocument, getActiveDocument, subscribeToActiveDocument } from './utils/activeDocumentStore';
 import { scrollToWorkspaceTop, scrollToUploadArea, revealElement } from './utils/scrollHelper';
+
+// Async celebratory confetti helper (0 bytes on initial load)
+const triggerConfetti = async (options?: any) => {
+  try {
+    const confettiModule = await import('canvas-confetti');
+    const fire = confettiModule.default || confettiModule;
+    fire(options);
+  } catch {}
+};
 
 const LoadingFallback = () => (
   <div className="py-24 flex flex-col items-center justify-center space-y-4 animate-in fade-in duration-300">
@@ -110,7 +120,9 @@ export default function App() {
   // Silent Real Analytics Website Access Tracker (Pure real data, no user notification)
   useEffect(() => {
     try {
-      fetch('/api/analytics/visit', { method: 'POST' }).catch(() => {});
+      if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        fetch('/api/analytics/visit', { method: 'POST' }).catch(() => {});
+      }
     } catch (e) {}
   }, []);
 
@@ -144,10 +156,7 @@ export default function App() {
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Volatile state trackers for interactive guidance explainer Pop-up
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('trident_onboarding_dismissed_v4') !== 'true';
-  });
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [isExplainerOpen, setIsExplainerOpen] = useState<boolean>(false);
 
   // Desktop First-Visit Documentation Layer State (Desktop PC only >= 1024px)
@@ -257,7 +266,7 @@ export default function App() {
           try {
             const arrayBuffer = await file.arrayBuffer();
             await handleGlobalDocumentUploaded(new Uint8Array(arrayBuffer), file.name);
-            confetti({
+            triggerConfetti({
               particleCount: 80,
               spread: 60,
               origin: { y: 0.8 },
@@ -377,6 +386,7 @@ export default function App() {
     const cleanBytes = safeCloneBytes(bytes);
     try {
       const cleanArrayBuffer = safeCloneBytes(cleanBytes).buffer as ArrayBuffer;
+      const { renderPdfToPages } = await import('./utils/pdfHelper');
       const { pages: renderedPages, pdfBytes } = await renderPdfToPages(cleanArrayBuffer);
       const newDocInfo: DocumentInfo = {
         name,
@@ -410,6 +420,7 @@ export default function App() {
     setIsLoading(true);
     setUploadError(null);
     try {
+      const { renderPdfToPages } = await import('./utils/pdfHelper');
       const { pages: renderedPages, pdfBytes } = await renderPdfToPages(arrayBuffer, password);
       const newDoc: DocumentInfo = {
         ...info,
@@ -656,14 +667,12 @@ export default function App() {
       } catch {}
     }
 
-    try {
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.8 },
-        colors: ['#2563eb', '#3b82f6', '#10b981', '#06b6d4'],
-      });
-    } catch {}
+    triggerConfetti({
+      particleCount: 50,
+      spread: 60,
+      origin: { y: 0.8 },
+      colors: ['#2563eb', '#3b82f6', '#10b981', '#06b6d4'],
+    });
   };
 
   // Toggle stamp for an individual page
@@ -778,16 +787,18 @@ export default function App() {
 
       {/* Desktop Interactive Documentation Experience Layer */}
       {showDocumentation && (
-        <DesktopDocumentationExperience
-          onStart={(targetTool) => {
-            setShowDocumentation(false);
-            if (targetTool && targetTool !== 'home') {
-              setCurrentTool(targetTool);
-            }
-          }}
-          onClose={() => setShowDocumentation(false)}
-          isOverlay={true}
-        />
+        <Suspense fallback={null}>
+          <DesktopDocumentationExperience
+            onStart={(targetTool) => {
+              setShowDocumentation(false);
+              if (targetTool && targetTool !== 'home') {
+                setCurrentTool(targetTool);
+              }
+            }}
+            onClose={() => setShowDocumentation(false)}
+            isOverlay={true}
+          />
+        </Suspense>
       )}
 
       {/* Main Container (Utilizes full screen width on PC for home page) */}
@@ -908,15 +919,17 @@ export default function App() {
                 </p>
               </div>
 
-              <DocumentUploader
-                onDocumentLoaded={(newDoc, newPages) => {
-                  handleDocumentLoaded(newDoc, newPages);
-                  setIsReplacementMode(false);
-                }}
-                isLoading={isLoading}
-                setIsLoading={setIsLoading}
-                mode="replace"
-              />
+              <Suspense fallback={<LoadingFallback />}>
+                <DocumentUploader
+                  onDocumentLoaded={(newDoc, newPages) => {
+                    handleDocumentLoaded(newDoc, newPages);
+                    setIsReplacementMode(false);
+                  }}
+                  isLoading={isLoading}
+                  setIsLoading={setIsLoading}
+                  mode="replace"
+                />
+              </Suspense>
             </div>
           </div>
         )}
@@ -1427,65 +1440,69 @@ export default function App() {
                 ✕
               </button>
             </div>
-            <DocumentUploader
-              onDocumentLoaded={handleDocumentLoaded}
-              onAppendPages={handleAppendPages}
-              isLoading={isLoading}
-              setIsLoading={setIsLoading}
-              mode="append"
-            />
+            <Suspense fallback={<LoadingFallback />}>
+              <DocumentUploader
+                onDocumentLoaded={handleDocumentLoaded}
+                onAppendPages={handleAppendPages}
+                isLoading={isLoading}
+                setIsLoading={setIsLoading}
+                mode="append"
+              />
+            </Suspense>
           </div>
         </div>,
         document.body
       )}
 
-      {/* Export / Download Modal */}
-      {documentInfo && (
-        <ExportModal
-          isOpen={isExportOpen}
-          onClose={() => setIsExportOpen(false)}
-          documentInfo={documentInfo}
-          pages={pages}
-          signature={signature}
-          placement={placement}
-          activePageIndex={activePageIndex}
+      {/* Export / Download Modal and other global modals */}
+      <Suspense fallback={null}>
+        {documentInfo && (
+          <ExportModal
+            isOpen={isExportOpen}
+            onClose={() => setIsExportOpen(false)}
+            documentInfo={documentInfo}
+            pages={pages}
+            signature={signature}
+            placement={placement}
+            activePageIndex={activePageIndex}
+          />
+        )}
+
+        {/* Global Quick-Access Command Palette (Cmd+K / Ctrl+K / "/") */}
+        <CommandPalette
+          isOpen={isCommandPaletteOpen}
+          onClose={() => setIsCommandPaletteOpen(false)}
+          onSelectTool={(tool) => setCurrentTool(tool)}
+          onOpenCompliance={handleOpenCompliance}
         />
-      )}
 
-      {/* Global Quick-Access Command Palette (Cmd+K / Ctrl+K / "/") */}
-      <CommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onSelectTool={(tool) => setCurrentTool(tool)}
-        onOpenCompliance={handleOpenCompliance}
-      />
+        {/* First-Time User Onboarding Guidance Popup */}
+        <OnboardingExplainerModal
+          isOpen={isOnboardingOpen}
+          onClose={() => {
+            setIsOnboardingOpen(false);
+            localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
+          }}
+          onLaunchExplainer={() => {
+            setIsOnboardingOpen(false);
+            localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
+            setIsExplainerOpen(true);
+          }}
+        />
 
-      {/* First-Time User Onboarding Guidance Popup */}
-      <OnboardingExplainerModal
-        isOpen={isOnboardingOpen}
-        onClose={() => {
-          setIsOnboardingOpen(false);
-          localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
-        }}
-        onLaunchExplainer={() => {
-          setIsOnboardingOpen(false);
-          localStorage.setItem('trident_onboarding_dismissed_v4', 'true');
-          setIsExplainerOpen(true);
-        }}
-      />
+        {/* Button & Tool Explainer Directory Modal */}
+        <ButtonToolDirectoryModal
+          isOpen={isExplainerOpen}
+          onClose={() => setIsExplainerOpen(false)}
+        />
 
-      {/* Button & Tool Explainer Directory Modal */}
-      <ButtonToolDirectoryModal
-        isOpen={isExplainerOpen}
-        onClose={() => setIsExplainerOpen(false)}
-      />
-
-      {/* DPDP Act Compliance & Data Principal Governance Modal */}
-      <DpdpComplianceModal
-        isOpen={isComplianceModalOpen}
-        onClose={() => setIsComplianceModalOpen(false)}
-        defaultTab={complianceDefaultTab}
-      />
+        {/* DPDP Act Compliance & Data Principal Governance Modal */}
+        <DpdpComplianceModal
+          isOpen={isComplianceModalOpen}
+          onClose={() => setIsComplianceModalOpen(false)}
+          defaultTab={complianceDefaultTab}
+        />
+      </Suspense>
 
       {/* Global Light Haptic & Ripple Feedback System */}
       <RippleEffect />

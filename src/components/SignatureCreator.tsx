@@ -46,6 +46,15 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    // Dynamically load signature cursive fonts if not loaded yet
+    if (!document.getElementById('signature-fonts')) {
+      const link = document.createElement('link');
+      link.id = 'signature-fonts';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&display=swap';
+      document.head.appendChild(link);
+    }
+
     // If no signature is set yet, initialize with default typed signature
     if (!signature) {
       updateTypedSignature('Alex J. Mercer', 'Caveat', '#1d4ed8');
