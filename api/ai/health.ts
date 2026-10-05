@@ -1,5 +1,3 @@
-import { getGroqApiKey, getGeminiApiKey } from '../_lib/ai';
-
 export default async function handler(req: any, res: any) {
   try {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -11,12 +9,12 @@ export default async function handler(req: any, res: any) {
     }
 
     const startTime = Date.now();
-    const hasGroq = Boolean(getGroqApiKey());
-    const hasGemini = Boolean(getGeminiApiKey());
+    const groqKey = (process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY || '').trim();
+    const geminiKey = (process.env.GEMINI_API_KEY || process.env.AI_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim();
 
     const activeProviders: string[] = [];
-    if (hasGroq) activeProviders.push('Groq Llama 3.3 (Active)');
-    if (hasGemini) activeProviders.push('Gemini 2.5 Flash (Active)');
+    if (groqKey) activeProviders.push('Groq Llama 3.3 (Active)');
+    if (geminiKey) activeProviders.push('Gemini 2.5 Flash (Active)');
 
     const isAvailable = activeProviders.length > 0;
 
@@ -33,7 +31,6 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({
       status: 'degraded',
       message: 'AI Engine initialized in fallback mode',
-      error: err.message,
       timestamp: new Date().toISOString(),
     });
   }

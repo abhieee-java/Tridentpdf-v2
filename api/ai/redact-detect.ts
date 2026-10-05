@@ -1,4 +1,77 @@
-import { generateAiContent } from '../_lib/ai';
+function getGroqApiKey(): string {
+  return (process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY || '').trim();
+}
+
+function getGeminiApiKey(): string {
+  return (process.env.GEMINI_API_KEY || process.env.AI_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim();
+}
+
+async function callAi({ prompt, systemPrompt, jsonMode = false }: { prompt: string; systemPrompt?: string; jsonMode?: boolean }): Promise<string | null> {
+  const groqKey = getGroqApiKey();
+  if (groqKey) {
+    const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+    for (const model of models) {
+      try {
+        const messages: Array<{ role: string; content: string }> = [];
+        if (systemPrompt) messages.push({ role: 'system', content: systemPrompt });
+        messages.push({
+          role: 'user',
+          content: jsonMode ? `${prompt}\n\nIMPORTANT: Return valid JSON ONLY. No markdown prose, no backticks.` : prompt,
+        });
+
+        const payload: any = { model, messages, temperature: 0.2 };
+        if (jsonMode) payload.response_format = { type: 'json_object' };
+
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${groqKey}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+          const data: any = await res.json();
+          const text = data?.choices?.[0]?.message?.content;
+          if (text && text.trim()) return text.trim();
+        }
+      } catch (e: any) {
+        console.warn(`[Groq ${model} error]:`, e.message);
+      }
+    }
+  }
+
+  const geminiKey = getGeminiApiKey();
+  if (geminiKey) {
+    const models = ['gemini-2.5-flash', 'gemini-1.5-flash'];
+    for (const model of models) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`;
+        const payload: any = {
+          contents: [{ parts: [{ text: systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt }] }],
+        };
+        if (jsonMode) payload.generationConfig = { responseMimeType: 'application/json' };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+          const data: any = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text && text.trim()) return text.trim();
+        }
+      } catch (e: any) {
+        console.warn(`[Gemini ${model} error]:`, e.message);
+      }
+    }
+  }
+
+  return null;
+}
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -40,7 +113,7 @@ Return JSON array of string terms to redact:
 Document:
 ${text.slice(0, 15000)}`;
 
-      const aiOutput = await generateAiContent({
+      const aiOutput = await callAi({
         prompt,
         jsonMode: true,
         systemPrompt: 'You are a cybersecurity PII detection model. Return a JSON array of strings only.',
