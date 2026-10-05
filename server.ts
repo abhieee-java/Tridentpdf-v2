@@ -710,6 +710,12 @@ app.post('/api/internal-error', (req: Request, res: Response) => {
       return;
     }
 
+    // Strictly ignore benign WebSocket reconnection and lifecycle closure notices
+    if (/websocket/i.test(errorMessage) || /ws:\/\/|wss:\/\//i.test(errorMessage)) {
+      res.json({ success: true, ignored: true });
+      return;
+    }
+
     const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
     const userAgent = req.headers['user-agent'] || 'unknown';
 
