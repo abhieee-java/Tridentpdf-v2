@@ -35,6 +35,9 @@ async function callAi({ prompt, systemPrompt, jsonMode = false }: { prompt: stri
           const data: any = await res.json();
           const text = data?.choices?.[0]?.message?.content;
           if (text && text.trim()) return text.trim();
+        } else {
+          const errText = await res.text();
+          console.warn(`[Groq ${model} HTTP ${res.status}]:`, errText.slice(0, 150));
         }
       } catch (e: any) {
         console.warn(`[Groq ${model} error]:`, e.message);
@@ -73,6 +76,26 @@ async function callAi({ prompt, systemPrompt, jsonMode = false }: { prompt: stri
   return null;
 }
 
+async function getRequestBody(req: any): Promise<any> {
+  if (req.body) {
+    if (typeof req.body === 'string') {
+      try { return JSON.parse(req.body); } catch { return {}; }
+    }
+    if (Buffer.isBuffer(req.body)) {
+      try { return JSON.parse(req.body.toString('utf-8')); } catch { return {}; }
+    }
+    return req.body;
+  }
+  return new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (chunk: any) => { raw += chunk; });
+    req.on('end', () => {
+      try { resolve(JSON.parse(raw)); } catch { resolve({}); }
+    });
+    req.on('error', () => resolve({}));
+  });
+}
+
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -87,7 +110,7 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const body = await getRequestBody(req);
     const { text, documentTitle } = body;
 
     if (!text || typeof text !== 'string' || !text.trim()) {
@@ -126,9 +149,9 @@ ${text.slice(0, 40000)}`;
     }
 
     // Heuristic fallback if provider is unavailable
-    const sentences = text.split(/(?<=[.!?])\s+/).filter((s: string) => s.trim().length > 20);
+    const sentences = text.split(/(?<=[.!?])\s+/).filter((s: string) => s && s.trim().length > 20);
     const summary = sentences.slice(0, 4).join(' ') || 'Document text extracted and processed.';
-    const keyPoints = sentences.slice(4, 9).map((s: string) => s.trim());
+    const keyPoints = sentences.slice(4, 9).map((s: string) => (s ? s.trim() : '')).filter(Boolean);
 
     return res.status(200).json({
       success: true,
@@ -140,6 +163,7 @@ ${text.slice(0, 40000)}`;
     console.error('Vercel AI Error (Summarize):', error);
     return res.status(500).json({
       error: 'Unable to process the document right now. Please try again.',
+      details: error?.message || String(error),
     });
   }
 }

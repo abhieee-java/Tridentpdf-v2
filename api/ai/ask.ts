@@ -64,6 +64,26 @@ async function callAi({ prompt, systemPrompt }: { prompt: string; systemPrompt?:
   return null;
 }
 
+async function getRequestBody(req: any): Promise<any> {
+  if (req.body) {
+    if (typeof req.body === 'string') {
+      try { return JSON.parse(req.body); } catch { return {}; }
+    }
+    if (Buffer.isBuffer(req.body)) {
+      try { return JSON.parse(req.body.toString('utf-8')); } catch { return {}; }
+    }
+    return req.body;
+  }
+  return new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (chunk: any) => { raw += chunk; });
+    req.on('end', () => {
+      try { resolve(JSON.parse(raw)); } catch { resolve({}); }
+    });
+    req.on('error', () => resolve({}));
+  });
+}
+
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -78,7 +98,7 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const body = await getRequestBody(req);
     const { text, question } = body;
 
     if (!question || typeof question !== 'string') {
@@ -114,6 +134,7 @@ Answer concisely and accurately based ONLY on the provided text.`;
     console.error('Vercel AI Error (Ask):', error);
     return res.status(500).json({
       error: 'Unable to prepare your answer right now. Please try again.',
+      details: error?.message || String(error),
     });
   }
 }
