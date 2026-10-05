@@ -43,7 +43,6 @@ interface NavbarProps {
   onOpenCommandPalette: () => void;
   onOpenCompliance?: (tab?: 'notice' | 'rights' | 'consent' | 'grievance' | 'nomination' | 'children') => void;
   onLoadDocument?: (info: DocumentInfo, arrayBuffer: ArrayBuffer, password?: string) => Promise<void>;
-  onOpenDocumentation?: () => void;
   onOpenExplainer?: () => void;
 }
 
@@ -59,7 +58,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenCommandPalette,
   onOpenCompliance,
   onLoadDocument,
-  onOpenDocumentation,
   onOpenExplainer,
 }) => {
   const { user, signOut } = useAuth();
@@ -272,20 +270,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
-            {/* Control 3: Documentation & Architecture Spec (Desktop only, never on mobile) */}
-            {onOpenDocumentation && (
-              <button
-                type="button"
-                onClick={() => {
-                  setToolMenuOpen(false);
-                  onOpenDocumentation();
-                }}
-                className="w-full hidden lg:flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-left hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] text-[#1F1F24] dark:text-zinc-200"
-              >
-                <FileText className="w-4 h-4 text-cyan-500 shrink-0" />
-                <span>Documentation / Architecture</span>
-              </button>
-            )}
+
 
             {/* Control 4: Keyboard Shortcuts */}
             <button

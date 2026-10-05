@@ -49,7 +49,6 @@ const PdfWebpageTool = lazy(() => import('./components/PdfWebpageTool').then(mod
 const JpgCompressorTool = lazy(() => import('./components/JpgCompressorTool').then(module => ({ default: module.JpgCompressorTool })));
 
 // Lazy-loaded modal and specialized tooling components (kept out of initial homepage critical path)
-const DesktopDocumentationExperience = lazy(() => import('./components/DesktopDocumentationExperience').then(m => ({ default: m.DesktopDocumentationExperience })));
 const DocumentUploader = lazy(() => import('./components/DocumentUploader').then(m => ({ default: m.DocumentUploader })));
 const SignatureCreator = lazy(() => import('./components/SignatureCreator').then(m => ({ default: m.SignatureCreator })));
 const PlacementControls = lazy(() => import('./components/PlacementControls').then(m => ({ default: m.PlacementControls })));
@@ -159,25 +158,7 @@ export default function App() {
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [isExplainerOpen, setIsExplainerOpen] = useState<boolean>(false);
 
-  // Desktop First-Visit Documentation Layer State (Desktop PC only >= 1024px)
-  const [showDocumentation, setShowDocumentation] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const isDesktop = window.innerWidth >= 1024;
-    const hasSeen = localStorage.getItem('tridentpdf_documentation_seen') === 'true';
-    return isDesktop && !hasSeen;
-  });
 
-  // Strictly enforce desktop-only visibility; auto-close if screen is resized below 1024px
-  useEffect(() => {
-    const handleScreenCheck = () => {
-      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-        setShowDocumentation(false);
-      }
-    };
-    handleScreenCheck();
-    window.addEventListener('resize', handleScreenCheck);
-    return () => window.removeEventListener('resize', handleScreenCheck);
-  }, []);
 
   // Deterministically manage viewport presence, body scroll lock, and Escape key for Add Pages modal
   useEffect(() => {
@@ -778,28 +759,7 @@ export default function App() {
         onOpenCompliance={handleOpenCompliance}
         onLoadDocument={handleLoadDocumentBuffer}
         onOpenExplainer={() => setIsExplainerOpen(true)}
-        onOpenDocumentation={() => {
-          if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
-            setShowDocumentation(true);
-          }
-        }}
       />
-
-      {/* Desktop Interactive Documentation Experience Layer */}
-      {showDocumentation && (
-        <Suspense fallback={null}>
-          <DesktopDocumentationExperience
-            onStart={(targetTool) => {
-              setShowDocumentation(false);
-              if (targetTool && targetTool !== 'home') {
-                setCurrentTool(targetTool);
-              }
-            }}
-            onClose={() => setShowDocumentation(false)}
-            isOverlay={true}
-          />
-        </Suspense>
-      )}
 
       {/* Main Container (Utilizes full screen width on PC for home page) */}
       <main
