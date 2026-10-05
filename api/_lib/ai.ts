@@ -1,98 +1,150 @@
-import Groq from 'groq-sdk';
-import { GoogleGenAI } from '@google/genai';
-
-// Initialize Groq AI Client (Supports both GROQ_API_KEY and VITE_GROQ_API_KEY)
-export function getGroqClient(): Groq | null {
-  const apiKey = (process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY || '').trim();
-  if (!apiKey) return null;
-  return new Groq({ apiKey });
-}
-
-// Initialize Gemini AI Client (Supports GEMINI_API_KEY, AI_API_KEY, and VITE_GEMINI_API_KEY)
-export function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = (process.env.GEMINI_API_KEY || process.env.AI_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim();
-  if (!apiKey) return null;
-  return new GoogleGenAI({ apiKey });
-}
-
-// Preferred Groq Candidate Models
-const GROQ_CANDIDATE_MODELS = [
-  'llama-3.3-70b-versatile',
-  'llama-3.1-8b-instant',
-  'llama-3.2-3b-preview',
-  'llama-3.2-1b-preview',
-  'mixtral-8x7b-32768',
-];
-
 /**
- * Unified AI Generator with multi-provider failover.
- * If GROQ_API_KEY is present, runs via Groq Llama 3.3.
- * If GEMINI_API_KEY is present, provides seamless failover / dual-engine support.
+ * Ultra-resilient, zero-dependency Groq & Gemini AI Engine for Vercel Serverless.
+ * Uses native fetch to eliminate any protobuf, native binary, or C++ dependencies on Vercel.
  */
-export async function generateAiContent({
+
+export function getGroqApiKey(): string {
+  return (process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY || '').trim();
+}
+
+export function getGeminiApiKey(): string {
+  return (process.env.GEMINI_API_KEY || process.env.AI_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim();
+}
+
+export async function callGroqApi({
   prompt,
-  jsonMode = false,
   systemPrompt,
+  jsonMode = false,
 }: {
   prompt: string;
-  jsonMode?: boolean;
   systemPrompt?: string;
+  jsonMode?: boolean;
 }): Promise<string | null> {
-  const groq = getGroqClient();
-  const gemini = getGeminiClient();
+  const apiKey = getGroqApiKey();
+  if (!apiKey) return null;
 
-  // 1. Try Groq AI First if available
-  if (groq) {
-    for (const modelId of GROQ_CANDIDATE_MODELS) {
-      try {
-        const messages: Array<{ role: 'system' | 'user'; content: string }> = [];
-        if (systemPrompt) {
-          messages.push({ role: 'system', content: systemPrompt });
-        }
-        messages.push({
-          role: 'user',
-          content: jsonMode
-            ? `${prompt}\n\nIMPORTANT: Return strictly valid JSON with no markdown prose or backticks.`
-            : prompt,
-        });
+  const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
 
-        const completion = await groq.chat.completions.create({
-          messages,
-          model: modelId,
-          response_format: jsonMode ? { type: 'json_object' } : undefined,
-          temperature: 0.2,
-        });
-
-        const output = completion.choices[0]?.message?.content;
-        if (output && output.trim()) {
-          return output.trim();
-        }
-      } catch (err: any) {
-        const msg = String(err?.message || err);
-        // Continue to next candidate model if current is unavailable or decommissioned
-        console.warn(`[Groq ${modelId} notice]:`, msg.slice(0, 100));
+  for (const model of models) {
+    try {
+      const messages: Array<{ role: string; content: string }> = [];
+      if (systemPrompt) {
+        messages.push({ role: 'system', content: systemPrompt });
       }
+      messages.push({
+        role: 'user',
+        content: jsonMode
+          ? `${prompt}\n\nIMPORTANT: Return valid JSON ONLY. No markdown prose, no backticks.`
+          : prompt,
+      });
+
+      const payload: any = {
+        model,
+        messages,
+        temperature: 0.2,
+      };
+
+      if (jsonMode) {
+        payload.response_format = { type: 'json_object' };
+      }
+
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        const data: any = await res.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (content && content.trim()) {
+          return content.trim();
+        }
+      } else {
+        const errText = await res.text();
+        console.warn(`[Groq ${model} HTTP ${res.status}]:`, errText.slice(0, 150));
+      }
+    } catch (e: any) {
+      console.warn(`[Groq ${model} error]:`, e.message);
     }
   }
 
-  // 2. Try Gemini AI if available or if Groq failed
-  if (gemini) {
-    const geminiModels = ['gemini-2.5-flash', 'gemini-1.5-flash'];
-    for (const modelId of geminiModels) {
-      try {
-        const response: any = await gemini.models.generateContent({
-          model: modelId,
-          contents: systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt,
-          config: jsonMode ? { responseMimeType: 'application/json' } : undefined,
-        });
+  return null;
+}
 
-        if (response && response.text) {
-          return response.text.trim();
-        }
-      } catch (geminiErr: any) {
-        console.warn(`[Gemini ${modelId} notice]:`, String(geminiErr?.message || geminiErr).slice(0, 100));
+export async function callGeminiApi({
+  prompt,
+  systemPrompt,
+  jsonMode = false,
+}: {
+  prompt: string;
+  systemPrompt?: string;
+  jsonMode?: boolean;
+}): Promise<string | null> {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) return null;
+
+  const models = ['gemini-2.5-flash', 'gemini-1.5-flash'];
+  for (const model of models) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const payload: any = {
+        contents: [
+          {
+            parts: [
+              { text: systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt },
+            ],
+          },
+        ],
+      };
+      if (jsonMode) {
+        payload.generationConfig = { responseMimeType: 'application/json' };
       }
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        const data: any = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text && text.trim()) {
+          return text.trim();
+        }
+      }
+    } catch (e: any) {
+      console.warn(`[Gemini ${model} error]:`, e.message);
     }
+  }
+
+  return null;
+}
+
+/**
+ * Unified AI Content Generator.
+ * Executes Groq Llama 3.3 first using GROQ_API_KEY.
+ * Falls back seamlessly to Gemini if configured.
+ */
+export async function generateAiContent(options: {
+  prompt: string;
+  systemPrompt?: string;
+  jsonMode?: boolean;
+}): Promise<string | null> {
+  // 1. Try Groq AI (Llama 3.3 / 3.1)
+  const groqOutput = await callGroqApi(options);
+  if (groqOutput) {
+    return groqOutput;
+  }
+
+  // 2. Try Gemini AI (Flash 2.5 / 1.5)
+  const geminiOutput = await callGeminiApi(options);
+  if (geminiOutput) {
+    return geminiOutput;
   }
 
   return null;
