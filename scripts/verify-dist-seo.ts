@@ -1,33 +1,154 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+import { SEO_PAGES_REGISTRY } from '../src/config/seoRegistry';
+import { TOOL_REGISTRY } from '../src/config/toolRegistry';
 
-const testPaths = ['dist/index.html', 'dist/split-pdf/index.html', 'dist/ocr-pdf/index.html'];
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const distDir = path.resolve(__dirname, '../dist');
+const authoritativeDomain = 'https://tridentpdf.vercel.app';
 
-for (const p of testPaths) {
-  const content = fs.readFileSync(p, 'utf8');
-  console.log(`\n--- Verification for ${p} ---`);
-  console.log('Has id="json-ld-structured-data":', content.includes('id="json-ld-structured-data"'));
-  console.log('Has InStock:', content.includes('InStock'));
-  console.log('Has SpeakableSpecification:', content.includes('SpeakableSpecification'));
-  console.log('Has isAccessibleForFree: true:', content.includes('"isAccessibleForFree":true'));
-  console.log('Has pre-rendered crawler body:', content.includes('id="seo-pre-rendered-view"'));
-  console.log('Has zero references to tridentpdf.com:', !content.includes('tridentpdf.com'));
-  console.log('Has zero references to ravi:', !content.toLowerCase().includes('ravi'));
+console.log('🔍 [SEO & Sitemap Post-Build Verifier] Starting comprehensive forensic verification...');
 
-  // Extract canonical
-  const canonicalMatch = content.match(/<link\s+rel="canonical"\s+href="([^"]+)"/);
-  console.log('Canonical URL:', canonicalMatch ? canonicalMatch[1] : 'NOT FOUND');
-
-  // Extract JSON-LD
-  const jsonLdMatch = content.match(/<script\s+id="json-ld-structured-data"\s+type="application\/ld\+json">([\s\S]*?)<\/script>/);
-  if (jsonLdMatch) {
-    try {
-      const parsed = JSON.parse(jsonLdMatch[1]);
-      console.log('JSON-LD valid JSON:', true, '| Graph entities:', parsed['@graph'].length);
-    } catch (e: any) {
-      console.log('JSON-LD parse error:', e.message);
-    }
-  } else {
-    console.log('JSON-LD script tag not found!');
-  }
+if (!fs.existsSync(distDir)) {
+  console.error(`❌ [Fatal] dist directory not found at ${distDir}. Run build first.`);
+  process.exit(1);
 }
+
+// 1. Verify sitemap.xml in dist/ and public/
+const distSitemap = path.join(distDir, 'sitemap.xml');
+const publicSitemap = path.resolve(__dirname, '../public/sitemap.xml');
+
+for (const sitemapPath of [distSitemap, publicSitemap]) {
+  if (!fs.existsSync(sitemapPath)) {
+    console.error(`❌ [Fatal] Sitemap not found at: ${sitemapPath}`);
+    process.exit(1);
+  }
+  const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
+  if (sitemapXml.includes('tridentpdf.com') || sitemapXml.toLowerCase().includes('ravi')) {
+    console.error(`❌ [Fatal] Forbidden domain found in ${sitemapPath}`);
+    process.exit(1);
+  }
+  const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
+  if (locMatches.length !== Object.keys(SEO_PAGES_REGISTRY).length) {
+    console.error(`❌ [Fatal] Sitemap count mismatch in ${sitemapPath}: expected ${Object.keys(SEO_PAGES_REGISTRY).length}, got ${locMatches.length}`);
+    process.exit(1);
+  }
+  console.log(`✅ [Sitemap Verified] ${path.basename(sitemapPath)} contains ${locMatches.length} valid URLs.`);
+}
+
+// 2. Verify robots.txt
+const robotsPath = fs.existsSync(path.join(distDir, 'robots.txt'))
+  ? path.join(distDir, 'robots.txt')
+  : path.resolve(__dirname, '../public/robots.txt');
+
+if (fs.existsSync(robotsPath)) {
+  const robotsTxt = fs.readFileSync(robotsPath, 'utf8');
+  if (!robotsTxt.includes(`Sitemap: ${authoritativeDomain}/sitemap.xml`)) {
+    console.error(`❌ [Fatal] robots.txt does not link to authoritative sitemap: ${authoritativeDomain}/sitemap.xml`);
+    process.exit(1);
+  }
+  if (/^Disallow:\s*\/\s*$/m.test(robotsTxt) || /^Disallow:\s*\/(split-pdf|merge-pdf)/m.test(robotsTxt)) {
+    console.error(`❌ [Fatal] robots.txt incorrectly blocks public tools or root!`);
+    process.exit(1);
+  }
+  console.log(`✅ [Robots.txt Verified] Authoritative sitemap link present and no tools blocked.`);
+}
+
+// 3. Verify all 57 pre-rendered HTML routes
+const routes = Object.values(SEO_PAGES_REGISTRY);
+let passedRoutes = 0;
+const errors: string[] = [];
+
+for (const page of routes) {
+  const cleanPath = page.path;
+  const isRoot = cleanPath === '/';
+  const filePath = isRoot
+    ? path.join(distDir, 'index.html')
+    : path.join(distDir, cleanPath.replace(/^\/+/, '').replace(/\/+$/, ''), 'index.html');
+
+  if (!fs.existsSync(filePath)) {
+    errors.push(`Missing pre-rendered file for route "${cleanPath}" at ${filePath}`);
+    continue;
+  }
+
+  const content = fs.readFileSync(filePath, 'utf8');
+
+  // Expected canonical URL
+  const expectedCanonical = isRoot ? `${authoritativeDomain}/` : `${authoritativeDomain}${cleanPath.replace(/\/+$/, '')}`;
+  const canonicalMatch = content.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i);
+  if (!canonicalMatch || canonicalMatch[1] !== expectedCanonical) {
+    errors.push(`Route "${cleanPath}": Canonical mismatch. Expected "${expectedCanonical}", found "${canonicalMatch ? canonicalMatch[1] : 'NONE'}"`);
+  }
+
+  // Check Title
+  const titleMatch = content.match(/<title>([^<]+)<\/title>/i);
+  if (!titleMatch || !titleMatch[1].includes('TridentPDF')) {
+    errors.push(`Route "${cleanPath}": Title invalid or missing TridentPDF: "${titleMatch ? titleMatch[1] : 'NONE'}"`);
+  }
+
+  // Check Meta Description
+  const descMatch = content.match(/<meta\s+name="description"\s+content="([^"]+)"/i);
+  if (!descMatch || descMatch[1].trim().length < 20) {
+    errors.push(`Route "${cleanPath}": Meta description missing or too short.`);
+  }
+
+  // Check Schema Graph
+  const schemaMatch = content.match(/<script\s+id="json-ld-structured-data"\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+  if (!schemaMatch) {
+    errors.push(`Route "${cleanPath}": Missing json-ld-structured-data script.`);
+  } else {
+    try {
+      const parsed = JSON.parse(schemaMatch[1]);
+      if (!parsed['@graph'] || !Array.isArray(parsed['@graph']) || parsed['@graph'].length < 3) {
+        errors.push(`Route "${cleanPath}": Schema graph incomplete (entities count: ${parsed['@graph'] ? parsed['@graph'].length : 0})`);
+      }
+    } catch (e: any) {
+      errors.push(`Route "${cleanPath}": Invalid Schema JSON: ${e.message}`);
+    }
+  }
+
+  // Check Semantic Crawler View & H1
+  if (!content.includes('id="seo-pre-rendered-view"')) {
+    errors.push(`Route "${cleanPath}": Missing id="seo-pre-rendered-view" semantic crawler body.`);
+  }
+  if (!content.includes('<h1')) {
+    errors.push(`Route "${cleanPath}": Missing <h1> tag in pre-rendered content.`);
+  }
+
+  // Check Homepage Specifics (All Tools Directory semantic links)
+  if (isRoot) {
+    for (const tool of TOOL_REGISTRY) {
+      if (!content.includes(`/${tool.id}`) && !content.includes(tool.name)) {
+        errors.push(`Homepage missing crawlable link/reference for tool: ${tool.name} (${tool.id})`);
+      }
+    }
+  }
+
+  // Check forbidden domains and noindex
+  if (content.includes('tridentpdf.com')) {
+    errors.push(`Route "${cleanPath}": Contains forbidden domain "tridentpdf.com".`);
+  }
+  if (content.toLowerCase().includes('ravi')) {
+    errors.push(`Route "${cleanPath}": Contains legacy name "ravi".`);
+  }
+  if (content.includes('content="noindex') || content.includes('content=\'noindex')) {
+    errors.push(`Route "${cleanPath}": Contains accidental "noindex" tag!`);
+  }
+
+  passedRoutes++;
+}
+
+if (errors.length > 0) {
+  console.error(`\n❌ [Fatal] Dist SEO verification failed with ${errors.length} error(s):`);
+  errors.forEach(err => console.error(`  - ${err}`));
+  process.exit(1);
+}
+
+console.log(`\n🎉 [Verification 100% Passed] All ${passedRoutes} pre-rendered routes verified:`);
+console.log(`   - 100% Valid Canonicals (${authoritativeDomain})`);
+console.log(`   - 100% Valid JSON-LD Schema Graphs`);
+console.log(`   - 100% Semantic Crawler Bodies with H1, Title & Descriptions`);
+console.log(`   - 100% Clean (Zero forbidden domains, Zero legacy references, Zero noindex)`);
+console.log(`   - Homepage contains crawlable directory for all ${TOOL_REGISTRY.length} tools.`);

@@ -37,6 +37,7 @@ import {
   searchTools,
   getCategoryMatchCounts
 } from '../config/toolRegistry';
+import { getPrimaryPathForTool } from '../config/seoRegistry';
 import { PdfLoadingSkeleton } from './PdfLoadingSkeleton';
 import { EmptySearchIllustration } from './EmptySearchIllustration';
 import { useRafHover } from '../hooks/useRafHover';
@@ -103,31 +104,34 @@ const SmoothToolCard: React.FC<SmoothToolCardProps> = React.memo(({
   const ToolIcon = tool.icon;
   const isNewTool = tool.id === 'webpage-pdf' || tool.isNew || tool.featuredTag === 'New';
   const isAiPoweredTool = tool.id === 'ocr' || tool.featuredTag === 'AI-Powered' || (tool.isAiTool && !isNewTool);
+  const targetPath = getPrimaryPathForTool(tool.id);
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    e.preventDefault();
+    if (hasDocument || isDirectTool) {
+      onSelectTool(tool.id);
+    } else {
+      openUploaderWithTool(tool.id);
+    }
+  };
 
   return (
-    <div
-      onClick={() => {
-        if (hasDocument || isDirectTool) {
-          onSelectTool(tool.id);
-        } else {
-          openUploaderWithTool(tool.id);
-        }
-      }}
-      role="button"
+    <a
+      href={targetPath}
+      onClick={handleClick}
+      role="link"
       tabIndex={0}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (hasDocument || isDirectTool) {
-            onSelectTool(tool.id);
-          } else {
-            openUploaderWithTool(tool.id);
-          }
+          handleClick(e as any);
         }
       }}
-      className={`group tool-card-interactive bg-white dark:bg-[#11111b] border ${
+      className={`group tool-card-interactive bg-white dark:bg-[#11111b] border no-underline text-inherit ${
         isAiPoweredTool
           ? 'border-purple-200/90 hover:border-purple-600 dark:border-purple-900/30 dark:hover:border-purple-500/80 hover:shadow-[0_12px_24px_rgba(125,42,232,0.06)]'
           : isNewTool
@@ -212,7 +216,7 @@ const SmoothToolCard: React.FC<SmoothToolCardProps> = React.memo(({
           }`}
         />
       </div>
-    </div>
+    </a>
   );
 });
 
@@ -230,29 +234,32 @@ const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
   const ToolIcon = tool.icon;
   const isNewTool = tool.id === 'webpage-pdf' || tool.isNew || tool.featuredTag === 'New';
   const isAiPoweredTool = tool.id === 'ocr' || tool.featuredTag === 'AI-Powered' || (tool.isAiTool && !isNewTool);
+  const targetPath = getPrimaryPathForTool(tool.id);
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    e.preventDefault();
+    if (hasDocument || isDirectTool) {
+      onSelectTool(tool.id);
+    } else {
+      openUploaderWithTool(tool.id);
+    }
+  };
 
   return (
-    <div
-      onClick={() => {
-        if (hasDocument || isDirectTool) {
-          onSelectTool(tool.id);
-        } else {
-          openUploaderWithTool(tool.id);
-        }
-      }}
-      role="button"
+    <a
+      href={targetPath}
+      onClick={handleClick}
+      role="link"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (hasDocument || isDirectTool) {
-            onSelectTool(tool.id);
-          } else {
-            openUploaderWithTool(tool.id);
-          }
+          handleClick(e as any);
         }
       }}
-      className="group w-full h-full text-left p-3 xs:p-3.5 bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800/90 hover:border-blue-400 dark:hover:border-zinc-700 active:border-blue-500 rounded-2xl flex flex-col justify-between gap-2.5 shadow-2xs dark:shadow-none hover:shadow-xs active:scale-[0.98] transition-all duration-150 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      className="group w-full h-full text-left p-3 xs:p-3.5 bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800/90 hover:border-blue-400 dark:hover:border-zinc-700 active:border-blue-500 rounded-2xl flex flex-col justify-between gap-2.5 shadow-2xs dark:shadow-none hover:shadow-xs active:scale-[0.98] transition-all duration-150 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 no-underline text-inherit"
     >
       <div className="space-y-2 xs:space-y-2.5 w-full">
         {/* Top Header: Icon and Badges */}
@@ -295,7 +302,7 @@ const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
         <span>Open</span>
         <ArrowRight className="w-3.5 h-3.5 text-[#9CA3AF] dark:text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-active:translate-x-0.5" />
       </div>
-    </div>
+    </a>
   );
 });
 
@@ -875,28 +882,36 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               Recommended Actions For Selected Document
             </h3>
             <div className="grid grid-cols-3 gap-4">
-              {recommendedTools.map((tool) => (
-                <div
-                  key={`rec-${tool.id}`}
-                  onClick={() => onSelectTool(tool.id)}
-                  className="p-4 bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 hover:border-blue-500 dark:hover:border-blue-400/80 rounded-xl cursor-pointer transition-all hover:shadow-xs active:scale-98 flex items-center justify-between group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center border shrink-0 ${tool.accentColor}`}>
-                      {React.createElement(tool.icon, { className: 'w-4.5 h-4.5' })}
+              {recommendedTools.map((tool) => {
+                const targetPath = getPrimaryPathForTool(tool.id);
+                return (
+                  <a
+                    key={`rec-${tool.id}`}
+                    href={targetPath}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      onSelectTool(tool.id);
+                    }}
+                    className="p-4 bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 hover:border-blue-500 dark:hover:border-blue-400/80 rounded-xl cursor-pointer transition-all hover:shadow-xs active:scale-98 flex items-center justify-between group no-underline text-inherit"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center border shrink-0 ${tool.accentColor}`}>
+                        {React.createElement(tool.icon, { className: 'w-4.5 h-4.5' })}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-extrabold text-[#111827] dark:text-white truncate group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
+                          {tool.name}
+                        </h4>
+                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                          {tool.shortName} Layout
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs font-extrabold text-[#111827] dark:text-white truncate group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                        {tool.name}
-                      </h4>
-                      <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
-                        {tool.shortName} Layout
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
-                </div>
-              ))}
+                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
+                  </a>
+                );
+              })}
             </div>
           </div>
         )}

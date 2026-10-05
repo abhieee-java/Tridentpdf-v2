@@ -34,9 +34,9 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
     };
 
     const baseDomain = getAuthoritativeDomain();
-    const currentPath = typeof window !== 'undefined' && window.location ? window.location.pathname : (config.path || '/');
-    const cleanPath = currentPath.startsWith('/') ? currentPath : `/${currentPath}`;
-    const fullCanonicalUrl = `${baseDomain}${cleanPath === '/' ? '' : cleanPath}`;
+    const rawPath = typeof window !== 'undefined' && window.location ? window.location.pathname : (config.path || '/');
+    const normalizedPath = rawPath.toLowerCase().replace(/\/+$/, '') || '/';
+    const fullCanonicalUrl = normalizedPath === '/' ? `${baseDomain}/` : `${baseDomain}${normalizedPath}`;
 
     // 2. Standard Search Engine Meta Tags
     setMetaTag('meta[name="description"]', 'name', 'description', config.metaDescription);

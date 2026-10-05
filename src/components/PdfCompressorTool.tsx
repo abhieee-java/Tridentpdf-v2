@@ -97,6 +97,10 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
     error?: string;
   } | null>(null);
 
+  // Fullscreen interactive preview modal
+  const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
+  const [previewZoom, setPreviewZoom] = useState<number>(100);
+
   // Lock body scroll and listen for Escape key when password prompt or preview modal is active
   useEffect(() => {
     if (passwordPrompt?.isOpen || isPreviewOpen) {
@@ -143,10 +147,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
   const [inspectZoom, setInspectZoom] = useState<number>(100);
   const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
-
-  // Fullscreen interactive preview modal
-  const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
-  const [previewZoom, setPreviewZoom] = useState<number>(100);
 
   // Initialize with initial document if passed
   useEffect(() => {

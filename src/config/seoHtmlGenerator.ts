@@ -4,6 +4,7 @@ import {
   TOOL_PRIMARY_PATH_MAP,
   SeoPageConfig,
 } from './seoRegistry';
+import { TOOL_REGISTRY, TOOL_CATEGORIES } from './toolRegistry';
 
 /**
  * Generates semantic, crawlable HTML body for search engines, LLM answer engines (Perplexity, SearchGPT),
@@ -94,7 +95,30 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
       }
 
       ${
-        relatedToolsList
+        config.path === '/'
+          ? `
+      <section aria-labelledby="sec-all-tools-directory" style="margin-bottom: 36px; padding: 24px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <h2 id="sec-all-tools-directory" style="font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
+          TridentPDF Public Tools Directory (${TOOL_REGISTRY.length} Client-Side Tools)
+        </h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+          ${TOOL_CATEGORIES.filter(c => c.id !== 'all').map(cat => {
+            const catTools = TOOL_REGISTRY.filter(t => t.category === cat.id);
+            if (catTools.length === 0) return '';
+            return `
+            <div style="padding: 12px; background: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <h3 style="font-size: 13px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;">${cat.label}</h3>
+              <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px;">
+                ${catTools.map(t => {
+                  const targetPath = TOOL_PRIMARY_PATH_MAP[t.id] || `/${t.id}`;
+                  return `<li style="margin-bottom: 6px;"><a href="${baseDomain}${targetPath}" style="color: #2563eb; text-decoration: none; font-weight: 600;">${t.name}</a></li>`;
+                }).join('')}
+              </ul>
+            </div>`;
+          }).join('')}
+        </div>
+      </section>`
+          : relatedToolsList
           ? `
       <nav aria-label="Related PDF Tools" style="margin-bottom: 36px; padding: 20px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
         <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 12px 0;">Related PDF Tools</h3>
@@ -154,7 +178,7 @@ export function getAuthoritativeDomain(): string {
  * Consumed by both build-time SSG pre-rendering and client-side runtime head updates.
  */
 export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): object {
-  const fullCanonicalUrl = config.path === '/' ? baseDomain : `${baseDomain}${config.path}`;
+  const fullCanonicalUrl = config.path === '/' ? `${baseDomain}/` : `${baseDomain}${config.path}`;
 
   return {
     '@context': 'https://schema.org',
@@ -163,7 +187,7 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
       {
         '@type': 'WebSite',
         '@id': `${baseDomain}/#website`,
-        'url': baseDomain,
+        'url': `${baseDomain}/`,
         'name': BRAND_ENTITY.name,
         'description': BRAND_ENTITY.description,
         'publisher': {
@@ -182,7 +206,7 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
         '@id': `${baseDomain}/#organization`,
         'name': BRAND_ENTITY.publisher,
         'legalName': BRAND_ENTITY.publisher,
-        'url': baseDomain,
+        'url': `${baseDomain}/`,
         'logo': BRAND_ENTITY.logoUrl,
         'contactPoint': {
           '@type': 'ContactPoint',
@@ -292,7 +316,7 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
   const config = getSeoConfigByPath(cleanPath);
   const baseDomain = getAuthoritativeDomain();
 
-  const fullCanonicalUrl = config.path === '/' ? baseDomain : `${baseDomain}${config.path}`;
+  const fullCanonicalUrl = config.path === '/' ? `${baseDomain}/` : `${baseDomain}${config.path}`;
   const fullTitle = `${config.title} | ${BRAND_ENTITY.name}`;
 
   // Unified Schema.org @graph
