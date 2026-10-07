@@ -112,6 +112,18 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
   // Processing & Result State
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [result, setResult] = useState<CropResizeResult | null>(null);
+  const renderTaskRef = useRef<any>(null);
+
+  // Revoke crop/resize result blob URL when result changes or unmounts
+  useEffect(() => {
+    return () => {
+      if (result?.blobUrl) {
+        try {
+          URL.revokeObjectURL(result.blobUrl);
+        } catch {}
+      }
+    };
+  }, [result]);
 
   // Reveal result card when crop/resize completes
   useEffect(() => {
@@ -231,14 +243,21 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
     let isCancelled = false;
 
     const renderPreviewPage = async () => {
+      let pdf: any = null;
       try {
         const workerBytes = safeCloneBytes(pdfBytes);
         const loadingTask = pdfjsLib.getDocument({ data: workerBytes });
-        const pdf = await loadingTask.promise;
-        if (isCancelled) return;
+        pdf = await loadingTask.promise;
+        if (isCancelled) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const page = await pdf.getPage(currentPage);
-        if (isCancelled) return;
+        if (isCancelled) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const unscaledViewport = page.getViewport({ scale: 1.0 });
         setPageDimensions({
@@ -252,7 +271,10 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
         }
 
         const canvas = previewCanvasRef.current;
-        if (!canvas) return;
+        if (!canvas) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const container = cropContainerRef.current;
         const maxDisplayWidth = container ? Math.min(container.clientWidth - 16, 460) : 400;
@@ -260,7 +282,10 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
         const viewport = page.getViewport({ scale: Math.max(0.6, Math.min(1.5, scale)) });
 
         const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        if (!ctx) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
@@ -268,10 +293,28 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        if (renderTaskRef.current) {
+          try {
+            renderTaskRef.current.cancel();
+          } catch {}
+          renderTaskRef.current = null;
+        }
+
         // @ts-ignore
-        await page.render({ canvasContext: ctx, viewport }).promise;
-      } catch (err) {
-        console.warn('Preview render error in CropResizeTool:', err);
+        const renderTask = page.render({ canvasContext: ctx, viewport });
+        renderTaskRef.current = renderTask;
+        await renderTask.promise;
+      } catch (err: any) {
+        if (err?.name !== 'RenderingCancelledException') {
+          console.warn('Preview render error in CropResizeTool:', err);
+        }
+      } finally {
+        renderTaskRef.current = null;
+        if (pdf) {
+          try {
+            pdf.destroy();
+          } catch {}
+        }
       }
     };
 
@@ -279,6 +322,12 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
 
     return () => {
       isCancelled = true;
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {}
+        renderTaskRef.current = null;
+      }
     };
   }, [pdfBytes, currentPage]);
 

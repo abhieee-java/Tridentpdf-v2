@@ -369,11 +369,12 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
 
   newHtml = newHtml.replace('</head>', `${headReplacements}\n</head>`);
 
-  // Inject semantic crawlable body inside <div id="root">
+  // Inject semantic crawlable body inside <noscript> adjacent to <div id="root">
+  // This preserves 100% crawler indexability while eliminating hydration layout shift (CLS) for real users
   const crawlerBody = generateSemanticCrawlerBody(config, baseDomain);
   newHtml = newHtml.replace(
     '<div id="root"></div>',
-    `<div id="root">${crawlerBody}</div>`
+    `<div id="root"></div>\n    <noscript id="seo-crawler-content">${crawlerBody}</noscript>`
   );
 
   return newHtml;

@@ -82,6 +82,17 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [result, setResult] = useState<SecurityResult | null>(null);
 
+  // Revoke security result blob URL when result changes or unmounts
+  useEffect(() => {
+    return () => {
+      if (result?.blobUrl) {
+        try {
+          URL.revokeObjectURL(result.blobUrl);
+        } catch {}
+      }
+    };
+  }, [result]);
+
   // Reveal result card when security operation completes
   useEffect(() => {
     if (result) {

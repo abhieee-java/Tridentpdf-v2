@@ -84,58 +84,64 @@ export async function analyzePdfDocument(
   let imagePagesCount = 0;
   let mixedPagesCount = 0;
 
-  for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-    const page = await pdfjsDoc.getPage(pageNum);
-    const viewport = page.getViewport({ scale: 1.0 });
+  try {
+    for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+      const page = await pdfjsDoc.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1.0 });
 
-    // Extract text content stream
-    const textContent = await page.getTextContent();
-    let rawText = '';
-    for (const item of textContent.items) {
-      if ('str' in item && item.str) {
-        rawText += item.str + ' ';
+      // Extract text content stream
+      const textContent = await page.getTextContent();
+      let rawText = '';
+      for (const item of textContent.items) {
+        if ('str' in item && item.str) {
+          rawText += item.str + ' ';
+        }
       }
-    }
-    const cleanText = rawText.trim();
-    const charCount = cleanText.length;
-    const hasVectorText = charCount >= 30;
+      const cleanText = rawText.trim();
+      const charCount = cleanText.length;
+      const hasVectorText = charCount >= 30;
 
-    // Check operator list for embedded image operations
-    let hasImageOps = false;
+      // Check operator list for embedded image operations
+      let hasImageOps = false;
+      try {
+        const ops = await page.getOperatorList();
+        hasImageOps = ops.fnArray.some(
+          (fn) =>
+            fn === pdfjsLib.OPS.paintImageXObject ||
+            fn === pdfjsLib.OPS.paintInlineImageXObject ||
+            fn === pdfjsLib.OPS.paintImageMaskXObject
+        );
+      } catch {}
+
+      let pageType: 'TEXT_PAGE' | 'IMAGE_PAGE' | 'MIXED_PAGE' = 'IMAGE_PAGE';
+      if (hasVectorText && !hasImageOps) {
+        pageType = 'TEXT_PAGE';
+        textPagesCount++;
+      } else if (hasVectorText && hasImageOps) {
+        pageType = 'MIXED_PAGE';
+        mixedPagesCount++;
+      } else {
+        pageType = 'IMAGE_PAGE';
+        imagePagesCount++;
+      }
+
+      pagesInfo.push({
+        pageNumber: pageNum,
+        widthPt: viewport.width,
+        heightPt: viewport.height,
+        orientationDeg: viewport.rotation || 0,
+        hasVectorText,
+        textCharCount: charCount,
+        existingText: cleanText,
+        pageType,
+        estimatedDpi: 300,
+        estimatedSkewAngle: 0,
+      });
+    }
+  } finally {
     try {
-      const ops = await page.getOperatorList();
-      hasImageOps = ops.fnArray.some(
-        (fn) =>
-          fn === pdfjsLib.OPS.paintImageXObject ||
-          fn === pdfjsLib.OPS.paintInlineImageXObject ||
-          fn === pdfjsLib.OPS.paintImageMaskXObject
-      );
+      await pdfjsDoc.destroy();
     } catch {}
-
-    let pageType: 'TEXT_PAGE' | 'IMAGE_PAGE' | 'MIXED_PAGE' = 'IMAGE_PAGE';
-    if (hasVectorText && !hasImageOps) {
-      pageType = 'TEXT_PAGE';
-      textPagesCount++;
-    } else if (hasVectorText && hasImageOps) {
-      pageType = 'MIXED_PAGE';
-      mixedPagesCount++;
-    } else {
-      pageType = 'IMAGE_PAGE';
-      imagePagesCount++;
-    }
-
-    pagesInfo.push({
-      pageNumber: pageNum,
-      widthPt: viewport.width,
-      heightPt: viewport.height,
-      orientationDeg: viewport.rotation || 0,
-      hasVectorText,
-      textCharCount: charCount,
-      existingText: cleanText,
-      pageType,
-      estimatedDpi: 300,
-      estimatedSkewAngle: 0,
-    });
   }
 
   const requiresOcr = imagePagesCount > 0 || mixedPagesCount > 0;
@@ -635,176 +641,188 @@ export class OcrService {
     // Batch size control for large documents
     const BATCH_SIZE = 5;
 
-    for (let batchStart = 0; batchStart < totalPages; batchStart += BATCH_SIZE) {
-      const batchEnd = Math.min(totalPages, batchStart + BATCH_SIZE);
+    try {
+      for (let batchStart = 0; batchStart < totalPages; batchStart += BATCH_SIZE) {
+        const batchEnd = Math.min(totalPages, batchStart + BATCH_SIZE);
 
-      for (let pageIdx = batchStart; pageIdx < batchEnd; pageIdx++) {
-        const pageNum = pageIdx + 1;
-        const pageInfo = docAnalysis.pages[pageIdx];
-        const progressBase = 15 + Math.round((pageIdx / totalPages) * 70);
+        for (let pageIdx = batchStart; pageIdx < batchEnd; pageIdx++) {
+          const pageNum = pageIdx + 1;
+          const pageInfo = docAnalysis.pages[pageIdx];
+          const progressBase = 15 + Math.round((pageIdx / totalPages) * 70);
 
-        if (pageInfo.pageType === 'TEXT_PAGE') textPagesCount++;
-        else if (pageInfo.pageType === 'IMAGE_PAGE') imagePagesCount++;
-        else mixedPagesCount++;
+          if (pageInfo.pageType === 'TEXT_PAGE') textPagesCount++;
+          else if (pageInfo.pageType === 'IMAGE_PAGE') imagePagesCount++;
+          else mixedPagesCount++;
 
-        onProgress({
-          currentPage: pageNum,
-          totalPages,
-          percent: progressBase,
-          status: `Preprocessing Page ${pageNum} of ${totalPages}...`,
-          wordsDetected: totalWordsDetected,
-          currentStep: 'preprocessing',
-        });
-
-        const pdfjsPage = await pdfjsDoc.getPage(pageNum);
-        const pdfLibPage = pdfPages[pageIdx];
-        const { width: pageWidth, height: pageHeight } = pdfLibPage.getSize();
-
-        // Check for existing digital text
-        if (options.pageRange === 'scanned_only' && pageInfo.hasVectorText) {
-          extractedPages.push({
-            pageNumber: pageNum,
-            text: pageInfo.existingText,
-            wordCount: pageInfo.existingText.split(/\s+/).filter(Boolean).length,
-            confidenceAverage: 99,
-            detectedOrientation: 0,
-            detectedSkewAngle: 0,
-            pageType: pageInfo.pageType,
-            hasExistingText: true,
-            skippedDueToExistingText: true,
+          onProgress({
+            currentPage: pageNum,
+            totalPages,
+            percent: progressBase,
+            status: `Preprocessing Page ${pageNum} of ${totalPages}...`,
+            wordsDetected: totalWordsDetected,
+            currentStep: 'preprocessing',
           });
-          pagesProcessedCount++;
-          continue;
-        }
 
-        // Render page to high-resolution canvas
-        const scale = options.dpiScale || 2.0;
-        const viewport = pdfjsPage.getViewport({ scale });
-        const canvas = document.createElement('canvas');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext('2d');
+          const pdfjsPage = await pdfjsDoc.getPage(pageNum);
+          const pdfLibPage = pdfPages[pageIdx];
+          const { width: pageWidth, height: pageHeight } = pdfLibPage.getSize();
 
-        if (!ctx) continue;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+          // Check for existing digital text
+          if (options.pageRange === 'scanned_only' && pageInfo.hasVectorText) {
+            extractedPages.push({
+              pageNumber: pageNum,
+              text: pageInfo.existingText,
+              wordCount: pageInfo.existingText.split(/\s+/).filter(Boolean).length,
+              confidenceAverage: 99,
+              detectedOrientation: 0,
+              detectedSkewAngle: 0,
+              pageType: pageInfo.pageType,
+              hasExistingText: true,
+              skippedDueToExistingText: true,
+            });
+            pagesProcessedCount++;
+            continue;
+          }
 
-        // Render page
-        // @ts-ignore
-        await pdfjsPage.render({ canvasContext: ctx, viewport }).promise;
+          // Render page to high-resolution canvas
+          const scale = options.dpiScale || 2.0;
+          const viewport = pdfjsPage.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
 
-        // Apply preprocessing
-        const { skewAngle } = preprocessCanvasForOcr(canvas, options);
+          if (!ctx) continue;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        onProgress({
-          currentPage: pageNum,
-          totalPages,
-          percent: progressBase + Math.round(70 / totalPages / 2),
-          status: `Recognizing text on Page ${pageNum} of ${totalPages}...`,
-          wordsDetected: totalWordsDetected,
-          currentStep: 'ocr_recognition',
-        });
+          // Render page
+          // @ts-ignore
+          await pdfjsPage.render({ canvasContext: ctx, viewport }).promise;
 
-        // Run Tesseract OCR on canvas
-        const ocrResult = await worker.recognize(canvas);
-        const dataAny = ocrResult.data as any;
+          // Apply preprocessing
+          const { skewAngle } = preprocessCanvasForOcr(canvas, options);
 
-        let pageFullText = dataAny.text || '';
-        let words = (dataAny.words || []) as Array<{
-          text: string;
-          confidence: number;
-          bbox: { x0: number; y0: number; x1: number; y1: number };
-        }>;
+          onProgress({
+            currentPage: pageNum,
+            totalPages,
+            percent: progressBase + Math.round(70 / totalPages / 2),
+            status: `Recognizing text on Page ${pageNum} of ${totalPages}...`,
+            wordsDetected: totalWordsDetected,
+            currentStep: 'ocr_recognition',
+          });
 
-        // Flawless detection safeguard: If OCR returned 0 words but vector text exists on the page, use the vector text tokens
-        if ((!words || words.length === 0) && pageInfo.hasVectorText && pageInfo.existingText) {
-          pageFullText = pageInfo.existingText;
-          const vectorWords = pageInfo.existingText.split(/\s+/).filter(Boolean);
-          words = vectorWords.map((w, idx) => ({
-            text: w,
-            confidence: 99,
-            bbox: {
-              x0: 40 + (idx % 10) * 50,
-              y0: 40 + Math.floor(idx / 10) * 18,
-              x1: 85 + (idx % 10) * 50,
-              y1: 56 + Math.floor(idx / 10) * 18,
-            },
-          }));
-        }
+          // Run Tesseract OCR on canvas
+          const ocrResult = await worker.recognize(canvas);
+          const dataAny = ocrResult.data as any;
 
-        let pageWordCount = 0;
-        let pageConfSum = 0;
+          let pageFullText = dataAny.text || '';
+          let words = (dataAny.words || []) as Array<{
+            text: string;
+            confidence: number;
+            bbox: { x0: number; y0: number; x1: number; y1: number };
+          }>;
 
-        const scaleX = pageWidth / canvas.width;
-        const scaleY = pageHeight / canvas.height;
+          // Flawless detection safeguard: If OCR returned 0 words but vector text exists on the page, use the vector text tokens
+          if ((!words || words.length === 0) && pageInfo.hasVectorText && pageInfo.existingText) {
+            pageFullText = pageInfo.existingText;
+            const vectorWords = pageInfo.existingText.split(/\s+/).filter(Boolean);
+            words = vectorWords.map((w, idx) => ({
+              text: w,
+              confidence: 99,
+              bbox: {
+                x0: 40 + (idx % 10) * 50,
+                y0: 40 + Math.floor(idx / 10) * 18,
+                x1: 85 + (idx % 10) * 50,
+                y1: 56 + Math.floor(idx / 10) * 18,
+              },
+            }));
+          }
 
-        // Embed invisible searchable text layer
-        for (const word of words) {
-          if (!word.text || !word.text.trim()) continue;
+          let pageWordCount = 0;
+          let pageConfSum = 0;
 
-          const rawWord = word.text.trim();
-          pageWordCount++;
-          totalWordsDetected++;
-          pageConfSum += word.confidence;
-          confidenceSum += word.confidence;
-          confidenceCount++;
+          const scaleX = pageWidth / canvas.width;
+          const scaleY = pageHeight / canvas.height;
 
-          // Sanitize string for WinAnsi Helvetica font encoding (Latin glyphs)
-          // Non-Latin scripts (e.g. Devanagari, Arabic, CJK) are mapped safely for vector positioning
-          const winAnsiSanitized = rawWord.replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
+          // Embed invisible searchable text layer
+          for (const word of words) {
+            if (!word.text || !word.text.trim()) continue;
 
-          if (winAnsiSanitized.trim()) {
-            const { x0, y0, x1, y1 } = word.bbox;
-            const wordW = Math.max(1, (x1 - x0) * scaleX);
-            const wordH = Math.max(1, (y1 - y0) * scaleY);
-            const wordX = x0 * scaleX;
-            const wordY = pageHeight - y1 * scaleY; // Bottom-left PDF origin
+            const rawWord = word.text.trim();
+            pageWordCount++;
+            totalWordsDetected++;
+            pageConfSum += word.confidence;
+            confidenceSum += word.confidence;
+            confidenceCount++;
 
-            const fontSize = Math.max(4, Math.min(48, wordH * 0.85));
+            // Sanitize string for WinAnsi Helvetica font encoding (Latin glyphs)
+            // Non-Latin scripts (e.g. Devanagari, Arabic, CJK) are mapped safely for vector positioning
+            const winAnsiSanitized = rawWord.replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
 
-            try {
-              pdfLibPage.drawText(winAnsiSanitized, {
-                x: wordX,
-                y: wordY,
-                size: fontSize,
-                font: helveticaFont,
-                color: rgb(0, 0, 0),
-                opacity: 0, // Transparent text layer allows Ctrl+F search & copy
-              });
-            } catch {
-              // Font draw error handled gracefully
+            if (winAnsiSanitized.trim()) {
+              const { x0, y0, x1, y1 } = word.bbox;
+              const wordW = Math.max(1, (x1 - x0) * scaleX);
+              const wordH = Math.max(1, (y1 - y0) * scaleY);
+              const wordX = x0 * scaleX;
+              const wordY = pageHeight - y1 * scaleY; // Bottom-left PDF origin
+
+              const fontSize = Math.max(4, Math.min(48, wordH * 0.85));
+
+              try {
+                pdfLibPage.drawText(winAnsiSanitized, {
+                  x: wordX,
+                  y: wordY,
+                  size: fontSize,
+                  font: helveticaFont,
+                  color: rgb(0, 0, 0),
+                  opacity: 0, // Transparent text layer allows Ctrl+F search & copy
+                });
+              } catch {
+                // Font draw error handled gracefully
+              }
             }
           }
+
+          // Layout Analysis & Table Detection
+          const { blocks, tables } = analyzePageLayout(words, pageNum, pageWidth, pageHeight);
+          totalTablesCount += tables.length;
+
+          const avgPageConf = pageWordCount > 0 ? Math.round(pageConfSum / pageWordCount) : 0;
+
+          pagesProcessedCount++;
+          extractedPages.push({
+            pageNumber: pageNum,
+            text: pageFullText.trim(),
+            wordCount: pageWordCount,
+            confidenceAverage: avgPageConf,
+            detectedOrientation: 0,
+            detectedSkewAngle: skewAngle,
+            pageType: pageInfo.pageType,
+            hasExistingText: pageInfo.hasVectorText,
+            skippedDueToExistingText: false,
+            blocks,
+            tables,
+          });
         }
 
-        // Layout Analysis & Table Detection
-        const { blocks, tables } = analyzePageLayout(words, pageNum, pageWidth, pageHeight);
-        totalTablesCount += tables.length;
-
-        const avgPageConf = pageWordCount > 0 ? Math.round(pageConfSum / pageWordCount) : 0;
-
-        pagesProcessedCount++;
-        extractedPages.push({
-          pageNumber: pageNum,
-          text: pageFullText.trim(),
-          wordCount: pageWordCount,
-          confidenceAverage: avgPageConf,
-          detectedOrientation: 0,
-          detectedSkewAngle: skewAngle,
-          pageType: pageInfo.pageType,
-          hasExistingText: pageInfo.hasVectorText,
-          skippedDueToExistingText: false,
-          blocks,
-          tables,
-        });
+        // Yield event loop to keep UI smooth during large documents
+        await new Promise((r) => setTimeout(r, 10));
       }
-
-      // Yield event loop to keep UI smooth during large documents
-      await new Promise((r) => setTimeout(r, 10));
+    } finally {
+      if (worker) {
+        try {
+          await worker.terminate();
+        } catch {
+          // Ignore termination error
+        }
+      }
+      try {
+        await pdfjsDoc.destroy();
+      } catch {
+        // Ignore destroy error
+      }
     }
-
-    // Terminate worker
-    await worker.terminate();
 
     onProgress({
       currentPage: totalPages,

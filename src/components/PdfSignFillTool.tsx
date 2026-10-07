@@ -128,6 +128,19 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [dragStartPos, setDragStartPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [activeHandle, setActiveHandle] = useState<'nw' | 'ne' | 'se' | 'sw' | 'rotate' | null>(null);
+  const renderTaskRef = useRef<any>(null);
+
+  // Clean up any pending PDF render task on unmount
+  useEffect(() => {
+    return () => {
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {}
+        renderTaskRef.current = null;
+      }
+    };
+  }, []);
 
   // --- STATE: Export ---
   const [flattenExport, setFlattenExport] = useState<boolean>(true);
@@ -239,10 +252,11 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
   const renderCurrentPage = useCallback(async () => {
     if (!docBytes) return;
     setIsRenderingPage(true);
+    let pdf: any = null;
     try {
       const pdfJsData = safeCloneBytes(docBytes);
       const loadingTask = pdfjsLib.getDocument({ data: pdfJsData });
-      const pdf = await loadingTask.promise;
+      pdf = await loadingTask.promise;
       const page = await pdf.getPage(currentPage);
 
       // Scale 2.0x for crisp retina display
@@ -259,13 +273,32 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
       canvas.height = viewport.height;
       const ctx = canvas.getContext('2d');
       if (ctx) {
+        if (renderTaskRef.current) {
+          try {
+            renderTaskRef.current.cancel();
+          } catch {}
+          renderTaskRef.current = null;
+        }
+
         // @ts-ignore
-        await page.render({ canvasContext: ctx, viewport }).promise;
+        const renderTask = page.render({ canvasContext: ctx, viewport });
+        renderTaskRef.current = renderTask;
+        await renderTask.promise;
         setPageDataUrl(canvas.toDataURL('image/jpeg', 0.95));
+        canvas.width = 0;
+        canvas.height = 0;
       }
     } catch (err: any) {
-      console.error('Page render error:', err);
+      if (err?.name !== 'RenderingCancelledException') {
+        console.error('Page render error:', err);
+      }
     } finally {
+      renderTaskRef.current = null;
+      if (pdf) {
+        try {
+          pdf.destroy();
+        } catch {}
+      }
       setIsRenderingPage(false);
     }
   }, [docBytes, currentPage]);

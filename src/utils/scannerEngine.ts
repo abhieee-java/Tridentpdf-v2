@@ -282,7 +282,8 @@ export async function generateScannedPdf(
   }
 
   const total = pages.length;
-  for (let idx = 0; idx < total; idx++) {
+  try {
+    for (let idx = 0; idx < total; idx++) {
     const pageItem = pages[idx];
     const progressPercent = Math.round(15 + ((idx + 1) / total) * 75);
     onProgress?.(progressPercent, `Embedding scanned page ${idx + 1} of ${total}...`);
@@ -357,12 +358,13 @@ export async function generateScannedPdf(
       }
     }
   }
-
+} finally {
   if (ocrWorker) {
     try {
       await ocrWorker.terminate();
     } catch {}
   }
+}
 
   onProgress?.(95, 'Finalizing PDF output...');
   return await pdfDoc.save({ useObjectStreams: true });

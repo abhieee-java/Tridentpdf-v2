@@ -180,8 +180,15 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
       if (compressionResult?.blobUrl) {
         URL.revokeObjectURL(compressionResult.blobUrl);
       }
+      batchQueue.forEach((it) => {
+        if (it.result?.blobUrl) {
+          try {
+            URL.revokeObjectURL(it.result.blobUrl);
+          } catch {}
+        }
+      });
     };
-  }, [compressionResult]);
+  }, [compressionResult, batchQueue]);
 
   // Handle uploaded files (single or multiple)
   const handleFilesSelection = async (fileList: FileList | File[]) => {
@@ -475,6 +482,13 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
   // Reset to upload another file
   const handleReset = () => {
+    batchQueue.forEach((it) => {
+      if (it.result?.blobUrl) {
+        try {
+          URL.revokeObjectURL(it.result.blobUrl);
+        } catch {}
+      }
+    });
     setSelectedFile(null);
     setBatchQueue([]);
     setIsBatchMode(false);

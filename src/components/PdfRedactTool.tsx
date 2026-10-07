@@ -59,6 +59,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const canvasContainerRef = useRef<HTMLDivElement | null>(null);
   const pdfCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const renderTaskRef = useRef<any>(null);
 
   // Document State
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
@@ -168,11 +169,15 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
       const pristine = safeCloneBytes(bytes);
       const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
       const pdf = await loadingTask.promise;
+      const detectedPages = pdf.numPages;
+      try {
+        pdf.destroy();
+      } catch {}
 
       setPdfBytes(safeCloneBytes(pristine));
       setDocName(name);
       setDocFileSize(bytes.byteLength);
-      setTotalPages(pdf.numPages);
+      setTotalPages(detectedPages);
       setCurrentPageIndex(0);
 
       setRedactions([]);
@@ -224,16 +229,26 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
     let isCancelled = false;
 
     const renderPage = async () => {
+      let pdf: any = null;
       try {
         const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pdfBytes) });
-        const pdf = await loadingTask.promise;
-        if (isCancelled) return;
+        pdf = await loadingTask.promise;
+        if (isCancelled) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const page = await pdf.getPage(currentPageIndex + 1);
-        if (isCancelled) return;
+        if (isCancelled) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const canvas = pdfCanvasRef.current;
-        if (!canvas) return;
+        if (!canvas) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const baseScale = 1.35 * zoomLevel;
         const viewport = page.getViewport({ scale: baseScale });
@@ -242,15 +257,36 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
         canvas.height = viewport.height;
 
         const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        if (!ctx) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        if (renderTaskRef.current) {
+          try {
+            renderTaskRef.current.cancel();
+          } catch {}
+          renderTaskRef.current = null;
+        }
+
         // @ts-ignore
-        await page.render({ canvasContext: ctx, viewport }).promise;
-      } catch (err) {
-        console.warn('Canvas render error in Redaction Tool:', err);
+        const renderTask = page.render({ canvasContext: ctx, viewport });
+        renderTaskRef.current = renderTask;
+        await renderTask.promise;
+      } catch (err: any) {
+        if (err?.name !== 'RenderingCancelledException') {
+          console.warn('Canvas render error in Redaction Tool:', err);
+        }
+      } finally {
+        renderTaskRef.current = null;
+        if (pdf) {
+          try {
+            pdf.destroy();
+          } catch {}
+        }
       }
     };
 
@@ -258,6 +294,12 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
     return () => {
       isCancelled = true;
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {}
+        renderTaskRef.current = null;
+      }
     };
   }, [pdfBytes, currentPageIndex, zoomLevel]);
 

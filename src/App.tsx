@@ -109,8 +109,14 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   }, []);
 
-  // Scroll window to top whenever tool or path changes
+  const isFirstMountRef = useRef<boolean>(true);
+
+  // Scroll window to top whenever tool or path changes after initial load
   useEffect(() => {
+    if (isFirstMountRef.current) {
+      isFirstMountRef.current = false;
+      return;
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   }, [currentTool, currentPath]);
 
@@ -267,7 +273,7 @@ export default function App() {
     };
   }, [pages]);
 
-  // Global listener for Backspace, Escape, or Alt+Left arrow key to go back to All Tools
+  // Global listener for Alt+Left arrow key to go back to All Tools
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (currentTool === 'home') return;
@@ -282,13 +288,8 @@ export default function App() {
 
       if (isEditingText) return;
 
-      // If Escape was pressed, do not navigate back to home if any dialog or modal is open
-      if (e.key === 'Escape') {
-        const hasOpenModal = document.querySelector('[role="dialog"], [aria-modal="true"], [data-state="open"]');
-        if (hasOpenModal || showAppendModal) return;
-      }
-
-      if (e.key === 'Backspace' || e.key === 'Escape' || (e.altKey && e.key === 'ArrowLeft')) {
+      // Only navigate home on explicit browser history Alt+Left shortcut, never on Backspace or Escape
+      if (e.altKey && e.key === 'ArrowLeft') {
         e.preventDefault();
         setCurrentTool('home');
       }

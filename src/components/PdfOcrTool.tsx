@@ -94,6 +94,17 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
   // Output Result State
   const [ocrResult, setOcrResult] = useState<OcrResult | null>(null);
 
+  // Revoke OCR result blob URL when result changes or unmounts
+  useEffect(() => {
+    return () => {
+      if (ocrResult?.blobUrl) {
+        try {
+          URL.revokeObjectURL(ocrResult.blobUrl);
+        } catch {}
+      }
+    };
+  }, [ocrResult]);
+
   // Reveal OCR workspace when processing completes
   useEffect(() => {
     if (ocrResult) {

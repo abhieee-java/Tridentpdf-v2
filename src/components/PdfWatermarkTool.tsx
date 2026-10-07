@@ -103,6 +103,29 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   // Processing & Result
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [result, setResult] = useState<WatermarkResult | null>(null);
+  const renderTaskRef = useRef<any>(null);
+
+  // Revoke previous image watermark URL when it changes or unmounts
+  useEffect(() => {
+    return () => {
+      if (imageUrl) {
+        try {
+          URL.revokeObjectURL(imageUrl);
+        } catch {}
+      }
+    };
+  }, [imageUrl]);
+
+  // Revoke watermark result blob URL when result changes or unmounts
+  useEffect(() => {
+    return () => {
+      if (result?.blobUrl) {
+        try {
+          URL.revokeObjectURL(result.blobUrl);
+        } catch {}
+      }
+    };
+  }, [result]);
 
   // Reveal result card when watermark completes
   useEffect(() => {
@@ -223,21 +246,34 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
     let isCancelled = false;
 
     const renderPreviewPage = async () => {
+      let pdf: any = null;
       try {
         const workerBytes = safeCloneBytes(pdfBytes);
         const loadingTask = pdfjsLib.getDocument({ data: workerBytes });
-        const pdf = await loadingTask.promise;
-        if (isCancelled) return;
+        pdf = await loadingTask.promise;
+        if (isCancelled) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const page = await pdf.getPage(currentPage);
-        if (isCancelled) return;
+        if (isCancelled) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const viewport = page.getViewport({ scale: 1.0 });
         const canvas = previewCanvasRef.current;
-        if (!canvas) return;
+        if (!canvas) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        if (!ctx) {
+          try { pdf.destroy(); } catch {}
+          return;
+        }
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
@@ -245,10 +281,28 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        if (renderTaskRef.current) {
+          try {
+            renderTaskRef.current.cancel();
+          } catch {}
+          renderTaskRef.current = null;
+        }
+
         // @ts-ignore
-        await page.render({ canvasContext: ctx, viewport }).promise;
-      } catch (err) {
-        console.warn('Preview render issue:', err);
+        const renderTask = page.render({ canvasContext: ctx, viewport });
+        renderTaskRef.current = renderTask;
+        await renderTask.promise;
+      } catch (err: any) {
+        if (err?.name !== 'RenderingCancelledException') {
+          console.warn('Preview render issue:', err);
+        }
+      } finally {
+        renderTaskRef.current = null;
+        if (pdf) {
+          try {
+            pdf.destroy();
+          } catch {}
+        }
       }
     };
 
@@ -256,6 +310,12 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
 
     return () => {
       isCancelled = true;
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {}
+        renderTaskRef.current = null;
+      }
     };
   }, [pdfBytes, currentPage]);
 

@@ -95,6 +95,25 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
   const canvasContainerRef = useRef<HTMLDivElement | null>(null);
   const pdfCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const pdfDocProxyRef = useRef<any>(null);
+  const renderTaskRef = useRef<any>(null);
+
+  // Clean up PDF worker document proxy and render task on unmount
+  useEffect(() => {
+    return () => {
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {}
+        renderTaskRef.current = null;
+      }
+      if (pdfDocProxyRef.current) {
+        try {
+          pdfDocProxyRef.current.destroy();
+        } catch {}
+        pdfDocProxyRef.current = null;
+      }
+    };
+  }, []);
 
   // Document State
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
@@ -189,6 +208,13 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
     setIsLoadingDoc(true);
     setErrorMessage(null);
     try {
+      if (pdfDocProxyRef.current) {
+        try {
+          pdfDocProxyRef.current.destroy();
+        } catch {}
+        pdfDocProxyRef.current = null;
+      }
+
       const pristineBytes = safeCloneBytes(bytes);
       const workerBytes = safeCloneBytes(bytes);
       const loadingTask = pdfjsLib.getDocument({ data: workerBytes });
@@ -293,11 +319,25 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
       if (ctx) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (renderTaskRef.current) {
+          try {
+            renderTaskRef.current.cancel();
+          } catch {}
+          renderTaskRef.current = null;
+        }
+
         // @ts-ignore
-        await page.render({ canvasContext: ctx, viewport: baseViewport }).promise;
+        const renderTask = page.render({ canvasContext: ctx, viewport: baseViewport });
+        renderTaskRef.current = renderTask;
+        await renderTask.promise;
       }
-    } catch (err) {
-      console.error('Error rendering current page in editor:', err);
+    } catch (err: any) {
+      if (err?.name !== 'RenderingCancelledException') {
+        console.error('Error rendering current page in editor:', err);
+      }
+    } finally {
+      renderTaskRef.current = null;
     }
   }, [pdfBytes, currentPageIndex, pageStates]);
 
@@ -324,7 +364,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
   };
 
   // Convert client/canvas coordinate to percentage (0..100)
-  const getCanvasPercentageCoords = (e: React.MouseEvent<HTMLDivElement>) => {
+  const getCanvasPercentageCoords = (e: { clientX: number; clientY: number }) => {
     if (!canvasContainerRef.current) return { x: 0, y: 0 };
     const rect = canvasContainerRef.current.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
@@ -425,8 +465,8 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
     }
   };
 
-  const handleCanvasMouseUp = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { x, y } = getCanvasPercentageCoords(e);
+  const handleCanvasMouseUp = (e?: { clientX: number; clientY: number }) => {
+    const { x, y } = e ? getCanvasPercentageCoords(e) : (dragStartPoint || { x: 0, y: 0 });
 
     if (activeDraggingObjectId) {
       setActiveDraggingObjectId(null);
@@ -675,7 +715,12 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
   // Reset Document
   const handleReset = () => {
-    pdfDocProxyRef.current = null;
+    if (pdfDocProxyRef.current) {
+      try {
+        pdfDocProxyRef.current.destroy();
+      } catch {}
+      pdfDocProxyRef.current = null;
+    }
     setPdfBytes(null);
     setFileName('');
     setFileSize(0);
@@ -1518,10 +1563,34 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   onMouseDown={handleCanvasMouseDown}
                   onMouseMove={handleCanvasMouseMove}
                   onMouseUp={handleCanvasMouseUp}
+                  onTouchStart={(e) => {
+                    if (e.touches.length === 1) {
+                      const touch = e.touches[0];
+                      handleCanvasMouseDown({
+                        button: 0,
+                        clientX: touch.clientX,
+                        clientY: touch.clientY,
+                      } as any);
+                    }
+                  }}
+                  onTouchMove={(e) => {
+                    if (e.touches.length === 1) {
+                      const touch = e.touches[0];
+                      handleCanvasMouseMove({
+                        clientX: touch.clientX,
+                        clientY: touch.clientY,
+                      } as any);
+                    }
+                  }}
+                  onTouchEnd={(e) => {
+                    const touch = e.changedTouches?.[0];
+                    handleCanvasMouseUp(touch ? { clientX: touch.clientX, clientY: touch.clientY } : undefined);
+                  }}
                   style={{
                     transform: `scale(${zoomScale})`,
                     transformOrigin: 'top center',
                     transition: 'transform 0.15s ease-out',
+                    touchAction: 'none',
                   }}
                   className="relative shadow-2xl rounded-lg overflow-hidden bg-white border border-zinc-700/80 cursor-crosshair shrink-0"
                 >
