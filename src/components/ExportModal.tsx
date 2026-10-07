@@ -71,6 +71,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
   }, [isOpen, onClose]);
 
+  // Cleanup exported Blob URL on unmount or replacement to free memory
+  useEffect(() => {
+    return () => {
+      if (exportedBlobUrl) {
+        try {
+          URL.revokeObjectURL(exportedBlobUrl);
+        } catch {}
+      }
+    };
+  }, [exportedBlobUrl]);
+
   if (!isOpen) return null;
 
   const stampedPagesList = pages.filter((p) => p.isStamped).map((p) => p.pageNumber);

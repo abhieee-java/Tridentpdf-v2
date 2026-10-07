@@ -499,6 +499,9 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Hidden File Input */}
       <input
+        id="pdf-converter-file-input"
+        name="pdfConverterFileInput"
+        aria-label="Upload document to convert"
         ref={fileInputRef}
         type="file"
         accept={currentAcceptedExts}

@@ -1326,8 +1326,11 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   </span>
 
                   <div className="flex items-center gap-1.5">
-                    <label className="text-zinc-400">Border:</label>
+                    <label htmlFor="shape-border-color-input" className="text-zinc-400">Border:</label>
                     <input
+                      id="shape-border-color-input"
+                      name="shapeBorderColor"
+                      aria-label="Shape border color"
                       type="color"
                       value={selectedObject?.shapeData?.strokeColor || shapeStrokeColor}
                       onChange={(e) => {
@@ -1348,8 +1351,11 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <label className="text-zinc-400">Fill:</label>
+                    <label htmlFor="shape-fill-color-select" className="text-zinc-400">Fill:</label>
                     <select
+                      id="shape-fill-color-select"
+                      name="shapeFillColor"
+                      aria-label="Shape fill color"
                       value={selectedObject?.shapeData?.fillColor || shapeFillColor}
                       onChange={(e) => {
                         const val = e.target.value;

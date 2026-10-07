@@ -249,12 +249,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <form onSubmit={handleSubmit} className="space-y-3">
               {mode === 'signup' && (
                 <div className="space-y-1 animate-field-in">
-                  <label className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <label htmlFor="auth-full-name" className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     Full Name
                   </label>
                   <div className="relative">
                     <User className="absolute left-3 top-3 w-4 h-4 text-zinc-400" />
                     <input
+                      id="auth-full-name"
+                      name="fullName"
+                      autoComplete="name"
                       type="text"
                       required
                       value={name}
@@ -267,12 +270,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               <div className="space-y-1">
-                <label className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                <label htmlFor="auth-email-address" className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                   Email Address
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 w-4 h-4 text-zinc-400" />
                   <input
+                    id="auth-email-address"
+                    name="email"
+                    autoComplete="email"
                     type="email"
                     required
                     value={email}
@@ -285,12 +291,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               {mode !== 'forgot' && (
                 <div className="space-y-1">
-                  <label className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <label htmlFor="auth-password-input" className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     Password
                   </label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-3 w-4 h-4 text-zinc-400" />
                     <input
+                      id="auth-password-input"
+                      name="password"
+                      autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                       type="password"
                       required
                       value={password}

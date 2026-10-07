@@ -585,7 +585,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg">
               <span className="text-zinc-500 dark:text-zinc-400 font-semibold">Back to Home Page</span>
-              <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-750 rounded font-bold">Backspace</kbd>
+              <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-750 rounded font-bold">Alt + ←</kbd>
             </div>
           </div>
           <button type="button" onClick={() => setIsShortcutsOpen(false)} className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer">
@@ -655,16 +655,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           {!feedbackSubmitted ? (
             <form onSubmit={handleFeedbackSubmit} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Category</label>
-                <select value={feedbackType} onChange={(e) => setFeedbackType(e.target.value)} className="w-full p-2 bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800 rounded-xl text-xs text-[#1F1F24] dark:text-zinc-200 outline-none">
+                <label htmlFor="feedback-category-select" className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Category</label>
+                <select id="feedback-category-select" name="feedbackCategory" value={feedbackType} onChange={(e) => setFeedbackType(e.target.value)} className="w-full p-2 bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800 rounded-xl text-xs text-[#1F1F24] dark:text-zinc-200 outline-none">
                   <option value="suggestion">💡 Suggestion</option>
                   <option value="bug">🐛 Bug Report</option>
                   <option value="praise">❤️ Praise</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Your Feedback</label>
-                <textarea required value={feedbackText} onChange={(e) => setFeedbackText(e.target.value)} rows={3} placeholder="Tell us what you think..." className="w-full p-3 bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800 rounded-xl text-xs text-[#1F1F24] dark:text-zinc-200 outline-none resize-none" />
+                <label htmlFor="feedback-text-area" className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Your Feedback</label>
+                <textarea id="feedback-text-area" name="feedbackText" required value={feedbackText} onChange={(e) => setFeedbackText(e.target.value)} rows={3} placeholder="Tell us what you think..." className="w-full p-3 bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800 rounded-xl text-xs text-[#1F1F24] dark:text-zinc-200 outline-none resize-none" />
               </div>
               <button
                 type="submit"

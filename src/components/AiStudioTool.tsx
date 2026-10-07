@@ -445,6 +445,9 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Input */}
       <input
+        id="ai-studio-file-input"
+        name="aiStudioFileInput"
+        aria-label="Upload PDF document for AI analysis"
         ref={fileInputRef}
         type="file"
         accept=".pdf,application/pdf"
