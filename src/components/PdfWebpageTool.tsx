@@ -531,6 +531,8 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
 
               <input
                 id="webpage-url-input"
+                name="webpageUrl"
+                aria-label="Enter Webpage URL to Convert"
                 type="url"
                 required
                 value={urlInput}
@@ -669,8 +671,11 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             {/* Page Size */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-zinc-400">Page Size</label>
+              <label htmlFor="webpage-page-size" className="text-[11px] font-bold text-zinc-400">Page Size</label>
               <select
+                id="webpage-page-size"
+                name="pageSize"
+                aria-label="Select PDF page size"
                 value={pageSize}
                 onChange={(e) => setPageSize(e.target.value as any)}
                 className="w-full bg-[#0a0a10] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-hidden focus:border-cyan-500"
@@ -682,8 +687,11 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
 
             {/* Orientation */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-zinc-400">Orientation</label>
+              <label htmlFor="webpage-orientation" className="text-[11px] font-bold text-zinc-400">Orientation</label>
               <select
+                id="webpage-orientation"
+                name="orientation"
+                aria-label="Select PDF orientation"
                 value={orientation}
                 onChange={(e) => setOrientation(e.target.value as any)}
                 className="w-full bg-[#0a0a10] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-hidden focus:border-cyan-500"
@@ -722,8 +730,11 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
 
             {/* Settling Delay */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-zinc-400">Settling Delay</label>
+              <label htmlFor="webpage-settling-delay" className="text-[11px] font-bold text-zinc-400">Settling Delay</label>
               <select
+                id="webpage-settling-delay"
+                name="settlingDelay"
+                aria-label="Select browser settling delay"
                 value={renderDelay}
                 onChange={(e) => setRenderDelay(Number(e.target.value))}
                 className="w-full bg-[#0a0a10] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-hidden focus:border-cyan-500"
