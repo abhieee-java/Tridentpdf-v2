@@ -52,7 +52,7 @@ export class InternalErrorBoundary extends Component<Props, State> {
               <h3 className="text-base font-extrabold text-[#1F1F24] dark:text-white">
                 Unexpected Tool Engine Error
               </h3>
-              <p className="text-xs text-[#6B6B76] dark:text-zinc-400 leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 An internal processing issue occurred in this tool. Our automated engineering monitoring has logged this incident and alerted the team.
               </p>
             </div>

@@ -204,7 +204,7 @@ const SmoothToolCard: React.FC<SmoothToolCardProps> = React.memo(({
       <div className="pt-3.5 mt-2.5 border-t border-[#F1F3F5] dark:border-zinc-800/50 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
         <span
           className={`transition-colors ${
-            isHovered ? 'text-blue-600 dark:text-blue-400' : 'text-[#6B7280] dark:text-zinc-400'
+            isHovered ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-700 dark:text-zinc-300'
           }`}
         >
           Open Tool
@@ -297,7 +297,7 @@ const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
       </div>
 
       {/* Compact Bottom Footer */}
-      <div className="pt-2 border-t border-[#F1F3F5] dark:border-zinc-800/60 flex items-center justify-between text-xs font-semibold text-[#6B7280] dark:text-zinc-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+      <div className="pt-2 border-t border-[#F1F3F5] dark:border-zinc-800/60 flex items-center justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
         <span>Open</span>
         <ArrowRight className="w-3.5 h-3.5 text-[#9CA3AF] dark:text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-active:translate-x-0.5" />
       </div>
@@ -722,7 +722,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span>100% Secure & Compliant</span>
                   <span className="w-1 h-1 rounded-full bg-zinc-400" />
-                  <span className="flex items-center gap-0.5 text-[#6B7280] dark:text-zinc-400">
+                  <span className="flex items-center gap-0.5 text-zinc-700 dark:text-zinc-300">
                     <Zap className="w-3 h-3 text-amber-500 fill-amber-500" /> Client-Side
                   </span>
                 </div>
@@ -925,7 +925,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   {filteredTools.length} {filteredTools.length === 1 ? 'Tool' : 'Tools'}
                 </span>
               </div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-zinc-600 dark:text-zinc-300">
                 {documentInfo ? 'Your active document will be preserved and passed automatically to the tool.' : 'Select a tool to launch and upload a file directly.'}
               </p>
             </div>
@@ -1076,12 +1076,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <div className="p-3 bg-[#F8FAFC] dark:bg-zinc-900/60 rounded-xl space-y-1.5 border border-[#EBE7F7] dark:border-zinc-800">
                   <div className="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">3</div>
                   <h5 className="font-bold text-[#111827] dark:text-white">Instant Export</h5>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal">Your document is compiled and downloaded. Zero data goes online.</p>
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-normal">Your document is compiled and downloaded. Zero data goes online.</p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-[#F1F3F5] dark:border-zinc-800/40 flex items-center justify-between text-[11px] text-[#6B7280] dark:text-zinc-400">
+            <div className="mt-4 pt-3 border-t border-[#F1F3F5] dark:border-zinc-800/40 flex items-center justify-between text-[11px] text-zinc-700 dark:text-zinc-300">
               <span className="flex items-center gap-1">
                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
                 Complies with India's DPDP Act 2023 regulations
@@ -1103,25 +1103,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <Command className="w-4.5 h-4.5 text-blue-600 dark:text-cyan-400" />
                 <span>Keyboard Shortcuts & Tips</span>
               </h4>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
+              <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mb-4">
                 Designed for speed. Use these shortcuts to pilot TridentPDF instantly:
               </p>
 
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-500 dark:text-zinc-400">Focus Search Bar</span>
-                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded font-bold">/</kbd>
+                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Focus Search Bar</span>
+                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded font-bold">/</kbd>
                 </div>
                 <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-500 dark:text-zinc-400">Search Palette Modal</span>
-                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded font-bold">Ctrl/Cmd + K</kbd>
+                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Search Palette Modal</span>
+                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded font-bold">Ctrl/Cmd + K</kbd>
                 </div>
                 <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-500 dark:text-zinc-400">Clear Search Input</span>
-                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded font-bold">Esc</kbd>
+                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Clear Search Input</span>
+                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded font-bold">Esc</kbd>
                 </div>
                 <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-500 dark:text-zinc-400">Drag File Import</span>
+                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Drag File Import</span>
                   <span className="text-[10px] text-zinc-700 dark:text-zinc-300 font-bold uppercase tracking-wider">Drag Anywhere</span>
                 </div>
               </div>

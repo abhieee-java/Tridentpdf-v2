@@ -70,8 +70,8 @@
   --border-hover: #CBD2F6;
 
   --text-primary: #171722;
-  --text-secondary: #5F6170;
-  --text-muted: #858797;
+  --text-secondary: #3f3f46;
+  --text-muted: #4b5563;
   --text-inverse: #FFFFFF;
 
   --accent-primary: #2563EB;
@@ -764,6 +764,9 @@ html:not(.dark) {
   --bg-secondary: #FAFAFF;
   --bg-tertiary: #F7F7FF;
   --border-subtle: #DFE1EC;
+  --text-primary: #171722;
+  --text-secondary: #3f3f46;
+  --text-muted: #4b5563;
 
   body {
     background: var(--bg-body-gradient, var(--bg-page)) !important;
@@ -949,21 +952,21 @@ html:not(.dark) {
     color: var(--text-muted) !important;
   }
 
-  /* Status tinted card titles text colors */
+  /* Status tinted card titles text colors (WCAG AA/AAA compliant on white/light tint) */
   [class*="text-cyan-300"] {
-    color: #0891B2 !important;
+    color: #0e7490 !important;
   }
   [class*="text-blue-300"] {
-    color: #2563EB !important;
+    color: #1d4ed8 !important;
   }
   [class*="text-indigo-300"] {
-    color: #4F46E5 !important;
+    color: #4338ca !important;
   }
   [class*="text-emerald-300"] {
-    color: #059669 !important;
+    color: #047857 !important;
   }
   [class*="text-amber-300"] {
-    color: #D97706 !important;
+    color: #b45309 !important;
   }
 
   /* Specific reset for select custom tags / badges */

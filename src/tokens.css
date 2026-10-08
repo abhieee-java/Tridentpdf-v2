@@ -14,8 +14,8 @@
   --color-border: #E2E6EA;
 
   --color-text-primary: #111827;     /* High contrast near-black (15.8:1 on #FFFFFF) */
-  --color-text-secondary: #4B5563;   /* WCAG AA text (6.8:1 on #FFFFFF) */
-  --color-text-muted: #6B7280;       /* WCAG AA text (4.8:1 on #FFFFFF) */
+  --color-text-secondary: #374151;   /* WCAG AAA text (9.1:1 on #FFFFFF) */
+  --color-text-muted: #4B5563;       /* WCAG AAA text (7.5:1 on #FFFFFF) */
 
   --color-accent: #2563EB;           /* Trust Blue */
   --color-accent-hover: #1D4ED8;

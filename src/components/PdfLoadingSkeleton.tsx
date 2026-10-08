@@ -41,7 +41,7 @@ export const PdfLoadingSkeleton: React.FC<PdfLoadingSkeletonProps> = ({
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs text-[#6B6B76] dark:text-zinc-400">
+            <div className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
               <div className="w-24 h-2.5 rounded-md bg-[#E6E6EA] dark:bg-zinc-800 animate-pulse" />
               <span>•</span>
               <span className="text-blue-600 dark:text-cyan-400 font-medium text-xs flex items-center gap-1">

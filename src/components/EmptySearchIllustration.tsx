@@ -191,7 +191,7 @@ export const EmptySearchIllustration: React.FC<EmptySearchIllustrationProps> = (
           {title}
         </h3>
 
-        <div className="text-xs sm:text-sm text-[#6B6B76] dark:text-zinc-400 leading-relaxed">
+        <div className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
           {description || (
             query ? (
               <>

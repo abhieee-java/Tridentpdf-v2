@@ -73,7 +73,7 @@ export const ActiveDocumentBar: React.FC<ActiveDocumentBarProps> = ({
                 <CheckCircle2 className="w-2.5 h-2.5" />
                 Active Document Loaded
               </span>
-              <span className="text-[11px] font-mono text-[#6B6B76] dark:text-zinc-400">
+              <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
                 {documentInfo.totalPages > 0 ? `${documentInfo.totalPages} Pages` : 'PDF'} • {formatFileSize(documentInfo.fileSize)}
               </span>
             </div>
@@ -109,7 +109,7 @@ export const ActiveDocumentBar: React.FC<ActiveDocumentBarProps> = ({
 
       {/* Quick Launch Strip: Use in Every Other Tool */}
       <div className="mt-3 pt-3 border-t border-[#E6E6EA] dark:border-zinc-800/80 flex items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B6B76] dark:text-zinc-400 shrink-0 hidden sm:inline-flex items-center gap-1">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 shrink-0 hidden sm:inline-flex items-center gap-1">
           <Zap className="w-3 h-3 text-amber-500 dark:text-amber-400" />
           Open Document In:
         </span>

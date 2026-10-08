@@ -287,7 +287,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-[#6B7280] dark:text-zinc-400 hover:text-[#111827] dark:hover:text-white rounded-xl hover:bg-[#E5E7EB] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-[#111827] dark:hover:text-white rounded-xl hover:bg-[#E5E7EB] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               aria-label="Close DPDP Compliance Center"
             >
               <X className="w-5 h-5" />
@@ -725,7 +725,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                 </div>
                 <div className="space-y-2">
                   <p className="text-[#4B5563] dark:text-zinc-400 flex items-start gap-1.5">
-                    <Building className="w-3.5 h-3.5 text-[#6B7280] dark:text-zinc-500 shrink-0 mt-0.5" />
+                    <Building className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400 shrink-0 mt-0.5" />
                     <span>{DPDP_CONSTANTS.DPO_ADDRESS}</span>
                   </p>
                   <p className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">

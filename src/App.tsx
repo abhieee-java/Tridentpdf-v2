@@ -767,12 +767,12 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCurrentTool('home')}
-              className="inline-flex items-center gap-1.5 text-xs text-[#6B6B76] hover:text-blue-600 dark:text-zinc-400 dark:hover:text-cyan-400 font-medium transition-colors cursor-pointer group"
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-blue-600 dark:text-zinc-400 dark:hover:text-cyan-400 font-medium transition-colors cursor-pointer group"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 transition-transform group-hover:-translate-x-0.5" />
               <span className="font-semibold">All Tools</span>
             </button>
-            <div className="flex items-center gap-1.5 text-xs text-[#6B6B76] dark:text-zinc-400 font-medium truncate">
+            <div className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 font-medium truncate">
               <span className="hidden sm:inline font-semibold">TridentPDF</span>
               <ChevronRight className="w-3.5 h-3.5 text-[#8A8A95] dark:text-zinc-600 hidden sm:inline shrink-0" />
               <span className="font-extrabold text-blue-600 dark:text-cyan-400 capitalize truncate max-w-[180px] sm:max-w-none">
@@ -851,7 +851,7 @@ export default function App() {
                   className="px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-bold text-[#1F1F24] dark:text-zinc-200 hover:text-black dark:hover:text-white bg-[#FAFAFB] dark:bg-zinc-800 hover:bg-[#F1F1F4] dark:hover:bg-zinc-700 lg:bg-slate-800 lg:hover:bg-slate-700 lg:text-[#f8f8ff] border border-[#E6E6EA] dark:border-zinc-700 lg:border-slate-700 rounded-xl transition-all cursor-pointer shadow-xs shrink-0 active:scale-95 flex items-center gap-1.5"
                   title="Cancel document switch and keep current file"
                 >
-                  <X id="replacement-cancel-btn-icon" className="w-3.5 h-3.5 text-[#6B6B76] dark:text-zinc-400 lg:text-white" />
+                  <X id="replacement-cancel-btn-icon" className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400 lg:text-white" />
                   <span id="replacement-cancel-btn-text" className="lg:text-[#f8f8ff]">✕ Cancel <span className="hidden sm:inline">(Keep Current PDF)</span></span>
                 </button>
               </div>
@@ -866,7 +866,7 @@ export default function App() {
                 <h2 id="replacement-card-title" className="text-xl sm:text-2xl font-extrabold text-[#1F1F24] dark:text-white lg:text-white tracking-tight">
                   Load document into TridentPDF
                 </h2>
-                <p id="replacement-card-subtitle" className="text-xs sm:text-sm text-[#6B6B76] dark:text-zinc-400 lg:text-[#ffd3d3] max-w-md mx-auto break-words">
+                <p id="replacement-card-subtitle" className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 lg:text-[#ffd3d3] max-w-md mx-auto break-words">
                   Select or drop a new PDF file to replace <span className="font-semibold text-[#1F1F24] dark:text-zinc-200 lg:text-white break-all">{documentInfo.name}</span>. The current document remains active until a new file is loaded.
                 </p>
               </div>
@@ -931,7 +931,7 @@ export default function App() {
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F1F24] dark:text-white tracking-tight">
                     Select a PDF to Split into Parts
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#6B6B76] dark:text-zinc-400 max-w-md mx-auto">
+                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto">
                     Split any document into 2, 3, or any custom number of parts, ranges, or single-page files.
                   </p>
                 </div>
@@ -968,7 +968,7 @@ export default function App() {
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F1F24] dark:text-white tracking-tight">
                     Stamp Your Signature on Every Page in Seconds
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#6B6B76] dark:text-zinc-400 max-w-md mx-auto">
+                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto">
                     Select or drag your signature on Page 1 outer margin, and stamp it in the exact same spot across all pages with a single tap.
                   </p>
                 </div>
@@ -1118,7 +1118,7 @@ export default function App() {
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F1F24] dark:text-white tracking-tight">
                     Select a PDF to Organize Pages
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#6B6B76] dark:text-zinc-400 max-w-md mx-auto">
+                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto">
                     Rotate individual or all pages, delete unwanted pages, and reorder document sequence.
                   </p>
                 </div>

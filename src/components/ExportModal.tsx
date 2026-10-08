@@ -399,7 +399,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             <h3 className="text-base sm:text-lg font-bold text-[#1F1F24] dark:text-white">
               Choose Download Format
             </h3>
-            <p className="text-xs text-[#6B6B76] dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
               Select your preferred export method
             </p>
           </div>
@@ -434,7 +434,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 <span className="block text-xs sm:text-sm font-bold text-[#1F1F24] dark:text-white truncate">
                   Download as Individual PDF File
                 </span>
-                <span className="block text-[10px] xs:text-[11px] text-[#6B6B76] dark:text-zinc-400 truncate">
+                <span className="block text-[10px] xs:text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
                   Complete signed PDF document (.pdf)
                 </span>
               </div>
@@ -461,7 +461,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 <span className="block text-xs sm:text-sm font-bold text-[#1F1F24] dark:text-white truncate">
                   Download as ZIP File
                 </span>
-                <span className="block text-[10px] xs:text-[11px] text-[#6B6B76] dark:text-zinc-400 truncate">
+                <span className="block text-[10px] xs:text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
                   All pages bundled as separate images (.zip)
                 </span>
               </div>
@@ -486,7 +486,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           )}
 
           {/* Subtle note */}
-          <div className="pt-1 flex items-center justify-center gap-1 text-[10px] text-[#6B6B76] dark:text-zinc-500">
+          <div className="pt-1 flex items-center justify-center gap-1 text-[10px] text-zinc-600 dark:text-zinc-400">
             <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Secure 100% offline client-side generation.</span>
           </div>

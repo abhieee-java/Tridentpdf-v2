@@ -30,7 +30,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
           className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${
             theme === 'light'
               ? 'bg-white text-blue-600 shadow-xs border border-[#E6E6EA] dark:bg-zinc-800 dark:text-blue-400 dark:border-zinc-700'
-              : 'text-[#6B6B76] dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
+              : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
           }`}
           title="Light Mode"
         >
@@ -44,7 +44,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
           className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${
             theme === 'dark'
               ? 'bg-[#1F1F24] text-white shadow-xs dark:bg-zinc-800 dark:text-blue-400 dark:border dark:border-zinc-700'
-              : 'text-[#6B6B76] dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
+              : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
           }`}
           title="Dark Mode"
         >
@@ -58,7 +58,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
           className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${
             theme === 'system'
               ? 'bg-white text-blue-600 shadow-xs border border-[#E6E6EA] dark:bg-zinc-800 dark:text-blue-400 dark:border-zinc-700'
-              : 'text-[#6B6B76] dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
+              : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
           }`}
           title="System Sync"
         >

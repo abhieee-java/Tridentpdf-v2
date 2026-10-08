@@ -232,7 +232,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               <h3 className="text-base sm:text-lg font-bold text-[#1F1F24] dark:text-white">
                 Password Protected PDF
               </h3>
-              <p className="text-xs text-[#6B6B76] dark:text-zinc-400 mt-0.5 truncate max-w-sm">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 truncate max-w-sm">
                 "{pendingPdf.name}" ({formatFileSize(pendingPdf.size)}) is encrypted.
               </p>
             </div>
@@ -245,7 +245,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               setPdfPassword('');
               setPasswordError(null);
             }}
-            className="p-1.5 rounded-xl bg-[#FAFAFB] dark:bg-zinc-800 hover:bg-[#F1F1F4] dark:hover:bg-zinc-700 text-[#6B6B76] dark:text-zinc-400 border border-[#E6E6EA] dark:border-zinc-700 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl bg-[#FAFAFB] dark:bg-zinc-800 hover:bg-[#F1F1F4] dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-400 border border-[#E6E6EA] dark:border-zinc-700 transition-colors cursor-pointer"
             title="Cancel"
           >
             <X className="w-4 h-4" />
@@ -382,12 +382,12 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                   <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/60 text-blue-700 dark:text-cyan-300 font-mono font-bold text-xs border border-blue-200 dark:border-blue-800/80">
                     {formatFileSize(loadingFileMeta.size)}
                   </span>
-                  <span className="text-xs text-[#6B6B76] dark:text-zinc-400">
+                  <span className="text-xs text-zinc-600 dark:text-zinc-400">
                     Client-side stream decoding
                   </span>
                 </div>
               ) : (
-                <p className="text-xs text-[#6B6B76] dark:text-zinc-400">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
                   Instant client-side rasterization via WebAssembly
                 </p>
               )}
@@ -421,7 +421,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
             <h3 className="text-base sm:text-lg font-bold text-[#1F1F24] dark:text-white mb-1">
               {mode === 'append' ? 'Add Pages to Document' : 'Select Document or Multi-Page Images'}
             </h3>
-            <p className="text-xs sm:text-sm text-[#6B6B76] dark:text-zinc-400 max-w-md mx-auto mb-3 xs:mb-4 leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto mb-3 xs:mb-4 leading-relaxed">
               Upload any <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">PDF document</strong> or <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">page photos/scans</strong> (JPG, PNG). All pages are processed locally with zero quality loss.
             </p>
 
@@ -436,7 +436,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                 <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> 100% Client-Side • Volatile RAM Only
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#FAFAFB] dark:bg-zinc-800 text-[#1F1F24] dark:text-zinc-300 text-[10px] xs:text-[11px] sm:text-xs font-mono font-medium border border-[#E6E6EA] dark:border-zinc-700">
-                <HardDrive className="w-3.5 h-3.5 text-[#6B6B76] dark:text-zinc-400" /> Live KB/MB tracking
+                <HardDrive className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400" /> Live KB/MB tracking
               </span>
             </div>
           </div>

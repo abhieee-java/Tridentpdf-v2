@@ -87,7 +87,7 @@ export const DpdpConsentBanner: React.FC<DpdpConsentBannerProps> = ({
           <button
             type="button"
             onClick={handleDismiss}
-            className="p-1 text-[#6B7280] dark:text-zinc-400 hover:text-[#111827] dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+            className="p-1 text-zinc-600 dark:text-zinc-400 hover:text-[#111827] dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
             title="Dismiss banner"
             aria-label="Dismiss banner"
           >
