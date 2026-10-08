@@ -325,7 +325,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
   }
 
   return (
-    <div id="replacement-uploader-section" data-upload-area="true" className="bg-white dark:bg-[#111118] rounded-2xl border border-[#E6E6EA] dark:border-zinc-800 p-3.5 xs:p-5 sm:p-7 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-xl">
+    <div id="document-uploader-dropzone" data-upload-area="true" className="bg-white dark:bg-[#111118] rounded-2xl border border-[#E6E6EA] dark:border-zinc-800 p-3.5 xs:p-5 sm:p-7 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-xl">
       <input
         ref={fileInputRef}
         type="file"

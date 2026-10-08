@@ -167,17 +167,17 @@ const SmoothToolCard: React.FC<SmoothToolCardProps> = React.memo(({
 
           <div className="shrink-0 flex items-center gap-1.5 pt-0.5 text-[10px] font-bold">
             {isNewTool && (
-              <span className="text-cyan-600 dark:text-cyan-400 font-extrabold uppercase tracking-wider">
+              <span className="text-cyan-700 dark:text-cyan-400 font-extrabold uppercase tracking-wider">
                 New
               </span>
             )}
             {isAiPoweredTool && (
-              <span className="text-purple-600 dark:text-purple-400 font-extrabold uppercase tracking-wider flex items-center gap-0.5">
+              <span className="text-purple-700 dark:text-purple-400 font-extrabold uppercase tracking-wider flex items-center gap-0.5">
                 <Sparkles className="w-2.5 h-2.5" /> AI
               </span>
             )}
             {!isNewTool && !isAiPoweredTool && tool.badge && (
-              <span className="text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+              <span className="text-blue-700 dark:text-blue-400 uppercase tracking-wider">
                 {tool.badge}
               </span>
             )}
@@ -268,17 +268,17 @@ const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
           </div>
           <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
             {isNewTool && (
-              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/60">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/60">
                 New
               </span>
             )}
             {isAiPoweredTool && (
-              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/60 flex items-center gap-0.5">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/60 flex items-center gap-0.5">
                 <Sparkles className="w-2.5 h-2.5" /> AI
               </span>
             )}
             {!isNewTool && !isAiPoweredTool && tool.badge && (
-              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-50/80 dark:bg-zinc-800/80 text-blue-600 dark:text-zinc-400 border border-blue-100/80 dark:border-zinc-700/60">
+              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-50/80 dark:bg-zinc-800/80 text-blue-700 dark:text-zinc-300 border border-blue-100/80 dark:border-zinc-700/60">
                 {tool.badge}
               </span>
             )}
@@ -767,7 +767,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Hero Right: Modern Drag & Drop Zone Container */}
               <div className="col-span-12 xl:col-span-5 2xl:col-span-4 w-full">
                 <div
-                  id="replacement-uploader-section"
+                  id="hero-drag-drop-zone"
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
@@ -787,12 +787,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <p className="text-sm font-bold text-[#111827] dark:text-zinc-200">
                     {isDragging ? 'Drop file to load instantly' : 'Drag and drop PDF here'}
                   </p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed max-w-xs mx-auto">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1.5 leading-relaxed max-w-xs mx-auto">
                     Processes locally in volatile RAM. Or <span className="text-blue-600 dark:text-blue-400 font-bold hover:underline">browse your folders</span>.
                   </p>
 
-                  <div className="mt-4 flex items-center justify-center gap-1.5 text-[10px] text-zinc-400 font-bold uppercase tracking-wider">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  <div className="mt-4 flex items-center justify-center gap-1.5 text-[10px] text-zinc-600 dark:text-zinc-400 font-bold uppercase tracking-wider">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>DPDP Volatile Memory Sandboxed</span>
                   </div>
                 </div>
