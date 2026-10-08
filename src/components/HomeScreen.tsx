@@ -1122,12 +1122,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </div>
                 <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
                   <span className="text-zinc-500 dark:text-zinc-400">Drag File Import</span>
-                  <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Drag Anywhere</span>
+                  <span className="text-[10px] text-zinc-600 dark:text-zinc-350 font-bold uppercase tracking-wider">Drag Anywhere</span>
                 </div>
               </div>
             </div>
 
-            <div className="text-[10px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider pt-3 border-t border-[#F1F3F5] dark:border-zinc-800/40 text-center">
+            <div className="text-[10px] text-zinc-600 dark:text-zinc-350 font-bold uppercase tracking-wider pt-3 border-t border-[#F1F3F5] dark:border-zinc-800/40 text-center">
               Zero latency volatile RAM memory
             </div>
           </div>
