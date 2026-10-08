@@ -708,18 +708,29 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
   };
 
   // Drag element handler
-  const handleElementMouseDown = (e: React.MouseEvent, elId: string) => {
-    e.stopPropagation();
+  const startDragElement = (clientX: number, clientY: number, elId: string) => {
     setSelectedElementId(elId);
     setIsDragging(true);
-    setDragStartPos({ x: e.clientX, y: e.clientY });
+    setDragStartPos({ x: clientX, y: clientY });
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handleElementMouseDown = (e: React.MouseEvent, elId: string) => {
+    e.stopPropagation();
+    startDragElement(e.clientX, e.clientY, elId);
+  };
+
+  const handleElementTouchStart = (e: React.TouchEvent, elId: string) => {
+    e.stopPropagation();
+    if (e.touches.length === 1) {
+      startDragElement(e.touches[0].clientX, e.touches[0].clientY, elId);
+    }
+  };
+
+  const updateDragMove = (clientX: number, clientY: number) => {
     if (!isDragging || !selectedElementId) return;
 
-    const dx = (e.clientX - dragStartPos.x) / zoomScale;
-    const dy = (e.clientY - dragStartPos.y) / zoomScale;
+    const dx = (clientX - dragStartPos.x) / zoomScale;
+    const dy = (clientY - dragStartPos.y) / zoomScale;
 
     setElements((prev) =>
       prev.map((el) => {
@@ -733,7 +744,17 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
         return el;
       })
     );
-    setDragStartPos({ x: e.clientX, y: e.clientY });
+    setDragStartPos({ x: clientX, y: clientY });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    updateDragMove(e.clientX, e.clientY);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (isDragging && e.touches.length === 1) {
+      updateDragMove(e.touches[0].clientX, e.touches[0].clientY);
+    }
   };
 
   const handleMouseUp = () => {
@@ -766,6 +787,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleMouseUp}
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
     >
       {/* HEADER SECTION */}
@@ -1288,6 +1311,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                   <div
                     key={el.id}
                     onMouseDown={(e) => handleElementMouseDown(e, el.id)}
+                    onTouchStart={(e) => handleElementTouchStart(e, el.id)}
                     style={{
                       left: `${el.x * zoomScale}px`,
                       top: `${el.y * zoomScale}px`,
@@ -1295,6 +1319,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                       height: `${el.height * zoomScale}px`,
                       transform: `rotate(${el.rotation || 0}deg)`,
                       opacity: el.opacity ?? 1,
+                      touchAction: 'none',
                     }}
                     className={`absolute cursor-move flex items-center transition-shadow group ${
                       isSelected

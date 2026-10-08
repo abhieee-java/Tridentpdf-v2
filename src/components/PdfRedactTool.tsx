@@ -404,14 +404,14 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
     setSearchNotice(`✓ Marked ${newItems.length} matching area(s) for redaction.`);
   };
 
-  // Canvas Drawing & Mouse Events
-  const handleCanvasMouseDown = (e: React.MouseEvent) => {
+  // Canvas Drawing & Mouse/Touch Events
+  const handleCanvasStart = (clientX: number, clientY: number) => {
     if (redactMode !== 'area' && redactMode !== 'text') return;
     if (!canvasContainerRef.current) return;
 
     const rect = canvasContainerRef.current.getBoundingClientRect();
-    const xPct = (e.clientX - rect.left) / rect.width;
-    const yPct = (e.clientY - rect.top) / rect.height;
+    const xPct = (clientX - rect.left) / rect.width;
+    const yPct = (clientY - rect.top) / rect.height;
 
     setIsDrawingArea(true);
     setDrawStart({ x: xPct, y: yPct });
@@ -419,12 +419,16 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
     setSelectedRedactionId(null);
   };
 
-  const handleCanvasMouseMove = (e: React.MouseEvent) => {
+  const handleCanvasMouseDown = (e: React.MouseEvent) => {
+    handleCanvasStart(e.clientX, e.clientY);
+  };
+
+  const handleCanvasMove = (clientX: number, clientY: number) => {
     if (!isDrawingArea || !drawStart || !canvasContainerRef.current) return;
 
     const rect = canvasContainerRef.current.getBoundingClientRect();
-    const currentX = (e.clientX - rect.left) / rect.width;
-    const currentY = (e.clientY - rect.top) / rect.height;
+    const currentX = (clientX - rect.left) / rect.width;
+    const currentY = (clientY - rect.top) / rect.height;
 
     const minX = Math.max(0, Math.min(drawStart.x, currentX));
     const minY = Math.max(0, Math.min(drawStart.y, currentY));
@@ -437,6 +441,10 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
       w: maxX - minX,
       h: maxY - minY,
     });
+  };
+
+  const handleCanvasMouseMove = (e: React.MouseEvent) => {
+    handleCanvasMove(e.clientX, e.clientY);
   };
 
   const handleCanvasMouseUp = () => {
@@ -468,8 +476,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
   };
 
   // Move / Resize Existing Redaction Box
-  const handleItemMouseDown = (e: React.MouseEvent, id: string, type: 'move' | 'resize') => {
-    e.stopPropagation();
+  const startDragRedaction = (clientX: number, clientY: number, id: string, type: 'move' | 'resize') => {
     setSelectedRedactionId(id);
 
     const item = redactions.find((r) => r.id === id);
@@ -478,13 +485,22 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
     setActiveDrag({
       redactionId: id,
       type,
-      startX: e.clientX,
-      startY: e.clientY,
+      startX: clientX,
+      startY: clientY,
       initialXPct: item.xPct,
       initialYPct: item.yPct,
       initialWPct: item.wPct,
       initialHPct: item.hPct,
     });
+  };
+
+  const handleItemMouseDown = (e: React.MouseEvent, id: string, type: 'move' | 'resize') => {
+    e.stopPropagation();
+    startDragRedaction(e.clientX, e.clientY, id, type);
+  };
+
+  const handleItemTouchStart = (touch: React.Touch, id: string, type: 'move' | 'resize') => {
+    startDragRedaction(touch.clientX, touch.clientY, id, type);
   };
 
   const handleWindowMouseMove = useCallback(
@@ -527,11 +543,27 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
   useEffect(() => {
     if (activeDrag) {
+      const handleTouchMove = (e: TouchEvent) => {
+        if (e.touches.length === 1) {
+          handleWindowMouseMove({
+            clientX: e.touches[0].clientX,
+            clientY: e.touches[0].clientY,
+          } as any);
+        }
+      };
+      const handleTouchEnd = () => {
+        handleWindowMouseUp();
+      };
+
       window.addEventListener('mousemove', handleWindowMouseMove);
       window.addEventListener('mouseup', handleWindowMouseUp);
+      window.addEventListener('touchmove', handleTouchMove, { passive: false });
+      window.addEventListener('touchend', handleTouchEnd);
       return () => {
         window.removeEventListener('mousemove', handleWindowMouseMove);
         window.removeEventListener('mouseup', handleWindowMouseUp);
+        window.removeEventListener('touchmove', handleTouchMove);
+        window.removeEventListener('touchend', handleTouchEnd);
       };
     }
   }, [activeDrag, handleWindowMouseMove, handleWindowMouseUp]);
@@ -1124,6 +1156,18 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                   onMouseDown={handleCanvasMouseDown}
                   onMouseMove={handleCanvasMouseMove}
                   onMouseUp={handleCanvasMouseUp}
+                  onTouchStart={(e) => {
+                    if (e.touches.length === 1) {
+                      handleCanvasStart(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                  }}
+                  onTouchMove={(e) => {
+                    if (e.touches.length === 1 && isDrawingArea) {
+                      handleCanvasMove(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                  }}
+                  onTouchEnd={handleCanvasMouseUp}
+                  style={{ touchAction: isDrawingArea ? 'none' : 'auto' }}
                   className="relative inline-block shadow-2xl rounded cursor-crosshair"
                 >
                   {/* Base PDF Canvas */}
@@ -1154,12 +1198,19 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                           setSelectedRedactionId(red.id);
                         }}
                         onMouseDown={(e) => handleItemMouseDown(e, red.id, 'move')}
+                        onTouchStart={(e) => {
+                          e.stopPropagation();
+                          if (e.touches.length === 1) {
+                            handleItemTouchStart(e.touches[0], red.id, 'move');
+                          }
+                        }}
                         style={{
                           left: `${leftPct}%`,
                           top: `${topPct}%`,
                           width: `${widthPct}%`,
                           height: `${heightPct}%`,
                           backgroundColor: red.color || '#000000',
+                          touchAction: 'none',
                         }}
                         className={`absolute rounded-xs cursor-move flex items-center justify-center transition-all ${
                           isSelected
@@ -1187,6 +1238,13 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                         {isSelected && (
                           <div
                             onMouseDown={(e) => handleItemMouseDown(e, red.id, 'resize')}
+                            onTouchStart={(e) => {
+                              e.stopPropagation();
+                              if (e.touches.length === 1) {
+                                handleItemTouchStart(e.touches[0], red.id, 'resize');
+                              }
+                            }}
+                            style={{ touchAction: 'none' }}
                             className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-rose-500 hover:bg-rose-400 border border-black rounded-xs cursor-nwse-resize z-40 shadow-sm transition-transform hover:scale-110"
                             title="Drag to resize redaction"
                           />

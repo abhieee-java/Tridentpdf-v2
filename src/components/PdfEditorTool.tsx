@@ -372,6 +372,21 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
     return { x, y };
   };
 
+  // Canvas Mouse & Touch Object Dragging
+  const handleStartDragObject = (clientX: number, clientY: number, objId: string) => {
+    const obj = objects.find((o) => o.id === objId);
+    if (!obj) return;
+    setSelectedObjectId(objId);
+    setActiveTool('select');
+    const rect = canvasContainerRef.current?.getBoundingClientRect();
+    if (rect) {
+      const clickPctX = ((clientX - rect.left) / rect.width) * 100;
+      const clickPctY = ((clientY - rect.top) / rect.height) * 100;
+      setDragOffset({ x: clickPctX - obj.x, y: clickPctY - obj.y });
+      setActiveDraggingObjectId(objId);
+    }
+  };
+
   // Canvas Mouse Events
   const handleCanvasMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -1615,14 +1630,12 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                             key={obj.id}
                             onMouseDown={(e) => {
                               e.stopPropagation();
-                              setSelectedObjectId(obj.id);
-                              setActiveTool('select');
-                              const rect = canvasContainerRef.current?.getBoundingClientRect();
-                              if (rect) {
-                                const clickPctX = ((e.clientX - rect.left) / rect.width) * 100;
-                                const clickPctY = ((e.clientY - rect.top) / rect.height) * 100;
-                                setDragOffset({ x: clickPctX - obj.x, y: clickPctY - obj.y });
-                                setActiveDraggingObjectId(obj.id);
+                              handleStartDragObject(e.clientX, e.clientY, obj.id);
+                            }}
+                            onTouchStart={(e) => {
+                              e.stopPropagation();
+                              if (e.touches.length === 1) {
+                                handleStartDragObject(e.touches[0].clientX, e.touches[0].clientY, obj.id);
                               }
                             }}
                             style={{
@@ -1639,6 +1652,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                               fontStyle: obj.textData.italic ? 'italic' : 'normal',
                               color: obj.textData.color,
                               textAlign: obj.textData.align,
+                              touchAction: 'none',
                             }}
                             className={`absolute select-none p-1 rounded transition-all cursor-move ${
                               isSelected
@@ -1673,14 +1687,12 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                             key={obj.id}
                             onMouseDown={(e) => {
                               e.stopPropagation();
-                              setSelectedObjectId(obj.id);
-                              setActiveTool('select');
-                              const rect = canvasContainerRef.current?.getBoundingClientRect();
-                              if (rect) {
-                                const clickPctX = ((e.clientX - rect.left) / rect.width) * 100;
-                                const clickPctY = ((e.clientY - rect.top) / rect.height) * 100;
-                                setDragOffset({ x: clickPctX - obj.x, y: clickPctY - obj.y });
-                                setActiveDraggingObjectId(obj.id);
+                              handleStartDragObject(e.clientX, e.clientY, obj.id);
+                            }}
+                            onTouchStart={(e) => {
+                              e.stopPropagation();
+                              if (e.touches.length === 1) {
+                                handleStartDragObject(e.touches[0].clientX, e.touches[0].clientY, obj.id);
                               }
                             }}
                             style={{
@@ -1688,6 +1700,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                               top: `${obj.y}%`,
                               width: `${obj.width}%`,
                               height: `${obj.height}%`,
+                              touchAction: 'none',
                             }}
                             className={`absolute cursor-move select-none rounded ${
                               isSelected
@@ -1711,14 +1724,12 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                             key={obj.id}
                             onMouseDown={(e) => {
                               e.stopPropagation();
-                              setSelectedObjectId(obj.id);
-                              setActiveTool('select');
-                              const rect = canvasContainerRef.current?.getBoundingClientRect();
-                              if (rect) {
-                                const clickPctX = ((e.clientX - rect.left) / rect.width) * 100;
-                                const clickPctY = ((e.clientY - rect.top) / rect.height) * 100;
-                                setDragOffset({ x: clickPctX - obj.x, y: clickPctY - obj.y });
-                                setActiveDraggingObjectId(obj.id);
+                              handleStartDragObject(e.clientX, e.clientY, obj.id);
+                            }}
+                            onTouchStart={(e) => {
+                              e.stopPropagation();
+                              if (e.touches.length === 1) {
+                                handleStartDragObject(e.touches[0].clientX, e.touches[0].clientY, obj.id);
                               }
                             }}
                             style={{
@@ -1726,6 +1737,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                               top: `${obj.y}%`,
                               width: `${obj.width}%`,
                               height: `${obj.height}%`,
+                              touchAction: 'none',
                             }}
                             className={`absolute cursor-move select-none ${
                               isSelected ? 'ring-2 ring-violet-500' : ''

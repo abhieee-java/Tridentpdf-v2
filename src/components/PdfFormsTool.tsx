@@ -387,8 +387,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
   };
 
   // Canvas Mouse / Touch Handlers for Drag & Resize
-  const handleCanvasMouseDown = (e: React.MouseEvent, fieldId: string, type: 'move' | 'resize') => {
-    e.stopPropagation();
+  const startDragField = (clientX: number, clientY: number, fieldId: string, type: 'move' | 'resize') => {
     setSelectedFieldId(fieldId);
 
     const field = fields.find((f) => f.id === fieldId);
@@ -397,13 +396,22 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
     setActiveDrag({
       fieldId,
       type,
-      startX: e.clientX,
-      startY: e.clientY,
+      startX: clientX,
+      startY: clientY,
       initialXPct: field.xPct,
       initialYPct: field.yPct,
       initialWPct: field.wPct,
       initialHPct: field.hPct,
     });
+  };
+
+  const handleCanvasMouseDown = (e: React.MouseEvent, fieldId: string, type: 'move' | 'resize') => {
+    e.stopPropagation();
+    startDragField(e.clientX, e.clientY, fieldId, type);
+  };
+
+  const handleCanvasTouchStart = (touch: React.Touch, fieldId: string, type: 'move' | 'resize') => {
+    startDragField(touch.clientX, touch.clientY, fieldId, type);
   };
 
   const handleMouseMove = useCallback(
@@ -448,11 +456,27 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
 
   useEffect(() => {
     if (activeDrag) {
+      const handleTouchMove = (e: TouchEvent) => {
+        if (e.touches.length === 1) {
+          handleMouseMove({
+            clientX: e.touches[0].clientX,
+            clientY: e.touches[0].clientY,
+          } as any);
+        }
+      };
+      const handleTouchEnd = () => {
+        handleMouseUp();
+      };
+
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('touchmove', handleTouchMove, { passive: false });
+      window.addEventListener('touchend', handleTouchEnd);
       return () => {
         window.removeEventListener('mousemove', handleMouseMove);
         window.removeEventListener('mouseup', handleMouseUp);
+        window.removeEventListener('touchmove', handleTouchMove);
+        window.removeEventListener('touchend', handleTouchEnd);
       };
     }
   }, [activeDrag, handleMouseMove, handleMouseUp]);
@@ -1001,11 +1025,18 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                             handleCanvasMouseDown(e, field.id, 'move');
                           }
                         }}
+                        onTouchStart={(e) => {
+                          if (toolMode === 'create' && e.touches.length === 1) {
+                            e.stopPropagation();
+                            handleCanvasTouchStart(e.touches[0], field.id, 'move');
+                          }
+                        }}
                         style={{
                           left: `${leftPct}%`,
                           top: `${topPct}%`,
                           width: `${widthPct}%`,
                           height: `${heightPct}%`,
+                          touchAction: toolMode === 'create' ? 'none' : 'auto',
                         }}
                         className={`absolute rounded transition-shadow ${
                           isSelected
@@ -1087,6 +1118,13 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                         {toolMode === 'create' && isSelected && (
                           <div
                             onMouseDown={(e) => handleCanvasMouseDown(e, field.id, 'resize')}
+                            onTouchStart={(e) => {
+                              if (e.touches.length === 1) {
+                                e.stopPropagation();
+                                handleCanvasTouchStart(e.touches[0], field.id, 'resize');
+                              }
+                            }}
+                            style={{ touchAction: 'none' }}
                             className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-cyan-400 border border-black rounded-xs cursor-nwse-resize z-40"
                             title="Drag to resize field"
                           />
