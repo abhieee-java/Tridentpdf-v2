@@ -309,7 +309,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Footer */}
         <div className="pt-4 border-t border-[#F1F3F5] dark:border-zinc-800/40 text-center">
-          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-600 dark:text-zinc-350">TridentPDF Sandbox</span>
+          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">TridentPDF Sandbox</span>
         </div>
       </div>
     );
@@ -361,7 +361,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            aria-label="Search PDF tools, OCR, scan, sign (Ctrl+K or Cmd+K)"
+            aria-keyshortcuts="Control+K Meta+K"
             className="w-full h-9 flex items-center justify-between px-2 sm:px-3.5 bg-[#F0EDFA] dark:bg-[#12121c] hover:bg-[#E8E4F7] dark:hover:bg-[#171724] text-[#585766] dark:text-zinc-400 hover:text-[#0F0E1A] dark:hover:text-zinc-200 border border-[#D4CFE8] dark:border-zinc-800 hover:border-blue-400/60 rounded-xl text-xs font-medium transition-all shadow-[0_1px_3px_rgba(20,20,40,0.03)] group cursor-pointer overflow-hidden min-w-0"
           >
             <div className="flex items-center gap-1.5 min-w-0 truncate">
