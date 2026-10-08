@@ -35,6 +35,18 @@
   ],
   "rewrites": [
     {
+      "source": "/api/ai/:action",
+      "destination": "/api/ai/[action]?action=:action"
+    },
+    {
+      "source": "/api/dpdp/:action",
+      "destination": "/api/dpdp/[action]?action=:action"
+    },
+    {
+      "source": "/api/analytics/:action",
+      "destination": "/api/analytics/[action]?action=:action"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },
