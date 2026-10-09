@@ -557,7 +557,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
                 PDF Compressor Studio
               </h2>
-              <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800">
+              <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
                 100% Client-Side
               </span>
               <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
@@ -722,7 +722,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   e.stopPropagation();
                   fileInputRef.current?.click();
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-cyan-600/30 transition-all cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs shadow-md shadow-cyan-900/30 transition-all cursor-pointer active:scale-95"
               >
                 <HardDrive className="w-3.5 h-3.5" />
                 <span>Select Single PDF</span>
