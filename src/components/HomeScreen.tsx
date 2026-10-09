@@ -699,13 +699,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         ) : (
           <div key={`mob-grid-${selectedCategory}-${Boolean(searchQuery)}`} className="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3 w-full animate-tool-grid">
             {filteredTools.map((tool) => {
-              const isDirectTool = ['scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
+              const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
               return (
                 <MobileToolCard
                   key={`mob-tool-${tool.id}`}
                   tool={tool}
                   isDirectTool={isDirectTool}
-                  hasDocument={tool.id === 'compress-jpg' ? false : Boolean(documentInfo)}
+                  hasDocument={tool.id === 'compress-jpg' || tool.id === 'merge' ? false : Boolean(documentInfo)}
                   searchQuery={searchQuery}
                   onSelectTool={onSelectTool}
                   openUploaderWithTool={openUploaderWithTool}
@@ -1071,13 +1071,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           ) : (
             <div key={`desk-grid-${selectedCategory}-${Boolean(searchQuery)}`} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-6 animate-tool-grid w-full">
               {filteredTools.map((tool) => {
-                const isDirectTool = ['scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
+                const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
                 return (
                   <SmoothToolCard
                     key={tool.id}
                     tool={tool}
                     isDirectTool={isDirectTool}
-                    hasDocument={tool.id === 'compress-jpg' ? false : Boolean(documentInfo)}
+                    hasDocument={tool.id === 'compress-jpg' || tool.id === 'merge' ? false : Boolean(documentInfo)}
                     searchQuery={searchQuery}
                     onSelectTool={onSelectTool}
                     openUploaderWithTool={openUploaderWithTool}

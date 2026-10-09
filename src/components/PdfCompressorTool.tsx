@@ -96,6 +96,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
     inputVal: string;
     error?: string;
   } | null>(null);
+  const [unlockedPassword, setUnlockedPassword] = useState<string | undefined>(undefined);
+  const loadedFromInitialRef = useRef<boolean>(false);
 
   // Fullscreen interactive preview modal
   const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
@@ -163,16 +165,44 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               totalPages: quick.totalPages,
               thumbnail: quick.firstPageThumbnail,
             });
+            loadedFromInitialRef.current = true;
             setIsBatchMode(false);
           } catch (err: any) {
             console.error('Failed to load initial PDF in compressor:', err);
           }
         })();
       }
-    } else if (!initialPdfBytes && selectedFile) {
+    } else if (!initialPdfBytes && selectedFile && loadedFromInitialRef.current) {
+      loadedFromInitialRef.current = false;
       handleReset();
     }
   }, [initialPdfBytes, initialDocName]);
+
+  // Smooth split slider drag tracking across whole window
+  useEffect(() => {
+    if (!isDraggingSplit) return;
+    const onMove = (e: MouseEvent) => {
+      handleSliderMove(e.clientX);
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches && e.touches[0]) {
+        handleSliderMove(e.touches[0].clientX);
+      }
+    };
+    const onUp = () => setIsDraggingSplit(false);
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchmove', onTouchMove);
+    window.addEventListener('touchend', onUp);
+
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onUp);
+    };
+  }, [isDraggingSplit]);
 
   // Clean up blob URL on unmount
   useEffect(() => {
@@ -281,7 +311,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
   const handleUnlockAndLoad = async () => {
     if (!passwordPrompt) return;
     try {
-      const quick = await inspectPdfQuickly(passwordPrompt.fileBytes, true);
+      const pwd = passwordPrompt.inputVal.trim();
+      const quick = await inspectPdfQuickly(passwordPrompt.fileBytes, true, pwd);
       setSelectedFile({
         name: passwordPrompt.fileName,
         size: passwordPrompt.fileSize,
@@ -289,10 +320,11 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
         totalPages: quick.totalPages,
         thumbnail: quick.firstPageThumbnail,
       });
+      setUnlockedPassword(pwd);
       setPasswordPrompt(null);
     } catch (err: any) {
       setPasswordPrompt((prev) =>
-        prev ? { ...prev, error: 'Incorrect password. Please try again.' } : null
+        prev ? { ...prev, error: 'Incorrect password. Please verify and try again.' } : null
       );
     }
   };
@@ -338,6 +370,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
         customDpi: selectedLevel === 'custom' ? customDpi : undefined,
         grayscale,
         stripMetadata,
+        password: unlockedPassword,
       };
 
       const result = await compressPdfDocument(
@@ -495,6 +528,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
     setCompressionResult(null);
     setProgress(null);
     setErrorMessage(null);
+    setUnlockedPassword(undefined);
+    loadedFromInitialRef.current = false;
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (multiFileInputRef.current) multiFileInputRef.current.value = '';
     scrollToUploadArea();
@@ -817,22 +852,32 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               </div>
 
               {/* Mode Selector */}
-              <div className="grid grid-cols-3 gap-2">
-                {(['low', 'recommended', 'high'] as CompressionLevel[]).map((lvl) => (
-                  <button
-                    key={lvl}
-                    type="button"
-                    disabled={isBatchCompressing}
-                    onClick={() => setSelectedLevel(lvl)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer capitalize ${
-                      selectedLevel === lvl
-                        ? 'bg-cyan-600 text-white border-cyan-500 shadow-sm'
-                        : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
-                    }`}
-                  >
-                    {lvl}
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(['recommended', 'high', 'low', 'lossless'] as CompressionLevel[]).map((lvl) => {
+                  const label =
+                    lvl === 'recommended'
+                      ? 'Balanced'
+                      : lvl === 'high'
+                      ? 'Smallest'
+                      : lvl === 'low'
+                      ? 'Max Quality'
+                      : 'Lossless';
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      disabled={isBatchCompressing}
+                      onClick={() => setSelectedLevel(lvl)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                        selectedLevel === lvl
+                          ? 'bg-cyan-600 text-white border-cyan-500 shadow-sm'
+                          : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

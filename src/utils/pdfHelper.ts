@@ -546,7 +546,8 @@ export interface QuickPdfInfo {
  */
 export async function inspectPdfQuickly(
   input: ArrayBuffer | Uint8Array,
-  generateThumbnail: boolean = true
+  generateThumbnail: boolean = true,
+  password?: string
 ): Promise<QuickPdfInfo> {
   let pristinePdfBytes = safeCloneBytes(input);
 
@@ -574,7 +575,18 @@ export async function inspectPdfQuickly(
       firstPageWidth = p1.getWidth();
       firstPageHeight = p1.getHeight();
     }
-  } catch (err) {
+  } catch (err: any) {
+    if (
+      err?.message?.toLowerCase().includes('encrypt') ||
+      err?.message?.toLowerCase().includes('password')
+    ) {
+      const pErr: any = new Error('PASSWORD_REQUIRED: Document is password-protected or encrypted.');
+      pErr.isPasswordProtected = true;
+      pErr.originalError = err;
+      if (!password) {
+        throw pErr;
+      }
+    }
     console.warn('Fast pdf-lib inspection fallback:', err);
   }
 
@@ -583,7 +595,10 @@ export async function inspectPdfQuickly(
   if (generateThumbnail) {
     try {
       const pdfJsData = safeCloneBytes(pristinePdfBytes);
-      const loadingTask = pdfjsLib.getDocument({ data: pdfJsData });
+      const loadingTask = pdfjsLib.getDocument({
+        data: pdfJsData,
+        password: password || undefined,
+      });
       const pdf = await loadingTask.promise;
       totalPages = Math.max(totalPages, pdf.numPages);
 
@@ -592,15 +607,25 @@ export async function inspectPdfQuickly(
       const viewport = firstPage.getViewport({ scale: 0.35 });
 
       const canvas = document.createElement('canvas');
-      canvas.width = Math.max(80, viewport.width);
-      canvas.height = Math.max(100, viewport.height);
+      canvas.width = Math.max(80, Math.round(viewport.width));
+      canvas.height = Math.max(100, Math.round(viewport.height));
       const ctx = canvas.getContext('2d');
       if (ctx) {
         // @ts-ignore
         await firstPage.render({ canvasContext: ctx, viewport }).promise;
         firstPageThumbnail = canvas.toDataURL('image/jpeg', 0.85);
       }
-    } catch (thumbErr) {
+    } catch (thumbErr: any) {
+      if (
+        thumbErr?.name === 'PasswordException' ||
+        thumbErr?.code === 1 ||
+        thumbErr?.message?.toLowerCase().includes('password')
+      ) {
+        const pErr: any = new Error('PASSWORD_REQUIRED: Document is password-protected or encrypted.');
+        pErr.isPasswordProtected = true;
+        pErr.originalError = thumbErr;
+        throw pErr;
+      }
       console.warn('Could not generate fast thumbnail for page 1:', thumbErr);
     }
   }
@@ -1267,7 +1292,7 @@ export async function mergeMultiplePdfs(
             ? `Document ${fileIndex + 1}.pdf`
             : raw.name || `Document ${fileIndex + 1}.pdf`;
 
-        const cleanBytes =
+        let cleanBytes =
           pdfBytes.byteOffset === 0 && pdfBytes.byteLength === pdfBytes.buffer.byteLength
             ? pdfBytes
             : new Uint8Array(
@@ -1276,6 +1301,17 @@ export async function mergeMultiplePdfs(
                   pdfBytes.byteOffset + pdfBytes.byteLength
                 )
               );
+
+        // Auto-sanitize BOM/garbage headers before %PDF- or convert images
+        if (isImageBytes(cleanBytes)) {
+          try {
+            cleanBytes = await convertImageBytesToPdf(cleanBytes);
+          } catch (imgErr) {
+            console.warn(`Image to PDF conversion warning for "${fileName}":`, imgErr);
+          }
+        } else if (isValidPdfBytes(cleanBytes)) {
+          cleanBytes = sanitizePdfBytes(cleanBytes);
+        }
 
         try {
           const srcDoc = await PDFDocument.load(cleanBytes, { ignoreEncryption: true });
@@ -1325,6 +1361,10 @@ export async function mergeMultiplePdfs(
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
 
+  if (totalCopiedPages === 0) {
+    throw new Error('Failed to merge documents: No valid pages could be extracted from the provided files.');
+  }
+
   if (onProgress) {
     onProgress({
       phase: 'saving',
@@ -1337,9 +1377,23 @@ export async function mergeMultiplePdfs(
     });
   }
 
+  // Set standard document metadata for official & government portal compliance
+  mergedDoc.setTitle('Merged Document');
+  mergedDoc.setProducer('TridentPDF (https://tridentpdf.vercel.app)');
+  mergedDoc.setCreator('TridentPDF High-Speed Engine');
+  mergedDoc.setModificationDate(new Date());
+
   // Brief yield before final serialization
   await new Promise((resolve) => setTimeout(resolve, 10));
-  const finalBytes = await mergedDoc.save();
+
+  // Save with traditional uncompressed object streams (classical ASCII xref table & trailer)
+  // This guarantees 100% universal compatibility with government/educational/official upload portals (e.g. UPSC, EPFO, Passport, court e-filing)
+  const finalBytes = await mergedDoc.save({ useObjectStreams: false });
+
+  // Self-verification integrity check
+  if (!isValidPdfBytes(finalBytes) || finalBytes.length < 50) {
+    throw new Error('Post-merge verification failed: Output file is not a valid PDF.');
+  }
 
   if (onProgress) {
     const totalTimeSec = ((performance.now() - startTime) / 1000).toFixed(1);
@@ -1485,15 +1539,17 @@ export async function compressPdfDocument(
 ): Promise<CompressionResult> {
   const startTime = performance.now();
 
-  // 1. Normalize source bytes
-  let cleanSourceBytes: Uint8Array = safeCloneBytes(sourceInput);
-
-  // 2. Validate PDF format
-  if (!isValidPdfBytes(cleanSourceBytes)) {
+  // 1. Normalize and sanitize source bytes
+  let cleanSourceBytes: Uint8Array = safeCloneBytes(
+    sourceInput instanceof Uint8Array ? sourceInput : new Uint8Array(sourceInput)
+  );
+  if (isValidPdfBytes(cleanSourceBytes)) {
+    cleanSourceBytes = safeCloneBytes(sanitizePdfBytes(cleanSourceBytes));
+  } else {
     throw new Error('The selected file is corrupted or not a valid PDF document.');
   }
 
-  // 3. Load PDF with pdfjs-dist (supporting optional password)
+  // 2. Load PDF with pdfjs-dist (supporting optional password)
   reportProcessingProgress(5, 'Inspecting PDF pages and structure...', true);
   if (onProgress) {
     onProgress({
@@ -1533,6 +1589,68 @@ export async function compressPdfDocument(
   const numPages = pdf.numPages;
   if (numPages === 0) {
     throw new Error('The PDF document contains no pages.');
+  }
+
+  // 3. Handle Mode: Target size when original document is ALREADY under the target size limit!
+  if (
+    level === 'target_size' &&
+    options?.targetSizeKb &&
+    cleanSourceBytes.byteLength <= options.targetSizeKb * 1024
+  ) {
+    try {
+      const directDoc = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true });
+      if (options?.stripMetadata !== false) {
+        directDoc.setAuthor('');
+        directDoc.setCreator('PDF Privacy Compressor');
+        directDoc.setProducer('PDF Privacy Compressor');
+        directDoc.setKeywords([]);
+        directDoc.setSubject('');
+        directDoc.setTitle('');
+      }
+      const streamOnlyBytes = await directDoc.save({ useObjectStreams: true });
+      const finalBytes =
+        streamOnlyBytes.byteLength < cleanSourceBytes.byteLength
+          ? streamOnlyBytes
+          : cleanSourceBytes;
+      const bUrl = URL.createObjectURL(
+        new Blob(
+          [
+            finalBytes.buffer.slice(
+              finalBytes.byteOffset,
+              finalBytes.byteOffset + finalBytes.byteLength
+            ) as ArrayBuffer,
+          ],
+          { type: 'application/pdf' }
+        )
+      );
+      const durMs = Math.round(performance.now() - startTime);
+      return {
+        originalBytes: cleanSourceBytes,
+        compressedBytes: finalBytes,
+        originalSize: cleanSourceBytes.byteLength,
+        compressedSize: finalBytes.byteLength,
+        savedBytes: Math.max(0, cleanSourceBytes.byteLength - finalBytes.byteLength),
+        reductionPercentage:
+          cleanSourceBytes.byteLength > 0
+            ? Number(
+                (
+                  ((cleanSourceBytes.byteLength - finalBytes.byteLength) /
+                    cleanSourceBytes.byteLength) *
+                  100
+                ).toFixed(1)
+              )
+            : 0,
+        blobUrl: bUrl,
+        totalPages: numPages,
+        level: 'target_size',
+        durationMs: durMs,
+        targetSizeKb: options.targetSizeKb,
+        isAlreadyOptimized: finalBytes.byteLength >= cleanSourceBytes.byteLength,
+        methodUsed: 'lossless_stream',
+      };
+    } catch {
+      // Fall through to raster solver if direct load throws
+    }
   }
 
   // 4. Handle Mode: Lossless Vector & Stream Optimization (0% visual degradation)
@@ -1609,41 +1727,45 @@ export async function compressPdfDocument(
     };
   }
 
-  // 5. Determine Compression settings based on mode & options (1:1 base point scale, never upscaling)
+  // 5. Determine Compression settings based on mode & options (Standard 72pt scale calculation)
   let renderScale = 1.0;
-  let jpegQuality = 0.58;
+  let jpegQuality = 0.60;
 
   if (level === 'low') {
     // Low compression: High visual quality
-    renderScale = 1.10;
-    jpegQuality = 0.72;
+    renderScale = 1.25;
+    jpegQuality = 0.78;
   } else if (level === 'high') {
     // High compression: Aggressive size reduction for email / portal upload limits
-    renderScale = 0.80;
-    jpegQuality = 0.40;
+    renderScale = 0.75;
+    jpegQuality = 0.38;
   } else if (level === 'custom') {
     if (options?.customQuality) {
-      jpegQuality = Math.max(0.1, Math.min(1.0, options.customQuality / 100));
+      jpegQuality = Math.max(0.1, Math.min(0.95, options.customQuality / 100));
     }
     if (options?.customDpi) {
-      renderScale = Math.max(0.4, Math.min(2.0, options.customDpi / 96));
+      // 1 point = 1/72 inch
+      renderScale = Math.max(0.4, Math.min(2.5, options.customDpi / 72));
     }
   } else if (level === 'target_size' && options?.targetSizeKb && options.targetSizeKb > 0) {
     const targetTotalBytes = options.targetSizeKb * 1024;
     const targetBytesPerPage = targetTotalBytes / numPages;
 
-    if (targetBytesPerPage < 40 * 1024) {
-      renderScale = 0.65;
-      jpegQuality = 0.30;
-    } else if (targetBytesPerPage < 80 * 1024) {
-      renderScale = 0.78;
-      jpegQuality = 0.42;
-    } else if (targetBytesPerPage < 180 * 1024) {
+    if (targetBytesPerPage < 30 * 1024) {
+      renderScale = 0.55;
+      jpegQuality = 0.25;
+    } else if (targetBytesPerPage < 60 * 1024) {
+      renderScale = 0.70;
+      jpegQuality = 0.35;
+    } else if (targetBytesPerPage < 120 * 1024) {
+      renderScale = 0.85;
+      jpegQuality = 0.48;
+    } else if (targetBytesPerPage < 250 * 1024) {
       renderScale = 0.95;
-      jpegQuality = 0.55;
+      jpegQuality = 0.58;
     } else {
-      renderScale = 1.0;
-      jpegQuality = 0.65;
+      renderScale = 1.05;
+      jpegQuality = 0.68;
     }
   }
 
@@ -1692,9 +1814,9 @@ export async function compressPdfDocument(
       if (capturePreviews && pageNum <= 5) {
         try {
           const origCanvas = document.createElement('canvas');
-          const origVp = page.getViewport({ scale: Math.min(1.2, 1200 / baseViewport.width) });
-          origCanvas.width = Math.round(origVp.width);
-          origCanvas.height = Math.round(origVp.height);
+          const origVp = page.getViewport({ scale: Math.min(1.2, 1200 / Math.max(1, baseViewport.width)) });
+          origCanvas.width = Math.max(1, Math.round(origVp.width));
+          origCanvas.height = Math.max(1, Math.round(origVp.height));
           const origCtx = origCanvas.getContext('2d', { alpha: false });
           if (origCtx) {
             origCtx.fillStyle = '#ffffff';
@@ -1753,13 +1875,26 @@ export async function compressPdfDocument(
         }
       }
 
-      // Encode to high-efficiency JPEG
-      const jpegDataUrl = canvas.toDataURL('image/jpeg', quality);
-      const jpegBytes = dataUrlToUint8Array(jpegDataUrl);
-
-      // Save compressed preview for comparison
+      // Memory-efficient encoding (uses toBlob to prevent massive heap string allocations)
+      let jpegBytes: Uint8Array;
       if (capturePreviews && pageNum <= 5) {
+        const jpegDataUrl = canvas.toDataURL('image/jpeg', quality);
+        jpegBytes = dataUrlToUint8Array(jpegDataUrl);
         compressedPagePreviews.push(jpegDataUrl);
+      } else if (typeof canvas.toBlob === 'function') {
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, 'image/jpeg', quality)
+        );
+        if (blob) {
+          const buf = await blob.arrayBuffer();
+          jpegBytes = new Uint8Array(buf);
+        } else {
+          const jpegDataUrl = canvas.toDataURL('image/jpeg', quality);
+          jpegBytes = dataUrlToUint8Array(jpegDataUrl);
+        }
+      } else {
+        const jpegDataUrl = canvas.toDataURL('image/jpeg', quality);
+        jpegBytes = dataUrlToUint8Array(jpegDataUrl);
       }
 
       // Record page breakdown
@@ -1812,10 +1947,10 @@ export async function compressPdfDocument(
     options?.targetSizeKb &&
     rasterizedBytes.byteLength > options.targetSizeKb * 1024
   ) {
-    const currentKb = rasterizedBytes.byteLength / 1024;
-    const ratio = options.targetSizeKb / currentKb;
-    const adjustedScale = Math.max(0.48, renderScale * Math.min(0.85, Math.sqrt(ratio)));
-    const adjustedQuality = Math.max(0.18, jpegQuality * Math.min(0.78, ratio));
+    const targetBytes = options.targetSizeKb * 1024;
+    const ratio = targetBytes / rasterizedBytes.byteLength;
+    const adjustedScale = Math.max(0.24, renderScale * Math.sqrt(ratio) * 0.94);
+    const adjustedQuality = Math.max(0.12, jpegQuality * Math.pow(ratio, 0.45) * 0.90);
 
     if (onProgress) {
       onProgress({
@@ -1823,22 +1958,36 @@ export async function compressPdfDocument(
         currentPage: 1,
         totalPages: numPages,
         percent: 60,
-        message: `Adaptive Solver Pass 2: Tuning quantization to guarantee < ${options.targetSizeKb} KB limit...`,
+        message: `Adaptive Solver Pass 2: Tuning quantization to achieve < ${options.targetSizeKb} KB limit...`,
       });
     }
 
     try {
-      const secondPass = await runCompressionPass(adjustedScale, adjustedQuality, false);
+      compressedPagePreviews.length = 0;
+      const secondPass = await runCompressionPass(adjustedScale, adjustedQuality, true);
       if (secondPass.pdfBytes.byteLength < rasterizedBytes.byteLength) {
         rasterizedBytes = secondPass.pdfBytes;
         pageBreakdown = secondPass.pageBreakdown;
       }
       
-      // If still slightly over (e.g. 10% over target), execute final micro pass
-      if (rasterizedBytes.byteLength > options.targetSizeKb * 1024) {
-        const pass3Scale = Math.max(0.40, adjustedScale * 0.85);
-        const pass3Quality = Math.max(0.15, adjustedQuality * 0.80);
-        const thirdPass = await runCompressionPass(pass3Scale, pass3Quality, false);
+      // If still slightly over (e.g. 5% over target), execute final micro pass 3
+      if (rasterizedBytes.byteLength > targetBytes) {
+        const pass3Ratio = targetBytes / rasterizedBytes.byteLength;
+        const pass3Scale = Math.max(0.18, adjustedScale * Math.sqrt(pass3Ratio) * 0.92);
+        const pass3Quality = Math.max(0.08, adjustedQuality * Math.pow(pass3Ratio, 0.4) * 0.85);
+
+        if (onProgress) {
+          onProgress({
+            phase: 'compressing',
+            currentPage: 1,
+            totalPages: numPages,
+            percent: 85,
+            message: `Adaptive Solver Pass 3: Maximum density optimization for < ${options.targetSizeKb} KB...`,
+          });
+        }
+
+        compressedPagePreviews.length = 0;
+        const thirdPass = await runCompressionPass(pass3Scale, pass3Quality, true);
         if (thirdPass.pdfBytes.byteLength < rasterizedBytes.byteLength) {
           rasterizedBytes = thirdPass.pdfBytes;
           pageBreakdown = thirdPass.pageBreakdown;

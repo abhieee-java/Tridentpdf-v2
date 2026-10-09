@@ -106,10 +106,10 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
     }
   }, [previewItem, isMerging]);
 
-  // Initialize with initial document if passed or from global active document store
+  // Initialize with initial document if passed explicitly
   useEffect(() => {
-    const targetBytes = initialPdfBytes || getActiveDocument().info?.pdfBytes;
-    const targetName = initialDocName || getActiveDocument().info?.name;
+    const targetBytes = initialPdfBytes;
+    const targetName = initialDocName;
 
     if (targetBytes && targetName && fileList.length === 0) {
       (async () => {
