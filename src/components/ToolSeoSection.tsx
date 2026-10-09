@@ -67,7 +67,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
         </div>
 
         <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F1F24] dark:text-white tracking-tight">
-          About {config.h1Title}
+          About {config.h1Title} & Technical Specifications
         </h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-3xl">
           {config.geoAnswer.whatIsIt} {config.geoAnswer.whatItDoes}
@@ -144,7 +144,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
         <div className="space-y-4">
           <h3 className="text-lg font-bold text-[#1F1F24] dark:text-white flex items-center gap-2">
             <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-            Frequently Asked Questions
+            Frequently Asked Questions About {config.h1Title}
           </h3>
 
           <div className="space-y-3">

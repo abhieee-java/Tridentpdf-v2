@@ -8,8 +8,11 @@ interface SeoHeadManagerProps {
 
 export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
   useEffect(() => {
-    // 1. Title Tag
-    document.title = config.title;
+    // 1. Title Tag (Standardized with brand suffix matching SSG generator)
+    const fullTitle = config.title.endsWith(`| ${BRAND_ENTITY.name}`)
+      ? config.title
+      : `${config.title} | ${BRAND_ENTITY.name}`;
+    document.title = fullTitle;
 
     // Helper function to update or create meta tag
     const setMetaTag = (selector: string, attrName: string, attrVal: string, content: string) => {
@@ -55,7 +58,7 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
     setMetaTag('meta[name="ai:compliance"]', 'name', 'ai:compliance', 'DPDP Act 2023 Compliant');
 
     // 4. OpenGraph Social Tags
-    setMetaTag('meta[property="og:title"]', 'property', 'og:title', config.title);
+    setMetaTag('meta[property="og:title"]', 'property', 'og:title', fullTitle);
     setMetaTag('meta[property="og:description"]', 'property', 'og:description', config.metaDescription);
     setMetaTag('meta[property="og:url"]', 'property', 'og:url', fullCanonicalUrl);
     setMetaTag('meta[property="og:type"]', 'property', 'og:type', 'website');
@@ -64,7 +67,7 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
 
     // 5. Twitter / X Card Tags
     setMetaTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
-    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', config.title);
+    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', fullTitle);
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', config.metaDescription);
     setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', `${baseDomain}/assets/logo.png`);
 

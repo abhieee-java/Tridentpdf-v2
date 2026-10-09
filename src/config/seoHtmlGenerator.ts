@@ -60,7 +60,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
 
       <section aria-labelledby="sec-overview" style="margin-bottom: 36px;">
         <h2 id="sec-overview" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
-          About This Tool & Core Capabilities
+          About ${config.h1Title} & Technical Specifications
         </h2>
         <p style="font-size: 15px; color: #334155; line-height: 1.7; margin-bottom: 12px;">
           ${config.geoAnswer.whatIsIt} ${config.geoAnswer.whatItDoes}
@@ -87,7 +87,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           ? `
       <section aria-labelledby="sec-faqs" style="margin-bottom: 36px;">
         <h2 id="sec-faqs" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 16px;">
-          Frequently Asked Questions
+          Frequently Asked Questions About ${config.h1Title}
         </h2>
         ${faqsList}
       </section>`
@@ -284,7 +284,7 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
               'step': config.geoAnswer.howToUseSteps.map((stepText, idx) => ({
                 '@type': 'HowToStep',
                 'position': idx + 1,
-                'name': `Step ${idx + 1}`,
+                'name': `Step ${idx + 1}: ${stepText.split('.')[0].slice(0, 60)}`,
                 'text': stepText,
               })),
             },
@@ -317,7 +317,9 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
   const baseDomain = getAuthoritativeDomain();
 
   const fullCanonicalUrl = config.path === '/' ? `${baseDomain}/` : `${baseDomain}${config.path}`;
-  const fullTitle = `${config.title} | ${BRAND_ENTITY.name}`;
+  const fullTitle = config.title.endsWith(`| ${BRAND_ENTITY.name}`)
+    ? config.title
+    : `${config.title} | ${BRAND_ENTITY.name}`;
 
   // Unified Schema.org @graph
   const schemaGraph = buildSchemaGraph(config, baseDomain);

@@ -133,7 +133,7 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     accentColor: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800/60',
     badge: 'Hardware Camera',
     badgeType: 'emerald',
-    tags: ['scan', 'scanner', 'camera', 'photo to pdf', 'camscanner', 'perspective', 'auto crop', 'document scan', 'receipt scan'],
+    tags: ['scan', 'scanner', 'camera', 'photo to pdf', 'camscanner', 'perspective', 'auto crop', 'document scan', 'receipt scan', 'photocopy', 'xerox', 'upsc'],
     isAvailable: true,
   },
   // 5. Webpage to PDF
@@ -212,7 +212,7 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     accentColor: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/70 border-amber-200 dark:border-amber-800/60',
     badge: 'Size Reducer',
     badgeType: 'amber',
-    tags: ['compress', 'reduce size', 'shrink', 'optimize', 'file size', 'small pdf', 'compressor', 'downscale'],
+    tags: ['compress', 'reduce size', 'shrink', 'optimize', 'file size', 'small pdf', 'compressor', 'downscale', '100kb', '200kb', '500kb', 'upsc', 'portal', 'government', 'flate'],
     isAvailable: true,
   },
   // 9. PDF Converter
@@ -465,9 +465,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
 ];
 
 const SEARCH_SYNONYMS: Record<string, string[]> = {
-  compress: ['shrink', 'reduce', 'small', 'downsize', 'optimize', 'size', 'kb', 'mb', 'compres', 'downscale', 'compact'],
-  shrink: ['compress', 'reduce', 'small', 'optimize'],
-  reduce: ['compress', 'shrink', 'optimize', 'downsize'],
+  compress: ['shrink', 'reduce', 'small', 'downsize', 'optimize', 'size', 'kb', 'mb', 'compres', 'downscale', 'compact', '100kb', '200kb', '500kb', 'upsc', 'portal'],
+  shrink: ['compress', 'reduce', 'small', 'optimize', 'downsize', '100kb', '200kb'],
+  reduce: ['compress', 'shrink', 'optimize', 'downsize', '100kb', '200kb'],
   jpg: ['jpeg', 'image', 'photo', 'picture', 'pic'],
   jpeg: ['jpg', 'image', 'photo', 'picture'],
   merge: ['combine', 'join', 'append', 'stitch', 'concatenate', 'group', 'bundle', 'unite'],
@@ -476,14 +476,15 @@ const SEARCH_SYNONYMS: Record<string, string[]> = {
   cut: ['split', 'separate', 'divide'],
   sign: ['signature', 'stamp', 'e-sign', 'contract', 'agreement', 'initials', 'autograph'],
   edit: ['annotate', 'markup', 'draw', 'pencil', 'highlighter', 'notes', 'text', 'comment'],
-  scan: ['scanner', 'camera', 'photo to pdf', 'camscanner'],
+  scan: ['scanner', 'camera', 'photo to pdf', 'camscanner', 'photocopy', 'xerox'],
+  scanner: ['scan', 'camera', 'photo to pdf', 'camscanner', 'photocopy', 'xerox'],
   ocr: ['text recognition', 'scanned', 'read text', 'searchable', 'extract text', 'tesseract'],
   password: ['protect', 'lock', 'encrypt', 'decrypt', 'security', 'unlock', 'aes'],
   protect: ['password', 'lock', 'encrypt', 'decrypt', 'security'],
   lock: ['password', 'protect', 'encrypt', 'security'],
-  unlock: ['decrypt', 'remove password', 'security'],
+  unlock: ['decrypt', 'remove password', 'security', 'unprotect', 'decryption'],
   redact: ['blackout', 'privacy', 'pii', 'hide', 'sanitize', 'erase', 'censor'],
-  privacy: ['redact', 'pii', 'blackout', 'security', 'sanitize'],
+  privacy: ['redact', 'pii', 'blackout', 'security', 'sanitize', 'dpdp', 'private'],
   convert: ['word', 'docx', 'excel', 'xlsx', 'powerpoint', 'pptx', 'image', 'pdf to', 'export'],
   watermark: ['stamp', 'logo', 'confidential', 'draft', 'brand'],
   organize: ['reorder', 'rotate', 'delete page', 'rearrange', 'sort'],
@@ -495,6 +496,12 @@ const SEARCH_SYNONYMS: Record<string, string[]> = {
   ai: ['summarize', 'summary', 'chat', 'ask', 'translate', 'extract', 'invoice', 'smart', 'copilot'],
   summary: ['summarize', 'ai', 'tldr', 'executive summary', 'brief'],
   translate: ['multilingual', 'languages', 'spanish', 'french', 'german', 'hindi'],
+  blackout: ['redact', 'censor', 'privacy', 'erase', 'hide'],
+  downsize: ['compress', 'shrink', 'reduce', 'small'],
+  photocopy: ['scan', 'scanner', 'camera', 'photo'],
+  xerox: ['scan', 'scanner', 'camera', 'photo'],
+  portal: ['compress', 'sign', 'forms', 'scan', 'resize', '100kb', '200kb'],
+  upsc: ['compress', 'scan', 'photo', 'sign', 'resize', '100kb', '200kb'],
 };
 
 /**
