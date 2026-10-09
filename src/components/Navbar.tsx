@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Home,
+  Upload,
   Download,
   RotateCcw,
   FileText,
@@ -466,6 +467,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Navbar User Action (hidden per request) */}
 
           <ThemeToggle className="flex" />
+
+          {/* Desktop Upload Button (hidden on mobile, visible on desktop) */}
+          {onOpenUploader && (
+            <button
+              type="button"
+              onClick={onOpenUploader}
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 active:scale-95 rounded-full shadow-md shadow-blue-600/25 transition-all cursor-pointer shrink-0"
+              title="Upload PDF Document"
+              aria-label="Upload PDF Document"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload</span>
+            </button>
+          )}
 
           {documentInfo && currentTool === 'sign' && (
             <button

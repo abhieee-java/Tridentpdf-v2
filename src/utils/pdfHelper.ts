@@ -1977,4 +1977,109 @@ export async function createZipFromCompressedPdfs(
   });
 }
 
+/**
+ * Dynamically generates a clean, multi-page sample PDF in volatile RAM
+ * for first-time user testing across all 25 tools.
+ */
+export async function createSamplePdf(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const helvetica = await doc.embedFont(StandardFonts.Helvetica);
+  const helveticaBold = await doc.embedFont(StandardFonts.HelveticaBold);
+
+  // Page 1: Overview & Guidelines
+  const p1 = doc.addPage([595.28, 841.89]);
+  p1.drawText('TridentPDF Interactive Sample Document', {
+    x: 50,
+    y: 780,
+    size: 22,
+    font: helveticaBold,
+    color: rgb(0.12, 0.44, 0.92),
+  });
+  p1.drawText('Page 1 of 3: Verification & In-Browser Test Document', {
+    x: 50,
+    y: 750,
+    size: 13,
+    font: helveticaBold,
+    color: rgb(0.2, 0.25, 0.35),
+  });
+  p1.drawText('This sample document is dynamically generated in volatile browser RAM.', {
+    x: 50,
+    y: 710,
+    size: 11,
+    font: helvetica,
+    color: rgb(0.3, 0.35, 0.45),
+  });
+  p1.drawText('You can test all 25 TridentPDF tools on this document with zero server uploads.', {
+    x: 50,
+    y: 690,
+    size: 11,
+    font: helvetica,
+    color: rgb(0.3, 0.35, 0.45),
+  });
+  p1.drawText('Statutory Compliance: India DPDP Act 2023 | 100% Client-Side WebAssembly', {
+    x: 50,
+    y: 670,
+    size: 10,
+    font: helveticaBold,
+    color: rgb(0.05, 0.58, 0.35),
+  });
+
+  // Page 2: Contract & Signing
+  const p2 = doc.addPage([595.28, 841.89]);
+  p2.drawText('Standard Service Agreement & Work Order', {
+    x: 50,
+    y: 780,
+    size: 20,
+    font: helveticaBold,
+    color: rgb(0.12, 0.44, 0.92),
+  });
+  p2.drawText('Page 2 of 3: Ready for Batch Signing & Forms Filling', {
+    x: 50,
+    y: 750,
+    size: 13,
+    font: helveticaBold,
+    color: rgb(0.2, 0.25, 0.35),
+  });
+  p2.drawText('Invoice Reference: INV-2026-TRIDENT-SAMPLE', {
+    x: 50,
+    y: 710,
+    size: 11,
+    font: helvetica,
+    color: rgb(0.3, 0.35, 0.45),
+  });
+  p2.drawText('Signature and date stamp can be tested on this page using the Batch Signer.', {
+    x: 50,
+    y: 690,
+    size: 11,
+    font: helvetica,
+    color: rgb(0.3, 0.35, 0.45),
+  });
+
+  // Page 3: Technical Appendix
+  const p3 = doc.addPage([595.28, 841.89]);
+  p3.drawText('Document Summary & Technical Appendix', {
+    x: 50,
+    y: 780,
+    size: 20,
+    font: helveticaBold,
+    color: rgb(0.12, 0.44, 0.92),
+  });
+  p3.drawText('Page 3 of 3: Ready for Split, Merge, Compress, OCR, and AI Tools', {
+    x: 50,
+    y: 750,
+    size: 13,
+    font: helveticaBold,
+    color: rgb(0.2, 0.25, 0.35),
+  });
+  p3.drawText('All pages contain selectable vector text and standard PDF MediaBox coordinates.', {
+    x: 50,
+    y: 710,
+    size: 11,
+    font: helvetica,
+    color: rgb(0.3, 0.35, 0.45),
+  });
+
+  return await doc.save();
+}
+
 

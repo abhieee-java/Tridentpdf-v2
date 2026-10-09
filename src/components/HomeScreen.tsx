@@ -43,6 +43,7 @@ import { EmptySearchIllustration } from './EmptySearchIllustration';
 import { useRafHover } from '../hooks/useRafHover';
 import { formatFileSize, getPerformanceAssessment } from '../utils/byteHelper';
 import { revealElement } from '../utils/scrollHelper';
+import { createSamplePdf } from '../utils/pdfHelper';
 
 /**
  * Highlights matching search query tokens safely without regex crashes
@@ -394,9 +395,36 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     revealElement('#studio-tools-section', { offset: 80, onlyIfNotVisible: false, focus: true });
   };
 
+  const [loadingSample, setLoadingSample] = useState<boolean>(false);
+
   const handleGenericSelectPdf = () => {
     setSelectedToolForUpload(null);
     fileInputRef.current?.click();
+  };
+
+  const handleLoadSamplePdf = async () => {
+    if (loadingSample) return;
+    try {
+      setLoadingSample(true);
+      setUploadingFileName('TridentPDF-Interactive-Sample.pdf');
+      setUploadingFileSize('18 KB');
+      const sampleBytes = await createSamplePdf();
+      await onLoadDocument(
+        {
+          name: 'TridentPDF-Interactive-Sample.pdf',
+          type: 'pdf',
+          fileSize: sampleBytes.byteLength,
+          totalPages: 3,
+          pdfBytes: sampleBytes,
+        },
+        sampleBytes.buffer.slice(0) as ArrayBuffer
+      );
+      scrollToToolsSection();
+    } catch (err) {
+      console.error('Failed to generate sample PDF:', err);
+    } finally {
+      setLoadingSample(false);
+    }
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -708,17 +736,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* Desktop Hero Banner with Drag-and-Drop Dropzone UI */}
         {!documentInfo && (
           <div
-            className="home-screen-hero-banner relative rounded-3xl bg-gradient-to-r from-[#F8FAFC] via-[#F1F5F9] to-[#EFF6FF] dark:from-[#11111b] dark:via-[#09090f] dark:to-[#050508] p-10 lg:p-12 overflow-hidden border border-[#EBE7F7] dark:border-zinc-850 shadow-xl dark:shadow-2xl"
+            className="home-screen-hero-banner relative rounded-3xl bg-white dark:bg-[#08090E] p-8 lg:p-12 overflow-hidden border border-[#E2E8F0] dark:border-zinc-800 shadow-xl dark:shadow-2xl"
           >
             {/* Ambient Glows */}
-            <div className="absolute -top-32 right-1/4 w-72 h-72 bg-blue-600/5 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none animate-pulse duration-[6000ms]" />
-            <div className="absolute -bottom-24 left-10 w-64 h-64 bg-cyan-600/5 dark:bg-cyan-600/10 rounded-full blur-3xl pointer-events-none animate-pulse duration-[4000ms]" />
+            <div className="absolute -top-32 right-1/4 w-72 h-72 bg-blue-600/5 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-24 left-10 w-64 h-64 bg-cyan-600/5 dark:bg-cyan-600/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 grid grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-center w-full">
               
               {/* Hero Left: Product Copy & Trust Flags */}
               <div className="col-span-12 xl:col-span-7 2xl:col-span-8 space-y-6 text-left">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold shadow-2xs bg-blue-50/75 dark:bg-zinc-900/90 border-blue-100 dark:border-zinc-800 text-blue-800 dark:text-zinc-300">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold shadow-2xs bg-blue-50/80 dark:bg-zinc-900/90 border-blue-100 dark:border-zinc-800 text-blue-900 dark:text-zinc-300">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span>100% Secure & Compliant</span>
                   <span className="w-1 h-1 rounded-full bg-zinc-400" />
@@ -739,27 +767,42 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 {/* Step Highlights */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6 pt-1 text-xs">
                   <div className="space-y-1">
-                    <div className="font-bold text-blue-600 dark:text-blue-400">1. Load PDF</div>
+                    <div className="font-bold text-blue-600 dark:text-blue-500">1. Load PDF</div>
                     <div className="text-zinc-500 dark:text-zinc-400 leading-normal">Drag files here or choose from your computer.</div>
                   </div>
                   <div className="space-y-1">
-                    <div className="font-bold text-blue-600 dark:text-blue-400">2. Apply Tool</div>
+                    <div className="font-bold text-blue-600 dark:text-blue-500">2. Apply Tool</div>
                     <div className="text-zinc-500 dark:text-zinc-400 leading-normal">Split, batch sign, organize, redact, or encrypt in memory.</div>
                   </div>
                   <div className="space-y-1">
-                    <div className="font-bold text-blue-600 dark:text-blue-400">3. Download</div>
+                    <div className="font-bold text-blue-600 dark:text-blue-500">3. Download</div>
                     <div className="text-zinc-500 dark:text-zinc-400 leading-normal">Download results with aggregate proportional pixel parity.</div>
                   </div>
                 </div>
 
-                <div className="pt-2 flex flex-wrap gap-3">
+                {/* Hero Action Buttons */}
+                <div className="pt-2 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={handleGenericSelectPdf}
-                    className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+                    className="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-600/30 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
                   >
                     <FolderOpen className="w-4 h-4" />
                     <span>Choose PDF File</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleLoadSamplePdf}
+                    disabled={loadingSample}
+                    className="px-5 py-3 rounded-full bg-emerald-50 dark:bg-[#0E1A17] hover:bg-emerald-100 dark:hover:bg-[#132621] border border-emerald-300 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer flex items-center gap-2 disabled:opacity-60"
+                  >
+                    {loadingSample ? (
+                      <RefreshCw className="w-4 h-4 animate-spin text-emerald-400" />
+                    ) : (
+                      <Sparkles className="w-4 h-4 text-emerald-400" />
+                    )}
+                    <span>{loadingSample ? 'Loading Sample...' : 'Try Sample PDF'}</span>
                   </button>
                 </div>
               </div>
@@ -772,22 +815,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   onClick={handleGenericSelectPdf}
-                  className={`relative group/zone border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center min-h-[220px] ${
+                  className={`relative group/zone border border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center min-h-[220px] ${
                     isDragging
-                      ? 'border-blue-500 bg-blue-500/5 scale-[1.01] shadow-lg'
-                      : 'border-[#D1D5DB] dark:border-zinc-800 hover:border-blue-500 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900/40 hover:bg-slate-50/50 dark:hover:bg-zinc-900/70'
+                      ? 'border-blue-500 bg-blue-500/10 scale-[1.01] shadow-xl'
+                      : 'border-[#D1D5DB] dark:border-zinc-800 hover:border-blue-500 dark:hover:border-zinc-700 bg-white dark:bg-[#0E0F17]/95 hover:bg-slate-50 dark:hover:bg-[#131522]'
                   }`}
                 >
                   <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-transform duration-200 ${
-                    isDragging ? 'scale-110 bg-blue-500/10 text-blue-500' : 'bg-[#F1F3F5] dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 group-hover/zone:scale-105 group-hover/zone:text-blue-500 dark:group-hover/zone:text-blue-400'
+                    isDragging ? 'scale-110 bg-blue-500/10 text-blue-500' : 'bg-[#F1F3F5] dark:bg-zinc-800/80 text-zinc-400 dark:text-zinc-500 group-hover/zone:scale-105 group-hover/zone:text-blue-500 dark:group-hover/zone:text-blue-400'
                   }`}>
                     <Upload className="w-6 h-6" />
                   </div>
 
-                  <p className="text-sm font-bold text-[#111827] dark:text-zinc-200">
+                  <p className="text-sm font-bold text-[#111827] dark:text-white">
                     {isDragging ? 'Drop file to load instantly' : 'Drag and drop PDF here'}
                   </p>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1.5 leading-relaxed max-w-xs mx-auto">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1.5 leading-relaxed max-w-xs mx-auto">
                     Processes locally in volatile RAM. Or <span className="text-blue-600 dark:text-blue-400 font-bold hover:underline">browse your folders</span>.
                   </p>
 
@@ -921,11 +964,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <h2 className="text-xl font-extrabold text-[#111827] dark:text-white tracking-tight">
                   {documentInfo ? 'Apply Tool to Active Document' : 'Browse PDF Tools'}
                 </h2>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-zinc-800 text-blue-700 dark:text-zinc-300 border border-blue-100 dark:border-zinc-700 font-mono tabular-nums">
+                <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/60 tabular-nums">
                   {filteredTools.length} {filteredTools.length === 1 ? 'Tool' : 'Tools'}
                 </span>
               </div>
-              <p className="text-xs text-zinc-600 dark:text-zinc-300">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">
                 {documentInfo ? 'Your active document will be preserved and passed automatically to the tool.' : 'Select a tool to launch and upload a file directly.'}
               </p>
             </div>
