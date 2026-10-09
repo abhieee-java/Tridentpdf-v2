@@ -46,7 +46,7 @@ import {
 import confetti from 'canvas-confetti';
 import * as pdfjsLib from 'pdfjs-dist';
 import { AppTool, EditorObject, EditorToolType, PageEditState } from '../types';
-import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes } from '../utils/pdfHelper';
+import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes, isPdfFileOrBlob } from '../utils/pdfHelper';
 import { generateEditedPdf } from '../utils/editorPdfHelper';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
@@ -347,7 +347,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
   // File upload handlers
   const handleFile = async (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+    if (!(await isPdfFileOrBlob(file))) {
       setErrorMessage('Please upload a valid PDF document (.pdf).');
       return;
     }

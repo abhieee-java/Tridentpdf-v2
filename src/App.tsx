@@ -383,8 +383,11 @@ export default function App() {
       };
       setDocumentInfo(fallbackDocInfo);
       setActiveDocument(fallbackDocInfo, []);
-      if (!name.toLowerCase().endsWith('.pdf')) {
-        setUploadError(err?.message || 'Could not parse document.');
+      if (err?.isPasswordProtected || err?.message?.includes('PASSWORD_REQUIRED') || err?.message?.toLowerCase().includes('password')) {
+        setIsReplacementMode(true);
+        setUploadError('This PDF document is encrypted or password-protected. Please unlock it using the document loader below.');
+      } else if (!name.toLowerCase().endsWith('.pdf') && err?.message) {
+        setUploadError(err.message);
       }
     }
   }, []);
@@ -411,6 +414,7 @@ export default function App() {
     } catch (err: any) {
       if (err?.isPasswordProtected || err?.message?.includes('PASSWORD_REQUIRED') || err?.message?.toLowerCase().includes('password')) {
         setIsReplacementMode(true);
+        setUploadError('This PDF document is encrypted or password-protected. Please unlock it using the document loader below.');
       } else {
         const msg = err?.message || 'Could not read PDF document. The file may be damaged or not a valid PDF.';
         console.warn('PDF document load notice:', msg);
@@ -819,55 +823,61 @@ export default function App() {
         )}
 
         {/* GLOBAL DOCUMENT REPLACEMENT MODE UI */}
-        {isReplacementMode && documentInfo && (
+        {isReplacementMode && (
           <div
             id="replacement-uploader-section"
             data-upload-area="true"
             className="max-w-2xl mx-auto mb-8 space-y-4 animate-in fade-in zoom-in-95 scroll-mt-20 sm:scroll-mt-24"
           >
-            <div className="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#111118] lg:bg-slate-900 border border-[#E6E6EA] dark:border-zinc-800 lg:border-slate-800 shadow-md">
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 dark:bg-blue-950/80 lg:bg-blue-950/80 border border-blue-200 dark:border-blue-800 lg:border-blue-800 text-blue-600 dark:text-cyan-400 lg:text-blue-300 flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-[10px] sm:text-[11px] text-[#8A8A95] dark:text-zinc-400 font-medium truncate lg:text-[#ffd3d3]">
-                    <span id="replacement-subtitle-label" className="lg:text-white">Currently Selected PDF </span>
-                    <span>(Preserved)</span>
-                    <span id="replacement-subtitle-colon" className="lg:text-white">:</span>
-                  </p>
-                  <div className="truncate">
-                    <span className="hidden">Placeholder</span>
-                    <span id="replacement-filename" className="text-xs sm:text-sm font-bold text-[#1F1F24] dark:text-white truncate lg:text-white lg:font-['Plus_Jakarta_Sans']">
-                      {documentInfo.name}
-                    </span>
+            {documentInfo && (
+              <div className="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#111118] lg:bg-slate-900 border border-[#E6E6EA] dark:border-zinc-800 lg:border-slate-800 shadow-md">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 dark:bg-blue-950/80 lg:bg-blue-950/80 border border-blue-200 dark:border-blue-800 lg:border-blue-800 text-blue-600 dark:text-cyan-400 lg:text-blue-300 flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-[10px] sm:text-[11px] text-[#8A8A95] dark:text-zinc-400 font-medium truncate lg:text-[#ffd3d3]">
+                      <span id="replacement-subtitle-label" className="lg:text-white">Currently Selected PDF </span>
+                      <span>(Preserved)</span>
+                      <span id="replacement-subtitle-colon" className="lg:text-white">:</span>
+                    </p>
+                    <div className="truncate">
+                      <span className="hidden">Placeholder</span>
+                      <span id="replacement-filename" className="text-xs sm:text-sm font-bold text-[#1F1F24] dark:text-white truncate lg:text-white lg:font-['Plus_Jakarta_Sans']">
+                        {documentInfo.name}
+                      </span>
+                    </div>
                   </div>
                 </div>
+                <div className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsReplacementMode(false)}
+                    className="px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-bold text-[#1F1F24] dark:text-zinc-200 hover:text-black dark:hover:text-white bg-[#FAFAFB] dark:bg-zinc-800 hover:bg-[#F1F1F4] dark:hover:bg-zinc-700 lg:bg-slate-800 lg:hover:bg-slate-700 lg:text-[#f8f8ff] border border-[#E6E6EA] dark:border-zinc-700 lg:border-slate-700 rounded-xl transition-all cursor-pointer shadow-xs shrink-0 active:scale-95 flex items-center gap-1.5"
+                    title="Cancel document switch and keep current file"
+                  >
+                    <X id="replacement-cancel-btn-icon" className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400 lg:text-white" />
+                    <span id="replacement-cancel-btn-text" className="lg:text-[#f8f8ff]">✕ Cancel <span className="hidden sm:inline">(Keep Current PDF)</span></span>
+                  </button>
+                </div>
               </div>
-              <div className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsReplacementMode(false)}
-                  className="px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-bold text-[#1F1F24] dark:text-zinc-200 hover:text-black dark:hover:text-white bg-[#FAFAFB] dark:bg-zinc-800 hover:bg-[#F1F1F4] dark:hover:bg-zinc-700 lg:bg-slate-800 lg:hover:bg-slate-700 lg:text-[#f8f8ff] border border-[#E6E6EA] dark:border-zinc-700 lg:border-slate-700 rounded-xl transition-all cursor-pointer shadow-xs shrink-0 active:scale-95 flex items-center gap-1.5"
-                  title="Cancel document switch and keep current file"
-                >
-                  <X id="replacement-cancel-btn-icon" className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400 lg:text-white" />
-                  <span id="replacement-cancel-btn-text" className="lg:text-[#f8f8ff]">✕ Cancel <span className="hidden sm:inline">(Keep Current PDF)</span></span>
-                </button>
-              </div>
-            </div>
+            )}
 
             <div className="p-5 sm:p-8 rounded-3xl bg-white dark:bg-[#111118] lg:bg-slate-900 border border-[#E6E6EA] dark:border-zinc-800 lg:border-slate-800 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 space-y-4">
               <div className="text-center space-y-1.5">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/70 lg:bg-blue-950/70 text-blue-700 dark:text-blue-300 lg:text-white border border-blue-200 dark:border-blue-800 lg:border-blue-800">
                   <Upload className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 lg:text-blue-300" />
-                  <span>Switch Document</span>
+                  <span>{documentInfo ? 'Switch Document' : 'Open Document'}</span>
                 </div>
                 <h2 id="replacement-card-title" className="text-xl sm:text-2xl font-extrabold text-[#1F1F24] dark:text-white lg:text-white tracking-tight">
-                  Load document into TridentPDF
+                  {documentInfo ? 'Load document into TridentPDF' : 'Select PDF Document'}
                 </h2>
                 <p id="replacement-card-subtitle" className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 lg:text-[#ffd3d3] max-w-md mx-auto break-words">
-                  Select or drop a new PDF file to replace <span className="font-semibold text-[#1F1F24] dark:text-zinc-200 lg:text-white break-all">{documentInfo.name}</span>. The current document remains active until a new file is loaded.
+                  {documentInfo ? (
+                    <>Select or drop a new PDF file to replace <span className="font-semibold text-[#1F1F24] dark:text-zinc-200 lg:text-white break-all">{documentInfo.name}</span>. The current document remains active until a new file is loaded.</>
+                  ) : (
+                    <>Select or drop a PDF document to begin working.</>
+                  )}
                 </p>
               </div>
 

@@ -55,7 +55,7 @@ import {
   convertImagesToPdf,
   convertHtmlToPdf
 } from '../utils/converterHelper';
-import { formatFileSize, inspectPdfQuickly, triggerFileDownload } from '../utils/pdfHelper';
+import { formatFileSize, inspectPdfQuickly, triggerFileDownload, isPdfFileOrBlob } from '../utils/pdfHelper';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
 
@@ -248,7 +248,7 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
 
     // Strict format validation based on active 'fromFormat'
     let isValid = false;
-    if (fromFormat === 'pdf' && (name.endsWith('.pdf') || file.type === 'application/pdf')) {
+    if (fromFormat === 'pdf' && (name.endsWith('.pdf') || (await isPdfFileOrBlob(file)))) {
       isValid = true;
     } else if (
       fromFormat === 'word' &&

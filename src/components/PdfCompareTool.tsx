@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { AppTool, CompareMode, PageCompareResult, PdfCompareSummary } from '../types';
-import { formatFileSize, inspectPdfQuickly, triggerFileDownload } from '../utils/pdfHelper';
+import { formatFileSize, inspectPdfQuickly, triggerFileDownload, isPdfFileOrBlob } from '../utils/pdfHelper';
 import {
   comparePdfDocuments,
   generateComparisonPdfReport,
@@ -165,7 +165,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
   };
 
   const handleFileDrop = async (file: File, target: 'A' | 'B') => {
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+    if (!(await isPdfFileOrBlob(file))) {
       setErrorMessage('Please upload a valid PDF document (.pdf).');
       return;
     }

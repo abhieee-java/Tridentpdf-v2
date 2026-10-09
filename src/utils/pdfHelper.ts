@@ -158,7 +158,7 @@ export function sanitizePdfText(text: string): string {
  */
 export function isValidPdfBytes(bytes: Uint8Array | null | undefined): boolean {
   if (!bytes || bytes.byteLength < 5) return false;
-  const limit = Math.min(bytes.byteLength, 4096);
+  const limit = Math.min(bytes.byteLength, 16384);
   for (let i = 0; i <= limit - 5; i++) {
     if (
       bytes[i] === 0x25 && // %
@@ -189,7 +189,7 @@ export function sanitizePdfBytes(bytes: Uint8Array): Uint8Array {
     return bytes;
   }
 
-  const limit = Math.min(bytes.byteLength - 5, 8192);
+  const limit = Math.min(bytes.byteLength - 5, 16384);
   for (let i = 0; i <= limit; i++) {
     if (
       bytes[i] === 0x25 &&
@@ -202,6 +202,45 @@ export function sanitizePdfBytes(bytes: Uint8Array): Uint8Array {
     }
   }
   return bytes;
+}
+
+/**
+ * Synchronous quick check for PDF file extension or standard MIME types.
+ */
+export function isPdfFileQuick(file?: File | Blob | null): boolean {
+  if (!file) return false;
+  if ('name' in file && file.name) {
+    const trimmed = file.name.toLowerCase().trim();
+    if (trimmed.endsWith('.pdf') || trimmed.includes('.pdf.')) return true;
+  }
+  if (file.type) {
+    const type = file.type.toLowerCase();
+    if (
+      type === 'application/pdf' ||
+      type === 'application/x-pdf' ||
+      type === 'application/acrobat' ||
+      type === 'applications/vnd.pdf' ||
+      type === 'text/pdf'
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Universal async validator for PDF Files or Blobs.
+ * Robustly inspects filename, MIME type, and magic bytes (%PDF-).
+ */
+export async function isPdfFileOrBlob(file?: File | Blob | null): Promise<boolean> {
+  if (!file || file.size < 5) return false;
+  if (isPdfFileQuick(file)) return true;
+  try {
+    const slice = await file.slice(0, 4096).arrayBuffer();
+    return isValidPdfBytes(new Uint8Array(slice));
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -416,9 +455,17 @@ export async function renderPdfToPages(
   let pdf: pdfjsLib.PDFDocumentProxy;
 
   const tryLoadPdf = async (data: Uint8Array): Promise<pdfjsLib.PDFDocumentProxy> => {
+    if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const loadingTask = pdfjsLib.getDocument({
       data: safeCloneBytes(data),
       password: password || undefined,
+      cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+      cMapPacked: true,
+      standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
     });
     return await loadingTask.promise;
   };
@@ -448,7 +495,24 @@ export async function renderPdfToPages(
       const repairedBytes = await repairDoc.save();
       pdf = await tryLoadPdf(safeCloneBytes(repairedBytes));
       pristinePdfBytes = safeCloneBytes(repairedBytes);
-    } catch {
+    } catch (repairErr: any) {
+      if (
+        repairErr?.name === 'PasswordException' ||
+        repairErr?.message?.toLowerCase().includes('password') ||
+        repairErr?.message?.toLowerCase().includes('encrypt')
+      ) {
+        const passwordErr: any = new Error(
+          'PASSWORD_REQUIRED: This PDF document is password protected.'
+        );
+        passwordErr.isPasswordProtected = true;
+        passwordErr.originalError = repairErr;
+        throw passwordErr;
+      }
+
+      if (err?.message?.includes('worker') || err?.message?.includes('Worker')) {
+        throw new Error(`PDF engine initialization warning: ${err.message}. Please reload the page.`);
+      }
+
       // If even repair fails, throw a descriptive, user-friendly error
       throw new Error(
         'Invalid PDF structure: The document appears corrupted, incomplete, or not a valid PDF format. Please verify the file.'
@@ -466,12 +530,15 @@ export async function renderPdfToPages(
   const renderSinglePage = async (pageNum: number): Promise<DocumentPage | null> => {
     try {
       const page = await pdf.getPage(pageNum);
-      // Adaptive viewport scale: 1.8x for crisp HD rendering while keeping canvas memory & draw speed ultra fast
-      const viewport = page.getViewport({ scale: 1.8 });
+      // Adaptive viewport scale: prevents canvas allocation exceeding browser limits for large/blueprint pages
+      const unscaled = page.getViewport({ scale: 1.0 });
+      const maxDim = Math.max(unscaled.width, unscaled.height);
+      const targetScale = Math.min(1.8, Math.max(0.4, 2600 / Math.max(1, maxDim)));
+      const viewport = page.getViewport({ scale: targetScale });
 
       const canvas = document.createElement('canvas');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
       const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: false });
 
       if (ctx) {
@@ -492,15 +559,48 @@ export async function renderPdfToPages(
         return {
           id: `pdf-page-${pageNum}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
           pageNumber: pageNum,
-          originalWidth: viewport.width,
-          originalHeight: viewport.height,
+          originalWidth: unscaled.width,
+          originalHeight: unscaled.height,
           imageUri: dataUrl,
           isStamped: true,
           rotationAngle: 0,
         };
       }
     } catch (err) {
-      console.warn(`Failed rendering page ${pageNum}:`, err);
+      console.warn(`Failed rendering page ${pageNum} at target scale, attempting 1.0x fallback:`, err);
+      try {
+        const page = await pdf.getPage(pageNum);
+        const fallbackViewport = page.getViewport({ scale: 1.0 });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(fallbackViewport.width));
+        canvas.height = Math.max(1, Math.round(fallbackViewport.height));
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          // @ts-ignore
+          await page.render({ canvasContext: ctx, viewport: fallbackViewport }).promise;
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          canvas.width = 0;
+          canvas.height = 0;
+
+          completedCount++;
+          const pct = Math.min(98, Math.round(10 + (completedCount / totalPages) * 88));
+          reportProcessingProgress(pct, `Rendering Page ${completedCount} of ${totalPages}...`, true);
+
+          return {
+            id: `pdf-page-${pageNum}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+            pageNumber: pageNum,
+            originalWidth: fallbackViewport.width,
+            originalHeight: fallbackViewport.height,
+            imageUri: dataUrl,
+            isStamped: true,
+            rotationAngle: 0,
+          };
+        }
+      } catch (fallbackErr) {
+        console.warn(`Fallback rendering failed for page ${pageNum}:`, fallbackErr);
+      }
     }
     return null;
   };
@@ -523,6 +623,10 @@ export async function renderPdfToPages(
 
   // Filter out any failed pages while preserving order
   const validPages = pages.filter(Boolean);
+
+  if (totalPages > 0 && validPages.length === 0) {
+    throw new Error('Unable to render document pages. The PDF may contain unsupported formats or corrupted streams.');
+  }
 
   reportProcessingProgress(100, 'Document ready!', false);
 

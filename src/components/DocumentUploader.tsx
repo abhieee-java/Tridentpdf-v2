@@ -14,7 +14,7 @@ import {
   KeyRound,
   X
 } from 'lucide-react';
-import { renderPdfToPages, formatFileSize, getPerformanceAssessment, createPdfFromStampedImages } from '../utils/pdfHelper';
+import { renderPdfToPages, formatFileSize, getPerformanceAssessment, createPdfFromStampedImages, isPdfFileOrBlob } from '../utils/pdfHelper';
 import { DocumentInfo, DocumentPage } from '../types';
 import { revealElement } from '../utils/scrollHelper';
 
@@ -107,9 +107,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
 
     try {
       const firstFile = files[0];
+      const isPdf = await isPdfFileOrBlob(firstFile);
 
       // Case 1: PDF Document
-      if (firstFile.type === 'application/pdf' || firstFile.name.toLowerCase().endsWith('.pdf')) {
+      if (isPdf) {
         setLoadingFileMeta({
           name: firstFile.name,
           size: firstFile.size,

@@ -31,6 +31,7 @@ import {
   formatFileSize,
   inspectPdfQuickly,
   triggerFileDownload,
+  isPdfFileOrBlob
 } from '../utils/pdfHelper';
 import {
   processPdfOcr,
@@ -190,7 +191,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
   };
 
   const handleFileChange = async (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+    if (!(await isPdfFileOrBlob(file))) {
       setErrorMessage('Please upload a valid PDF document (.pdf).');
       return;
     }

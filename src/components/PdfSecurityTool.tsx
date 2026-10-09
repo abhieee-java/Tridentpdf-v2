@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { AppTool, SecurityMode, SecurityProtectOptions, SecurityResult } from '../types';
-import { formatFileSize, inspectPdfQuickly, triggerFileDownload } from '../utils/pdfHelper';
+import { formatFileSize, inspectPdfQuickly, triggerFileDownload, isPdfFileOrBlob } from '../utils/pdfHelper';
 import { inspectPdfEncryption, protectPdf, unlockPdf, PdfEncryptionStatus } from '../utils/securityHelper';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
@@ -172,7 +172,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
   };
 
   const handleFileChange = async (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+    if (!(await isPdfFileOrBlob(file))) {
       setErrorMessage('Please upload a valid PDF document (.pdf).');
       return;
     }

@@ -33,7 +33,8 @@ import {
   mergeMultiplePdfs,
   triggerFileDownload,
   formatFileSize,
-  MergeProgressUpdate
+  MergeProgressUpdate,
+  isPdfFileOrBlob
 } from '../utils/pdfHelper';
 import { getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
@@ -178,9 +179,13 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
   // High-performance batch file processing engine
   const processBatchFiles = async (files: FileList | File[]) => {
-    const rawFiles = Array.from(files).filter(
-      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
-    );
+    const allFiles = Array.from(files);
+    const rawFiles: File[] = [];
+    for (const f of allFiles) {
+      if (await isPdfFileOrBlob(f)) {
+        rawFiles.push(f);
+      }
+    }
 
     if (rawFiles.length === 0) {
       setWarningMessage('No valid PDF files detected in the selection.');

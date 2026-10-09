@@ -31,7 +31,7 @@ import {
   WatermarkOptions,
   WatermarkResult
 } from '../types';
-import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes } from '../utils/pdfHelper';
+import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes, isPdfFileOrBlob } from '../utils/pdfHelper';
 import { applyWatermark, removeWatermark } from '../utils/watermarkEngine';
 
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
@@ -190,7 +190,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   };
 
   const handleFileChange = async (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+    if (!(await isPdfFileOrBlob(file))) {
       setErrorMessage('Please upload a valid PDF document (.pdf).');
       return;
     }

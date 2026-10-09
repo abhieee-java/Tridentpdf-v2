@@ -57,9 +57,14 @@ import {
   renderSignedAndFilledPdf,
   renderTypedSignatureToPng,
 } from '../utils/signFillEngine';
-import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes } from '../utils/pdfHelper';
+import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes, isPdfFileOrBlob } from '../utils/pdfHelper';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+
+if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
 interface PdfSignFillToolProps {
   initialPdfBytes?: Uint8Array;
@@ -255,13 +260,24 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
     let pdf: any = null;
     try {
       const pdfJsData = safeCloneBytes(docBytes);
-      const loadingTask = pdfjsLib.getDocument({ data: pdfJsData });
+      if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      const loadingTask = pdfjsLib.getDocument({
+        data: pdfJsData,
+        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
+      });
       pdf = await loadingTask.promise;
       const page = await pdf.getPage(currentPage);
 
-      // Scale 2.0x for crisp retina display
-      const viewport = page.getViewport({ scale: 2.0 });
+      // Adaptive viewport scale: prevents canvas allocation exceeding browser limits for large/blueprint pages
       const baseViewport = page.getViewport({ scale: 1.0 });
+      const maxDim = Math.max(baseViewport.width, baseViewport.height);
+      const targetScale = Math.min(2.0, Math.max(0.4, 2600 / Math.max(1, maxDim)));
+      const viewport = page.getViewport({ scale: targetScale });
 
       setPageDimensions({
         width: baseViewport.width,
@@ -369,34 +385,36 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
   }, [selectedElementId, elements, pushHistory, handleUndo, handleRedo]);
 
   // Handle Drag & Drop File Upload
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
     if (file) {
-      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      if (!(await isPdfFileOrBlob(file))) {
         setErrorMessage('Please upload a valid PDF file.');
         return;
       }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        if (ev.target?.result instanceof ArrayBuffer) {
-          handleLoadPdfData(new Uint8Array(ev.target.result), file.name);
-        }
-      };
-      reader.readAsArrayBuffer(file);
+      try {
+        const buffer = await file.arrayBuffer();
+        handleLoadPdfData(new Uint8Array(buffer), file.name);
+      } catch (err: any) {
+        setErrorMessage(err?.message || 'Failed to read PDF file.');
+      }
     }
   };
 
-  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileInput = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        if (ev.target?.result instanceof ArrayBuffer) {
-          handleLoadPdfData(new Uint8Array(ev.target.result), file.name);
-        }
-      };
-      reader.readAsArrayBuffer(file);
+      if (!(await isPdfFileOrBlob(file))) {
+        setErrorMessage('Please upload a valid PDF file.');
+        return;
+      }
+      try {
+        const buffer = await file.arrayBuffer();
+        handleLoadPdfData(new Uint8Array(buffer), file.name);
+      } catch (err: any) {
+        setErrorMessage(err?.message || 'Failed to read PDF file.');
+      }
     }
   };
 

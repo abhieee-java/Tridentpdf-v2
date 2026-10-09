@@ -47,7 +47,8 @@ import {
   inspectPdfQuickly,
   triggerFileDownload,
   createZipFromCompressedPdfs,
-  BatchPdfCompressionItem
+  BatchPdfCompressionItem,
+  isPdfFileOrBlob
 } from '../utils/pdfHelper';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
@@ -204,30 +205,47 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
     };
   }, [isDraggingSplit]);
 
-  // Clean up blob URL on unmount
+  // Track active blob URLs to clean up on unmount without premature revocation during previews
+  const activeBlobUrlsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (compressionResult?.blobUrl) {
+      activeBlobUrlsRef.current.add(compressionResult.blobUrl);
+    }
+  }, [compressionResult]);
+
+  useEffect(() => {
+    batchQueue.forEach((it) => {
+      if (it.result?.blobUrl) {
+        activeBlobUrlsRef.current.add(it.result.blobUrl);
+      }
+    });
+  }, [batchQueue]);
+
+  // Clean up blob URLs strictly on unmount
   useEffect(() => {
     return () => {
-      if (compressionResult?.blobUrl) {
-        URL.revokeObjectURL(compressionResult.blobUrl);
-      }
-      batchQueue.forEach((it) => {
-        if (it.result?.blobUrl) {
-          try {
-            URL.revokeObjectURL(it.result.blobUrl);
-          } catch {}
-        }
+      activeBlobUrlsRef.current.forEach((url) => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {}
       });
+      activeBlobUrlsRef.current.clear();
     };
-  }, [compressionResult, batchQueue]);
+  }, []);
 
   // Handle uploaded files (single or multiple)
   const handleFilesSelection = async (fileList: FileList | File[]) => {
     setErrorMessage(null);
     setCompressionResult(null);
 
-    const pdfFiles = Array.from(fileList).filter(
-      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
-    );
+    const allFiles = Array.from(fileList);
+    const pdfFiles: File[] = [];
+    for (const f of allFiles) {
+      if (await isPdfFileOrBlob(f)) {
+        pdfFiles.push(f);
+      }
+    }
 
     if (pdfFiles.length === 0) {
       setErrorMessage('Please upload valid PDF document files (.pdf).');
@@ -515,6 +533,12 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
   // Reset to upload another file
   const handleReset = () => {
+    activeBlobUrlsRef.current.forEach((url) => {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {}
+    });
+    activeBlobUrlsRef.current.clear();
     batchQueue.forEach((it) => {
       if (it.result?.blobUrl) {
         try {

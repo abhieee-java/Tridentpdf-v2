@@ -42,6 +42,7 @@ import {
 
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+import { isPdfFileOrBlob } from '../utils/pdfHelper';
 
 interface AiStudioToolProps {
   currentTool: AppTool;
@@ -229,7 +230,7 @@ export const AiStudioTool: React.FC<AiStudioToolProps> = ({
   };
 
   const handleFileChange = async (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+    if (!(await isPdfFileOrBlob(file))) {
       setErrorMessage('Please upload a valid PDF document (.pdf).');
       return;
     }

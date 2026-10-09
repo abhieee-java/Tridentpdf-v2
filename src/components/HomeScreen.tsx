@@ -43,7 +43,7 @@ import { EmptySearchIllustration } from './EmptySearchIllustration';
 import { useRafHover } from '../hooks/useRafHover';
 import { formatFileSize, getPerformanceAssessment } from '../utils/byteHelper';
 import { revealElement } from '../utils/scrollHelper';
-import { createSamplePdf } from '../utils/pdfHelper';
+import { createSamplePdf, isPdfFileOrBlob } from '../utils/pdfHelper';
 
 /**
  * Highlights matching search query tokens safely without regex crashes
@@ -493,7 +493,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     const files = e.dataTransfer.files;
     if (files && files.length > 0) {
       const file = files[0];
-      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+      if (await isPdfFileOrBlob(file)) {
         await processSelectedFile(file);
       }
     }

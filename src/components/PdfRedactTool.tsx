@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { AppTool, RedactionItem, RedactExportResult, RedactLabel, RedactMode } from '../types';
-import { formatFileSize, triggerFileDownload, safeCloneBytes } from '../utils/pdfHelper';
+import { formatFileSize, triggerFileDownload, safeCloneBytes, isPdfFileOrBlob } from '../utils/pdfHelper';
 import {
   executePermanentRedaction,
   searchPdfTextMatches,
@@ -40,6 +40,11 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+
+if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
 interface PdfRedactToolProps {
   initialPdfBytes?: Uint8Array;
@@ -867,15 +872,18 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               e.preventDefault();
               setIsDraggingFile(false);
             }}
-            onDrop={(e) => {
+            onDrop={async (e) => {
               e.preventDefault();
               setIsDraggingFile(false);
               if (e.dataTransfer.files && e.dataTransfer.files[0]) {
                 const file = e.dataTransfer.files[0];
-                if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-                  file.arrayBuffer().then((buf) => {
+                if (await isPdfFileOrBlob(file)) {
+                  try {
+                    const buf = await file.arrayBuffer();
                     loadDocument(new Uint8Array(buf), file.name);
-                  });
+                  } catch (err: any) {
+                    setErrorMessage(err?.message || 'Failed to read document.');
+                  }
                 } else {
                   setErrorMessage('Invalid file format. Please upload a valid PDF document.');
                 }

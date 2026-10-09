@@ -33,7 +33,7 @@ import {
   ResizeBehavior,
   SizeUnit
 } from '../types';
-import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes } from '../utils/pdfHelper';
+import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes, isPdfFileOrBlob } from '../utils/pdfHelper';
 import {
   processCropResizePdf,
   STANDARD_PAGE_SIZES,
@@ -205,7 +205,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
   };
 
   const handleFileChange = async (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+    if (!(await isPdfFileOrBlob(file))) {
       setErrorMessage('Please upload a valid PDF document (.pdf).');
       return;
     }
