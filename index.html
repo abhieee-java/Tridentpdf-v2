@@ -44,6 +44,7 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="google-site-verification" content="-eaprYUdxOmD1IOzyYWZejPqTJGPrfMyZcIMoL9ka4k" />
+    <meta name="google-adsense-account" content="ca-pub-8779273358415917" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -75,9 +76,9 @@
         }
         events.forEach(function(e) { window.addEventListener(e, onInteract, { passive: true, once: true }); });
         if (document.readyState === 'complete') {
-          setTimeout(loadMonetization, 6000);
+          setTimeout(loadMonetization, 2500);
         } else {
-          window.addEventListener('load', function() { setTimeout(loadMonetization, 6000); });
+          window.addEventListener('load', function() { setTimeout(loadMonetization, 2500); });
         }
       })();
     </script>

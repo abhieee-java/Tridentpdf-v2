@@ -17,34 +17,78 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
       }`}>
         
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           
           {/* Brand & Client-Side Architecture Statement */}
           <div className="space-y-3">
             <StudioLogo size="md" showText={true} />
 
             <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-              High-performance, full-suite client-side PDF utility engine. Every tool executes directly within your browser utilizing WebAssembly and HTML5 Canvas.
+              Simple, fast, and 100% private PDF tools for everyone. Merge, compress, split, convert, edit, and sign PDFs directly inside your browser with zero server uploads.
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-700 dark:text-zinc-300">
               <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
                 <Lock className="w-3.5 h-3.5" />
-                <span>100% Client-Side</span>
+                <span>100% Private</span>
               </span>
               <span>•</span>
               <span className="flex items-center gap-1 text-blue-700 dark:text-cyan-400 font-semibold">
                 <Cpu className="w-3.5 h-3.5" />
-                <span>WASM Vector Core</span>
+                <span>Runs on Your Device</span>
               </span>
             </div>
           </div>
 
-          {/* DPDP Act 2023 Statutory Governance Column */}
+          {/* Popular Everyday PDF Tools (Crawlable Links for SEO & AdSense Navigation) */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-[#1F1F24] dark:text-white uppercase tracking-wider">
+              Popular PDF Tools
+            </h4>
+            <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+              <li>
+                <a href="/merge-pdf" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">
+                  Merge PDF (Combine Files)
+                </a>
+              </li>
+              <li>
+                <a href="/compress-pdf" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">
+                  Compress PDF (100KB / 200KB)
+                </a>
+              </li>
+              <li>
+                <a href="/split-pdf" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">
+                  Split PDF (Extract Pages)
+                </a>
+              </li>
+              <li>
+                <a href="/pdf-converter" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">
+                  Convert PDF to Word &amp; JPG
+                </a>
+              </li>
+              <li>
+                <a href="/edit-pdf" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">
+                  Edit PDF (Add Text &amp; Highlight)
+                </a>
+              </li>
+              <li>
+                <a href="/sign-and-fill-pdf" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">
+                  Sign &amp; Fill PDF Forms
+                </a>
+              </li>
+              <li>
+                <a href="/compress-jpg" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">
+                  Compress Photo / JPG (KB)
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Privacy Policy, Terms & DPDP Act 2023 Governance Column */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-[#1F1F24] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-              <span>DPDP Act 2023 Governance</span>
+              <span>Privacy, Legal &amp; DPDP</span>
             </h4>
             <ul className="space-y-2 text-xs text-zinc-700 dark:text-zinc-300">
               <li>
@@ -54,7 +98,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
                   className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer transition-colors text-left inline-flex items-center gap-1.5 py-1 min-h-[28px]"
                 >
                   <span className="w-1 h-1 rounded-full bg-emerald-600 shrink-0" />
-                  <span>Section 5 Statutory Notice (Multilingual)</span>
+                  <span>Privacy Policy &amp; DPDP Notice</span>
                 </button>
               </li>
               <li>
@@ -64,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
                   className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer transition-colors text-left inline-flex items-center gap-1.5 py-1 min-h-[28px]"
                 >
                   <span className="w-1 h-1 rounded-full bg-emerald-600 shrink-0" />
-                  <span>Data Principal Rights (Access &amp; Erasure)</span>
+                  <span>Terms &amp; User Data Rights</span>
                 </button>
               </li>
               <li>
@@ -74,7 +118,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
                   className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer transition-colors text-left inline-flex items-center gap-1.5 py-1 min-h-[28px]"
                 >
                   <span className="w-1 h-1 rounded-full bg-emerald-600 shrink-0" />
-                  <span>Consent Manager (1-Click Revocation)</span>
+                  <span>Cookie &amp; Ad Consent Settings</span>
                 </button>
               </li>
               <li>
@@ -84,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
                   className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer transition-colors text-left inline-flex items-center gap-1.5 py-1 min-h-[28px]"
                 >
                   <span className="w-1 h-1 rounded-full bg-emerald-600 shrink-0" />
-                  <span>Grievance Desk (72h SLA / DPO)</span>
+                  <span>Contact Us &amp; Grievance Desk</span>
                 </button>
               </li>
               <li>
@@ -123,11 +167,11 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Ephemeral RAM Processing</span>
+                <span>Files Stay on Your Device</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Total Client-Side Sanitization</span>
+                <span>Total Client-Side Privacy</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -136,20 +180,20 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
             </ul>
           </div>
 
-          {/* Architecture & Performance Column */}
+          {/* About & Contact Column */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-[#1F1F24] dark:text-white uppercase tracking-wider">
-              Architecture &amp; DPO
+              About &amp; Contact
             </h4>
             <div className="space-y-2 text-xs text-zinc-700 dark:text-zinc-300">
               <p>
-                <strong className="text-[#1F1F24] dark:text-zinc-200">Data Fiduciary:</strong> TridentPDF
+                <strong className="text-[#1F1F24] dark:text-zinc-200">Publisher:</strong> TridentPDF
               </p>
               <p>
-                <strong className="text-[#1F1F24] dark:text-zinc-200">Jurisdiction:</strong> Republic of India (Act 22 of 2023)
+                <strong className="text-[#1F1F24] dark:text-zinc-200">Compliance:</strong> India DPDP Act 2023
               </p>
               <p>
-                <strong className="text-[#1F1F24] dark:text-zinc-200">DPO Contact:</strong> ad4064773@gmail.com
+                <strong className="text-[#1F1F24] dark:text-zinc-200">Support &amp; DPO:</strong> ad4064773@gmail.com
               </p>
               <p className="pt-0.5">
                 <button
@@ -158,11 +202,11 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
                   className="inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-400 hover:underline font-bold cursor-pointer transition-colors py-1 min-h-[28px]"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
-                  <span>Send Product Feedback</span>
+                  <span>Contact / Send Feedback</span>
                 </button>
               </p>
               <p className="text-xs text-zinc-700 dark:text-zinc-300 pt-1">
-                Zero telemetry on document contents. Complete compliance with MeitY guidelines.
+                Zero tracking of document contents. Built for students, professionals &amp; everyday users.
               </p>
             </div>
           </div>
