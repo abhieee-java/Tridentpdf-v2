@@ -63,7 +63,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
     setErrorMessage(null);
 
     try {
-      const { pages, pdfBytes } = await renderPdfToPages(arrayBuffer, pwd);
+      const { pages, pdfBytes, isDigitallySigned } = await renderPdfToPages(arrayBuffer, pwd);
 
       if (mode === 'append' && onAppendPages) {
         onAppendPages(pages);
@@ -75,6 +75,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
             pdfBytes,
             totalPages: pages.length,
             fileSize,
+            isDigitallySigned,
           },
           pages
         );

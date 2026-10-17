@@ -7,7 +7,7 @@ import {
   PdfCompareSummary,
   TextDifferenceChunk,
 } from '../types';
-import { formatFileSize, safeCloneBytes } from './pdfHelper';
+import { formatFileSize, safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -718,5 +718,5 @@ export async function generateComparisonPdfReport(
     });
   }
 
-  return await pdfDoc.save();
+  return await savePdfUniversally(pdfDoc);
 }

@@ -1,6 +1,7 @@
 import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { InteractiveFormFieldValue, SignFillElement, SignFillExportOptions } from '../types';
+import { savePdfUniversally } from './pdfHelper';
 
 /**
  * Inspect interactive form fields present in a PDF document
@@ -400,5 +401,5 @@ export async function renderSignedAndFilledPdf(
     }
   }
 
-  return await pdfDoc.save({ useObjectStreams: true });
+  return await savePdfUniversally(pdfDoc);
 }

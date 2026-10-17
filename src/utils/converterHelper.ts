@@ -8,7 +8,7 @@ import {
   ConverterResult,
   PdfClassification
 } from '../types';
-import { dataUrlToUint8Array, isValidPdfBytes, safeCloneBytes } from './pdfHelper';
+import { dataUrlToUint8Array, isValidPdfBytes, safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 // Configure PDF.js worker
 if (typeof window !== 'undefined') {
@@ -1364,7 +1364,7 @@ export async function convertPdfToPdfA(
   pdfDoc.setModificationDate(new Date());
 
   onProgress?.(85, 'Serializing compliant PDF/A streams...');
-  const outBytes = await pdfDoc.save({ useObjectStreams: true });
+  const outBytes = await savePdfUniversally(pdfDoc);
 
   const outName = `${cleanDocTitle}-pdfa.pdf`;
   const blob = toBlob(outBytes, 'application/pdf');
@@ -1498,7 +1498,7 @@ export async function convertWordToPdf(
   }
 
   onProgress?.(90, 'Generating final PDF bytes...');
-  const outBytes = await pdfDoc.save();
+  const outBytes = await savePdfUniversally(pdfDoc);
   const outName = `${cleanDocTitle}.pdf`;
   const blob = toBlob(outBytes, 'application/pdf');
   const blobUrl = URL.createObjectURL(blob);
@@ -1651,7 +1651,7 @@ export async function convertExcelToPdf(
   }
 
   onProgress?.(90, 'Finalizing PDF output...');
-  const outBytes = await pdfDoc.save();
+  const outBytes = await savePdfUniversally(pdfDoc);
   const outName = `${cleanDocTitle}.pdf`;
   const blob = toBlob(outBytes, 'application/pdf');
   const blobUrl = URL.createObjectURL(blob);
@@ -1757,7 +1757,7 @@ export async function convertPowerPointToPdf(
   }
 
   onProgress?.(90, 'Finalizing presentation PDF...');
-  const outBytes = await pdfDoc.save();
+  const outBytes = await savePdfUniversally(pdfDoc);
   const cleanDocTitle = fileName.replace(/\.pptx?$/i, '');
   const outName = `${cleanDocTitle}.pdf`;
   const blob = toBlob(outBytes, 'application/pdf');
@@ -1853,7 +1853,7 @@ export async function convertImagesToPdf(
   }
 
   onProgress?.(90, 'Finalizing PDF document...');
-  const outBytes = await pdfDoc.save();
+  const outBytes = await savePdfUniversally(pdfDoc);
   const cleanName = outputBaseName.replace(/\.(jpe?g|png|webp)$/i, '');
   const outName = `${cleanName}.pdf`;
   const blob = toBlob(outBytes, 'application/pdf');
@@ -1934,7 +1934,7 @@ export async function convertHtmlToPdf(
   }
 
   onProgress?.(90, 'Building PDF...');
-  const outBytes = await pdfDoc.save();
+  const outBytes = await savePdfUniversally(pdfDoc);
   const cleanDocTitle = fileName.replace(/\.html?$/i, '');
   const outName = `${cleanDocTitle}.pdf`;
   const blob = toBlob(outBytes, 'application/pdf');

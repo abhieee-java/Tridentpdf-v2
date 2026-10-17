@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { RedactExportResult, RedactionItem } from '../types';
-import { safeCloneBytes } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -241,7 +241,7 @@ export async function executePermanentRedaction(
   outPdfDoc.setCreationDate(new Date());
   outPdfDoc.setModificationDate(new Date());
 
-  const redactedPdfBytes = await outPdfDoc.save();
+  const redactedPdfBytes = await savePdfUniversally(outPdfDoc);
 
   // POST-EXPORT VERIFICATION
   const verifyResult = await verifyRedactedDocument(redactedPdfBytes, redactions);

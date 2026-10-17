@@ -9,6 +9,7 @@ import {
   WebpageFitMode,
 } from '../types';
 import { validateWebpageUrl } from './webpagePdfEngine';
+import { savePdfUniversally } from './pdfHelper';
 
 /**
  * High-performance, sandboxed Full-Page Browser Visual Rendering Engine
@@ -881,7 +882,7 @@ export async function generateScreenshotPdf(
   }
 
   onProgress?.(95, 'Verifying and saving PDF bytes...');
-  const pdfBytes = await pdfDoc.save({ useObjectStreams: true });
+  const pdfBytes = await savePdfUniversally(pdfDoc);
 
   // Self-verification
   verifyGeneratedPdf(pdfBytes, totalPages);

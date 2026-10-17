@@ -3,7 +3,7 @@ import { decryptPDF, isEncrypted } from '@pdfsmaller/pdf-decrypt';
 import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocument } from 'pdf-lib';
 import { SecurityProtectOptions, SecurityResult } from '../types';
-import { safeCloneBytes } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -199,7 +199,7 @@ export async function unlockPdf(
         }
       }
 
-      const outBytes = await unlockedPdfDoc.save({ useObjectStreams: true });
+      const outBytes = await savePdfUniversally(unlockedPdfDoc);
       const baseName = fileName.replace(/(-protected)?\.pdf$/i, '');
       const outFileName = `${baseName}-unlocked.pdf`;
 

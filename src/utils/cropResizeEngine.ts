@@ -8,7 +8,7 @@ import {
   SizeUnit,
   PageOrientation,
 } from '../types';
-import { safeCloneBytes } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 export const STANDARD_PAGE_SIZES: Record<
   Exclude<PageSizePreset, 'original' | 'custom'>,
@@ -168,7 +168,7 @@ export async function processCropResizePdf(
       page.setCropBox(cropPdfX, cropPdfY, cropPdfW, cropPdfH);
     }
 
-    outBytes = await srcDoc.save({ useObjectStreams: true });
+    outBytes = await savePdfUniversally(srcDoc);
   } else {
     // Resize or (Crop + Resize): Build destination document embedding pages
     const destDoc = await PDFDocument.create();
@@ -194,7 +194,7 @@ export async function processCropResizePdf(
         page.setCropBox(cropPdfX, cropPdfY, cropPdfW, cropPdfH);
       }
       // Re-save and reload to solidify bounding boxes
-      const tempCroppedBytes = await srcDoc.save({ useObjectStreams: true });
+      const tempCroppedBytes = await savePdfUniversally(srcDoc);
       workingDoc = await PDFDocument.load(tempCroppedBytes);
     }
 
@@ -269,7 +269,7 @@ export async function processCropResizePdf(
       }
     }
 
-    outBytes = await destDoc.save({ useObjectStreams: true });
+    outBytes = await savePdfUniversally(destDoc);
   }
 
   // Generate output filename

@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { EditableMetadataFields, MetadataExportResult, PdfMetadataInfo } from '../types';
-import { safeCloneBytes } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -86,7 +86,7 @@ export async function updatePdfMetadata(
   pdfDoc.setProducer(fields.producer.trim());
   pdfDoc.setModificationDate(new Date());
 
-  const exportedBytes = await pdfDoc.save();
+  const exportedBytes = await savePdfUniversally(pdfDoc);
 
   // Post-Export Verification: Re-open and verify
   const verification = await verifyExportedMetadata(

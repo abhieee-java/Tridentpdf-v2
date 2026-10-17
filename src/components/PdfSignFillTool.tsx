@@ -37,7 +37,8 @@ import {
   Redo2,
   Move,
   RefreshCw,
-  ArrowRight
+  ArrowRight,
+  Lock
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -88,6 +89,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
   const [totalPages, setTotalPages] = useState<number>(1);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isLoadingDoc, setIsLoadingDoc] = useState<boolean>(false);
+  const [isDigitallySigned, setIsDigitallySigned] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // --- STATE: Canvas & Rendering ---
@@ -220,6 +222,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
       setDocName(name);
       setDocSize(cleanBytes.byteLength);
       setTotalPages(info.totalPages || 1);
+      setIsDigitallySigned(Boolean(info.isDigitallySigned));
       setCurrentPage(1);
       setElements([]);
       setHistoryStack([]);
@@ -336,6 +339,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
     setSelectedElementId(null);
     setFormFields([]);
     setErrorMessage(null);
+    setIsDigitallySigned(false);
     setPageDataUrl(null);
     scrollToUploadArea();
   }, []);
@@ -896,10 +900,16 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-white truncate max-w-xs sm:max-w-md">{docName}</p>
-                <p className="text-[11px] text-zinc-400">
-                  {formatFileSize(docSize)} • {totalPages} page{totalPages === 1 ? '' : 's'}
-                  {formFields.length > 0 && ` • ${formFields.length} interactive fields detected`}
-                </p>
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
+                  <span>{formatFileSize(docSize)} • {totalPages} page{totalPages === 1 ? '' : 's'}</span>
+                  {formFields.length > 0 && <span>• {formFields.length} interactive fields detected</span>}
+                  {isDigitallySigned && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                      <Lock className="w-3 h-3" />
+                      Digitally Signed (DSC)
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -930,6 +940,16 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
               </button>
             </div>
           </div>
+
+          {isDigitallySigned && (
+            <div className="p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/30 flex items-start gap-3">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="text-xs text-amber-200/90 leading-relaxed">
+                <strong className="text-amber-300 font-semibold block mb-0.5">Cryptographic Digital Signature Detected</strong>
+                This PDF contains an official digital signature (DSC / e-Sign). Stamping signatures, text, or modifying pages will alter byte ranges and invalidate the cryptographic signature verification on government portals.
+              </div>
+            </div>
+          )}
 
           {/* COMPACT TOOLBAR */}
           <div className="p-2 rounded-2xl bg-[#12121c] border border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-2">

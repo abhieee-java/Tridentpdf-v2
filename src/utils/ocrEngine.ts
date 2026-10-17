@@ -9,7 +9,7 @@ import {
   OcrLayoutBlock,
   OcrDetectedTable,
 } from '../types';
-import { safeCloneBytes } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -834,7 +834,7 @@ export class OcrService {
     });
 
     // Save modified searchable PDF
-    const outBytes = await pdfDoc.save({ useObjectStreams: true });
+    const outBytes = await savePdfUniversally(pdfDoc);
     const cleanDocName = fileName.replace(/\.pdf$/i, '');
     const outFileName = `${cleanDocName}-searchable.pdf`;
 

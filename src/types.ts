@@ -457,6 +457,7 @@ export interface DocumentInfo {
   pdfBytes?: Uint8Array;
   totalPages: number;
   fileSize?: number;
+  isDigitallySigned?: boolean;
 }
 
 export type SplitMode = 'parts' | 'ranges' | 'every-n' | 'extract';

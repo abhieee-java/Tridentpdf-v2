@@ -1,5 +1,6 @@
 import { PDFDocument, rgb, degrees, StandardFonts, PDFPage } from 'pdf-lib';
 import { EditorObject, PageEditState } from '../types';
+import { savePdfUniversally } from './pdfHelper';
 
 /**
  * Converts a hex color (#rrggbb or #rgb) to pdf-lib rgb(0..1, 0..1, 0..1)
@@ -332,7 +333,7 @@ export async function generateEditedPdf(
 
   // 6. Serialize and return final modified PDF
   onProgress?.(90, 'Serializing updated document...');
-  const outBytes = await pdfDoc.save({ useObjectStreams: true });
+  const outBytes = await savePdfUniversally(pdfDoc);
   onProgress?.(100, 'PDF export ready!');
 
   return outBytes;

@@ -10,7 +10,7 @@ import {
 } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { FormExportOptions, FormFieldItem, FormFieldType } from '../types';
-import { safeCloneBytes } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -355,7 +355,7 @@ export async function exportPdfForm(
     }
   }
 
-  return await pdfDoc.save();
+  return await savePdfUniversally(pdfDoc);
 }
 
 /**
@@ -393,5 +393,5 @@ export async function createBlankFormTemplatePdf(): Promise<Uint8Array> {
     color: rgb(0.85, 0.88, 0.92),
   });
 
-  return await pdfDoc.save();
+  return await savePdfUniversally(pdfDoc);
 }

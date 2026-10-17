@@ -77,6 +77,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
     bytes: Uint8Array;
     totalPages: number;
     thumbnail?: string;
+    isDigitallySigned?: boolean;
   } | null>(null);
 
   // Batch queue state for multiple files
@@ -165,6 +166,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               bytes: quick.pdfBytes,
               totalPages: quick.totalPages,
               thumbnail: quick.firstPageThumbnail,
+              isDigitallySigned: quick.isDigitallySigned,
             });
             loadedFromInitialRef.current = true;
             setIsBatchMode(false);
@@ -267,6 +269,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             bytes: quick.pdfBytes,
             totalPages: quick.totalPages,
             thumbnail: quick.firstPageThumbnail,
+            isDigitallySigned: quick.isDigitallySigned,
           });
           setIsBatchMode(false);
 
@@ -337,6 +340,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
         bytes: quick.pdfBytes,
         totalPages: quick.totalPages,
         thumbnail: quick.firstPageThumbnail,
+        isDigitallySigned: quick.isDigitallySigned,
       });
       setUnlockedPassword(pwd);
       setPasswordPrompt(null);
@@ -1065,6 +1069,12 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                     </span>
                     <span>•</span>
                     <span>{selectedFile.totalPages} {selectedFile.totalPages === 1 ? 'page' : 'pages'}</span>
+                    {selectedFile.isDigitallySigned && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        <Lock className="w-3 h-3" />
+                        Digitally Signed (DSC)
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -1079,6 +1089,16 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   <span>Remove</span>
                 </button>
               </div>
+
+              {selectedFile.isDigitallySigned && (
+                <div className="p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/30 flex items-start gap-3">
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="text-xs text-amber-200/90 leading-relaxed">
+                    <strong className="text-amber-300 font-semibold block mb-0.5">Cryptographic Digital Signature Detected</strong>
+                    This PDF contains an official digital signature (DSC / e-Sign). Modifying, recompressing, or re-rendering pages will alter byte ranges and invalidate the signature on government portals. If the receiving authority requires verification of the original signature, do not compress; or plan to re-sign after compression.
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Compression Presets & Target Size Card */}

@@ -12,7 +12,7 @@ import {
   WatermarkPosition,
   WatermarkResult,
 } from '../types';
-import { safeCloneBytes } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
 /**
  * Converts a hex color string like #e11d48 or #ffffff to pdf-lib rgb values
@@ -212,7 +212,7 @@ export async function applyWatermark(
     }
   }
 
-  const outBytes = await pdfDoc.save({ useObjectStreams: true });
+  const outBytes = await savePdfUniversally(pdfDoc);
   const cleanName = fileName.replace(/\.pdf$/i, '');
   const outFileName = `${cleanName}-watermarked.pdf`;
 
@@ -304,7 +304,7 @@ export async function removeWatermark(
     };
   }
 
-  const outBytes = await pdfDoc.save({ useObjectStreams: true });
+  const outBytes = await savePdfUniversally(pdfDoc);
   const cleanName = fileName.replace(/(-watermarked)?\.pdf$/i, '');
   const outFileName = `${cleanName}-no-watermark.pdf`;
 

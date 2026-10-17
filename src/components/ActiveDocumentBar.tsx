@@ -73,6 +73,12 @@ export const ActiveDocumentBar: React.FC<ActiveDocumentBarProps> = ({
                 <CheckCircle2 className="w-2.5 h-2.5" />
                 Active Document Loaded
               </span>
+              {documentInfo.isDigitallySigned && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-tight text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 px-2 py-0.5 rounded-full" title="Contains cryptographic digital signature (DSC/e-Sign). Modifying will invalidate the signature hash.">
+                  <Lock className="w-2.5 h-2.5" />
+                  Digitally Signed (DSC)
+                </span>
+              )}
               <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
                 {documentInfo.totalPages > 0 ? `${documentInfo.totalPages} Pages` : 'PDF'} • {formatFileSize(documentInfo.fileSize)}
               </span>

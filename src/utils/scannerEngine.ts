@@ -1,6 +1,7 @@
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { createWorker } from 'tesseract.js';
 import { Point2D, QuadCorners, ScanFilterType, ScanPageItem, ScanPdfExportOptions } from '../types';
+import { savePdfUniversally } from './pdfHelper';
 
 /**
  * Heuristic Document Boundary Detection
@@ -367,6 +368,6 @@ export async function generateScannedPdf(
 }
 
   onProgress?.(95, 'Finalizing PDF output...');
-  return await pdfDoc.save({ useObjectStreams: true });
+  return await savePdfUniversally(pdfDoc);
 }
 
