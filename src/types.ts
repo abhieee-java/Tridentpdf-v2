@@ -458,6 +458,8 @@ export interface DocumentInfo {
   totalPages: number;
   fileSize?: number;
   isDigitallySigned?: boolean;
+  loadedAt?: number;
+  expiresAt?: number;
 }
 
 export type SplitMode = 'parts' | 'ranges' | 'every-n' | 'extract';

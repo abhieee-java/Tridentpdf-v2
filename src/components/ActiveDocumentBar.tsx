@@ -17,6 +17,7 @@ import {
   RefreshCw,
   FileSearch,
   Zap,
+  Clock,
 } from 'lucide-react';
 import { AppTool, DocumentInfo } from '../types';
 import { formatFileSize } from '../utils/byteHelper';
@@ -52,6 +53,25 @@ export const ActiveDocumentBar: React.FC<ActiveDocumentBarProps> = ({
     { id: 'convert' as AppTool, label: 'Convert', icon: Repeat, color: 'text-teal-700 dark:text-teal-400 hover:text-teal-900 dark:hover:text-teal-300 bg-teal-50 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-950/70 border-teal-200 dark:border-teal-800/60 hover:border-teal-300 dark:hover:border-teal-700' },
   ];
 
+  const [remainingMinutes, setRemainingMinutes] = React.useState<number>(() => {
+    if (documentInfo.expiresAt) {
+      return Math.max(1, Math.ceil((documentInfo.expiresAt - Date.now()) / 60000));
+    }
+    return 60;
+  });
+
+  React.useEffect(() => {
+    const updateRemaining = () => {
+      if (documentInfo.expiresAt) {
+        const left = Math.max(0, Math.ceil((documentInfo.expiresAt - Date.now()) / 60000));
+        setRemainingMinutes(left);
+      }
+    };
+    updateRemaining();
+    const timer = setInterval(updateRemaining, 30000);
+    return () => clearInterval(timer);
+  }, [documentInfo.expiresAt]);
+
   return (
     <aside aria-label="Active document workspace and quick tool launcher" className="mb-6 bg-white dark:bg-gradient-to-r dark:from-zinc-950/95 dark:via-[#111119] dark:to-zinc-950/95 border border-[#E6E6EA] dark:border-blue-900/30 rounded-2xl p-3.5 sm:p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-200">
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5">
@@ -72,6 +92,13 @@ export const ActiveDocumentBar: React.FC<ActiveDocumentBarProps> = ({
               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 px-2 py-0.5 rounded-full">
                 <CheckCircle2 className="w-2.5 h-2.5" />
                 Active Document Loaded
+              </span>
+              <span
+                className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/60 px-2 py-0.5 rounded-full"
+                title="Privacy Protection: Loaded files automatically purge from browser RAM and storage 1 hour after loading."
+              >
+                <Clock className="w-2.5 h-2.5 text-zinc-500 dark:text-zinc-400" />
+                Auto-expires in {remainingMinutes > 1 ? `${remainingMinutes}m` : '<1m'}
               </span>
               {documentInfo.isDigitallySigned && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-tight text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 px-2 py-0.5 rounded-full" title="Contains cryptographic digital signature (DSC/e-Sign). Modifying will invalidate the signature hash.">

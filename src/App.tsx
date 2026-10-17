@@ -351,7 +351,20 @@ export default function App() {
         setPages([]);
       }
     });
-    return unsubscribe;
+
+    const handleExpired = (e: any) => {
+      const docName = e?.detail?.docName || 'Active document';
+      setUploadError(
+        `${docName} was automatically cleared after 1 hour from browser storage for privacy protection (Zero Permanent Retention).`
+      );
+    };
+
+    window.addEventListener('trident:active-document-expired', handleExpired);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('trident:active-document-expired', handleExpired);
+    };
   }, [documentInfo]);
 
   // Handler for global document uploaded inside any individual tool
