@@ -1450,6 +1450,57 @@ app.post('/api/webpage-to-pdf', async (req: Request, res: Response) => {
   res.send(Buffer.from(pdfBytes));
 });
 
+// Baidu Unlimited-OCR Inference Proxy Endpoint (POST /api/ocr/unlimited)
+app.post('/api/ocr/unlimited', async (req: Request, res: Response) => {
+  const { images, prompt, customEndpoint, detect_tables = true } = req.body;
+  if (!images || !Array.isArray(images) || images.length === 0) {
+    return res.status(400).json({ error: 'No page images provided in request.' });
+  }
+
+  // Target endpoint: User custom endpoint, environment variable, or local bridge
+  const targetEndpoint =
+    customEndpoint ||
+    process.env.UNLIMITED_OCR_URL ||
+    'http://127.0.0.1:8000/ocr';
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 60000);
+
+    const bridgeRes = await fetch(targetEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        images,
+        prompt: prompt || 'Extract all text, headings, formulas, and tabular structures in clean Markdown.',
+        detect_tables,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    if (!bridgeRes.ok) {
+      const errText = await bridgeRes.text();
+      return res.status(bridgeRes.status).json({
+        error: `Unlimited-OCR bridge responded with status ${bridgeRes.status}: ${errText}`,
+      });
+    }
+
+    const data = await bridgeRes.json();
+    return res.json(data);
+  } catch (err: any) {
+    if (err.name === 'AbortError') {
+      return res.status(504).json({
+        error: 'Unlimited-OCR request timed out. Long-document vision models require a GPU server with sufficient inference compute.',
+      });
+    }
+    return res.status(503).json({
+      error: `Could not connect to Unlimited-OCR inference bridge at ${targetEndpoint}. Please ensure the bridge is running (python scripts/unlimited_ocr_bridge.py) or provide a remote SGLang / Colab URL in Endpoint Settings.`,
+      details: err?.message || 'Connection refused',
+    });
+  }
+});
+
 // (SEO HTML generators imported from ./src/config/seoHtmlGenerator)
 
 // Configure Vite / Static serving

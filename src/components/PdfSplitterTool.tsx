@@ -981,6 +981,40 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
           )}
         </div>
       </div>
+
+      {/* Mobile Sticky Thumb-Zone Action Bar for PDF Splitter */}
+      {documentInfo && activePlans.length > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white/85 dark:bg-[#111119]/90 backdrop-blur-xl border-t border-slate-200/90 dark:border-zinc-800/90 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.5)] px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] transition-transform duration-200">
+          <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
+                {documentInfo.name}
+              </p>
+              <p className="text-[10px] text-cyan-600 dark:text-cyan-400 font-semibold">
+                {activePlans.length} split parts defined
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isProcessing}
+              onClick={handleDownloadAllPdfs}
+              className="px-4 py-2.5 text-xs font-black text-white bg-blue-600 active:scale-95 rounded-xl shadow-md shadow-blue-600/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              {isProcessing ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Splitting...</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download All</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

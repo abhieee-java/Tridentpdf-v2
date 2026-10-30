@@ -1,0 +1,19 @@
+{
+  "name": "tridentpdf-mcp",
+  "description": "TridentPDF Model Context Protocol server manifest for private client-side document utilities.",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "merge_pdf",
+      "description": "Combine multiple PDF documents into a single PDF entirely in memory."
+    },
+    {
+      "name": "compress_pdf",
+      "description": "Compress PDF documents with lossless or lossy quality targets."
+    },
+    {
+      "name": "ocr_pdf",
+      "description": "Extract text and generate searchable PDFs using client-side OCR."
+    }
+  ]
+}

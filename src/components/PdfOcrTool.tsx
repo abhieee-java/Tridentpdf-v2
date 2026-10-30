@@ -112,7 +112,11 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
       revealElement('#ocr-results-workspace', { offset: 80, onlyIfNotVisible: false, focus: true });
     }
   }, [ocrResult]);
-  const [activeTab, setActiveTab] = useState<'inspector' | 'layout' | 'verification'>('inspector');
+  const [ocrEngine, setOcrEngine] = useState<'tesseract' | 'unlimited-ocr'>('tesseract');
+  const [unlimitedEndpoint, setUnlimitedEndpoint] = useState<string>('');
+  const [showEndpointConfig, setShowEndpointConfig] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<'inspector' | 'layout' | 'verification' | 'markdown'>('inspector');
+  const [isCopiedMarkdown, setIsCopiedMarkdown] = useState<boolean>(false);
   const [activePageNum, setActivePageNum] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCopied, setIsCopied] = useState<boolean>(false);
@@ -257,6 +261,8 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
       dpiScale,
       detectTables,
       detectLayout: true,
+      engine: ocrEngine,
+      unlimitedOcrEndpoint: unlimitedEndpoint.trim() || undefined,
     };
 
     try {
@@ -294,6 +300,13 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleCopyMarkdown = () => {
+    if (!ocrResult?.markdownContent) return;
+    navigator.clipboard.writeText(ocrResult.markdownContent);
+    setIsCopiedMarkdown(true);
+    setTimeout(() => setIsCopiedMarkdown(false), 2000);
   };
 
   const handleCopyAllText = () => {
@@ -532,6 +545,97 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
         {/* STEP 2: OCR CONFIGURATION PANEL */}
         {pdfBytes && !ocrResult && !isProcessing && (
           <div className="space-y-6 border-t border-slate-200 dark:border-zinc-800/80 pt-6 transition-colors">
+            {/* OCR ENGINE SELECTION: LOCAL WASM vs BAIDU UNLIMITED-OCR */}
+            <div className="space-y-3">
+              <label className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span>OCR Processing Engine</span>
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Engine 1: Tesseract WASM */}
+                <button
+                  type="button"
+                  onClick={() => setOcrEngine('tesseract')}
+                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                    ocrEngine === 'tesseract'
+                      ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs'
+                      : 'bg-white dark:bg-[#0d0d12] border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      Browser Local (Tesseract WASM)
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold">
+                      100% Private
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    Runs offline in browser RAM via WebAssembly. Zero server uploads. Best for quick standard text extraction and privacy.
+                  </p>
+                </button>
+
+                {/* Engine 2: Baidu Unlimited-OCR */}
+                <button
+                  type="button"
+                  onClick={() => setOcrEngine('unlimited-ocr')}
+                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                    ocrEngine === 'unlimited-ocr'
+                      ? 'bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-500 ring-2 ring-indigo-500/20 shadow-xs'
+                      : 'bg-white dark:bg-[#0d0d12] border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                      Baidu Unlimited-OCR (3B VLM)
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300 font-bold">
+                      Deep AI
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    End-to-end Vision-Language Model with R-SWA attention. Generates structured Markdown, complex tables, and long-horizon multi-page parsing.
+                  </p>
+                </button>
+              </div>
+
+              {/* Endpoint settings when Unlimited-OCR is active */}
+              {ocrEngine === 'unlimited-ocr' && (
+                <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/50 rounded-2xl space-y-2 text-xs animate-in fade-in">
+                  <div className="flex items-center justify-between">
+                    <span className="text-indigo-950 dark:text-indigo-300 font-semibold flex items-center gap-1.5">
+                      <Info className="w-3.5 h-3.5" />
+                      Unlimited-OCR Inference Bridge
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowEndpointConfig(!showEndpointConfig)}
+                      className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    >
+                      {showEndpointConfig ? 'Hide Custom Endpoint' : 'Configure Custom Endpoint / Colab URL'}
+                    </button>
+                  </div>
+                  {showEndpointConfig && (
+                    <div className="pt-2 space-y-1">
+                      <input
+                        type="text"
+                        placeholder="http://127.0.0.1:8000/ocr (or your Google Colab / SGLang GPU URL)"
+                        value={unlimitedEndpoint}
+                        onChange={(e) => setUnlimitedEndpoint(e.target.value)}
+                        className="w-full text-xs font-mono py-1.5 px-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-zinc-900 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      />
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-400">
+                        Leave blank to route through internal server proxy (defaults to local bridge <code>python scripts/unlimited_ocr_bridge.py</code>).
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* MULTILINGUAL LANGUAGE SELECTION */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -748,9 +852,20 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
             {/* VERIFICATION PASSED BADGE & METRICS */}
             <div className="p-5 rounded-2xl bg-emerald-50/50 dark:bg-[#080810] border border-emerald-200 dark:border-emerald-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">Searchable PDF Successfully Generated</h3>
+                  {ocrResult.engineUsed === 'unlimited-ocr' ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+                      <Sparkles className="w-3 h-3 text-indigo-500" />
+                      Baidu Unlimited-OCR (3B VLM)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                      <Zap className="w-3 h-3 text-emerald-500" />
+                      Local WASM (Tesseract)
+                    </span>
+                  )}
                 </div>
                 <p className="text-xs text-slate-500 dark:text-zinc-400">
                   {ocrResult.pagesProcessed} pages processed • {ocrResult.totalWordsDetected} words indexed • Avg Confidence: {ocrResult.averageConfidence}%
@@ -839,6 +954,21 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Verification Log</span>
                 </button>
+
+                {ocrResult.markdownContent && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('markdown')}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+                      activeTab === 'markdown'
+                        ? 'bg-indigo-600 text-white shadow-md'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
+                    }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Markdown (Unlimited-OCR)</span>
+                  </button>
+                )}
               </div>
 
               {/* TAB 1: PAGE TEXT INSPECTOR */}
@@ -976,6 +1106,42 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                       No multi-column tabular grids were detected in this document. Reading order paragraphs have been preserved in the searchable PDF text layer.
                     </p>
                   )}
+                </div>
+              )}
+
+              {/* TAB 4: MARKDOWN VIEW (UNLIMITED-OCR) */}
+              {activeTab === 'markdown' && ocrResult.markdownContent && (
+                <div className="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 transition-colors">
+                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-indigo-500" />
+                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                        Baidu Unlimited-OCR Structured Markdown Output
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyMarkdown}
+                      className="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/80 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      {isCopiedMarkdown ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-600 dark:text-emerald-400">Copied Markdown</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy Markdown</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-white dark:bg-[#040408] border border-slate-200 dark:border-zinc-800/80 font-mono text-xs text-slate-800 dark:text-zinc-200 leading-relaxed max-h-[500px] overflow-y-auto whitespace-pre-wrap transition-colors">
+                    {ocrResult.markdownContent}
+                  </div>
                 </div>
               )}
 

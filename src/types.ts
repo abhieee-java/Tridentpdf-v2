@@ -159,6 +159,8 @@ export interface OcrOptions {
   dpiScale?: number; // 1.5 | 2.0 | 3.0
   detectTables?: boolean;
   detectLayout?: boolean;
+  engine?: 'tesseract' | 'unlimited-ocr';
+  unlimitedOcrEndpoint?: string;
 }
 
 export interface OcrProgressUpdate {
@@ -220,6 +222,8 @@ export interface OcrResult {
     tablesCount: number;
   };
   extractedPages: OcrPageTextResult[];
+  engineUsed?: 'tesseract' | 'unlimited-ocr';
+  markdownContent?: string;
 }
 
 export type EditorToolType =
@@ -490,6 +494,7 @@ export interface MergeFileItem {
   totalPages: number;
   pdfBytes: Uint8Array;
   previewUris: string[];
+  isDigitallySigned?: boolean;
 }
 
 export type CompareMode = 'both' | 'visual' | 'text';

@@ -45,7 +45,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     "path": "/",
     "toolId": "home",
     "title": "Free Private PDF Tools Online (Zero Upload)",
-    "metaDescription": "Free private PDF tools in your browser. Split, merge, compress, sign, OCR, and convert PDF to Word with 100% client-side privacy under India DPDP Act 2023.",
+    "metaDescription": "Free private PDF tools in your browser. Merge, split, compress, sign, OCR, and convert PDFs with 100% privacy and zero uploads.",
     "h1Title": "Complete Private PDF Studio in Your Browser",
     "subtitle": "Fast, secure, 100% client-side PDF utility suite powered by WebAssembly & local PDF rendering.",
     "categoryName": "Core PDF Suite",

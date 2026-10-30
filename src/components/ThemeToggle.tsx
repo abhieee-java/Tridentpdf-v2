@@ -27,7 +27,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
         <button
           type="button"
           onClick={(e) => setTheme('light', e)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
             theme === 'light'
               ? 'bg-white text-blue-600 shadow-xs border border-[#E6E6EA] dark:bg-zinc-800 dark:text-blue-400 dark:border-zinc-700'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
@@ -41,7 +41,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
         <button
           type="button"
           onClick={(e) => setTheme('dark', e)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
             theme === 'dark'
               ? 'bg-[#1F1F24] text-white shadow-xs dark:bg-zinc-800 dark:text-blue-400 dark:border dark:border-zinc-700'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
@@ -55,7 +55,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
         <button
           type="button"
           onClick={(e) => setTheme('system', e)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
             theme === 'system'
               ? 'bg-white text-blue-600 shadow-xs border border-[#E6E6EA] dark:bg-zinc-800 dark:text-blue-400 dark:border-zinc-700'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
@@ -71,9 +71,10 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
 
   return (
     <button
+      id="theme-toggle-btn"
       type="button"
       onClick={handleToggle}
-      className={`group relative w-9 h-9 rounded-xl border border-[#D4CFE8] dark:border-zinc-700/80 bg-white dark:bg-zinc-800/90 text-[#0F0E1A] dark:text-zinc-200 hover:bg-[#F0EDFA] dark:hover:bg-zinc-700 active:scale-90 transition-all duration-150 shadow-2xs hover:shadow-xs flex items-center justify-center cursor-pointer shrink-0 overflow-hidden ${className}`}
+      className={`group relative w-9 h-9 rounded-xl border border-[#D4CFE8] dark:border-zinc-700/80 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-md text-[#0F0E1A] dark:text-zinc-200 hover:bg-[#F0EDFA] dark:hover:bg-zinc-700 active:scale-[0.92] transition-all duration-150 shadow-2xs hover:shadow-xs flex items-center justify-center cursor-pointer shrink-0 overflow-hidden ${className}`}
       title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
     >

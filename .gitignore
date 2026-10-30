@@ -8,3 +8,6 @@ coverage/
 !.env.example
 brag-output/
 temp-*/
+
+__pycache__/
+*.pyc

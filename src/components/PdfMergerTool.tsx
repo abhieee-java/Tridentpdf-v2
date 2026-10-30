@@ -24,7 +24,8 @@ import {
   ChevronsUp,
   ChevronsDown,
   Zap,
-  HardDrive
+  HardDrive,
+  Lock
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { MergeFileItem } from '../types';
@@ -128,6 +129,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
               totalPages: quick.totalPages,
               pdfBytes: quick.pdfBytes,
               previewUris: quick.firstPageThumbnail ? [quick.firstPageThumbnail] : [],
+              isDigitallySigned: quick.isDigitallySigned,
             },
           ]);
         } catch (e) {
@@ -231,6 +233,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             totalPages: quick.totalPages,
             pdfBytes: quick.pdfBytes,
             previewUris: quick.firstPageThumbnail ? [quick.firstPageThumbnail] : [],
+            isDigitallySigned: quick.isDigitallySigned,
           } as MergeFileItem;
         } catch (err) {
           console.warn(`Could not load "${file.name}":`, err);
@@ -645,6 +648,19 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
               </div>
             </div>
 
+            {/* Warning if any document has a cryptographic digital signature */}
+            {fileList.some((f) => f.isDigitallySigned) && (
+              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 flex items-start gap-3">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed">
+                  <strong className="text-amber-900 dark:text-amber-300 font-semibold block mb-0.5">
+                    Cryptographic Digital Signature Notice
+                  </strong>
+                  One or more selected documents contain an official digital signature (DSC / e-Sign). Merging compiles the visual pages into a new combined PDF, but individual cryptographic signature hashes (/ByteRange) cannot be preserved across separate documents into a merged file. If the receiving authority requires cryptographic signature verification, upload the files individually or plan to apply a fresh digital signature after merging.
+                </div>
+              </div>
+            )}
+
             {/* List of Files */}
             <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
               {filteredList.map((item, idx) => {
@@ -693,9 +709,17 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                         >
                           {item.name}
                         </h4>
-                        <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
-                          {item.totalPages} {item.totalPages === 1 ? 'page' : 'pages'} • {formatFileSize(item.fileSize)}
-                        </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+                            {item.totalPages} {item.totalPages === 1 ? 'page' : 'pages'} • {formatFileSize(item.fileSize)}
+                          </span>
+                          {item.isDigitallySigned && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                              <Lock className="w-2.5 h-2.5" />
+                              DSC Signed
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -792,6 +816,40 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                   Please add at least 2 PDF files to merge into a single unified document.
                 </p>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* Mobile Sticky Thumb-Zone Action Bar for PDF Merger */}
+        {fileList.length >= 2 && !mergeResult && (
+          <div className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/85 dark:bg-[#111119]/90 backdrop-blur-xl border-t border-slate-200/90 dark:border-zinc-800/90 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.5)] px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] transition-transform duration-200">
+            <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
+                  {fileList.length} PDFs queued
+                </p>
+                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {totalCombinedPages} pages • {formatFileSize(totalCombinedBytes)}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={isMerging}
+                onClick={handleMergeAndDownload}
+                className="px-4 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 active:scale-95 rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {isMerging ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Merging...</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Merge</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         )}

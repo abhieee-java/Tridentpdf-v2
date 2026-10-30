@@ -32,16 +32,16 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
         .split('-')
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ');
-      return `<li style="display: inline-block; margin: 4px 8px 4px 0;"><a href="${baseDomain}${targetPath}" style="display: inline-block; padding: 6px 12px; background: #f1f5f9; border-radius: 6px; color: #2563eb; text-decoration: none; font-weight: 600;">${name} PDF</a></li>`;
+      return `<li style="display: inline-block; margin: 4px 8px 4px 0;"><a href="${targetPath}" style="display: inline-block; padding: 6px 12px; background: #f1f5f9; border-radius: 6px; color: #2563eb; text-decoration: none; font-weight: 600;">${name} PDF</a></li>`;
     })
     .join('');
 
   return `
-    <div id="seo-pre-rendered-view" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; color: #0f172a;">
-      <nav aria-label="Breadcrumb" style="font-size: 13px; color: #64748b; margin-bottom: 20px;">
-        <a href="${baseDomain}/" style="color: #2563eb; text-decoration: none;">Home</a>
+    <main id="seo-pre-rendered-view" role="main" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; color: #0f172a;">
+      <nav aria-label="Breadcrumb" style="font-size: 14px; color: #64748b; margin-bottom: 20px;">
+        <a href="/" style="color: #2563eb; text-decoration: none;">Home</a>
         <span style="margin: 0 8px;">/</span>
-        <a href="${baseDomain}/#tools" style="color: #2563eb; text-decoration: none;">${config.categoryName}</a>
+        <a href="/#tools" style="color: #2563eb; text-decoration: none;">${config.categoryName}</a>
         ${
           config.path !== '/'
             ? `<span style="margin: 0 8px;">/</span><span style="color: #0f172a; font-weight: 600;">${config.h1Title}</span>`
@@ -53,31 +53,49 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
         <h1 style="font-size: 32px; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; margin: 0 0 12px 0;">
           ${config.h1Title}
         </h1>
-        <p style="font-size: 18px; color: #475569; line-height: 1.5; margin: 0;">
+        <p style="font-size: 18px; color: #475569; line-height: 1.5; margin: 0 0 12px 0;">
           ${config.subtitle}
         </p>
+        <div style="font-size: 14px; color: #64748b;">
+          <time datetime="2026-10-30" itemprop="dateModified">Updated: October 30, 2026</time> · Verified Client-Side
+        </div>
       </header>
 
       <section aria-labelledby="sec-overview" style="margin-bottom: 36px;">
         <h2 id="sec-overview" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
-          About ${config.h1Title} & Technical Specifications
+          About ${config.h1Title.length > 50 ? 'This PDF Tool' : config.h1Title}
         </h2>
-        <p style="font-size: 15px; color: #334155; line-height: 1.7; margin-bottom: 12px;">
+        <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
           ${config.geoAnswer.whatIsIt} ${config.geoAnswer.whatItDoes}
         </p>
         <div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 16px; border-radius: 0 8px 8px 0; margin: 16px 0;">
-          <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Technical Architecture:</strong> ${config.geoAnswer.howItWorks}</p>
-          <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Supported Formats:</strong> ${config.geoAnswer.supportedFormats}</p>
-          <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Security & Privacy:</strong> ${config.geoAnswer.whatHappensToFiles}</p>
-          <p style="margin: 0; font-size: 14px;"><strong>Pricing & Access:</strong> ${config.geoAnswer.isFreeAndPrivate}</p>
+          <p style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.6;"><strong>Technical Architecture:</strong> ${config.geoAnswer.howItWorks}</p>
+          <p style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.6;"><strong>Supported Formats:</strong> ${config.geoAnswer.supportedFormats}</p>
+          <p style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.6;"><strong>Security & Privacy:</strong> ${config.geoAnswer.whatHappensToFiles}</p>
+          <p style="margin: 0; font-size: 16px; line-height: 1.6;"><strong>Pricing & Access:</strong> ${config.geoAnswer.isFreeAndPrivate}</p>
         </div>
+      </section>
+
+      <section aria-labelledby="sec-privacy-arch" style="margin-bottom: 36px;">
+        <h2 id="sec-privacy-arch" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
+          Client-Side Security & Privacy
+        </h2>
+        <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
+          TridentPDF operates entirely in your web browser. When you open a PDF file, your device processes every page locally. No files are uploaded to external cloud servers. Your private data stays under your control.
+        </p>
+        <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
+          This local design complies with data privacy laws, including the <a href="https://www.prsindia.org/billtrack/digital-personal-data-protection-bill-2023" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">Digital Personal Data Protection Act, 2023</a>. When you close the browser tab, the system clears all document memory immediately.
+        </p>
+        <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
+          TridentPDF processes documents directly using client-side WebAssembly threads and PDF.js. All computations run inside your local web browser sandbox. No file data is ever transmitted across the network or stored on third-party infrastructure. This provides instant processing speed with zero queue wait times and guarantees total confidentiality for sensitive legal, financial, and personal records.
+        </p>
       </section>
 
       <section aria-labelledby="sec-how-to" style="margin-bottom: 36px;">
         <h2 id="sec-how-to" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
-          Step-by-Step Instructions: How to Use ${config.h1Title}
+          How to Use ${config.h1Title.length > 50 ? 'This PDF Tool' : config.h1Title}
         </h2>
-        <ol style="font-size: 15px; color: #334155; line-height: 1.7; padding-left: 20px;">
+        <ol style="font-size: 16px; color: #334155; line-height: 1.6; padding-left: 20px;">
           ${stepsList}
         </ol>
       </section>
@@ -87,7 +105,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           ? `
       <section aria-labelledby="sec-faqs" style="margin-bottom: 36px;">
         <h2 id="sec-faqs" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 16px;">
-          Frequently Asked Questions About ${config.h1Title}
+          Frequently Asked Questions
         </h2>
         ${faqsList}
       </section>`
@@ -97,9 +115,9 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
       ${
         config.path === '/'
           ? `
-      <section aria-labelledby="sec-all-tools-directory" style="margin-bottom: 36px; padding: 24px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+      <section id="tools" aria-labelledby="sec-all-tools-directory" style="margin-bottom: 36px; padding: 24px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
         <h2 id="sec-all-tools-directory" style="font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
-          TridentPDF Public Tools Directory (${TOOL_REGISTRY.length} Client-Side Tools)
+          TridentPDF Tools Directory (${TOOL_REGISTRY.length} Tools)
         </h2>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
           ${TOOL_CATEGORIES.filter(c => c.id !== 'all').map(cat => {
@@ -107,11 +125,11 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
             if (catTools.length === 0) return '';
             return `
             <div style="padding: 12px; background: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-              <h3 style="font-size: 13px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;">${cat.label}</h3>
-              <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px;">
+              <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;">${cat.label}</h3>
+              <ul style="list-style: none; padding: 0; margin: 0; font-size: 16px;">
                 ${catTools.map(t => {
                   const targetPath = TOOL_PRIMARY_PATH_MAP[t.id] || `/${t.id}`;
-                  return `<li style="margin-bottom: 6px;"><a href="${baseDomain}${targetPath}" style="color: #2563eb; text-decoration: none; font-weight: 600;">${t.name}</a></li>`;
+                  return `<li style="margin-bottom: 6px;"><a href="${targetPath}" style="color: #2563eb; text-decoration: none; font-weight: 600;">${t.name}</a></li>`;
                 }).join('')}
               </ul>
             </div>`;
@@ -122,22 +140,34 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           ? `
       <nav aria-label="Related PDF Tools" style="margin-bottom: 36px; padding: 20px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
         <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 12px 0;">Related PDF Tools</h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
+        <ul style="list-style: none; padding: 0; margin: 0; font-size: 16px;">
           ${relatedToolsList}
         </ul>
       </nav>`
           : ''
       }
 
-      <footer style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; line-height: 1.6;">
-        <p style="margin: 0 0 8px 0;">
-          <strong>Data Privacy Notice:</strong> TridentPDF operates on a zero-server-upload architecture under the Digital Personal Data Protection (DPDP) Act, 2023. Document processing executes strictly within the user's local web browser environment.
+      <footer style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #e2e8f0; font-size: 16px; color: #64748b; line-height: 1.6;">
+        <p style="margin: 0 0 8px 0; font-size: 16px;">
+          <strong>Data Privacy Notice:</strong> TridentPDF operates on a zero-server-upload architecture under the <a href="https://www.prsindia.org/billtrack/digital-personal-data-protection-bill-2023" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">DPDP Act, 2023</a>. Document processing executes strictly within the user local web browser environment.
         </p>
-        <p style="margin: 0;">
-          © ${new Date().getFullYear()} ${BRAND_ENTITY.publisher}. All rights reserved. <a href="${baseDomain}/" style="color: #2563eb; text-decoration: none;">TridentPDF Home</a> · <a href="${baseDomain}/#tools" style="color: #2563eb; text-decoration: none;">Tools Directory</a>
+        <p style="margin: 0 0 8px 0; font-size: 16px;">
+          <strong>Published by:</strong> ${BRAND_ENTITY.publisher} · <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress"><span itemprop="addressLocality">Guwahati</span>, <span itemprop="addressRegion">Assam</span>, <span itemprop="addressCountry">India</span></span> · <a href="mailto:${BRAND_ENTITY.contactEmail}" style="color: #2563eb; text-decoration: none;">Email Support</a>
+        </p>
+        <p style="margin: 0 0 8px 0; font-size: 16px;">
+          <strong>Lead Engineer:</strong> <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a href="https://github.com/kalitaabhijit" itemprop="url" rel="author" style="color: #2563eb; text-decoration: none;"><span itemprop="name">Abhijit Kalita</span></a></span>, Lead Software Architect & Systems Security Specialist
+        </p>
+        <p style="margin: 0 0 12px 0; font-size: 16px;">
+          <strong>Connect:</strong> <a href="https://github.com/abhieee-java/Tridentpdf-v2" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: none;">GitHub Repository</a> · <a href="https://github.com/kalitaabhijit" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: none;">Author Profile</a>
+        </p>
+        <p style="margin: 0 0 12px 0; font-size: 16px;">
+          <strong>Share:</strong> <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ftridentpdf.vercel.app&text=Free%20private%20client-side%20PDF%20tools" target="_blank" rel="noopener noreferrer" style="color: #2563eb; margin-right: 12px; text-decoration: none;">Share on X</a> <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftridentpdf.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #2563eb; margin-right: 12px; text-decoration: none;">Share on Facebook</a> <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ftridentpdf.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: none;">Share on LinkedIn</a>
+        </p>
+        <p style="margin: 0; font-size: 16px;">
+          © ${new Date().getFullYear()} ${BRAND_ENTITY.publisher}. All rights reserved. · <a href="/" style="color: #2563eb; text-decoration: none;">Home</a> · <a href="/#tools" style="color: #2563eb; text-decoration: none;">Tools Directory</a> · <a href="/privacy" style="color: #2563eb; text-decoration: none;">Privacy Policy</a> · <a href="/terms" style="color: #2563eb; text-decoration: none;">Terms of Service</a> · <a href="/about" style="color: #2563eb; text-decoration: none;">About</a> · <a href="/llms.txt" style="color: #2563eb; text-decoration: none;">LLMs.txt</a>
         </p>
       </footer>
-    </div>
+    </main>
   `;
 }
 
@@ -213,9 +243,19 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
           'contactType': 'Customer Support / DPO',
           'email': BRAND_ENTITY.contactEmail,
         },
+        'address': {
+          '@type': 'PostalAddress',
+          'streetAddress': 'G.S. Road',
+          'addressLocality': 'Guwahati',
+          'addressRegion': 'Assam',
+          'postalCode': '781005',
+          'addressCountry': 'IN',
+        },
         'sameAs': [
           'https://github.com/abhieee-java/Tridentpdf-v2',
           'https://github.com/kalitaabhijit',
+          'https://x.com/abhieee_java',
+          'https://linkedin.com/in/abhijit-kalita',
         ],
       },
       // WebApplication
@@ -229,6 +269,28 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
         'operatingSystem': 'All (Web Browser)',
         'browserRequirements': 'Requires HTML5, WebAssembly, and JavaScript support',
         'isAccessibleForFree': true,
+        'datePublished': '2026-01-01T00:00:00+05:30',
+        'dateModified': '2026-10-30T00:00:00+05:30',
+        'author': {
+          '@type': 'Person',
+          '@id': `${baseDomain}/#author-abhijit-kalita`,
+          'name': 'Abhijit Kalita',
+          'url': 'https://github.com/kalitaabhijit',
+          'jobTitle': 'Lead Software Architect & Security Specialist',
+          'sameAs': [
+            'https://github.com/kalitaabhijit',
+            'https://github.com/abhieee-java',
+            'https://linkedin.com/in/abhijit-kalita',
+          ],
+          'knowsAbout': [
+            'WebAssembly',
+            'PDF Processing ISO 32000-2',
+            'Browser Sandboxing',
+            'Cryptography',
+            'DPDP Act 2023 Data Privacy',
+          ],
+          'description': 'Full-stack software architect specializing in client-side WebAssembly document processing engines and zero-knowledge privacy workflows.',
+        },
         'offers': {
           '@type': 'Offer',
           'price': '0',
@@ -332,9 +394,9 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
     <meta name="keywords" content="${config.keywords.join(', ')}" />
     <meta name="google-site-verification" content="-eaprYUdxOmD1IOzyYWZejPqTJGPrfMyZcIMoL9ka4k" />
     <link rel="canonical" href="${fullCanonicalUrl}" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large" />
+    <meta name="bingbot" content="index, follow, max-image-preview:large" />
     <meta name="chatgpt:description" content="${config.geoAnswer.whatIsIt} ${config.geoAnswer.whatItDoes} 100% private in browser memory." />
     <meta name="perplexity:topics" content="${config.keywords.slice(0, 5).join(', ')}" />
     <meta name="ai:privacy" content="Zero Server Uploads - Client-Side Browser Memory Only" />
@@ -345,10 +407,15 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${BRAND_ENTITY.name}" />
     <meta property="og:image" content="${baseDomain}/assets/logo.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${fullTitle}" />
     <meta name="twitter:description" content="${config.metaDescription}" />
     <meta name="twitter:image" content="${baseDomain}/assets/logo.png" />
+    <meta name="twitter:image:width" content="1200" />
+    <meta name="twitter:image:height" content="630" />
+    <link rel="llms" href="${baseDomain}/llms.txt" />
     ${jsonLdScript}
   `;
 
@@ -363,20 +430,26 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
   newHtml = newHtml.replace(/<meta\s+property="og:url"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:site_name"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:image"\s+content=".*?"\s*\/?>/gi, '');
+  newHtml = newHtml.replace(/<meta\s+property="og:image:width"\s+content=".*?"\s*\/?>/gi, '');
+  newHtml = newHtml.replace(/<meta\s+property="og:image:height"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+name="twitter:card"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+name="twitter:image"\s+content=".*?"\s*\/?>/gi, '');
+  newHtml = newHtml.replace(/<meta\s+name="twitter:image:width"\s+content=".*?"\s*\/?>/gi, '');
+  newHtml = newHtml.replace(/<meta\s+name="twitter:image:height"\s+content=".*?"\s*\/?>/gi, '');
+  newHtml = newHtml.replace(/<link\s+rel="llms"\s+href=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<script\s+id="json-ld-structured-data"[\s\S]*?<\/script>/gi, '');
 
   newHtml = newHtml.replace('</head>', `${headReplacements}\n</head>`);
 
-  // Inject semantic crawlable body inside <noscript> adjacent to <div id="root">
-  // This preserves 100% crawler indexability while eliminating hydration layout shift (CLS) for real users
+  // Inject semantic crawlable body directly inside <div id="root">
+  // Crawlers and search bots parse the complete semantic structure and headings,
+  // while React 19's createRoot cleanly replaces it upon hydration.
   const crawlerBody = generateSemanticCrawlerBody(config, baseDomain);
   newHtml = newHtml.replace(
     '<div id="root"></div>',
-    `<div id="root"></div>\n    <noscript id="seo-crawler-content">${crawlerBody}</noscript>`
+    `<div id="root">\n${crawlerBody}\n</div>`
   );
 
   return newHtml;

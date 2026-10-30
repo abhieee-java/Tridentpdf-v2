@@ -487,18 +487,16 @@ select,
   touch-action: manipulation;
 }
 
-/* Base button physics with spring rebound overshoot curve */
+/* Base button physics with spring rebound overshoot curve - Apple Elevated */
 button,
 [role="button"],
 .btn-animate {
   position: relative;
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
               background-color 0.18s ease,
               border-color 0.18s ease,
               color 0.18s ease,
               opacity 0.18s ease;
-  will-change: transform, box-shadow;
   user-select: none;
 }
 
@@ -506,7 +504,7 @@ button,
 button:not(:disabled):not(.no-hover):hover,
 [role="button"]:not(:disabled):not(.no-hover):hover,
 .btn-animate:not(:disabled):hover {
-  transform: translateY(-2px) scale(1.012);
+  transform: translateY(-1.5px) scale(1.01);
 }
 
 /* Tactile compression on click or finger tap (fast 60ms sink with depth) */
@@ -514,9 +512,9 @@ button:not(:disabled):active,
 [role="button"]:not(:disabled):active,
 .btn-animate:not(:disabled):active,
 .is-tactile-pressed {
-  transform: translateY(1.2px) scale(0.955) !important;
-  transition: transform 0.06s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.06s ease !important;
-  filter: brightness(0.96);
+  transform: translateY(1px) scale(0.965) !important;
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1) !important;
+  filter: brightness(0.97);
 }
 
 /* High-intent CTA buttons with subtle dynamic ambient glow & sheen */
@@ -726,21 +724,30 @@ html.theme-transitioning .liquid-card {
   }
 }
 
-/* View Transition API Liquid Reveal Styling */
+/* View Transition API Liquid Reveal Styling - Apple Elevated */
 ::view-transition-old(root),
 ::view-transition-new(root) {
+  animation: none;
   mix-blend-mode: normal;
   display: block;
 }
 
 ::view-transition-old(root) {
   z-index: 1;
-  animation: 220ms cubic-bezier(0.4, 0, 0.2, 1) both theme-fade-out;
 }
 
 ::view-transition-new(root) {
   z-index: 9999;
-  animation: 220ms cubic-bezier(0.4, 0, 0.2, 1) both theme-fade-in;
+}
+
+/* Reduced motion fallback: calm crossfade */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) {
+    animation: 160ms ease-out both theme-fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 160ms ease-in both theme-fade-in;
+  }
 }
 
 @keyframes theme-fade-out {

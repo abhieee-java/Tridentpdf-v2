@@ -1,0 +1,25 @@
+# TridentPDF
+
+> Complete, 100% private in-browser PDF utility studio.
+
+TridentPDF is a client-side document processing platform built with WebAssembly, PDF-Lib, and PDF.js. It converts, splits, merges, compresses, signs, edits, redacts, fills forms, and extracts content from PDF documents entirely in client device RAM with zero remote server uploads, strictly complying with the Digital Personal Data Protection (DPDP) Act, 2023.
+
+## Core Capabilities
+- Merge PDF: Combine multiple PDF files into a single unified document with vector page preservation.
+- Compress PDF: Shrink document file sizes to target thresholds (under 100KB, 200KB) for government and recruitment portals.
+- Split PDF: Extract specific page ranges, split by fixed intervals, or divide into separate files.
+- Batch Signer & Sign & Fill: Add handwritten or typed signatures and form fields with one-tap margin application.
+- OCR Engine: Convert scanned documents and image PDFs into searchable text via local WebAssembly and Baidu Unlimited-OCR.
+- Format Conversion: Convert PDF to Word (DOCX), Excel (XLSX), PowerPoint (PPTX), JPG, PNG, and Text.
+- Security & Encryption: 256-bit AES password encryption, owner permission flags, and metadata stripping.
+
+## Canonical URLs
+- Homepage: https://tridentpdf.vercel.app/
+- Merge PDF: https://tridentpdf.vercel.app/merge-pdf
+- Compress PDF: https://tridentpdf.vercel.app/compress-pdf
+- Split PDF: https://tridentpdf.vercel.app/split-pdf
+- Batch Sign: https://tridentpdf.vercel.app/batch-sign-pdf
+- Sign & Fill: https://tridentpdf.vercel.app/sign-and-fill-pdf
+- OCR PDF: https://tridentpdf.vercel.app/pdf-ocr
+- Convert to Word: https://tridentpdf.vercel.app/pdf-to-word
+- Full Sitemap: https://tridentpdf.vercel.app/sitemap.xml

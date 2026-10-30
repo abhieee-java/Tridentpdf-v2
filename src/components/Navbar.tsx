@@ -308,6 +308,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
+        {/* Appearance Control */}
+        <div className="pt-3 pb-3 border-t border-[#F1F3F5] dark:border-zinc-800/80">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs font-bold text-[#1F1F24] dark:text-zinc-200">Appearance</span>
+            <ThemeToggle variant="segmented" />
+          </div>
+        </div>
+
         {/* Footer */}
         <div className="pt-4 border-t border-[#F1F3F5] dark:border-zinc-800/40 text-center">
           <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">TridentPDF Sandbox</span>
@@ -318,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#09090e]/95 backdrop-blur-md border-b border-indigo-100/70 dark:border-zinc-800/90 shadow-[0_2px_12px_rgba(99,102,241,0.04)] dark:shadow-2xl transition-colors overflow-x-clip">
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#09090e]/85 backdrop-blur-xl backdrop-saturate-180 border-b border-[#E6E6EA]/80 dark:border-zinc-800/80 shadow-[0_1px_6px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-colors overflow-x-clip">
       <div className={`w-full mx-auto h-16 flex items-center justify-between gap-1 sm:gap-2.5 min-w-0 relative ${
         currentTool === 'home'
           ? 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16'

@@ -1788,6 +1788,59 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
         </div>
       )}
 
+      {/* Mobile Sticky Thumb-Zone Action Bar for PDF Compressor */}
+      {selectedFile && !isBatchMode && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white/85 dark:bg-[#111119]/90 backdrop-blur-xl border-t border-slate-200/90 dark:border-zinc-800/90 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.5)] px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] transition-transform duration-200">
+          <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
+                {selectedFile.name}
+              </p>
+              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold">
+                {compressionResult ? (
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                    -{compressionResult.reductionPercentage}% saved ({formatFileSize(compressionResult.compressedSize)})
+                  </span>
+                ) : (
+                  <span>{formatFileSize(selectedFile.size)} • {selectedFile.totalPages} pages</span>
+                )}
+              </p>
+            </div>
+            <div className="shrink-0">
+              {compressionResult ? (
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="px-4 py-2.5 text-xs font-black text-white bg-emerald-600 active:scale-95 rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isCompressing}
+                  onClick={handleCompress}
+                  className="px-4 py-2.5 text-xs font-black text-white bg-blue-600 active:scale-95 rounded-xl shadow-md shadow-blue-600/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {isCompressing ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Compressing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Minimize2 className="w-3.5 h-3.5" />
+                      <span>Compress</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Fullscreen Interactive Document Preview Modal */}
       {isPreviewOpen && compressionResult && createPortal(
         <div

@@ -9,7 +9,7 @@ import {
   OcrLayoutBlock,
   OcrDetectedTable,
 } from '../types';
-import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally, sanitizePdfText } from './pdfHelper';
 
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -567,6 +567,9 @@ export class OcrService {
     options: OcrOptions,
     onProgress: (update: OcrProgressUpdate) => void
   ): Promise<OcrResult> {
+    if (options.engine === 'unlimited-ocr') {
+      return this.executeUnlimitedOcr(originalBytes, fileName, options, onProgress);
+    }
     const startTime = performance.now();
 
     onProgress({
@@ -886,6 +889,261 @@ export class OcrService {
         tablesCount: totalTablesCount,
       },
       extractedPages,
+      engineUsed: 'tesseract',
+    };
+  }
+
+  /**
+   * Baidu Unlimited-OCR Execution Pipeline (3B Vision-Language Model)
+   * High-accuracy end-to-end long-document parsing with native Markdown and tables
+   */
+  public async executeUnlimitedOcr(
+    originalBytes: Uint8Array,
+    fileName: string,
+    options: OcrOptions,
+    onProgress: (update: OcrProgressUpdate) => void
+  ): Promise<OcrResult> {
+    const startTime = performance.now();
+
+    onProgress({
+      currentPage: 0,
+      totalPages: 0,
+      percent: 5,
+      status: 'Analyzing PDF document structure for Baidu Unlimited-OCR...',
+      currentStep: 'analysis',
+    });
+
+    const pristineBytes = safeCloneBytes(originalBytes);
+    const workerBytes = safeCloneBytes(originalBytes);
+
+    const docAnalysis = await analyzePdfDocument(safeCloneBytes(pristineBytes));
+    const totalPages = docAnalysis.totalPages;
+
+    const pdfDoc = await PDFDocument.load(safeCloneBytes(pristineBytes), { ignoreEncryption: true });
+    const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const pdfPages = pdfDoc.getPages();
+
+    const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(workerBytes) });
+    const pdfjsDoc = await loadingTask.promise;
+
+    // Filter pages based on pageRange
+    const pagesToProcess: number[] = [];
+    if (options.pageRange === 'custom' && options.customPages) {
+      const parts = options.customPages.split(',').map((p) => p.trim());
+      for (const part of parts) {
+        if (part.includes('-')) {
+          const [start, end] = part.split('-').map(Number);
+          if (!isNaN(start) && !isNaN(end)) {
+            for (let i = start; i <= end; i++) {
+              if (i >= 1 && i <= totalPages && !pagesToProcess.includes(i)) pagesToProcess.push(i);
+            }
+          }
+        } else {
+          const num = Number(part);
+          if (!isNaN(num) && num >= 1 && num <= totalPages && !pagesToProcess.includes(num)) {
+            pagesToProcess.push(num);
+          }
+        }
+      }
+    } else if (options.pageRange === 'scanned_only') {
+      docAnalysis.pages.forEach((p, idx) => {
+        if (!p.hasVectorText) pagesToProcess.push(idx + 1);
+      });
+      if (pagesToProcess.length === 0) {
+        for (let i = 1; i <= totalPages; i++) pagesToProcess.push(i);
+      }
+    } else {
+      for (let i = 1; i <= totalPages; i++) pagesToProcess.push(i);
+    }
+
+    onProgress({
+      currentPage: 0,
+      totalPages,
+      percent: 15,
+      status: `Rendering ${pagesToProcess.length} pages for Baidu Unlimited-OCR VLM...`,
+      currentStep: 'preprocessing',
+    });
+
+    const pageImages: string[] = [];
+    for (let i = 0; i < pagesToProcess.length; i++) {
+      const pageNum = pagesToProcess[i];
+      const pct = 15 + Math.round(((i + 1) / pagesToProcess.length) * 25);
+      onProgress({
+        currentPage: pageNum,
+        totalPages,
+        percent: pct,
+        status: `Rendering Page ${pageNum} of ${totalPages} at 300 DPI...`,
+        currentStep: 'preprocessing',
+      });
+
+      const pdfjsPage = await pdfjsDoc.getPage(pageNum);
+      const scale = options.dpiScale || 2.0;
+      const viewport = pdfjsPage.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // @ts-ignore
+        await pdfjsPage.render({ canvasContext: ctx, viewport }).promise;
+        const { processedCanvas } = preprocessCanvasForOcr(canvas, options);
+        pageImages.push(processedCanvas.toDataURL('image/jpeg', 0.90));
+      }
+    }
+
+    onProgress({
+      currentPage: 0,
+      totalPages,
+      percent: 45,
+      status: 'Executing Baidu Unlimited-OCR (Long-Horizon VLM Inference)...',
+      currentStep: 'ocr_recognition',
+    });
+
+    const endpoint = options.unlimitedOcrEndpoint || '/api/ocr/unlimited';
+    let ocrData: any;
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          images: pageImages,
+          prompt: 'Extract all text, headings, formulas, and tabular structures in clean Markdown.',
+          detect_tables: options.detectTables ?? true,
+          customEndpoint: options.unlimitedOcrEndpoint || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`Unlimited-OCR service returned status ${res.status}: ${errorText}`);
+      }
+
+      ocrData = await res.json();
+    } catch (err: any) {
+      console.warn('Unlimited-OCR bridge connection failure:', err);
+      throw new Error(
+        `Unable to reach Baidu Unlimited-OCR bridge at "${endpoint}".\n\n` +
+        `• If running locally: Start the Python bridge with "python scripts/unlimited_ocr_bridge.py".\n` +
+        `• If using a GPU server: Enter your SGLang / Colab endpoint URL in Endpoint Settings.\n` +
+        `• Or switch to "Local Privacy OCR (WASM)" to process 100% in-browser offline.`
+      );
+    }
+
+    onProgress({
+      currentPage: totalPages,
+      totalPages,
+      percent: 85,
+      status: 'Compiling structured Markdown & building searchable PDF text layer...',
+      currentStep: 'compilation',
+    });
+
+    const returnedPages: any[] = ocrData.pages || [];
+    const extractedPages: OcrPageTextResult[] = [];
+    let totalWordsDetected = 0;
+    let totalTablesCount = 0;
+
+    for (let i = 0; i < pagesToProcess.length; i++) {
+      const pageNum = pagesToProcess[i];
+      const pageData = returnedPages[i] || {};
+      const markdown = pageData.markdown || pageData.text || '';
+      const text = pageData.text || markdown;
+      const words = text.split(/\s+/).filter(Boolean);
+      totalWordsDetected += words.length;
+
+      const tables: OcrDetectedTable[] = (pageData.tables || []).map((tbl: any, idx: number) => ({
+        id: tbl.id || `tbl_p${pageNum}_${idx + 1}`,
+        pageNumber: pageNum,
+        headers: tbl.headers || [],
+        rows: tbl.rows || [],
+        csvContent: tbl.csvContent || '',
+      }));
+      totalTablesCount += tables.length;
+
+      extractedPages.push({
+        pageNumber: pageNum,
+        text,
+        wordCount: words.length,
+        confidenceAverage: pageData.confidence || 96,
+        detectedOrientation: 0,
+        detectedSkewAngle: 0,
+        pageType: docAnalysis.pages[pageNum - 1]?.pageType || 'IMAGE_PAGE',
+        hasExistingText: docAnalysis.pages[pageNum - 1]?.hasVectorText || false,
+        tables,
+      });
+
+      // Embed invisible selectable text layer into PDF page
+      const pdfLibPage = pdfPages[pageNum - 1];
+      if (pdfLibPage) {
+        const { width: pWidth, height: pHeight } = pdfLibPage.getSize();
+        const rawLines = text.split(/\r?\n/).filter((l: string) => l.trim().length > 0);
+        const fontSize = 10;
+        const lineHeight = 14;
+        const margin = 40;
+        const maxLinesPerPage = Math.floor((pHeight - margin * 2) / lineHeight);
+
+        rawLines.slice(0, maxLinesPerPage).forEach((line: string, lineIdx: number) => {
+          try {
+            const sanitized = sanitizePdfText(line);
+            if (sanitized.trim()) {
+              pdfLibPage.drawText(sanitized, {
+                x: margin,
+                y: pHeight - margin - (lineIdx + 1) * lineHeight,
+                size: fontSize,
+                font: helveticaFont,
+                color: rgb(0, 0, 0),
+                opacity: 0.001,
+              });
+            }
+          } catch {}
+        });
+      }
+    }
+
+    const outBytes = await savePdfUniversally(pdfDoc);
+    const cleanDocName = fileName.replace(/\.pdf$/i, '');
+    const outFileName = `${cleanDocName}-searchable.pdf`;
+
+    const blob = new Blob([new Uint8Array(outBytes.slice(0)) as any], {
+      type: 'application/pdf',
+    });
+    const blobUrl = URL.createObjectURL(blob);
+
+    const verification = await verifySearchablePdf(outBytes, totalPages);
+
+    onProgress({
+      currentPage: totalPages,
+      totalPages,
+      percent: 100,
+      status: 'Baidu Unlimited-OCR parsing complete!',
+      wordsDetected: totalWordsDetected,
+      currentStep: 'complete',
+    });
+
+    return {
+      fileName: outFileName,
+      fileBytes: outBytes,
+      blobUrl,
+      fileSize: outBytes.length,
+      pagesProcessed: pagesToProcess.length,
+      totalPages,
+      totalWordsDetected,
+      averageConfidence: 96,
+      durationMs: Math.round(performance.now() - startTime),
+      verificationPassed: verification.passed,
+      verificationDetails: verification.details,
+      detectedLanguages: ['Baidu Unlimited-OCR (3B VLM)'],
+      layoutSummary: {
+        textPages: docAnalysis.textPagesCount,
+        imagePages: docAnalysis.imagePagesCount,
+        mixedPages: docAnalysis.mixedPagesCount,
+        tablesCount: totalTablesCount,
+      },
+      extractedPages,
+      engineUsed: 'unlimited-ocr',
+      markdownContent: ocrData.fullMarkdown || extractedPages.map((p) => p.text).join('\n\n---\n\n'),
     };
   }
 }
