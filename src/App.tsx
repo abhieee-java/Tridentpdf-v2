@@ -47,6 +47,7 @@ const PdfSignFillTool = lazy(() => import('./components/PdfSignFillTool').then(m
 const PdfScannerTool = lazy(() => import('./components/PdfScannerTool').then(module => ({ default: module.PdfScannerTool })));
 const PdfWebpageTool = lazy(() => import('./components/PdfWebpageTool').then(module => ({ default: module.PdfWebpageTool })));
 const JpgCompressorTool = lazy(() => import('./components/JpgCompressorTool').then(module => ({ default: module.JpgCompressorTool })));
+const ThemeToggleDemo = lazy(() => import('./components/ui/demo'));
 
 // Lazy-loaded modal and specialized tooling components (kept out of initial homepage critical path)
 const DocumentUploader = lazy(() => import('./components/DocumentUploader').then(m => ({ default: m.DocumentUploader })));
@@ -909,10 +910,17 @@ export default function App() {
           </div>
         )}
 
+        {/* VIEW 0: THEME TOGGLE DEMO */}
+          {currentPath === '/demo' && (
+            <Suspense fallback={<LoadingFallback />}>
+              <ThemeToggleDemo />
+            </Suspense>
+          )}
+
         {/* VIEW 1: HOME SCREEN */}
         <InternalErrorBoundary toolName={currentTool} onReset={() => setCurrentTool('home')}>
           <Suspense fallback={<LoadingFallback />}>
-          {currentTool === 'home' && (
+          {currentTool === 'home' && currentPath !== '/demo' && (
             <HomeScreen
               onSelectTool={setCurrentTool}
               onLoadDocument={handleLoadDocumentBuffer}

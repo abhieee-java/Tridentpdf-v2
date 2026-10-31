@@ -1,21 +1,21 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Sun, Moon, Laptop } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { SunMoonThemeToggle } from '@/components/ui/sun-moon-theme-toggle';
 
 interface ThemeToggleProps {
   variant?: 'icon' | 'segmented';
   className?: string;
+  size?: number;
 }
 
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   variant = 'icon',
   className = '',
+  size = 36,
 }) => {
-  const { theme, isDark, toggleTheme, setTheme } = useTheme();
-
-  const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    toggleTheme(e);
-  };
+  const { theme, isDark, setTheme } = useTheme();
+  const lastClickRef = useRef<React.MouseEvent<HTMLButtonElement> | null>(null);
 
   if (variant === 'segmented') {
     return (
@@ -70,40 +70,22 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   }
 
   return (
-    <button
+    <SunMoonThemeToggle
       id="theme-toggle-btn"
-      type="button"
-      onClick={handleToggle}
-      className={`group relative w-9 h-9 rounded-xl border border-[#D4CFE8] dark:border-zinc-700/80 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-md text-[#0F0E1A] dark:text-zinc-200 hover:bg-[#F0EDFA] dark:hover:bg-zinc-700 active:scale-[0.92] transition-all duration-150 shadow-2xs hover:shadow-xs flex items-center justify-center cursor-pointer shrink-0 overflow-hidden ${className}`}
+      theme={isDark ? 'dark' : 'light'}
+      onClick={(e) => {
+        lastClickRef.current = e;
+      }}
+      onThemeChange={(nextTheme) => {
+        setTheme(nextTheme, lastClickRef.current ?? undefined);
+      }}
+      size={size}
+      duration={600}
+      sky={true}
+      syncDocument={false}
+      className={`shadow-2xs hover:shadow-xs active:scale-[0.94] transition-all cursor-pointer shrink-0 border-[#D4CFE8] dark:border-zinc-700/80 ${className}`}
       title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-    >
-      {/* Dynamic ambient hover glow */}
-      <span
-        className={`absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none ${
-          isDark
-            ? 'bg-gradient-to-tr from-indigo-500/10 via-purple-500/15 to-cyan-500/10'
-            : 'bg-gradient-to-tr from-amber-500/10 via-orange-500/15 to-yellow-500/10'
-        }`}
-      />
-
-      {/* Icon Container with fluid Spring rotation and glowing drop-shadows */}
-      <div className="relative w-4 h-4 flex items-center justify-center pointer-events-none">
-        <Sun
-          className={`w-4 h-4 text-amber-500 absolute transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] transform ${
-            isDark
-              ? 'rotate-[140deg] opacity-0 scale-0 -translate-y-2'
-              : 'rotate-0 opacity-100 scale-100 translate-y-0 filter drop-shadow-[0_0_6px_rgba(245,158,11,0.5)]'
-          }`}
-        />
-        <Moon
-          className={`w-4 h-4 text-indigo-400 dark:text-indigo-300 absolute transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] transform ${
-            isDark
-              ? 'rotate-0 opacity-100 scale-100 translate-y-0 filter drop-shadow-[0_0_6px_rgba(129,140,248,0.6)]'
-              : '-rotate-[140deg] opacity-0 scale-0 translate-y-2'
-          }`}
-        />
-      </div>
-    </button>
+    />
   );
 };
