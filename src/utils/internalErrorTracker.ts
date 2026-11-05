@@ -5,8 +5,10 @@
  * silently dispatches an incident report to the owner (ad4064773@gmail.com) via Resend.
  * 
  * Completely decoupled from tool logic: never interferes with user experience or other tools.
- * Excludes normal validation warnings (e.g. "Select at least 2 pages", "Incorrect password").
+ * Excludes normal validation warnings, benign crawler aborts, and adblock noise.
  */
+
+import { isBotOrCrawler, isChunkLoadError } from './lazyWithRetry';
 
 // User validation / non-internal message patterns to strictly ignore
 const BENIGN_OR_VALIDATION_PATTERNS: RegExp[] = [
@@ -43,10 +45,19 @@ const BENIGN_OR_VALIDATION_PATTERNS: RegExp[] = [
 const reportedFingerprints = new Set<string>();
 
 /**
- * Checks if a given message is a user input validation notice rather than an internal error.
+ * Checks if a given message is a user input validation notice or benign crawler noise
+ * rather than a genuine application defect.
  */
 export function isValidationWarning(message: string): boolean {
   if (!message || typeof message !== 'string') return false;
+
+  // Search crawlers aborting in-flight subresource requests are not genuine crashes
+  if (isBotOrCrawler()) {
+    if (isChunkLoadError(message) || /aborterror/i.test(message)) {
+      return true;
+    }
+  }
+
   return BENIGN_OR_VALIDATION_PATTERNS.some((pattern) => pattern.test(message));
 }
 
@@ -82,7 +93,7 @@ export function reportInternalError(
       errorMessage = String(error);
     }
 
-    // Ignore benign validation warnings per user specification
+    // Ignore benign validation warnings or bot aborts per specification
     if (isValidationWarning(errorMessage)) {
       return;
     }

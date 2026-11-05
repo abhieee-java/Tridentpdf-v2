@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 import { createPortal } from 'react-dom';
 import {
   FileText,
@@ -26,37 +27,37 @@ import { AppTool, DocumentInfo, DocumentPage, SignatureData, SignaturePlacement 
 import { Navbar } from './components/Navbar';
 import { HomeScreen } from './components/HomeScreen';
 
-// Lazy-loaded dynamic imports for heavy PDF components
-const PdfSplitterTool = lazy(() => import('./components/PdfSplitterTool').then(module => ({ default: module.PdfSplitterTool })));
-const PdfMergerTool = lazy(() => import('./components/PdfMergerTool').then(module => ({ default: module.PdfMergerTool })));
-const PdfOrganizerTool = lazy(() => import('./components/PdfOrganizerTool').then(module => ({ default: module.PdfOrganizerTool })));
-const PdfCompressorTool = lazy(() => import('./components/PdfCompressorTool').then(module => ({ default: module.PdfCompressorTool })));
-const PdfConverterTool = lazy(() => import('./components/PdfConverterTool').then(module => ({ default: module.PdfConverterTool })));
-const PdfEditorTool = lazy(() => import('./components/PdfEditorTool').then(module => ({ default: module.PdfEditorTool })));
-const PdfOcrTool = lazy(() => import('./components/PdfOcrTool').then(module => ({ default: module.PdfOcrTool })));
-const AiStudioTool = lazy(() => import('./components/AiStudioTool').then(module => ({ default: module.AiStudioTool })));
-const PdfSecurityTool = lazy(() => import('./components/PdfSecurityTool').then(module => ({ default: module.PdfSecurityTool })));
-const PdfWatermarkTool = lazy(() => import('./components/PdfWatermarkTool').then(module => ({ default: module.PdfWatermarkTool })));
-const PdfCropResizeTool = lazy(() => import('./components/PdfCropResizeTool').then(module => ({ default: module.PdfCropResizeTool })));
-const PdfCompareTool = lazy(() => import('./components/PdfCompareTool').then(module => ({ default: module.PdfCompareTool })));
-const PdfFormsTool = lazy(() => import('./components/PdfFormsTool').then(module => ({ default: module.PdfFormsTool })));
-const PdfRedactTool = lazy(() => import('./components/PdfRedactTool').then(module => ({ default: module.PdfRedactTool })));
-const PdfMetadataTool = lazy(() => import('./components/PdfMetadataTool').then(module => ({ default: module.PdfMetadataTool })));
-const PdfExtractTool = lazy(() => import('./components/PdfExtractTool').then(module => ({ default: module.PdfExtractTool })));
-const PdfSignFillTool = lazy(() => import('./components/PdfSignFillTool').then(module => ({ default: module.PdfSignFillTool })));
-const PdfScannerTool = lazy(() => import('./components/PdfScannerTool').then(module => ({ default: module.PdfScannerTool })));
-const PdfWebpageTool = lazy(() => import('./components/PdfWebpageTool').then(module => ({ default: module.PdfWebpageTool })));
-const JpgCompressorTool = lazy(() => import('./components/JpgCompressorTool').then(module => ({ default: module.JpgCompressorTool })));
-const ThemeToggleDemo = lazy(() => import('./components/ui/demo'));
+// Resilient lazy-loaded dynamic imports with auto-retry, crawler protection & stale chunk recovery
+const PdfSplitterTool = lazyWithRetry(() => import('./components/PdfSplitterTool').then(m => ({ default: m.PdfSplitterTool })), 'PdfSplitterTool');
+const PdfMergerTool = lazyWithRetry(() => import('./components/PdfMergerTool').then(m => ({ default: m.PdfMergerTool })), 'PdfMergerTool');
+const PdfOrganizerTool = lazyWithRetry(() => import('./components/PdfOrganizerTool').then(m => ({ default: m.PdfOrganizerTool })), 'PdfOrganizerTool');
+const PdfCompressorTool = lazyWithRetry(() => import('./components/PdfCompressorTool').then(m => ({ default: m.PdfCompressorTool })), 'PdfCompressorTool');
+const PdfConverterTool = lazyWithRetry(() => import('./components/PdfConverterTool').then(m => ({ default: m.PdfConverterTool })), 'PdfConverterTool');
+const PdfEditorTool = lazyWithRetry(() => import('./components/PdfEditorTool').then(m => ({ default: m.PdfEditorTool })), 'PdfEditorTool');
+const PdfOcrTool = lazyWithRetry(() => import('./components/PdfOcrTool').then(m => ({ default: m.PdfOcrTool })), 'PdfOcrTool');
+const AiStudioTool = lazyWithRetry(() => import('./components/AiStudioTool').then(m => ({ default: m.AiStudioTool })), 'AiStudioTool');
+const PdfSecurityTool = lazyWithRetry(() => import('./components/PdfSecurityTool').then(m => ({ default: m.PdfSecurityTool })), 'PdfSecurityTool');
+const PdfWatermarkTool = lazyWithRetry(() => import('./components/PdfWatermarkTool').then(m => ({ default: m.PdfWatermarkTool })), 'PdfWatermarkTool');
+const PdfCropResizeTool = lazyWithRetry(() => import('./components/PdfCropResizeTool').then(m => ({ default: m.PdfCropResizeTool })), 'PdfCropResizeTool');
+const PdfCompareTool = lazyWithRetry(() => import('./components/PdfCompareTool').then(m => ({ default: m.PdfCompareTool })), 'PdfCompareTool');
+const PdfFormsTool = lazyWithRetry(() => import('./components/PdfFormsTool').then(m => ({ default: m.PdfFormsTool })), 'PdfFormsTool');
+const PdfRedactTool = lazyWithRetry(() => import('./components/PdfRedactTool').then(m => ({ default: m.PdfRedactTool })), 'PdfRedactTool');
+const PdfMetadataTool = lazyWithRetry(() => import('./components/PdfMetadataTool').then(m => ({ default: m.PdfMetadataTool })), 'PdfMetadataTool');
+const PdfExtractTool = lazyWithRetry(() => import('./components/PdfExtractTool').then(m => ({ default: m.PdfExtractTool })), 'PdfExtractTool');
+const PdfSignFillTool = lazyWithRetry(() => import('./components/PdfSignFillTool').then(m => ({ default: m.PdfSignFillTool })), 'PdfSignFillTool');
+const PdfScannerTool = lazyWithRetry(() => import('./components/PdfScannerTool').then(m => ({ default: m.PdfScannerTool })), 'PdfScannerTool');
+const PdfWebpageTool = lazyWithRetry(() => import('./components/PdfWebpageTool').then(m => ({ default: m.PdfWebpageTool })), 'PdfWebpageTool');
+const JpgCompressorTool = lazyWithRetry(() => import('./components/JpgCompressorTool').then(m => ({ default: m.JpgCompressorTool })), 'JpgCompressorTool');
+const ThemeToggleDemo = lazyWithRetry(() => import('./components/ui/demo'), 'ThemeToggleDemo');
 
-// Lazy-loaded modal and specialized tooling components (kept out of initial homepage critical path)
-const DocumentUploader = lazy(() => import('./components/DocumentUploader').then(m => ({ default: m.DocumentUploader })));
-const SignatureCreator = lazy(() => import('./components/SignatureCreator').then(m => ({ default: m.SignatureCreator })));
-const PlacementControls = lazy(() => import('./components/PlacementControls').then(m => ({ default: m.PlacementControls })));
-const DocumentViewer = lazy(() => import('./components/DocumentViewer').then(m => ({ default: m.DocumentViewer })));
-const ExportModal = lazy(() => import('./components/ExportModal').then(m => ({ default: m.ExportModal })));
-const CommandPalette = lazy(() => import('./components/CommandPalette').then(m => ({ default: m.CommandPalette })));
-const DpdpComplianceModal = lazy(() => import('./components/DpdpComplianceModal').then(m => ({ default: m.DpdpComplianceModal })));
+// Lazy-loaded modal and specialized tooling components with resilience
+const DocumentUploader = lazyWithRetry(() => import('./components/DocumentUploader').then(m => ({ default: m.DocumentUploader })), 'DocumentUploader');
+const SignatureCreator = lazyWithRetry(() => import('./components/SignatureCreator').then(m => ({ default: m.SignatureCreator })), 'SignatureCreator');
+const PlacementControls = lazyWithRetry(() => import('./components/PlacementControls').then(m => ({ default: m.PlacementControls })), 'PlacementControls');
+const DocumentViewer = lazyWithRetry(() => import('./components/DocumentViewer').then(m => ({ default: m.DocumentViewer })), 'DocumentViewer');
+const ExportModal = lazyWithRetry(() => import('./components/ExportModal').then(m => ({ default: m.ExportModal })), 'ExportModal');
+const CommandPalette = lazyWithRetry(() => import('./components/CommandPalette').then(m => ({ default: m.CommandPalette })), 'CommandPalette');
+const DpdpComplianceModal = lazyWithRetry(() => import('./components/DpdpComplianceModal').then(m => ({ default: m.DpdpComplianceModal })), 'DpdpComplianceModal');
 
 import { RippleEffect } from './components/RippleEffect';
 import { ActiveDocumentBar } from './components/ActiveDocumentBar';

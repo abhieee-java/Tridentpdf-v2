@@ -23,6 +23,21 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ error: 'errorMessage required' });
     }
 
+    const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || 'unknown';
+    const userAgent = (req.headers['user-agent'] as string) || 'unknown';
+    const userAgentLower = userAgent.toLowerCase();
+
+    const isBot =
+      userAgentLower.includes('bingbot') ||
+      userAgentLower.includes('googlebot') ||
+      userAgentLower.includes('baiduspider') ||
+      userAgentLower.includes('yandex') ||
+      userAgentLower.includes('duckduckbot') ||
+      userAgentLower.includes('slurp') ||
+      userAgentLower.includes('crawler') ||
+      userAgentLower.includes('spider') ||
+      userAgentLower.includes('headlesschrome');
+
     // Ignore benign noise: WebSocket reconnects, adblockers, resize observers, browser extensions
     if (
       /websocket/i.test(errorMessage) ||
@@ -38,8 +53,15 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ success: true, ignored: true });
     }
 
-    const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || 'unknown';
-    const userAgent = (req.headers['user-agent'] as string) || 'unknown';
+    // Ignore search crawler in-flight network aborts or chunk cancellations
+    if (
+      isBot &&
+      (/failed to fetch dynamically imported module/i.test(errorMessage) ||
+        /loading chunk/i.test(errorMessage) ||
+        /aborterror/i.test(errorMessage))
+    ) {
+      return res.status(200).json({ success: true, ignored: true, reason: 'bot_chunk_abort' });
+    }
 
     const resendKey = process.env.RESEND_API_KEY;
     if (resendKey && resendKey.startsWith('re_')) {
@@ -102,16 +124,15 @@ export default async function handler(req: any, res: any) {
               </table>
             </div>
 
-            <p style="font-size: 11px; color: #94a3b8; margin-top: 24px; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 16px;">
-              TridentPDF Automated Error Telemetry · Sent to Owner (${TARGET_OWNER_EMAIL})
-            </p>
+            <p style="margin: 20px 0 0 0; font-size: 11px; color: #94a3b8; text-align: center;">TridentPDF DPDP Act 2023 Compliant Incident Telemetry &bull; Confidential</p>
           </div>
         `,
-      }).catch((e: any) => console.warn('[Error Email Warning]:', e.message));
+      });
     }
 
     return res.status(200).json({ success: true });
   } catch (err: any) {
-    return res.status(200).json({ success: true });
+    console.error('Failed to dispatch error report email:', err);
+    return res.status(500).json({ error: 'Failed to process error report' });
   }
 }

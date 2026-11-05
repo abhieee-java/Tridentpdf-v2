@@ -547,7 +547,6 @@ app.post('/api/feedback', (req: Request, res: Response) => {
 
     const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
     const userAgent = req.headers['user-agent'] || 'unknown';
-
     // Asynchronously dispatch email to owner via Resend without leaking backend details
     sendFeedbackEmailToOwner({
       category: typeof category === 'string' ? category : 'suggestion',
@@ -728,6 +727,28 @@ app.post('/api/internal-error', (req: Request, res: Response) => {
 
     const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
     const userAgent = req.headers['user-agent'] || 'unknown';
+    const userAgentLower = typeof userAgent === 'string' ? userAgent.toLowerCase() : '';
+
+    const isBot =
+      userAgentLower.includes('bingbot') ||
+      userAgentLower.includes('googlebot') ||
+      userAgentLower.includes('baiduspider') ||
+      userAgentLower.includes('yandex') ||
+      userAgentLower.includes('duckduckbot') ||
+      userAgentLower.includes('slurp') ||
+      userAgentLower.includes('crawler') ||
+      userAgentLower.includes('spider') ||
+      userAgentLower.includes('headlesschrome');
+
+    if (
+      isBot &&
+      (/failed to fetch dynamically imported module/i.test(errorMessage) ||
+        /loading chunk/i.test(errorMessage) ||
+        /aborterror/i.test(errorMessage))
+    ) {
+      res.json({ success: true, ignored: true, reason: 'bot_chunk_abort' });
+      return;
+    }
 
     // Dispatch email asynchronously without blocking client
     sendInternalErrorAlertEmail({

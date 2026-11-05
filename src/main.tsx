@@ -7,6 +7,18 @@ import { setupGlobalInternalErrorTracking } from './utils/internalErrorTracker.t
 import { InternalErrorBoundary } from './components/InternalErrorBoundary.tsx';
 import './index.css';
 
+// Handle Vite dynamic import chunk loading failures (stale deployment recovery)
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    console.warn('[TridentPDF Preload] Stale deployment chunk detected. Refreshing client...');
+    const reloadKey = 'trident_vite_preload_reloaded';
+    if (!sessionStorage.getItem(reloadKey)) {
+      sessionStorage.setItem(reloadKey, 'true');
+      window.location.reload();
+    }
+  });
+}
+
 // Initialize global automated internal error telemetry (silently emails ad4064773@gmail.com on engine crashes)
 setupGlobalInternalErrorTracking();
 
@@ -21,4 +33,3 @@ createRoot(document.getElementById('root')!).render(
     </InternalErrorBoundary>
   </StrictMode>,
 );
-
