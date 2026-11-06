@@ -7,9 +7,8 @@ import {
   Sliders,
   ChevronDown,
   ChevronUp,
-  Lock,
-  ExternalLink,
-  CheckCircle2
+  CheckCircle2,
+  ExternalLink
 } from 'lucide-react';
 import {
   hasRecordedDpdpConsent,
@@ -41,7 +40,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
       if (!hasStoredCookieConsent && !hasRecordedDpdpConsent()) {
         const timer = setTimeout(() => {
           setIsVisible(true);
-        }, 900);
+        }, 800);
         return () => clearTimeout(timer);
       } else {
         const current = getDpdpConsentPreferences();
@@ -112,123 +111,190 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
   return (
     <aside
       role="region"
-      aria-label="Cookie & Privacy Preferences"
-      className="fixed bottom-2 left-2 right-2 sm:bottom-4 sm:right-4 sm:left-auto sm:max-w-md md:max-w-lg z-50 transition-all duration-300 ease-out"
+      aria-label="Cookie and Privacy Preferences"
+      className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[380px] z-50 transition-all duration-300 ease-out pointer-events-auto"
       style={{ contain: 'layout paint' }}
     >
-      <div className="bg-white/95 dark:bg-[#0c0c14]/95 backdrop-blur-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl rounded-2xl p-3 sm:p-4 text-slate-900 dark:text-zinc-100 flex flex-col gap-2.5 max-h-[85vh] overflow-y-auto">
+      <div className="bg-white/95 dark:bg-[#0e0e16]/95 backdrop-blur-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] rounded-3xl p-5 sm:p-6 text-slate-900 dark:text-zinc-100 flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
         
-        {/* Top Header: Icon, Title, Badge & Dismiss Button */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/80 flex items-center justify-center shrink-0">
-              <Cookie className="w-4 h-4" />
+        {/* Top Header: Icon + Title + Close Button */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-zinc-800 text-blue-600 dark:text-cyan-400 border border-blue-100 dark:border-zinc-700/80 flex items-center justify-center shrink-0 shadow-2xs">
+              <Cookie className="w-5 h-5" />
             </div>
-            <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
-              <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white tracking-tight truncate">
+            <div>
+              <h3 className="font-bold text-base text-slate-900 dark:text-white tracking-tight leading-tight">
                 Privacy &amp; Cookies
-              </span>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0">
-                <ShieldCheck className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Zero Uploads</span>
-              </span>
+              </h3>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  Zero Server Uploads
+                </span>
+              </div>
             </div>
           </div>
 
           <button
             type="button"
             onClick={handleAllowEssentialOnly}
-            className="p-1 text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
             title="Accept essential only and close"
-            aria-label="Accept essential only and close"
+            aria-label="Close and keep essential cookies only"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Clear Guarantee Statement: NOTHING IS SAVED */}
-        <p className="text-[11px] sm:text-xs text-slate-600 dark:text-zinc-300 leading-snug">
-          <strong className="text-slate-900 dark:text-white font-semibold">
-            Nothing is ever saved or uploaded.
-          </strong>{' '}
-          All document processing runs 100% in your device RAM via WebAssembly. Files are wiped the instant you close or refresh this tab.
+        {/* Minimal Text: Clear and Reassuring */}
+        <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+          Your documents are processed <strong>100% locally in device RAM</strong> via WebAssembly. Nothing is ever saved or uploaded to servers. Choose your cookie preferences:
         </p>
 
-        {/* Expanded 3 Cookie / Storage Categories */}
+        {/* Expanded 3 Category Options */}
         {isExpanded && (
-          <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-zinc-800 animate-in fade-in duration-150">
-            {/* Category 1: Essential Local Processing */}
-            <div className="p-2 sm:p-2.5 rounded-xl bg-slate-100/70 dark:bg-zinc-900/50 border border-slate-200/60 dark:border-zinc-800/60 flex items-start justify-between gap-2.5 text-left">
+          <div className="space-y-2.5 pt-1 border-t border-slate-100 dark:border-zinc-800/80 animate-in fade-in duration-200">
+            {/* Category 1: Essential Local Processing (Always Active) */}
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-semibold text-[11px] sm:text-xs text-slate-900 dark:text-white">
-                    1. Essential Storage (WebAssembly)
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                    1. Essential Storage
                   </span>
-                  <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/40">
+                  <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-1.5 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/50">
                     Always Active
                   </span>
                 </div>
-                <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-tight">
-                  Required for local in-browser document processing and cryptography. Zero tracking.
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-snug">
+                  Core client-side WebAssembly execution, cryptographic signatures, and memory cleanup.
                 </p>
               </div>
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             </div>
 
-            {/* Category 2: Functional & Preferences */}
-            <label className="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/60 dark:border-zinc-800/60 flex items-start justify-between gap-2.5 cursor-pointer hover:bg-slate-100/80 dark:hover:bg-zinc-800/50 transition-colors text-left">
+            {/* Category 2: Preferences & Theme */}
+            <label className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 flex items-start justify-between gap-3 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-zinc-800/50 transition-colors">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-semibold text-[11px] sm:text-xs text-slate-900 dark:text-white">
-                    2. Preferences &amp; Theme (S&amp;P)
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                    2. Preferences &amp; Theme
                   </span>
-                  <span className="text-[9px] font-medium text-blue-700 dark:text-cyan-400 bg-blue-50 dark:bg-blue-950/60 px-1 py-0.5 rounded border border-blue-200 dark:border-blue-800/40">
+                  <span className="text-[9px] font-medium text-blue-700 dark:text-cyan-400 bg-blue-50 dark:bg-blue-950/80 px-1.5 py-0.5 rounded-md border border-blue-200 dark:border-blue-800/50">
                     Functional
                   </span>
                 </div>
-                <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-tight">
-                  Remembers Dark/Light theme, recent tools, and zoom settings in local browser storage.
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-snug">
+                  Remembers Dark/Light theme mode, recent tools, and document zoom settings in local storage.
                 </p>
               </div>
               <input
                 type="checkbox"
                 checked={allowPreferences}
                 onChange={(e) => setAllowPreferences(e.target.checked)}
-                className="w-4 h-4 rounded text-blue-600 dark:text-cyan-400 focus:ring-blue-500 mt-0.5 cursor-pointer shrink-0"
+                className="w-5 h-5 rounded-md text-blue-600 dark:text-cyan-400 focus:ring-blue-500 mt-0.5 cursor-pointer shrink-0"
               />
             </label>
 
             {/* Category 3: Anonymous Diagnostics */}
-            <label className="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/60 dark:border-zinc-800/60 flex items-start justify-between gap-2.5 cursor-pointer hover:bg-slate-100/80 dark:hover:bg-zinc-800/50 transition-colors text-left">
+            <label className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 flex items-start justify-between gap-3 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-zinc-800/50 transition-colors">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-semibold text-[11px] sm:text-xs text-slate-900 dark:text-white">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-xs text-slate-900 dark:text-white">
                     3. Anonymous Crash Diagnostics
                   </span>
-                  <span className="text-[9px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1 py-0.5 rounded border border-amber-200 dark:border-amber-800/40">
+                  <span className="text-[9px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 px-1.5 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
                     Diagnostics
                   </span>
                 </div>
-                <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-tight">
-                  Reports failed code chunks and crashes to help fix bugs. Zero personal data or document content.
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-snug">
+                  Anonymous client error telemetry to fix bugs. Never captures document data or personal identity.
                 </p>
               </div>
               <input
                 type="checkbox"
                 checked={allowTelemetry}
                 onChange={(e) => setAllowTelemetry(e.target.checked)}
-                className="w-4 h-4 rounded text-blue-600 dark:text-cyan-400 focus:ring-blue-500 mt-0.5 cursor-pointer shrink-0"
+                className="w-5 h-5 rounded-md text-blue-600 dark:text-cyan-400 focus:ring-blue-500 mt-0.5 cursor-pointer shrink-0"
               />
             </label>
           </div>
         )}
 
-        {/* Global Policy & S&P Links (Compact) */}
-        <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 flex-wrap">
+        {/* Big Vertical Options: Standard Modern App Stack */}
+        <div className="flex flex-col gap-2.5 w-full pt-1">
+          {isExpanded ? (
+            <>
+              {/* Save Custom Choices */}
+              <button
+                type="button"
+                onClick={handleSaveCustomChoices}
+                className="w-full h-11 sm:h-12 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-500 active:scale-[0.98] rounded-2xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+              >
+                <Check className="w-4 h-4" />
+                <span>Save Preferences</span>
+              </button>
+
+              {/* Allow Essential Only */}
+              <button
+                type="button"
+                onClick={handleAllowEssentialOnly}
+                className="w-full h-11 sm:h-12 text-sm font-semibold text-slate-800 dark:text-zinc-100 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-200/80 dark:border-zinc-700 active:scale-[0.98] rounded-2xl transition-all cursor-pointer flex items-center justify-center"
+              >
+                <span>Allow Essential Only</span>
+              </button>
+
+              {/* Collapse details */}
+              <button
+                type="button"
+                onClick={() => setIsExpanded(false)}
+                className="w-full h-9 text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1"
+              >
+                <span>Hide Options</span>
+                <ChevronUp className="w-3.5 h-3.5" />
+              </button>
+            </>
+          ) : (
+            <>
+              {/* 1. Primary Big Button: Accept All */}
+              <button
+                type="button"
+                onClick={handleAllowAll}
+                className="w-full h-11 sm:h-12 text-sm font-bold text-white bg-slate-900 hover:bg-black dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-[0.98] rounded-2xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+              >
+                <Check className="w-4 h-4" />
+                <span>Accept All</span>
+              </button>
+
+              {/* 2. Secondary Big Button: Allow Essential Only */}
+              <button
+                type="button"
+                onClick={handleAllowEssentialOnly}
+                className="w-full h-11 sm:h-12 text-sm font-semibold text-slate-800 dark:text-zinc-100 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-200/80 dark:border-zinc-700 active:scale-[0.98] rounded-2xl transition-all cursor-pointer flex items-center justify-center"
+              >
+                <span>Allow Essential Only</span>
+              </button>
+
+              {/* 3. Tertiary Manage Button: Customize (3 Options) */}
+              <button
+                type="button"
+                onClick={() => setIsExpanded(true)}
+                className="w-full h-9 text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-zinc-800/40 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <Sliders className="w-3.5 h-3.5" />
+                <span>Manage Preferences (3 Options)</span>
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Minimal Footer Links */}
+        <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400 dark:text-zinc-500 pt-1 border-t border-slate-100 dark:border-zinc-800/70">
           <button
             type="button"
             onClick={() => onOpenComplianceCenter('notice')}
-            className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold cursor-pointer"
+            className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer"
           >
             Privacy Policy
           </button>
@@ -236,7 +302,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenComplianceCenter('rights')}
-            className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold cursor-pointer"
+            className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer"
           >
             S&amp;P Security
           </button>
@@ -244,64 +310,10 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenComplianceCenter('notice')}
-            className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold cursor-pointer"
+            className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer"
           >
             DPDP Notice
           </button>
-          <span>&bull;</span>
-          <button
-            type="button"
-            onClick={() => onOpenComplianceCenter('grievance')}
-            className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold cursor-pointer"
-          >
-            DPO
-          </button>
-        </div>
-
-        {/* Bottom Action Controls: Ergonomic, Stackable & Thumb-Friendly */}
-        <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-slate-200 dark:border-zinc-800">
-          <button
-            type="button"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="px-2 sm:px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg transition-colors cursor-pointer flex items-center gap-1 shrink-0"
-          >
-            <Sliders className="w-3 h-3" />
-            <span>{isExpanded ? 'Less' : 'Options'}</span>
-            {isExpanded ? <ChevronUp className="w-2.5 h-2.5" /> : <ChevronDown className="w-2.5 h-2.5" />}
-          </button>
-
-          <div className="flex items-center gap-1.5 min-w-0">
-            {/* Primary Action 1: ALLOW ESSENTIAL ONLY */}
-            <button
-              type="button"
-              onClick={handleAllowEssentialOnly}
-              className="px-2.5 sm:px-3 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-300/80 dark:border-zinc-700 rounded-lg transition-all cursor-pointer whitespace-nowrap"
-              title="Reject all optional cookies and allow only strictly essential processing"
-            >
-              Essential Only
-            </button>
-
-            {/* Primary Action 2: ALLOW ALL / SAVE CHOICES */}
-            {isExpanded ? (
-              <button
-                type="button"
-                onClick={handleSaveCustomChoices}
-                className="px-3 sm:px-3.5 py-1.5 text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-500 active:scale-95 rounded-lg transition-all cursor-pointer shadow-xs flex items-center gap-1 whitespace-nowrap"
-              >
-                <Check className="w-3 h-3" />
-                <span>Save</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleAllowAll}
-                className="px-3 sm:px-3.5 py-1.5 text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 active:scale-95 rounded-lg transition-all cursor-pointer shadow-xs flex items-center gap-1 whitespace-nowrap"
-              >
-                <Check className="w-3 h-3" />
-                <span>Allow All</span>
-              </button>
-            )}
-          </div>
         </div>
 
       </div>
