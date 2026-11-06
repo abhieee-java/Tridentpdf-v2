@@ -62,7 +62,7 @@ const DpdpComplianceModal = lazyWithRetry(() => import('./components/DpdpComplia
 import { RippleEffect } from './components/RippleEffect';
 import { ActiveDocumentBar } from './components/ActiveDocumentBar';
 import { PdfLoadingSkeleton } from './components/PdfLoadingSkeleton';
-import { DpdpConsentBanner } from './components/DpdpConsentBanner';
+import { CookieConsentBar } from './components/CookieConsentBar';
 import { FeedbackCapsule } from './components/FeedbackCapsule';
 import { InternalErrorBoundary } from './components/InternalErrorBoundary';
 import { Footer } from './components/Footer';
@@ -1497,7 +1497,7 @@ export default function App() {
       <FeedbackCapsule />
 
       {/* First-time DPDP Act 2023 Consent Toast Banner */}
-      <DpdpConsentBanner onOpenComplianceCenter={handleOpenCompliance} />
+      <CookieConsentBar onOpenComplianceCenter={handleOpenCompliance} />
     </div>
   );
 }

@@ -114,11 +114,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
               <li>
                 <button
                   type="button"
-                  onClick={() => onOpenCompliance?.('consent')}
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent('open-cookie-preferences'));
+                    onOpenCompliance?.('consent');
+                  }}
                   className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer transition-colors text-left inline-flex items-center gap-1.5 py-1 min-h-[28px]"
                 >
                   <span className="w-1 h-1 rounded-full bg-emerald-600 shrink-0" />
-                  <span>Cookie &amp; Ad Consent Settings</span>
+                  <span>Cookie &amp; Privacy Preferences</span>
                 </button>
               </li>
               <li>
