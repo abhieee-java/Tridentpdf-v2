@@ -3255,6 +3255,1025 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       "private pdf form filler"
     ]
   }
+,
+  "/sign-pdf": {
+  "path": "/sign-pdf",
+  "toolId": "sign",
+  "title": "Sign PDF Online Free | TridentPDF (Digital Signature Studio)",
+  "metaDescription": "Sign PDF documents online for free. Draw, type, or upload digital signatures and stamp all pages at once with 100% private in-browser security. Zero uploads.",
+  "h1Title": "Sign PDF Documents Online Free with Digital Signatures",
+  "subtitle": "Add legal, verified digital signatures to single or multi-page PDF documents locally with zero cloud uploads.",
+  "categoryName": "Sign & Security",
+  "geoAnswer": {
+    "whatIsIt": "Sign PDF is an in-browser digital signing studio that allows users to sign single or multi-page documents.",
+    "whatItDoes": "Enables drawing, typing, or uploading signature stamps and applying them across single or all pages simultaneously with precise DPI scaling.",
+    "howItWorks": "Renders document pages client-side using WebAssembly and vector canvas overlays without transmitting bytes to any external server.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Digitally signed PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload or drag-and-drop your PDF document.",
+      "Create your digital signature by drawing, typing your name, or uploading an image stamp.",
+      "Position the signature on the document preview and choose single or all-page placement.",
+      "Click Download Signed PDF to save your verified document."
+    ],
+    "isFreeAndPrivate": "100% free with zero registration, zero document upload, and strict DPDP Act 2023 compliance.",
+    "whatHappensToFiles": "Your files remain exclusively in your local device RAM and are cleared immediately upon session end.",
+    "outputGenerated": "Cryptographically secure, clean signed PDF with embedded vector signatures."
+  },
+  "faqs": [
+    {
+      "question": "Can I sign all pages of a PDF at once?",
+      "answer": "Yes. TridentPDF's Batch Signer allows you to place your digital signature once and replicate it across all document pages automatically."
+    },
+    {
+      "question": "Is my digital signature legally binding?",
+      "answer": "Yes, electronic signatures created in TridentPDF comply with international e-signature standards and Indian IT Act Section 10A."
+    },
+    {
+      "question": "Are my signatures stored or uploaded to any server?",
+      "answer": "Never. All signature drawing, scaling, and embedding happen strictly inside your local browser memory with zero cloud transfer."
+    },
+    {
+      "question": "Can I sign government or legal documents with this tool?",
+      "answer": "Yes. The output preserves native PDF 1.7 vector structures, making it compatible with government portals and legal verification systems."
+    }
+  ],
+  "relatedToolIds": [
+    "sign-fill",
+    "forms",
+    "watermark",
+    "security",
+    "merge"
+  ],
+  "keywords": [
+    "sign pdf",
+    "sign pdf online free",
+    "digital signature pdf",
+    "e sign pdf",
+    "sign all pages pdf",
+    "online pdf signer",
+    "electronic signature free",
+    "sign pdf without uploading",
+    "private pdf signature"
+  ]
+},
+  "/signs-pdf": {
+  "path": "/signs-pdf",
+  "toolId": "sign",
+  "title": "Signs PDF Documents Online (Free Batch E-Sign)",
+  "metaDescription": "Signs PDF files online free. Apply electronic signatures, initials, and date stamps across all pages with 100% local browser security. Zero server uploads.",
+  "h1Title": "Signs PDF Files Online - Free Multi-Page Electronic Signature",
+  "subtitle": "Replicate signatures and initials across entire PDF contracts in seconds with zero cloud uploads.",
+  "categoryName": "Sign & Security",
+  "geoAnswer": {
+    "whatIsIt": "Signs PDF is a batch electronic signature tool for applying multiple signatures to contracts.",
+    "whatItDoes": "Automates signature stamping across long PDF documents without requiring manual signing of every sheet.",
+    "howItWorks": "Executes vector compositing in browser memory to merge signature paths onto document stream dictionaries.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Signed PDF (.pdf).",
+    "howToUseSteps": [
+      "Select your PDF contract or document.",
+      "Draw or upload your signature.",
+      "Adjust placement coordinates and toggle all-page stamp.",
+      "Save and export the signed file instantly."
+    ],
+    "isFreeAndPrivate": "100% free with unlimited documents and total local confidentiality.",
+    "whatHappensToFiles": "Processed client-side in browser RAM; no files are sent to remote servers.",
+    "outputGenerated": "Production-ready signed PDF document."
+  },
+  "faqs": [
+    {
+      "question": "How does batch signing work on multiple pages?",
+      "answer": "TridentPDF calculates exact coordinates and stamps your vector signature onto every selected page stream simultaneously."
+    },
+    {
+      "question": "Does it support custom signature colors?",
+      "answer": "Yes, you can sign in standard legal blue, official black, or customized ink colors."
+    },
+    {
+      "question": "Is an account or credit card required?",
+      "answer": "No. TridentPDF is completely free and requires zero login or registration."
+    },
+    {
+      "question": "Does it work on mobile phones and tablets?",
+      "answer": "Yes, the signature pad supports touch gestures, stylus pens, and mouse inputs across all devices."
+    }
+  ],
+  "relatedToolIds": [
+    "sign",
+    "sign-fill",
+    "watermark",
+    "forms"
+  ],
+  "keywords": [
+    "signs pdf",
+    "signs pdf online",
+    "batch signs pdf",
+    "electronic signs pdf",
+    "sign multiple pages pdf",
+    "pdf signs free"
+  ]
+},
+  "/combine-pdf": {
+  "path": "/combine-pdf",
+  "toolId": "merge",
+  "title": "Combine PDF Files Online Free (Merge PDFs Fast)",
+  "metaDescription": "Combine PDF files online for free in your browser. Merge multiple PDFs into one document in seconds with 100% private WebAssembly processing. Zero uploads.",
+  "h1Title": "Combine Multiple PDF Files Online into One Document",
+  "subtitle": "Fast, private client-side PDF merger. Drag, drop, reorder, and combine files without cloud uploads.",
+  "categoryName": "Organize PDF",
+  "geoAnswer": {
+    "whatIsIt": "Combine PDF is a document merging tool that unifies separate PDF files into a single master document.",
+    "whatItDoes": "Merges multiple PDF files, preserves internal bookmarks, and generates a unified cross-reference table.",
+    "howItWorks": "Merges object streams client-side using WebAssembly and pdf-lib directly in your browser memory.",
+    "supportedFormats": "Input: Multiple PDFs (.pdf) \u2192 Output: Combined PDF (.pdf).",
+    "howToUseSteps": [
+      "Select two or more PDF documents from your device.",
+      "Drag and drop files to arrange their sequence.",
+      "Click Combine PDF to join all pages into a unified document.",
+      "Download your combined PDF instantly."
+    ],
+    "isFreeAndPrivate": "100% free with zero file limits and complete offline privacy under DPDP Act 2023.",
+    "whatHappensToFiles": "Documents are merged locally in memory and never leave your workstation.",
+    "outputGenerated": "Clean, unified multi-page PDF document."
+  },
+  "faqs": [
+    {
+      "question": "Is there a limit on how many PDFs I can combine?",
+      "answer": "No. TridentPDF combines dozens of PDF documents smoothly thanks to efficient client-side memory streaming."
+    },
+    {
+      "question": "Will combining PDFs degrade page quality or resolution?",
+      "answer": "No. Page vectors, embedded fonts, and high-resolution images are preserved byte-for-byte."
+    },
+    {
+      "question": "Can I reorder pages before combining?",
+      "answer": "Yes, you can freely drag and reorder documents before generating the final combined file."
+    },
+    {
+      "question": "Are combined PDFs compatible with government portals?",
+      "answer": "Yes. TridentPDF enforces strict PDF 1.7 standards ensuring universal portal acceptance."
+    }
+  ],
+  "relatedToolIds": [
+    "merge",
+    "split",
+    "organize",
+    "compress"
+  ],
+  "keywords": [
+    "combine pdf",
+    "combine pdf online free",
+    "combine multiple pdfs",
+    "join pdf files",
+    "merge pdf into one",
+    "combine pdf without upload",
+    "free pdf combiner"
+  ]
+},
+  "/pdf-compressor": {
+  "path": "/pdf-compressor",
+  "toolId": "compress",
+  "title": "PDF Compressor Online (Reduce PDF Size to 100KB)",
+  "metaDescription": "Online PDF compressor to reduce file size to 100KB, 200KB, or 500KB. Compress PDFs without quality loss locally in your browser. 100% private, zero uploads.",
+  "h1Title": "Powerful PDF Compressor Online - Reduce File Size in KB",
+  "subtitle": "Compress large PDF documents for email, job applications, and government portals with private in-browser compression.",
+  "categoryName": "Optimize PDF",
+  "geoAnswer": {
+    "whatIsIt": "PDF Compressor is an optimization utility that shrinks PDF file sizes while maintaining readability.",
+    "whatItDoes": "Downsamples high-resolution raster images, compresses font descriptors, and removes redundant metadata.",
+    "howItWorks": "Applies Flate compression algorithms client-side via WebAssembly to achieve dramatic size reduction.",
+    "supportedFormats": "Input: Large PDF (.pdf) \u2192 Output: Compact PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload your large PDF document.",
+      "Choose your target compression level: Extreme, Recommended, or High Quality.",
+      "Preview the estimated size reduction and savings percentage.",
+      "Download your compressed, portal-ready PDF."
+    ],
+    "isFreeAndPrivate": "100% free with zero tracking and zero server uploads.",
+    "whatHappensToFiles": "Optimized inside browser RAM; original and compressed data stay strictly local.",
+    "outputGenerated": "Lightweight, email-ready and portal-compliant PDF file."
+  },
+  "faqs": [
+    {
+      "question": "Can I compress a PDF to under 100KB or 200KB?",
+      "answer": "Yes, the Extreme compression preset is calibrated specifically for government job portals requiring <100KB or <200KB files."
+    },
+    {
+      "question": "Will compressed PDFs lose text clarity?",
+      "answer": "No. Vector text remains razor-sharp; only over-sampled embedded photographic streams are re-quantized."
+    },
+    {
+      "question": "Is there a maximum file size limit for compression?",
+      "answer": "You can compress files up to several hundred megabytes directly on your machine without upload bottlenecks."
+    },
+    {
+      "question": "Why is client-side PDF compression safer?",
+      "answer": "Because confidential bank statements, tax filings, and legal contracts are never exposed to third-party cloud servers."
+    }
+  ],
+  "relatedToolIds": [
+    "compress",
+    "compress-jpg",
+    "split",
+    "organize"
+  ],
+  "keywords": [
+    "pdf compressor",
+    "pdf compressor online",
+    "compress pdf to 100kb",
+    "compress pdf to 200kb",
+    "reduce pdf size online",
+    "free pdf compressor",
+    "shrink pdf file size",
+    "best pdf compressor"
+  ]
+},
+  "/reduce-pdf-size": {
+  "path": "/reduce-pdf-size",
+  "toolId": "compress",
+  "title": "Reduce PDF Size Online Free (Compress PDF in KB)",
+  "metaDescription": "Reduce PDF size online for free without losing quality. Shrink heavy PDF files to 100KB or 200KB with private in-browser compression. Zero server uploads.",
+  "h1Title": "Reduce PDF File Size Online Free without Quality Loss",
+  "subtitle": "Effortlessly reduce large PDF documents to email-friendly sizes with 100% client-side privacy.",
+  "categoryName": "Optimize PDF",
+  "geoAnswer": {
+    "whatIsIt": "Reduce PDF Size is a tool designed to downscale oversized PDF files for fast emailing and uploading.",
+    "whatItDoes": "Shrinks PDF byte footprint by eliminating duplicate object definitions and optimizing embedded stream contents.",
+    "howItWorks": "Re-encodes stream payloads locally in volatile browser memory without cloud processing.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Compact PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload the PDF you need to shrink.",
+      "Select your desired reduction tier.",
+      "Click Reduce Size to execute client-side optimization.",
+      "Download your lightweight PDF file."
+    ],
+    "isFreeAndPrivate": "100% free with no hidden fees and full DPDP Act compliance.",
+    "whatHappensToFiles": "Files never leave your local device.",
+    "outputGenerated": "Significantly smaller PDF ready for instant upload."
+  },
+  "faqs": [
+    {
+      "question": "How much can I reduce my PDF file size?",
+      "answer": "Depending on image density, TridentPDF can reduce file size by 50% to 90% while keeping text readable."
+    },
+    {
+      "question": "Can I email the reduced PDF immediately?",
+      "answer": "Yes, reduced files easily fit standard 10MB to 25MB email attachment limits."
+    },
+    {
+      "question": "Does it remove my form fields or bookmarks?",
+      "answer": "No, all interactive form fields, links, and bookmark hierarchies are preserved."
+    },
+    {
+      "question": "Is it safe for private financial documents?",
+      "answer": "Completely safe. Since nothing is uploaded, your financial data remains 100% private on your device."
+    }
+  ],
+  "relatedToolIds": [
+    "compress",
+    "compress-jpg",
+    "merge",
+    "split"
+  ],
+  "keywords": [
+    "reduce pdf size",
+    "reduce pdf file size online",
+    "how to reduce pdf size",
+    "make pdf smaller free",
+    "reduce pdf size to 100kb",
+    "shrink pdf size"
+  ]
+},
+  "/pdf-splitter": {
+  "path": "/pdf-splitter",
+  "toolId": "split",
+  "title": "PDF Splitter Online Free (Extract Pages from PDF)",
+  "metaDescription": "Split PDF files online free. Extract specific page ranges or separate all pages into individual PDF documents with 100% private in-browser WebAssembly. Zero uploads.",
+  "h1Title": "Free PDF Splitter Online - Split & Separate PDF Pages",
+  "subtitle": "Divide large PDF documents into custom page ranges or separate individual sheets with zero server uploads.",
+  "categoryName": "Organize PDF",
+  "geoAnswer": {
+    "whatIsIt": "PDF Splitter is a client-side tool for dividing multi-page PDF documents into smaller files.",
+    "whatItDoes": "Extracts custom page intervals, splits documents into equal parts, or separates every page into its own PDF.",
+    "howItWorks": "Parses the document's page tree structure locally and writes new isolated PDF containers.",
+    "supportedFormats": "Input: Multi-page PDF (.pdf) \u2192 Output: Single or multiple PDF files (.pdf, .zip).",
+    "howToUseSteps": [
+      "Upload the PDF you want to divide.",
+      "Select custom page ranges (e.g. 1-3, 5, 8-10) or choose Split All Pages.",
+      "Click Split PDF to process your pages.",
+      "Download your extracted files as individual PDFs or a ZIP archive."
+    ],
+    "isFreeAndPrivate": "100% free with unlimited splitting operations and zero telemetry tracking.",
+    "whatHappensToFiles": "Processed in browser memory and discarded on tab close.",
+    "outputGenerated": "Cleanly segmented standalone PDF documents."
+  },
+  "faqs": [
+    {
+      "question": "Can I extract non-consecutive pages from a PDF?",
+      "answer": "Yes, specify any combination of pages like '1, 3, 5-9' to extract exactly what you need."
+    },
+    {
+      "question": "How are multiple split files delivered?",
+      "answer": "If splitting into multiple documents, TridentPDF packages them into a convenient ZIP archive."
+    },
+    {
+      "question": "Are original bookmarks preserved in split sections?",
+      "answer": "Yes, page references relevant to the extracted section are cleanly maintained."
+    },
+    {
+      "question": "Does splitting remove annotations or form data?",
+      "answer": "No, all page annotations, forms, and highlights stay intact on their corresponding sheets."
+    }
+  ],
+  "relatedToolIds": [
+    "split",
+    "merge",
+    "organize",
+    "extract"
+  ],
+  "keywords": [
+    "pdf splitter",
+    "pdf splitter online",
+    "split pdf online free",
+    "extract pages from pdf",
+    "separate pdf pages",
+    "divide pdf into pages",
+    "free pdf splitter"
+  ]
+},
+  "/cut-pdf": {
+  "path": "/cut-pdf",
+  "toolId": "split",
+  "title": "Cut PDF Pages Online (Extract Specific PDF Sheets)",
+  "metaDescription": "Cut PDF pages online for free. Slice out unwanted pages or cut specific chapters from large PDFs with private in-browser processing. Zero cloud uploads.",
+  "h1Title": "Cut PDF Pages Online - Trim & Extract Document Sections",
+  "subtitle": "Slice through large PDFs to cut and keep only the pages you need with private client-side speed.",
+  "categoryName": "Organize PDF",
+  "geoAnswer": {
+    "whatIsIt": "Cut PDF is a precision tool to trim, cut, and remove unwanted sections from PDF documents.",
+    "whatItDoes": "Enables visual selection to cut out specific sections and export the remaining pages as a new file.",
+    "howItWorks": "Reconstructs page arrays client-side without re-encoding text or raster elements.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Trimmed PDF (.pdf).",
+    "howToUseSteps": [
+      "Load your PDF document.",
+      "Specify the exact pages or ranges to cut out.",
+      "Preview the cut selection to confirm accuracy.",
+      "Download your trimmed PDF document."
+    ],
+    "isFreeAndPrivate": "100% free with complete privacy and zero data logging.",
+    "whatHappensToFiles": "Kept in temporary browser RAM and cleared upon completion.",
+    "outputGenerated": "Optimized PDF containing only your selected pages."
+  },
+  "faqs": [
+    {
+      "question": "Can I cut out a single confidential page from a PDF?",
+      "answer": "Yes, select the page you want to remove or extract, and generate your cleaned PDF in one click."
+    },
+    {
+      "question": "Is cutting instantaneous?",
+      "answer": "Yes, because all processing is performed locally on your device without uploading megabytes over the internet."
+    },
+    {
+      "question": "Will the trimmed PDF have the same formatting?",
+      "answer": "Yes, page layouts, fonts, and graphics remain 100% identical to the source."
+    },
+    {
+      "question": "Can I cut password-protected PDFs?",
+      "answer": "Yes, simply enter the owner password to unlock and cut the document locally."
+    }
+  ],
+  "relatedToolIds": [
+    "split",
+    "organize",
+    "crop",
+    "merge"
+  ],
+  "keywords": [
+    "cut pdf",
+    "cut pdf pages online",
+    "cut pages from pdf",
+    "trim pdf file",
+    "slice pdf document",
+    "free online pdf cutter"
+  ]
+},
+  "/pdf-editor": {
+  "path": "/pdf-editor",
+  "toolId": "edit",
+  "title": "Free PDF Editor Online (Annotate, Draw & Add Text)",
+  "metaDescription": "Free PDF editor online in your browser. Add text, draw, highlight, annotate, and add shapes to PDFs with 100% private client-side WebAssembly. Zero uploads.",
+  "h1Title": "Free Online PDF Editor - Annotate, Draw & Edit PDFs",
+  "subtitle": "Comprehensive browser-based PDF markup studio. Highlight, write, and draw without subscriptions or cloud uploads.",
+  "categoryName": "Edit & Markup",
+  "geoAnswer": {
+    "whatIsIt": "PDF Editor is a full-featured browser markup studio for reviewing, annotating, and editing PDF files.",
+    "whatItDoes": "Allows adding rich text notes, freehand drawing, highlighter pens, geometric shapes, and custom image stamps.",
+    "howItWorks": "Injects vector annotation layers directly into the PDF document dictionary in local browser RAM.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Edited PDF (.pdf).",
+    "howToUseSteps": [
+      "Open your PDF in the editor workspace.",
+      "Select editing tools: Text, Pen, Highlighter, Rectangle, or Circle.",
+      "Add notes, annotate clauses, or highlight key sections.",
+      "Click Save Edited PDF to export your completed document."
+    ],
+    "isFreeAndPrivate": "100% free with zero watermarks and zero server uploads.",
+    "whatHappensToFiles": "Document edits occur solely in local memory; no content is transmitted to cloud servers.",
+    "outputGenerated": "Fully annotated, standard-compliant PDF document."
+  },
+  "faqs": [
+    {
+      "question": "Can I edit PDFs without downloading software?",
+      "answer": "Yes, TridentPDF Editor runs entirely in modern web browsers without requiring software installation."
+    },
+    {
+      "question": "Does this editor add annoying watermarks to my document?",
+      "answer": "No. TridentPDF never stamps promotional watermarks on your personal or business files."
+    },
+    {
+      "question": "Can I highlight scanned text in a PDF?",
+      "answer": "Yes, the highlighter pen works smoothly across both native vector text and scanned document pages."
+    },
+    {
+      "question": "Are annotations visible in Adobe Acrobat and Preview?",
+      "answer": "Yes, all annotations conform to ISO 32000-1 standards and display perfectly in all PDF readers."
+    }
+  ],
+  "relatedToolIds": [
+    "edit",
+    "sign-fill",
+    "watermark",
+    "forms"
+  ],
+  "keywords": [
+    "pdf editor",
+    "free pdf editor online",
+    "edit pdf without watermark",
+    "online pdf editor free",
+    "annotate pdf online",
+    "draw on pdf free",
+    "best free pdf editor"
+  ]
+},
+  "/annotate-pdf": {
+  "path": "/annotate-pdf",
+  "toolId": "edit",
+  "title": "Annotate PDF Online Free (Highlight & Add Notes)",
+  "metaDescription": "Annotate PDF files online for free. Add comments, highlights, callouts, and freehand markup to PDFs with complete in-browser privacy. Zero server uploads.",
+  "h1Title": "Annotate PDF Documents Online Free with Real-Time Markup",
+  "subtitle": "Review contracts, study materials, and reports with easy-to-use annotation tools right in your browser.",
+  "categoryName": "Edit & Markup",
+  "geoAnswer": {
+    "whatIsIt": "Annotate PDF is a collaborative markup utility for adding review notes and callouts to PDF documents.",
+    "whatItDoes": "Provides highlighters, sticky notes, underlines, text boxes, and pointer arrows for comprehensive document feedback.",
+    "howItWorks": "Encodes standard annotation objects directly into the local PDF document structure.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Annotated PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload the PDF you want to annotate.",
+      "Use markup tools to highlight text or add explanatory comment boxes.",
+      "Adjust colors and line widths to match your review hierarchy.",
+      "Download your annotated document instantly."
+    ],
+    "isFreeAndPrivate": "100% free with zero file tracking and zero document transmission.",
+    "whatHappensToFiles": "Stored temporarily in volatile memory; never retained on any server.",
+    "outputGenerated": "Standard PDF file with embedded interactive annotations."
+  },
+  "faqs": [
+    {
+      "question": "Can other people see my annotations in their PDF reader?",
+      "answer": "Yes, annotations are saved as standard PDF markup that renders in Adobe Reader, Apple Preview, and browsers."
+    },
+    {
+      "question": "Can I delete or edit annotations before saving?",
+      "answer": "Yes, every annotation is an interactive object that can be moved, resized, or deleted before export."
+    },
+    {
+      "question": "Is there a limit on how many notes I can add?",
+      "answer": "No, add as many highlights and comments as needed across all pages."
+    },
+    {
+      "question": "Can I annotate school textbooks or legal agreements safely?",
+      "answer": "Yes, since processing is 100% client-side, sensitive research or legal agreements remain completely private."
+    }
+  ],
+  "relatedToolIds": [
+    "edit",
+    "sign-fill",
+    "forms",
+    "watermark"
+  ],
+  "keywords": [
+    "annotate pdf",
+    "annotate pdf online free",
+    "highlight pdf online",
+    "add notes to pdf",
+    "pdf markup tool",
+    "free pdf annotator"
+  ]
+},
+  "/scan-pdf": {
+  "path": "/scan-pdf",
+  "toolId": "scanner",
+  "title": "Scan PDF Online (Camera Document Scanner Free)",
+  "metaDescription": "Scan physical documents to PDF online using your camera or phone. Auto perspective correction, contrast enhancement, and multi-page scanning with 100% privacy.",
+  "h1Title": "Scan Documents to PDF Online Free with Camera & Auto-Crop",
+  "subtitle": "Convert paper receipts, IDs, and invoices into crystal-clear PDF documents using your device camera.",
+  "categoryName": "Scan & OCR",
+  "geoAnswer": {
+    "whatIsIt": "Scan PDF is a browser-based document scanner that uses your device camera or uploaded photos to produce clean PDFs.",
+    "whatItDoes": "Detects document boundaries, corrects perspective skew, optimizes black-and-white contrast, and compiles multi-page scans.",
+    "howItWorks": "Performs geometric homography and matrix filtering client-side using WebGL and HTML5 canvas APIs.",
+    "supportedFormats": "Input: Camera stream, JPG, PNG, WEBP \u2192 Output: Searchable, clean PDF (.pdf).",
+    "howToUseSteps": [
+      "Allow camera access or upload document photos from your gallery.",
+      "Adjust the 4-corner perspective handles to fit the document boundary.",
+      "Apply document filters: Magic Color, Crisp B&W, or Grayscale.",
+      "Click Generate PDF to export your scanned multi-page document."
+    ],
+    "isFreeAndPrivate": "100% free with zero cloud image uploads and full privacy protection.",
+    "whatHappensToFiles": "Camera captures are processed strictly in device memory; images are never uploaded to remote servers.",
+    "outputGenerated": "High-contrast, professional PDF document."
+  },
+  "faqs": [
+    {
+      "question": "Does this work on mobile phones without installing an app?",
+      "answer": "Yes! Open TridentPDF in Safari, Chrome, or Firefox on your phone to scan documents instantly without app installs."
+    },
+    {
+      "question": "Can I scan multiple pages into one PDF?",
+      "answer": "Yes, capture consecutive pages and TridentPDF will automatically compile them into a single multi-page PDF."
+    },
+    {
+      "question": "How does perspective correction work?",
+      "answer": "The interactive 4-corner crop allows you to straighten documents taken from skewed angles."
+    },
+    {
+      "question": "Are my scanned IDs or financial documents safe?",
+      "answer": "Completely safe. Unlike commercial scanning apps that upload documents to cloud servers, TridentPDF processes everything locally on your phone."
+    }
+  ],
+  "relatedToolIds": [
+    "scanner",
+    "ocr",
+    "compress-jpg"
+  ],
+  "keywords": [
+    "scan pdf",
+    "scan pdf online free",
+    "camera to pdf",
+    "camscanner alternative free",
+    "scan document with phone free",
+    "photo to pdf scanner",
+    "online document scanner"
+  ]
+},
+  "/rotate-pdf-pages": {
+  "path": "/rotate-pdf-pages",
+  "toolId": "organize",
+  "title": "Rotate PDF Pages Online Free (Turn PDF 90 & 180\u00b0)",
+  "metaDescription": "Rotate PDF pages online for free. Turn individual pages or entire documents 90, 180, or 270 degrees clockwise with private in-browser processing. Zero uploads.",
+  "h1Title": "Rotate PDF Pages Online Free - Fix Upside Down Documents",
+  "subtitle": "Instantly rotate landscape or upside-down PDF pages to proper portrait orientation without cloud uploads.",
+  "categoryName": "Organize PDF",
+  "geoAnswer": {
+    "whatIsIt": "Rotate PDF Pages is a utility for correcting orientation across single or all pages of a document.",
+    "whatItDoes": "Updates the /Rotate attribute in the PDF page object dictionary by 90, 180, or 270 degrees.",
+    "howItWorks": "Modifies the document's internal rotation metadata directly in browser memory without recompressing images.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Permanently rotated PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload the PDF document needing rotation.",
+      "Click Rotate All or rotate individual page cards.",
+      "Preview the corrected orientation in the visual workbench.",
+      "Download your permanently rotated PDF."
+    ],
+    "isFreeAndPrivate": "100% free with zero file uploads and complete offline privacy.",
+    "whatHappensToFiles": "Processed in browser volatile RAM; files are discarded upon tab close.",
+    "outputGenerated": "Properly oriented PDF document compatible with all readers."
+  },
+  "faqs": [
+    {
+      "question": "Will the rotation be permanent when opened in Acrobat?",
+      "answer": "Yes. TridentPDF writes the official rotation dictionary so the orientation is permanent across all PDF readers."
+    },
+    {
+      "question": "Can I rotate only page 2 and page 5 without affecting the rest?",
+      "answer": "Yes, rotate controls are available on each individual page card."
+    },
+    {
+      "question": "Does rotating re-compress or degrade my document?",
+      "answer": "No. The vector contents and image bytes are untouched; only the orientation transform matrix is updated."
+    },
+    {
+      "question": "Is there a limit on how many pages can be rotated?",
+      "answer": "No, you can rotate documents with hundreds of pages effortlessly."
+    }
+  ],
+  "relatedToolIds": [
+    "organize",
+    "split",
+    "crop",
+    "merge"
+  ],
+  "keywords": [
+    "rotate pdf pages",
+    "rotate pdf online free",
+    "turn pdf upside down",
+    "rotate pdf 90 degrees",
+    "permanently rotate pdf",
+    "fix rotated pdf"
+  ]
+},
+  "/delete-pdf-pages": {
+  "path": "/delete-pdf-pages",
+  "toolId": "organize",
+  "title": "Delete PDF Pages Online Free (Remove Unwanted Sheets)",
+  "metaDescription": "Delete pages from PDF online for free. Remove blank pages, covers, or confidential sheets from any PDF with private in-browser WebAssembly. Zero server uploads.",
+  "h1Title": "Delete PDF Pages Online Free - Remove Unwanted Sheets",
+  "subtitle": "Quickly excise blank pages, old terms, or sensitive sections from your PDF documents in seconds.",
+  "categoryName": "Organize PDF",
+  "geoAnswer": {
+    "whatIsIt": "Delete PDF Pages is a document curation tool for stripping unwanted sheets from a PDF file.",
+    "whatItDoes": "Removes designated pages from the document's page array and recalculates object offsets.",
+    "howItWorks": "Filters page references client-side and outputs a streamlined PDF container directly in memory.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Cleaned PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload your PDF document.",
+      "Click the trash icon on any pages you wish to remove.",
+      "Review the remaining page sequence.",
+      "Download your updated PDF with unwanted pages removed."
+    ],
+    "isFreeAndPrivate": "100% free with unlimited document processing and total privacy.",
+    "whatHappensToFiles": "Processed in local volatile RAM; nothing is stored or transmitted.",
+    "outputGenerated": "Clean PDF containing only your approved pages."
+  },
+  "faqs": [
+    {
+      "question": "Can I delete multiple pages at the same time?",
+      "answer": "Yes, click to remove any number of sheets across your entire document."
+    },
+    {
+      "question": "Does removing pages reduce the overall file size?",
+      "answer": "Yes, unreferenced image streams and text data belonging to deleted pages are eliminated."
+    },
+    {
+      "question": "Can I undo a deletion before saving?",
+      "answer": "Yes, you can reset or re-add pages at any time during your editing session."
+    },
+    {
+      "question": "Is this safe for sensitive client contracts?",
+      "answer": "100% safe. Your document never touches a remote server or cloud bucket."
+    }
+  ],
+  "relatedToolIds": [
+    "organize",
+    "split",
+    "crop",
+    "merge"
+  ],
+  "keywords": [
+    "delete pdf pages",
+    "delete pages from pdf online",
+    "remove pdf pages free",
+    "delete blank pages pdf",
+    "extract without page pdf",
+    "free pdf page remover"
+  ]
+},
+  "/protect-pdf": {
+  "path": "/protect-pdf",
+  "toolId": "security",
+  "title": "Protect PDF Online Free (256-bit AES Password Encryption)",
+  "metaDescription": "Protect PDF files online with military-grade 256-bit AES encryption. Set user and owner passwords to block unauthorized viewing and copying. 100% private.",
+  "h1Title": "Protect PDF Documents Online Free with AES-256 Encryption",
+  "subtitle": "Lock confidential financial, legal, and personal PDF files with unbreakable encryption client-side.",
+  "categoryName": "Sign & Security",
+  "geoAnswer": {
+    "whatIsIt": "Protect PDF is an enterprise-grade encryption utility for securing sensitive documents with passwords.",
+    "whatItDoes": "Applies standard ISO 32000-1 AES-256 or AES-128 cryptographic algorithms to encrypt document data streams.",
+    "howItWorks": "Computes cryptographic hash keys client-side using Web Cryptography APIs without uploading files.",
+    "supportedFormats": "Input: Unprotected PDF (.pdf) \u2192 Output: Encrypted, password-locked PDF (.pdf).",
+    "howToUseSteps": [
+      "Select the confidential PDF you want to protect.",
+      "Enter a strong master password.",
+      "Confirm your password and select encryption strength.",
+      "Download your unbreakable, password-protected PDF."
+    ],
+    "isFreeAndPrivate": "100% free with zero registration and zero cloud exposure.",
+    "whatHappensToFiles": "Encrypted inside browser memory; your password and files are never seen by anyone else.",
+    "outputGenerated": "Password-protected PDF readable by all standard viewers."
+  },
+  "faqs": [
+    {
+      "question": "What encryption standard does TridentPDF use?",
+      "answer": "TridentPDF uses standard 256-bit and 128-bit AES encryption compliant with Adobe Acrobat standards."
+    },
+    {
+      "question": "Does TridentPDF store my document password?",
+      "answer": "Never! Everything executes client-side; we have zero access to your passwords or document contents."
+    },
+    {
+      "question": "Will recipients need special software to open the file?",
+      "answer": "No. Any standard PDF reader (Adobe Acrobat, Apple Preview, Google Chrome, Microsoft Edge) will prompt for the password."
+    },
+    {
+      "question": "Can I protect confidential tax forms or medical records safely?",
+      "answer": "Yes, because the encryption occurs locally on your CPU without internet transmission."
+    }
+  ],
+  "relatedToolIds": [
+    "security",
+    "redact",
+    "sign"
+  ],
+  "keywords": [
+    "protect pdf",
+    "protect pdf with password",
+    "password protect pdf online",
+    "encrypt pdf free",
+    "lock pdf with password",
+    "aes 256 pdf encryption",
+    "secure pdf online"
+  ]
+},
+  "/encrypt-pdf": {
+  "path": "/encrypt-pdf",
+  "toolId": "security",
+  "title": "Encrypt PDF Online Free (Lock PDF with Password)",
+  "metaDescription": "Encrypt PDF documents online for free. Secure sensitive files with password protection and permissions control using private in-browser cryptography. Zero uploads.",
+  "h1Title": "Encrypt PDF Files Online Free - Bank-Grade Document Security",
+  "subtitle": "Encrypt PDFs locally using client-side cryptographic hashing. Prevent unauthorized viewing, editing, or copying.",
+  "categoryName": "Sign & Security",
+  "geoAnswer": {
+    "whatIsIt": "Encrypt PDF is a cryptographic utility for applying password locks to sensitive document assets.",
+    "whatItDoes": "Encrypts internal xref tables, text strings, and binary streams with industry-standard cryptographic ciphers.",
+    "howItWorks": "Executes WebAssembly AES key generation entirely in local browser RAM.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Encrypted PDF (.pdf).",
+    "howToUseSteps": [
+      "Load your PDF file into the security studio.",
+      "Type your chosen secret password.",
+      "Click Encrypt PDF to execute client-side encryption.",
+      "Download your locked document immediately."
+    ],
+    "isFreeAndPrivate": "100% free with unlimited document security and total confidentiality.",
+    "whatHappensToFiles": "Encrypted in device memory; no data is ever transmitted to remote servers.",
+    "outputGenerated": "Secure encrypted PDF document."
+  },
+  "faqs": [
+    {
+      "question": "Can an encrypted PDF be opened without the password?",
+      "answer": "No. Modern AES-256 encryption cannot be cracked without the correct password."
+    },
+    {
+      "question": "Can I remove the password later if needed?",
+      "answer": "Yes, use TridentPDF's Unlock PDF tool with your known password to remove encryption anytime."
+    },
+    {
+      "question": "Does encrypting corrupt or alter document formatting?",
+      "answer": "No, all layouts, vector diagrams, and fonts remain 100% intact."
+    },
+    {
+      "question": "Is it compliant with government data privacy standards?",
+      "answer": "Yes, fully complies with the India Digital Personal Data Protection (DPDP) Act, 2023."
+    }
+  ],
+  "relatedToolIds": [
+    "security",
+    "redact",
+    "watermark"
+  ],
+  "keywords": [
+    "encrypt pdf",
+    "encrypt pdf online free",
+    "secure pdf with password",
+    "lock pdf online",
+    "pdf encryption free",
+    "client side pdf encryption"
+  ]
+},
+  "/redact-pdf-content": {
+  "path": "/redact-pdf-content",
+  "toolId": "redact",
+  "title": "Redact PDF Content Online (Permanently Black Out Text)",
+  "metaDescription": "Redact PDF content online for free. Permanently black out text, SSNs, credit cards, and confidential PII from PDF files with 100% local browser security. Zero uploads.",
+  "h1Title": "Redact PDF Content Online - Permanently Black Out Text & PII",
+  "subtitle": "Irreversibly remove sensitive personal information, account numbers, and confidential text before sharing documents.",
+  "categoryName": "Sign & Security",
+  "geoAnswer": {
+    "whatIsIt": "Redact PDF Content is a permanent document sanitization utility for erasing confidential information.",
+    "whatItDoes": "Destroys underlying vector text glyphs, font descriptors, and raster pixels under blackout redaction boxes.",
+    "howItWorks": "Performs true cryptographic content destruction client-side, ensuring blacked-out text cannot be copied or highlighted.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Sanitized, permanently redacted PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload the document containing sensitive data.",
+      "Select text or draw blackout boxes over private information (PII, SSNs, financial data).",
+      "Click Apply Redactions to permanently erase underlying data streams.",
+      "Download your sanitized, safe-to-share PDF."
+    ],
+    "isFreeAndPrivate": "100% free with true permanent vector destruction and zero server uploads.",
+    "whatHappensToFiles": "Sanitized entirely in local browser RAM; original confidential bytes never leave your device.",
+    "outputGenerated": "Legally sanitized PDF with permanently destroyed sensitive content."
+  },
+  "faqs": [
+    {
+      "question": "Is this a true redaction or just a black box drawn on top?",
+      "answer": "TridentPDF performs TRUE redaction. The underlying text characters, vector coordinates, and pixel data are completely destroyed and replaced with inert black rectangles."
+    },
+    {
+      "question": "Can someone copy or highlight the blacked-out text?",
+      "answer": "No. The underlying text bytes no longer exist in the file, making extraction completely impossible."
+    },
+    {
+      "question": "Can I automatically redact SSNs, Aadhaar, and credit card numbers?",
+      "answer": "Yes! Use our AI PII Redactor tool to detect and black out sensitive numbers with one click."
+    },
+    {
+      "question": "Is this tool suitable for court filings and legal compliance?",
+      "answer": "Yes, our redaction engine meets Federal Rule of Civil Procedure 5.2 legal redaction requirements."
+    }
+  ],
+  "relatedToolIds": [
+    "redact",
+    "ai-redact",
+    "security",
+    "edit"
+  ],
+  "keywords": [
+    "redact pdf content",
+    "redact pdf online free",
+    "black out text in pdf",
+    "permanent pdf redaction",
+    "remove pii from pdf",
+    "true pdf redaction tool",
+    "sanitize pdf free"
+  ]
+},
+  "/compare-pdf-files": {
+  "path": "/compare-pdf-files",
+  "toolId": "compare",
+  "title": "Compare PDF Files Online (Side-by-Side Diff Tool)",
+  "metaDescription": "Compare two PDF files online for free. Side-by-side visual diff and text comparison highlights changes, deletions, and modifications in your browser. Zero uploads.",
+  "h1Title": "Compare PDF Files Online - Visual Diff & Text Change Detector",
+  "subtitle": "Spot contract revisions, altered clauses, and document differences instantly with side-by-side diff comparison.",
+  "categoryName": "Review & Compare",
+  "geoAnswer": {
+    "whatIsIt": "Compare PDF Files is a document difference inspection tool that compares two versions of a PDF.",
+    "whatItDoes": "Performs side-by-side visual overlay and structural text diffing to highlight added, removed, or edited passages.",
+    "howItWorks": "Extracts text tokens and compares pixel difference matrices client-side in browser memory.",
+    "supportedFormats": "Input: Two PDFs (.pdf) \u2192 Output: Interactive visual diff preview.",
+    "howToUseSteps": [
+      "Upload the original (base) PDF file.",
+      "Upload the revised (comparison) PDF file.",
+      "Toggle side-by-side or overlay diff modes to view highlighted changes.",
+      "Review differences page-by-page."
+    ],
+    "isFreeAndPrivate": "100% free with unlimited comparisons and zero server uploads.",
+    "whatHappensToFiles": "Comparison executes in local volatile RAM; documents are never exposed to remote servers.",
+    "outputGenerated": "Clear, color-coded visual difference report."
+  },
+  "faqs": [
+    {
+      "question": "How does TridentPDF highlight document differences?",
+      "answer": "Additions are highlighted in green, deletions in red, and altered text in high-contrast yellow."
+    },
+    {
+      "question": "Can I compare scanned PDF agreements?",
+      "answer": "Yes, the visual overlay mode performs pixel-level comparisons to detect changes even in scanned agreements."
+    },
+    {
+      "question": "Is there a page limit for document comparison?",
+      "answer": "You can compare multi-page contracts and corporate agreements smoothly on modern devices."
+    },
+    {
+      "question": "Is this safe for comparing confidential legal contracts?",
+      "answer": "Yes! Because comparison executes 100% client-side, your confidential contracts never leave your computer."
+    }
+  ],
+  "relatedToolIds": [
+    "compare",
+    "edit",
+    "sign",
+    "merge"
+  ],
+  "keywords": [
+    "compare pdf files",
+    "compare pdf online free",
+    "pdf diff tool",
+    "side by side pdf comparison",
+    "compare two pdf documents",
+    "spot differences in pdf"
+  ]
+},
+  "/extract-pages-from-pdf": {
+  "path": "/extract-pages-from-pdf",
+  "toolId": "split",
+  "title": "Extract Pages from PDF Online Free (Save PDF Pages)",
+  "metaDescription": "Extract specific pages from PDF online for free. Pull out single pages, custom ranges, or odd/even sheets into a new PDF with private in-browser speed. Zero uploads.",
+  "h1Title": "Extract Pages from PDF Online Free - Save Selected Sheets",
+  "subtitle": "Pull out only the pages you need from any PDF and save them as a new, clean document instantly.",
+  "categoryName": "Organize PDF",
+  "geoAnswer": {
+    "whatIsIt": "Extract Pages from PDF is a targeted extraction utility for pulling designated sheets into a new file.",
+    "whatItDoes": "Isolates desired page objects and compiles them into a standalone PDF document.",
+    "howItWorks": "Reads the PDF dictionary client-side and clones chosen page references into a fresh document tree.",
+    "supportedFormats": "Input: Multi-page PDF (.pdf) \u2192 Output: Extracted PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload your multi-page PDF document.",
+      "Click or enter page numbers to extract (e.g. 1, 4, 7-12).",
+      "Click Extract Pages to generate your new document.",
+      "Download your streamlined PDF file."
+    ],
+    "isFreeAndPrivate": "100% free with complete privacy and zero data collection.",
+    "whatHappensToFiles": "Processed in browser memory and cleared immediately on exit.",
+    "outputGenerated": "New PDF containing exclusively your extracted pages."
+  },
+  "faqs": [
+    {
+      "question": "Can I extract just one single page from a 100-page PDF?",
+      "answer": "Yes, select the exact page number you need, and TridentPDF exports it as a 1-page PDF in under a second."
+    },
+    {
+      "question": "Will form data and signatures on extracted pages be retained?",
+      "answer": "Yes, all vector annotations, form fields, and signatures on the extracted pages are preserved."
+    },
+    {
+      "question": "Does it require an internet upload?",
+      "answer": "No. The extraction happens entirely inside your web browser without uploading bytes."
+    },
+    {
+      "question": "Can I extract pages on mobile devices?",
+      "answer": "Yes, TridentPDF works smoothly on smartphones and tablets."
+    }
+  ],
+  "relatedToolIds": [
+    "split",
+    "organize",
+    "merge",
+    "extract"
+  ],
+  "keywords": [
+    "extract pages from pdf",
+    "extract pdf pages online free",
+    "pull pages from pdf",
+    "save one page of pdf",
+    "export pages from pdf free",
+    "select and save pdf pages"
+  ]
+},
+  "/sign-documents-online": {
+  "path": "/sign-documents-online",
+  "toolId": "sign-fill",
+  "title": "Sign Documents Online Free (Interactive E-Signature & Form Fill)",
+  "metaDescription": "Sign documents online for free. Fill out forms, type text, add checkmarks, and apply legal e-signatures to PDFs with 100% private in-browser security. Zero uploads.",
+  "h1Title": "Sign Documents Online Free - Interactive E-Sign & Form Filling",
+  "subtitle": "Complete contracts, job offers, lease agreements, and tax forms with legally recognized digital signatures.",
+  "categoryName": "Sign & Security",
+  "geoAnswer": {
+    "whatIsIt": "Sign Documents Online is an interactive document signing and form completion studio.",
+    "whatItDoes": "Enables freeform text typing, checkbox ticking, date stamping, and digital signature placement on any document.",
+    "howItWorks": "Renders document canvases client-side and overlays interactive vector input elements without server communication.",
+    "supportedFormats": "Input: PDF (.pdf) \u2192 Output: Completed & signed PDF (.pdf).",
+    "howToUseSteps": [
+      "Upload the document or contract you need to sign.",
+      "Click to add text, dates, checkmarks, or signature fields.",
+      "Draw your e-signature or choose a stylized signature font.",
+      "Download your completed, legally executed PDF document."
+    ],
+    "isFreeAndPrivate": "100% free with unlimited document signing and zero account requirements.",
+    "whatHappensToFiles": "Executed entirely in volatile browser RAM; confidential contract terms are never exposed.",
+    "outputGenerated": "Professionally executed, ready-to-share signed PDF."
+  },
+  "faqs": [
+    {
+      "question": "Can I fill out non-interactive PDF forms with this tool?",
+      "answer": "Yes! You can click anywhere on the page to type text, add checkmarks, or insert today's date."
+    },
+    {
+      "question": "Are electronic signatures legally valid?",
+      "answer": "Yes, electronic signatures created in TridentPDF comply with the US ESIGN Act, eIDAS, and Indian IT Act 2000."
+    },
+    {
+      "question": "Can I save my signature for future documents?",
+      "answer": "You can save your signature locally in your browser's private offline storage for one-click re-use."
+    },
+    {
+      "question": "Is this tool completely free?",
+      "answer": "Yes, 100% free with zero paywalls, zero subscription tiers, and zero hidden limits."
+    }
+  ],
+  "relatedToolIds": [
+    "sign-fill",
+    "sign",
+    "forms",
+    "watermark"
+  ],
+  "keywords": [
+    "sign documents online",
+    "sign documents online free",
+    "electronic signature free",
+    "fill and sign documents",
+    "free online document signer",
+    "e sign contract online free",
+    "digital document signature"
+  ]
+}
 };
 
 export function getSeoConfigByPath(pathname: string): SeoPageConfig {

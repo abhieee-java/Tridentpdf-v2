@@ -1,11 +1,10 @@
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { RedactExportResult, RedactionItem } from '../types';
-import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally, LOCAL_PDF_WORKER_PATH } from './pdfHelper';
 
 if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = LOCAL_PDF_WORKER_PATH;
 }
 
 export interface SearchMatchItem {
@@ -29,9 +28,11 @@ export async function searchPdfTextMatches(
   const cleanTerm = searchTerm.trim().toLowerCase();
   const pristine = safeCloneBytes(pdfBytes);
   const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
-  const pdf = await loadingTask.promise;
-  const totalPages = pdf.numPages;
-  const matches: SearchMatchItem[] = [];
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
+  try {
+    pdf = await loadingTask.promise;
+    const totalPages = pdf.numPages;
+    const matches: SearchMatchItem[] = [];
 
   for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
     const page = await pdf.getPage(pageNum);
@@ -81,7 +82,12 @@ export async function searchPdfTextMatches(
     });
   }
 
-  return matches;
+    return matches;
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
+  }
 }
 
 /**
@@ -96,8 +102,10 @@ export async function executePermanentRedaction(
 ): Promise<RedactExportResult> {
   const pristine = safeCloneBytes(originalPdfBytes);
   const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
-  const pdf = await loadingTask.promise;
-  const numPages = pdf.numPages;
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
+  try {
+    pdf = await loadingTask.promise;
+    const numPages = pdf.numPages;
 
   // Group redactions by page
   const pageRedactionMap = new Map<number, RedactionItem[]>();
@@ -249,16 +257,21 @@ export async function executePermanentRedaction(
   const cleanName = originalDocName.replace(/\.pdf$/i, '');
   const outFileName = `${cleanName}-redacted.pdf`;
 
-  return {
-    redactedPdfBytes,
-    fileName: outFileName,
-    redactionsCount: redactions.length,
-    pagesCount: numPages,
-    verificationPassed: verifyResult.passed,
-    sanitizedMetadata: true,
-    extractedSearchCheckPassed: verifyResult.passed,
-    log: verifyResult.log,
-  };
+    return {
+      redactedPdfBytes,
+      fileName: outFileName,
+      redactionsCount: redactions.length,
+      pagesCount: numPages,
+      verificationPassed: verifyResult.passed,
+      sanitizedMetadata: true,
+      extractedSearchCheckPassed: verifyResult.passed,
+      log: verifyResult.log,
+    };
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
+  }
 }
 
 /**
@@ -271,9 +284,10 @@ export async function verifyRedactedDocument(
   const log: string[] = [];
   let allClear = true;
 
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
     const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(exportedBytes) });
-    const pdf = await loadingTask.promise;
+    pdf = await loadingTask.promise;
     log.push(`Verified ${pdf.numPages} page(s) in exported PDF document.`);
 
     let entireExtractedText = '';
@@ -304,6 +318,10 @@ export async function verifyRedactedDocument(
     }
   } catch (err: any) {
     log.push(`Verification process notice: ${err?.message}`);
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
   }
 
   return { passed: allClear, log };

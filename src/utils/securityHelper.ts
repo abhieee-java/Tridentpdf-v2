@@ -3,11 +3,10 @@ import { decryptPDF, isEncrypted } from '@pdfsmaller/pdf-decrypt';
 import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocument } from 'pdf-lib';
 import { SecurityProtectOptions, SecurityResult } from '../types';
-import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
+import { safeCloneBytes, savePdfUniversally, LOCAL_PDF_WORKER_PATH } from './pdfHelper';
 
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = LOCAL_PDF_WORKER_PATH;
 }
 
 export interface PdfEncryptionStatus {
@@ -153,6 +152,7 @@ export async function unlockPdf(
     };
   } catch (directErr: any) {
     // Strategy 2: PDF.js authorized reader fallback
+    let pdf: pdfjsLib.PDFDocumentProxy | null = null;
     try {
       const workerBytes = safeCloneBytes(originalBytes);
       const loadingTask = pdfjsLib.getDocument({
@@ -160,7 +160,7 @@ export async function unlockPdf(
         password: password,
       });
 
-      const pdf = await loadingTask.promise;
+      pdf = await loadingTask.promise;
       const numPages = pdf.numPages;
 
       // Reconstruct clean unlocked PDF pages using high-DPI canvas captures
@@ -228,6 +228,10 @@ export async function unlockPdf(
       }
 
       throw new Error('Incorrect password. Please try again.');
+    } finally {
+      if (pdf) {
+        await pdf.destroy();
+      }
     }
   }
 }

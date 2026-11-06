@@ -59,6 +59,9 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
         <div style="font-size: 14px; color: #64748b;">
           <time datetime="2026-10-30" itemprop="dateModified">Updated: October 30, 2026</time> · Verified Client-Side
         </div>
+        <p style="font-size: 13px; color: #64748b; margin: 6px 0 0 0;">
+          Canonical URL: <a href="${baseDomain}${config.path === '/' ? '/' : config.path}" style="color: #2563eb; text-decoration: underline;">${baseDomain}${config.path === '/' ? '/' : config.path}</a>
+        </p>
       </header>
 
       <section aria-labelledby="sec-overview" style="margin-bottom: 36px;">
@@ -84,7 +87,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           TridentPDF operates entirely in your web browser. When you open a PDF file, your device processes every page locally. No files are uploaded to external cloud servers. Your private data stays under your control.
         </p>
         <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
-          This local design complies with data privacy laws, including the <a href="https://www.prsindia.org/billtrack/digital-personal-data-protection-bill-2023" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">Digital Personal Data Protection Act, 2023</a>. When you close the browser tab, the system clears all document memory immediately.
+          This local Zero-Server Architecture complies with statutory data privacy laws, including the <a href="https://www.prsindia.org/billtrack/digital-personal-data-protection-bill-2023" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">DPDP Act 2023</a> (Digital Personal Data Protection Act, 2023). When you close the browser tab, the system clears all document memory immediately.
         </p>
         <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
           TridentPDF processes documents directly using client-side WebAssembly threads and PDF.js. All computations run inside your local web browser sandbox. No file data is ever transmitted across the network or stored on third-party infrastructure. This provides instant processing speed with zero queue wait times and guarantees total confidentiality for sensitive legal, financial, and personal records.
@@ -139,7 +142,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           : relatedToolsList
           ? `
       <nav aria-label="Related PDF Tools" style="margin-bottom: 36px; padding: 20px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-        <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 12px 0;">Related PDF Tools</h3>
+        <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 12px 0;">Related Document Processing Tools</h3>
         <ul style="list-style: none; padding: 0; margin: 0; font-size: 16px;">
           ${relatedToolsList}
         </ul>
@@ -234,7 +237,7 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
       {
         '@type': 'Organization',
         '@id': `${baseDomain}/#organization`,
-        'name': BRAND_ENTITY.publisher,
+        'name': BRAND_ENTITY.name,
         'legalName': BRAND_ENTITY.publisher,
         'url': `${baseDomain}/`,
         'logo': BRAND_ENTITY.logoUrl,

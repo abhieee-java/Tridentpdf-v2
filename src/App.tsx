@@ -79,8 +79,10 @@ import { scrollToWorkspaceTop, scrollToUploadArea, revealElement } from './utils
 const triggerConfetti = async (options?: any) => {
   try {
     const confettiModule = await import('canvas-confetti');
-    const fire = confettiModule.default || confettiModule;
-    fire(options);
+    const fire: any = confettiModule.default || confettiModule;
+    if (typeof fire === 'function') {
+      fire(options);
+    }
   } catch {}
 };
 
@@ -1401,28 +1403,6 @@ export default function App() {
 
       {/* Global Modern Footer with DPDP Compliance Links */}
       <Footer onOpenCompliance={handleOpenCompliance} isFullWidth={currentTool === 'home'} />
-
-      {/* Floating Action Bar for Mobile Phones */}
-      {currentTool === 'sign' && documentInfo && pages.length > 0 && (
-        <div className="lg:hidden sticky bottom-0 z-30 p-3 bg-[#0a0a0f]/95 backdrop-blur-md border-t border-zinc-800 shadow-2xl flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleApplySingleTap}
-            className="flex-1 flex items-center justify-center gap-2 py-3 px-3 bg-blue-600 active:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-lg cursor-pointer"
-          >
-            <Zap className="w-4 h-4 text-cyan-300 fill-cyan-300 shrink-0" />
-            <span>Single Tap: Stamp All {pages.length} Pages</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsExportOpen(true)}
-            className="flex items-center justify-center p-3 bg-zinc-800 active:bg-zinc-700 text-white rounded-xl cursor-pointer"
-            title="Download"
-          >
-            <Download className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Append Pages Modal */}
       {showAppendModal && createPortal(

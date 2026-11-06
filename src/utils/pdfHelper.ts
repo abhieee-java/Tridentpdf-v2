@@ -4,10 +4,18 @@ import JSZip from 'jszip';
 import { DocumentPage, SignaturePlacement, SplitPartPlan, SplitValidationResult, CompressionLevel, CompressionOptions, CompressionProgressUpdate, CompressionResult, PageSizeBreakdown } from '../types';
 import { reportProcessingProgress } from './processingProgress';
 
-// Configure PDF.js worker
+// Configure PDF.js worker: prioritize bundled local worker with CDN fallback
+export const LOCAL_PDF_WORKER_PATH = '/assets/pdf.worker.min.js';
+export const CDN_PDF_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+export function ensurePdfWorker(): void {
+  if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = LOCAL_PDF_WORKER_PATH;
+  }
+}
+
 if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = LOCAL_PDF_WORKER_PATH;
 }
 
 /**
@@ -18,6 +26,12 @@ import { formatFileSize, getPerformanceAssessment, safeCloneBytes } from './byte
 export { formatFileSize, getPerformanceAssessment, safeCloneBytes };
 
 export function dataUrlToUint8Array(dataUrl: string): Uint8Array {
+  if (!dataUrl || typeof dataUrl !== 'string' || dataUrl.trim() === '') {
+    throw new Error('dataUrlToUint8Array requires a non-empty string input');
+  }
+  if (dataUrl.startsWith('http://') || dataUrl.startsWith('https://')) {
+    throw new Error('dataUrlToUint8Array received an HTTP(S) URL instead of a data URL or base64 string');
+  }
   if (dataUrl.startsWith('data:')) {
     const commaIndex = dataUrl.indexOf(',');
     if (commaIndex === -1) {
@@ -742,19 +756,38 @@ export async function renderPdfToPages(
 
   const tryLoadPdf = async (data: Uint8Array): Promise<pdfjsLib.PDFDocumentProxy> => {
     if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = LOCAL_PDF_WORKER_PATH;
     }
 
     const getDoc = (pdfjsLib as any).getDocument || (pdfjsLib as any).default?.getDocument;
-    const loadingTask = getDoc({
-      data: safeCloneBytes(data),
-      password: password || undefined,
-      cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
-      cMapPacked: true,
-      standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
-    });
-    return await loadingTask.promise;
+    try {
+      const loadingTask = getDoc({
+        data: safeCloneBytes(data),
+        password: password || undefined,
+        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
+      });
+      return await loadingTask.promise;
+    } catch (loadErr) {
+      // Fallback to CDN worker if local worker load failed in browser
+      if (
+        typeof window !== 'undefined' &&
+        pdfjsLib.GlobalWorkerOptions.workerSrc !== CDN_PDF_WORKER_URL
+      ) {
+        console.warn('Local PDF.js worker load notice, falling back to CDN worker:', loadErr);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = CDN_PDF_WORKER_URL;
+        const fallbackTask = getDoc({
+          data: safeCloneBytes(data),
+          password: password || undefined,
+          cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+          cMapPacked: true,
+          standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
+        });
+        return await fallbackTask.promise;
+      }
+      throw loadErr;
+    }
   };
 
   try {

@@ -1,7 +1,7 @@
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { createWorker } from 'tesseract.js';
 import { Point2D, QuadCorners, ScanFilterType, ScanPageItem, ScanPdfExportOptions } from '../types';
-import { savePdfUniversally } from './pdfHelper';
+import { savePdfUniversally, dataUrlToUint8Array } from './pdfHelper';
 
 /**
  * Heuristic Document Boundary Detection
@@ -289,15 +289,14 @@ export async function generateScannedPdf(
     const progressPercent = Math.round(15 + ((idx + 1) / total) * 75);
     onProgress?.(progressPercent, `Embedding scanned page ${idx + 1} of ${total}...`);
 
-    // Fetch and embed the processed image
-    const response = await fetch(pageItem.processedDataUrl);
-    const imgArrayBuffer = await response.arrayBuffer();
+    // Decode and embed the processed image synchronously without window.fetch()
+    const imgBytes = dataUrlToUint8Array(pageItem.processedDataUrl);
 
     let embeddedImg;
     if (pageItem.processedDataUrl.startsWith('data:image/png')) {
-      embeddedImg = await pdfDoc.embedPng(imgArrayBuffer);
+      embeddedImg = await pdfDoc.embedPng(imgBytes);
     } else {
-      embeddedImg = await pdfDoc.embedJpg(imgArrayBuffer);
+      embeddedImg = await pdfDoc.embedJpg(imgBytes);
     }
 
     const imgWidth = embeddedImg.width;

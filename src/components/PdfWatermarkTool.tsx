@@ -31,12 +31,11 @@ import {
   WatermarkOptions,
   WatermarkResult
 } from '../types';
-import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes, isPdfFileOrBlob } from '../utils/pdfHelper';
+import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes, isPdfFileOrBlob, LOCAL_PDF_WORKER_PATH } from '../utils/pdfHelper';
 import { applyWatermark, removeWatermark } from '../utils/watermarkEngine';
 
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = LOCAL_PDF_WORKER_PATH;
 }
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
@@ -208,6 +207,10 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
       return;
     }
 
+    if (imageUrl) {
+      URL.revokeObjectURL(imageUrl);
+    }
+
     const buffer = await file.arrayBuffer();
     const bytes = new Uint8Array(buffer);
     setImageBytes(bytes);
@@ -225,6 +228,9 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   };
 
   const handleReset = () => {
+    if (imageUrl) {
+      URL.revokeObjectURL(imageUrl);
+    }
     setPdfBytes(null);
     setFileName('');
     setFileSize(0);
@@ -238,6 +244,15 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
     if (imageInputRef.current) imageInputRef.current.value = '';
     scrollToUploadArea();
   };
+
+  // Revoke object URL on unmount
+  useEffect(() => {
+    return () => {
+      if (imageUrl) {
+        URL.revokeObjectURL(imageUrl);
+      }
+    };
+  }, [imageUrl]);
 
   // Render Page Preview with PDF.js
   useEffect(() => {

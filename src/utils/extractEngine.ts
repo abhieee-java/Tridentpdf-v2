@@ -5,11 +5,10 @@ import {
   ExtractedTableItem,
   ExtractSummaryResult,
 } from '../types';
-import { safeCloneBytes } from './pdfHelper';
+import { safeCloneBytes, LOCAL_PDF_WORKER_PATH } from './pdfHelper';
 
 if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = LOCAL_PDF_WORKER_PATH;
 }
 
 /**
@@ -64,7 +63,9 @@ export async function extractTextFromPdf(
 }> {
   const pristine = safeCloneBytes(pdfBytes);
   const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
-  const pdf = await loadingTask.promise;
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
+  try {
+    pdf = await loadingTask.promise;
 
   let fullRawText = '';
   let fullMarkdown = '';
@@ -148,14 +149,19 @@ export async function extractTextFromPdf(
 
   const hasSelectableText = totalChars > 20;
 
-  return {
-    rawText: fullRawText.trim(),
-    markdown: fullMarkdown.trim(),
-    charCount: totalChars,
-    wordCount: totalWords,
-    hasSelectableText,
-    scannedPagesCount,
-  };
+    return {
+      rawText: fullRawText.trim(),
+      markdown: fullMarkdown.trim(),
+      charCount: totalChars,
+      wordCount: totalWords,
+      hasSelectableText,
+      scannedPagesCount,
+    };
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
+  }
 }
 
 /**
@@ -167,8 +173,10 @@ export async function extractImagesFromPdf(
 ): Promise<ExtractedImageItem[]> {
   const pristine = safeCloneBytes(pdfBytes);
   const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
-  const pdf = await loadingTask.promise;
-  const extractedImages: ExtractedImageItem[] = [];
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
+  try {
+    pdf = await loadingTask.promise;
+    const extractedImages: ExtractedImageItem[] = [];
 
   for (const pageNum of pageNumbers) {
     if (pageNum < 1 || pageNum > pdf.numPages) continue;
@@ -291,7 +299,12 @@ export async function extractImagesFromPdf(
     }
   }
 
-  return extractedImages;
+    return extractedImages;
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
+  }
 }
 
 /**
@@ -303,8 +316,10 @@ export async function extractTablesFromPdf(
 ): Promise<ExtractedTableItem[]> {
   const pristine = safeCloneBytes(pdfBytes);
   const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
-  const pdf = await loadingTask.promise;
-  const detectedTables: ExtractedTableItem[] = [];
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
+  try {
+    pdf = await loadingTask.promise;
+    const detectedTables: ExtractedTableItem[] = [];
 
   for (const pageNum of pageNumbers) {
     if (pageNum < 1 || pageNum > pdf.numPages) continue;
@@ -412,7 +427,12 @@ export async function extractTablesFromPdf(
     }
   }
 
-  return detectedTables;
+    return detectedTables;
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
+  }
 }
 
 /**
@@ -462,26 +482,33 @@ export async function extractLinksFromPdf(
 ): Promise<Array<{ pageNumber: number; url: string; title?: string }>> {
   const pristine = safeCloneBytes(pdfBytes);
   const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
-  const pdf = await loadingTask.promise;
-  const links: Array<{ pageNumber: number; url: string; title?: string }> = [];
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
+  try {
+    pdf = await loadingTask.promise;
+    const links: Array<{ pageNumber: number; url: string; title?: string }> = [];
 
-  for (const pageNum of pageNumbers) {
-    if (pageNum < 1 || pageNum > pdf.numPages) continue;
-    const page = await pdf.getPage(pageNum);
-    const annotations = await page.getAnnotations();
+    for (const pageNum of pageNumbers) {
+      if (pageNum < 1 || pageNum > pdf.numPages) continue;
+      const page = await pdf.getPage(pageNum);
+      const annotations = await page.getAnnotations();
 
-    for (const ann of annotations) {
-      if ((ann.subtype === 'Link' || ann.url) && ann.url) {
-        links.push({
-          pageNumber: pageNum,
-          url: ann.url,
-          title: ann.title || ann.url,
-        });
+      for (const ann of annotations) {
+        if ((ann.subtype === 'Link' || ann.url) && ann.url) {
+          links.push({
+            pageNumber: pageNum,
+            url: ann.url,
+            title: ann.title || ann.url,
+          });
+        }
       }
     }
-  }
 
-  return links;
+    return links;
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
+  }
 }
 
 /**
@@ -492,26 +519,33 @@ export async function extractFontsFromPdf(
 ): Promise<Array<{ fontName: string; isEmbedded: boolean; type?: string }>> {
   const pristine = safeCloneBytes(pdfBytes);
   const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
-  const pdf = await loadingTask.promise;
-  const fontSet = new Map<string, { fontName: string; isEmbedded: boolean; type?: string }>();
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
+  try {
+    pdf = await loadingTask.promise;
+    const fontSet = new Map<string, { fontName: string; isEmbedded: boolean; type?: string }>();
 
-  for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
-    const page = await pdf.getPage(i);
-    const textContent = await page.getTextContent();
-    if (textContent.styles) {
-      for (const fontId in textContent.styles) {
-        const style = textContent.styles[fontId] as any;
-        if (style && style.fontFamily) {
-          fontSet.set(style.fontFamily, {
-            fontName: style.fontFamily,
-            isEmbedded: true,
-            type: style.ascent ? 'TrueType/Type1' : 'Standard',
-          });
+    for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      if (textContent.styles) {
+        for (const fontId in textContent.styles) {
+          const style = textContent.styles[fontId] as any;
+          if (style && style.fontFamily) {
+            fontSet.set(style.fontFamily, {
+              fontName: style.fontFamily,
+              isEmbedded: true,
+              type: style.ascent ? 'TrueType/Type1' : 'Standard',
+            });
+          }
         }
       }
     }
-  }
 
-  return Array.from(fontSet.values());
+    return Array.from(fontSet.values());
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
+  }
 }
 

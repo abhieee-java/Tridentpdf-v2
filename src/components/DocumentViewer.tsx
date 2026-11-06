@@ -170,6 +170,11 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   // Pointer down on signature to drag
   const handlePointerDownSig = (e: React.PointerEvent) => {
     e.stopPropagation();
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      // ignore in environments without pointer capture
+    }
     setIsDraggingSig(true);
     if (placement.presetPosition !== 'custom') {
       onPlacementChange({
@@ -182,6 +187,11 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   // Pointer down on resize handle
   const handlePointerDownResize = (e: React.PointerEvent) => {
     e.stopPropagation();
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
     setIsResizingSig(true);
     setResizeStart({
       startX: e.clientX,
@@ -309,9 +319,17 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
       <div
         style={containerStyle}
         onPointerDown={isInteractive ? handlePointerDownSig : undefined}
-        className={`group select-none ${
+        onPointerUp={(e) => {
+          try {
+            (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+          } catch {
+            // ignore
+          }
+          if (isDraggingSig) setIsDraggingSig(false);
+        }}
+        className={`group select-none touch-none z-20 ${
           isInteractive
-            ? 'cursor-grab active:cursor-grabbing hover:ring-2 hover:ring-blue-500 rounded-lg p-1'
+            ? 'cursor-grab active:cursor-grabbing cursor-move hover:ring-2 hover:ring-blue-500 rounded-lg p-1'
             : ''
         } ${
           isInteractive && (isDraggingSig || isResizingSig)
@@ -342,7 +360,15 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             {/* Corner Resize Handle */}
             <div
               onPointerDown={handlePointerDownResize}
-              className="absolute -bottom-1.5 -right-1.5 w-4 h-4 bg-blue-600 text-white rounded-full flex items-center justify-center cursor-nwse-resize shadow-md hover:scale-125 transition-transform"
+              onPointerUp={(e) => {
+                try {
+                  (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+                } catch {
+                  // ignore
+                }
+                if (isResizingSig) setIsResizingSig(false);
+              }}
+              className="absolute -bottom-1.5 -right-1.5 w-4 h-4 bg-blue-600 text-white rounded-full flex items-center justify-center cursor-nwse-resize shadow-md hover:scale-125 transition-transform touch-none"
               title="Drag to resize signature"
             >
               <span className="text-[9px] font-black leading-none">⤡</span>
