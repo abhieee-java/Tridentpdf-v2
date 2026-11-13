@@ -3259,7 +3259,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   "/sign-pdf": {
   "path": "/sign-pdf",
   "toolId": "sign",
-  "title": "Sign PDF Online Free | TridentPDF (Digital Signature Studio)",
+  "title": "Sign PDF Online Free - Sign Documents | TridentPDF",
   "metaDescription": "Sign PDF documents online for free. Draw, type, or upload digital signatures and stamp all pages at once with 100% private in-browser security. Zero uploads.",
   "h1Title": "Sign PDF Documents Online Free with Digital Signatures",
   "subtitle": "Add legal, verified digital signatures to single or multi-page PDF documents locally with zero cloud uploads.",

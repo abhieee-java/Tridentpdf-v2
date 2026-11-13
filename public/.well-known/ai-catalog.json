@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "specVersion": "1.0",
+  "publisher": {
+    "name": "TridentPDF",
+    "domain": "tridentpdf.vercel.app",
+    "url": "https://tridentpdf.vercel.app/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:tridentpdf-vercel-app:agent-card",
+      "displayName": "TridentPDF Agent Card",
+      "type": "application/json",
+      "url": "https://tridentpdf.vercel.app/.well-known/agent-card.json",
+      "description": "Machine-readable capabilities for autonomous AI agents and web agents."
+    },
+    {
+      "identifier": "urn:air:tridentpdf-vercel-app:mcp",
+      "displayName": "TridentPDF Model Context Protocol",
+      "type": "application/json",
+      "url": "https://tridentpdf.vercel.app/.well-known/mcp.json",
+      "description": "MCP endpoint configuration for LLMs and assistant systems."
+    },
+    {
+      "identifier": "urn:air:tridentpdf-vercel-app:llms-manifest",
+      "displayName": "TridentPDF LLMs Manifest",
+      "type": "text/plain",
+      "url": "https://tridentpdf.vercel.app/llms.txt",
+      "description": "Standard plaintext capability overview structured for LLMs."
+    },
+    {
+      "identifier": "urn:air:tridentpdf-vercel-app:llms-full-manifest",
+      "displayName": "TridentPDF Extended Architecture Manifest",
+      "type": "text/plain",
+      "url": "https://tridentpdf.vercel.app/llms-full.txt",
+      "description": "Comprehensive technical architecture, tool endpoints, and DPDP compliance documentation."
+    },
+    {
+      "identifier": "urn:air:tridentpdf-vercel-app:markdown-index",
+      "displayName": "TridentPDF Markdown Index",
+      "type": "text/markdown",
+      "url": "https://tridentpdf.vercel.app/index.md",
+      "description": "Markdown version of the homepage and tool documentation."
+    },
+    {
+      "identifier": "urn:air:tridentpdf-vercel-app:sitemap",
+      "displayName": "TridentPDF XML Sitemap",
+      "type": "application/xml",
+      "url": "https://tridentpdf.vercel.app/sitemap.xml",
+      "description": "Complete index of all 75 canonical routes."
+    }
+  ]
+}

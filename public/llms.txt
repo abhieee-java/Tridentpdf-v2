@@ -5,21 +5,28 @@
 TridentPDF is a client-side document processing platform built with WebAssembly, PDF-Lib, and PDF.js. It converts, splits, merges, compresses, signs, edits, redacts, fills forms, and extracts content from PDF documents entirely in client device RAM with zero remote server uploads, strictly complying with the Digital Personal Data Protection (DPDP) Act, 2023.
 
 ## Core Capabilities
-- Merge PDF: Combine multiple PDF files into a single unified document with vector page preservation.
-- Compress PDF: Shrink document file sizes to target thresholds (under 100KB, 200KB) for government and recruitment portals.
-- Split PDF: Extract specific page ranges, split by fixed intervals, or divide into separate files.
-- Batch Signer & Sign & Fill: Add handwritten or typed signatures and form fields with one-tap margin application.
-- OCR Engine: Convert scanned documents and image PDFs into searchable text via local WebAssembly and Baidu Unlimited-OCR.
-- Format Conversion: Convert PDF to Word (DOCX), Excel (XLSX), PowerPoint (PPTX), JPG, PNG, and Text.
-- Security & Encryption: 256-bit AES password encryption, owner permission flags, and metadata stripping.
+- [Merge PDF](https://tridentpdf.vercel.app/merge-pdf): Combine multiple PDF files into a single unified document with vector page preservation.
+- [Compress PDF](https://tridentpdf.vercel.app/compress-pdf): Shrink document file sizes to target thresholds (under 100KB, 200KB) for government and recruitment portals.
+- [Split PDF](https://tridentpdf.vercel.app/split-pdf): Extract specific page ranges, split by fixed intervals, or divide into separate files.
+- [Sign PDF](https://tridentpdf.vercel.app/sign-pdf): Add handwritten or typed signatures, fill forms, and batch sign documents.
+- [Batch Sign PDF](https://tridentpdf.vercel.app/batch-sign-pdf): Sign multiple pages or documents simultaneously with zero upload.
+- [Sign and Fill](https://tridentpdf.vercel.app/sign-and-fill-pdf): Interactive form filling, checkboxes, and legally compliant signatures.
+- [OCR PDF](https://tridentpdf.vercel.app/pdf-ocr): Convert scanned documents and image PDFs into searchable text via local WebAssembly OCR.
+- [Convert PDF to Word](https://tridentpdf.vercel.app/pdf-to-word): Convert PDF documents into editable Word (.docx) files.
+- [Convert PDF to Excel](https://tridentpdf.vercel.app/pdf-to-excel): Extract data tables into Excel (.xlsx) spreadsheets.
+- [Convert PDF to JPG](https://tridentpdf.vercel.app/pdf-to-jpg): Convert high-resolution PDF pages into clean JPG images.
+- [Convert JPG to PDF](https://tridentpdf.vercel.app/jpg-to-pdf): Turn photos and scans into a single standard PDF file.
+- [Redact PDF](https://tridentpdf.vercel.app/redact-pdf): Permanently black out sensitive numbers, SSNs, and personal data with vector sanitization.
+- [Compare PDF](https://tridentpdf.vercel.app/compare-pdf): Side-by-side visual and text diff comparison between two PDF versions.
+- [Protect PDF](https://tridentpdf.vercel.app/protect-pdf): Secure documents with 256-bit AES encryption and permission passwords.
+- [Unlock PDF](https://tridentpdf.vercel.app/unlock-pdf): Remove passwords and restrictions from your own PDF files.
+- [Watermark PDF](https://tridentpdf.vercel.app/watermark-pdf): Add customizable text or image watermarks across all pages.
+- [Crop and Resize PDF](https://tridentpdf.vercel.app/crop-pdf): Trim margins and standardize page dimensions (A4, Letter, Legal).
+- [Organize PDF](https://tridentpdf.vercel.app/organize-pdf): Reorder, rotate, duplicate, and delete pages with intuitive drag-and-drop.
+- [AI Studio PDF](https://tridentpdf.vercel.app/ai-studio-pdf): Summarize, translate, chat, and query document contents in real-time.
 
-## Canonical URLs
-- Homepage: https://tridentpdf.vercel.app/
-- Merge PDF: https://tridentpdf.vercel.app/merge-pdf
-- Compress PDF: https://tridentpdf.vercel.app/compress-pdf
-- Split PDF: https://tridentpdf.vercel.app/split-pdf
-- Batch Sign: https://tridentpdf.vercel.app/batch-sign-pdf
-- Sign & Fill: https://tridentpdf.vercel.app/sign-and-fill-pdf
-- OCR PDF: https://tridentpdf.vercel.app/pdf-ocr
-- Convert to Word: https://tridentpdf.vercel.app/pdf-to-word
-- Full Sitemap: https://tridentpdf.vercel.app/sitemap.xml
+## Optional
+- [Full XML Sitemap](https://tridentpdf.vercel.app/sitemap.xml): Complete index of all 75 canonical tool routes and programmatic pages.
+- [Agent Card](https://tridentpdf.vercel.app/.well-known/agent-card.json): Machine-readable AI agent capability specification.
+- [Markdown Index](https://tridentpdf.vercel.app/index.md): Markdown-formatted documentation sibling.
+- [Extended Technical Manifest](https://tridentpdf.vercel.app/llms-full.txt): Comprehensive technical specifications and DPDP Act compliance architecture.
