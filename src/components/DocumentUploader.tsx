@@ -431,13 +431,24 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
       />
 
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={mode === 'append' ? 'Choose files to add pages' : 'Choose a PDF or page images'}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
         onDragOver={(e) => {
           e.preventDefault();
+          e.stopPropagation();
           setDragOver(true);
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => {
           e.preventDefault();
+          e.stopPropagation();
           setDragOver(false);
           if (e.dataTransfer.files) handleFiles(e.dataTransfer.files);
         }}
@@ -478,10 +489,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               ? 'Drop files here to process'
               : mode === 'append'
               ? 'Add Pages to Document'
-              : 'Select Document or Multi-Page Images'}
+              : 'Open a PDF or page images'}
           </h3>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto mb-3 xs:mb-4 leading-relaxed">
-            Drop your <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">PDF document</strong> or <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">page photos/scans</strong> (JPG, PNG). All pages process 100% in local memory with zero server uploads.
+            Choose files or drop them here. PDF, JPG, PNG, and WebP are supported. Pages are prepared on your device.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-2">

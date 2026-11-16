@@ -326,10 +326,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#09090e]/85 backdrop-blur-xl backdrop-saturate-180 border-b border-[#E6E6EA]/80 dark:border-zinc-800/80 shadow-[0_1px_6px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-colors overflow-x-clip">
+      <a href="#main-content" className="skip-to-content" onClick={event => {
+        event.preventDefault();
+        document.getElementById('main-content')?.focus();
+      }}>Skip to content</a>
+      <header className="studio-header sticky top-0 z-40 bg-white/80 dark:bg-[#09090e]/85 backdrop-blur-xl backdrop-saturate-180 border-b border-[#E6E6EA]/80 dark:border-zinc-800/80 transition-colors overflow-x-clip">
       <div className={`w-full mx-auto h-16 flex items-center justify-between gap-1 sm:gap-2.5 min-w-0 relative ${
         currentTool === 'home'
-          ? 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16'
+          ? 'max-w-[1360px] px-5 sm:px-8 lg:px-10'
           : 'max-w-7xl px-2 sm:px-6 lg:px-8'
       }`}>
         {/* Left: Brand Identity (TridentPDF Logo Button with smooth GPU-accelerated morphing) */}
@@ -337,7 +341,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => onSelectTool('home')}
-            className="h-10 inline-flex items-center gap-2 px-2.5 sm:px-3 rounded-2xl bg-white dark:bg-[#13131f] hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] border border-[#D4CFE8] dark:border-zinc-700/80 shadow-[0_2px_8px_rgba(20,20,40,0.06)] dark:shadow-md text-left group cursor-pointer shrink-0 transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 overflow-hidden relative"
+            className="studio-brand h-11 inline-flex items-center gap-2 text-left group cursor-pointer shrink-0 relative"
             aria-label={currentTool === 'home' ? "TridentPDF Home" : "Back to Home"}
           >
             <div className={`relative flex items-center justify-center shrink-0 transition-[width,margin,opacity] duration-200 ease-out ${currentTool === 'home' ? 'w-0 opacity-0 mr-0' : 'w-5.5 h-5.5 opacity-100 mr-1.5'}`}>
@@ -354,7 +358,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Label text that updates context-adaptively */}
             <span className="font-black tracking-tight text-xs sm:text-sm text-[#0F0E1A] dark:text-white group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors shrink-0 whitespace-nowrap">
               {currentTool === 'home' ? (
-                "TridentPDF"
+                <span className="studio-wordmark"><FileText size={23} strokeWidth={1.7} />Trident<span>PDF</span></span>
               ) : (
                 <>
                   <span className="hidden xs:inline">Back to Home</span>

@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext.tsx';
 import { setupGlobalInternalErrorTracking } from './utils/internalErrorTracker.ts';
 import { InternalErrorBoundary } from './components/InternalErrorBoundary.tsx';
 import './index.css';
+import './shell.css';
 
 // Handle Vite dynamic import chunk loading failures (stale deployment recovery)
 if (typeof window !== 'undefined') {

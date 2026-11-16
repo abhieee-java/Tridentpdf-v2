@@ -776,9 +776,11 @@ export default function App() {
 
       {/* Main Container (Utilizes full screen width on PC for home page) */}
       <main
+        id="main-content"
+        tabIndex={-1}
         className={`flex-1 w-full mx-auto py-4 sm:py-8 transition-all duration-200 ${
           currentTool === 'home'
-            ? 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 w-full'
+            ? 'px-5 sm:px-8 lg:px-10 max-w-[1360px]'
             : 'max-w-7xl px-3 xs:px-4 sm:px-6 lg:px-8'
         }`}
       >
@@ -819,6 +821,7 @@ export default function App() {
         {uploadError && (
           <div
             id="global-upload-error-banner"
+            role="alert"
             data-error-banner="true"
             className="mb-6 p-4 rounded-2xl bg-rose-950/80 border border-rose-800 text-rose-200 text-xs sm:text-sm flex items-start justify-between gap-3 shadow-xl animate-in fade-in"
           >
