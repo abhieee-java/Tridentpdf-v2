@@ -1,0 +1,21 @@
+/* Shared application chrome. Tool-specific controls keep their own state styles. */
+.studio-header { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.studio-wordmark { display: inline-flex; align-items: center; gap: 0; font-size: 18px; letter-spacing: -.045em; font-weight: 650; }
+.studio-wordmark > svg { margin-right: 9px; color: #0066cc; }
+.studio-wordmark > span { font-weight: 400; }
+.studio-header > div > div > button { min-height: 44px; }
+.studio-header button[aria-keyshortcuts] { background: transparent; border-color: transparent; box-shadow: none; }
+.studio-header button[aria-keyshortcuts]:hover { background: #8080800c; }
+.studio-header button[aria-keyshortcuts] svg { color: #73737c; }
+.studio-header #nav-documents-tab { min-width: 44px; min-height: 44px; border: 0; background: transparent; box-shadow: none; }
+#document-uploader-dropzone { border-radius: 24px; box-shadow: 0 8px 30px #172b4a05; }
+#document-uploader-dropzone [role="button"] { border-width: 1px; border-radius: 18px; }
+#document-uploader-dropzone [role="button"]:focus-visible { outline: 3px solid #0071e3; outline-offset: 4px; }
+.pdf-workspace button:not(:disabled):not(.no-hover):hover { transform: none; }
+.skip-to-content { position: fixed; left: 16px; top: -80px; z-index: 10000; padding: 12px 20px; background: #0066cc; color: #fff; border-radius: 10px; }
+.skip-to-content:focus { top: 10px; }
+#main-content:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

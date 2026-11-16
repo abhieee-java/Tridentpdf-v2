@@ -24,13 +24,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
             <StudioLogo size="md" showText={true} />
 
             <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-              Simple, fast, and 100% private PDF tools for everyone. Merge, compress, split, convert, edit, and sign PDFs directly inside your browser with zero server uploads.
+              A simpler place to work with PDFs. Core editing runs in your browser. AI and webpage tools may connect to online services.
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-700 dark:text-zinc-300">
               <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
                 <Lock className="w-3.5 h-3.5" />
-                <span>100% Private</span>
+                <span>Local PDF Editing</span>
               </span>
               <span>•</span>
               <span className="flex items-center gap-1 text-blue-700 dark:text-cyan-400 font-semibold">
