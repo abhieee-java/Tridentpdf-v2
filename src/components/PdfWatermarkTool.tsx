@@ -264,7 +264,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
       let pdf: any = null;
       try {
         const workerBytes = safeCloneBytes(pdfBytes);
-        const loadingTask = pdfjsLib.getDocument({ data: workerBytes });
+        const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: workerBytes });
         pdf = await loadingTask.promise;
         if (isCancelled) {
           try { pdf.destroy(); } catch {}

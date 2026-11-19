@@ -143,13 +143,13 @@ export const tier4Tests: TestCase[] = [
     tier: 4,
     run: () => {
       // 1. Local worker must exist in public/assets/
-      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker.min.js');
+      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker-4.10.38.min.mjs');
       assertTrue(fs.existsSync(workerPath), 'Local worker must exist');
 
       // 2. Ensure pdfHelper points to local worker
       const helperPath = path.join(projectRoot, 'src/utils/pdfHelper.ts');
       const content = fs.readFileSync(helperPath, 'utf8');
-      assertContains(content, "LOCAL_PDF_WORKER_PATH = '/assets/pdf.worker.min.js'");
+      assertContains(content, "LOCAL_PDF_WORKER_PATH = '/assets/pdf.worker-4.10.38.min.mjs'");
 
       // 3. Ensure offline execution does not throw uncaught fetch error
       assertContains(content, 'dataUrlToUint8Array', 'Uses in-memory decoder instead of window.fetch()');

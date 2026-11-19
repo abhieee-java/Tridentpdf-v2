@@ -11,11 +11,6 @@ import {
 } from '../types';
 import { safeCloneBytes, savePdfUniversally, sanitizePdfText } from './pdfHelper';
 
-if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 /**
  * Multilingual Language Registry
  */
@@ -75,7 +70,7 @@ export async function analyzePdfDocument(
   pdfBytes: Uint8Array
 ): Promise<DocumentAnalysisResult> {
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   const pdfjsDoc = await loadingTask.promise;
   const totalPages = pdfjsDoc.numPages;
 
@@ -495,7 +490,7 @@ export async function verifySearchablePdf(
   try {
     // 1. Can PDF be opened?
     const pristine = new Uint8Array(generatedPdfBytes.slice(0));
-    const loadingTask = pdfjsLib.getDocument({ data: pristine });
+    const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: pristine });
     const pdf = await loadingTask.promise;
 
     details.push('✓ PDF file structure is valid and parseable');
@@ -593,7 +588,7 @@ export class OcrService {
     const pdfPages = pdfDoc.getPages();
 
     // Load with PDF.js
-    const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(workerBytes) });
+    const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(workerBytes) });
     const pdfjsDoc = await loadingTask.promise;
 
     // Determine language string (e.g. 'eng' or 'eng+hin')
@@ -923,7 +918,7 @@ export class OcrService {
     const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const pdfPages = pdfDoc.getPages();
 
-    const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(workerBytes) });
+    const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(workerBytes) });
     const pdfjsDoc = await loadingTask.promise;
 
     // Filter pages based on pageRange

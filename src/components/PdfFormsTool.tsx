@@ -197,7 +197,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
     const renderPage = async () => {
       let pdf: any = null;
       try {
-        const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pdfBytes) });
+        const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pdfBytes) });
         pdf = await loadingTask.promise;
         if (isCancelled) {
           try { pdf.destroy(); } catch {}

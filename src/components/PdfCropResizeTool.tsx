@@ -44,11 +44,6 @@ import {
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
 
-if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 interface PdfCropResizeToolProps {
   initialPdfBytes?: Uint8Array;
   initialDocName?: string;
@@ -246,7 +241,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
       let pdf: any = null;
       try {
         const workerBytes = safeCloneBytes(pdfBytes);
-        const loadingTask = pdfjsLib.getDocument({ data: workerBytes });
+        const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: workerBytes });
         pdf = await loadingTask.promise;
         if (isCancelled) {
           try { pdf.destroy(); } catch {}

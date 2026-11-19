@@ -130,7 +130,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
   const [customQuality, setCustomQuality] = useState<number>(65); // 10 to 100
   const [customDpi, setCustomDpi] = useState<number>(150); // 72, 100, 150, 200, 300
   const [grayscale, setGrayscale] = useState<boolean>(false);
-  const [stripMetadata, setStripMetadata] = useState<boolean>(true);
+  const [stripMetadata, setStripMetadata] = useState<boolean>(false);
 
   // Processing & result state
   const [isCompressing, setIsCompressing] = useState<boolean>(false);

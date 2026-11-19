@@ -38,11 +38,38 @@
     </script>
 
     <script type="text/javascript">
-      (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "zg7m3hddvp");
+      (() => {
+        let loaded = false;
+        function applyConsent() {
+          let allowed = false;
+          try {
+            allowed = JSON.parse(localStorage.getItem("dpdp_consent_preferences_v2"))?.clarityAnalytics === true;
+          } catch {}
+          if (!allowed) {
+            if (loaded) {
+              window.clarity("consentv2", { analytics_Storage: "denied", ad_Storage: "denied" });
+              window.clarity("stop");
+              loaded = false;
+            }
+            return;
+          }
+          if (loaded) return;
+          loaded = true;
+          if (!window.clarity) {
+            window.clarity = function() { (window.clarity.q ||= []).push(arguments); };
+            const tag = document.createElement("script");
+            tag.async = true;
+            tag.src = "https://www.clarity.ms/tag/zg7m3hddvp";
+            document.head.appendChild(tag);
+          } else {
+            window.clarity("start");
+          }
+          window.clarity("consentv2", { analytics_Storage: "granted", ad_Storage: "denied" });
+        }
+        window.addEventListener("trident-consent-changed", applyConsent);
+        window.addEventListener("storage", applyConsent);
+        applyConsent();
+      })();
     </script>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cpath d='M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14.5 3z' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='14 3 14 9 20 9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -79,7 +106,7 @@
       }
     </script>
   </head>
-  <body class="bg-[#F7F7F8] dark:bg-black text-[#1F1F24] dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+  <body data-clarity-mask="true" class="bg-[#F7F7F8] dark:bg-black text-[#1F1F24] dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
     <a href="#seo-pre-rendered-view" class="sr-only focus:not-sr-only" style="position: absolute; top: -9999px; left: 0; z-index: 1000; padding: 8px 16px; background: #000000; color: #ffffff; text-decoration: none;">Skip to content</a>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

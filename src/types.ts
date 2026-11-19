@@ -313,7 +313,6 @@ export type ConvertToFormat =
   | 'bmp'
   | 'json'
   | 'xml'
-  | 'pdfa'
   | 'pdf'
   | 'zip';
 

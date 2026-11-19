@@ -9,11 +9,6 @@ import {
 } from '../types';
 import { formatFileSize, safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 /**
  * Tokenizes text into words and punctuation tokens for granular diffing
  */
@@ -245,6 +240,7 @@ export async function comparePdfDocuments(
 
   try {
     docA = await pdfjsLib.getDocument({
+      isEvalSupported: false,
       data: safeCloneBytes(pristineA),
       password: passwordA || undefined,
     }).promise;
@@ -262,6 +258,7 @@ export async function comparePdfDocuments(
 
   try {
     docB = await pdfjsLib.getDocument({
+      isEvalSupported: false,
       data: safeCloneBytes(pristineB),
       password: passwordB || undefined,
     }).promise;

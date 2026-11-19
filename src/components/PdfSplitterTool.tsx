@@ -394,7 +394,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
             <button
               type="button"
               onClick={onOpenUploader}
-              className="flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/80 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+              className="flex-1 sm:flex-initial justify-center px-3 sm:px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/80 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
               title="Remove or select another PDF file"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -537,6 +537,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                   <div className="flex items-center gap-3 pt-1">
                     <button
                       type="button"
+                      aria-label="Decrease number of parts"
                       onClick={() => setNumParts((p) => Math.max(1, p - 1))}
                       disabled={numParts <= 1}
                       className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 disabled:opacity-30 disabled:pointer-events-none text-slate-700 dark:text-zinc-200 flex items-center justify-center border border-slate-200 dark:border-zinc-700 transition-all cursor-pointer active:scale-95"
@@ -548,6 +549,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                       type="number"
                       min={1}
                       max={100}
+                      aria-label="Number of split parts"
                       value={numParts}
                       onChange={(e) => setNumParts(parseInt(e.target.value, 10) || 1)}
                       className={`flex-1 text-center py-2.5 px-3 rounded-xl border text-sm font-bold font-mono focus:outline-none transition-colors ${
@@ -559,6 +561,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
 
                     <button
                       type="button"
+                      aria-label="Increase number of parts"
                       onClick={() => setNumParts((p) => p + 1)}
                       className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 flex items-center justify-center border border-slate-200 dark:border-zinc-700 transition-all cursor-pointer active:scale-95"
                     >
@@ -848,7 +851,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
 
             <p className="text-[11px] text-center text-slate-500 dark:text-zinc-500 flex items-center justify-center gap-1 pt-0.5">
               <Info className="w-3 h-3 text-slate-400 dark:text-zinc-400" />
-              Lossless client-side vector extraction • Direct PDF or compressed ZIP archive
+              Split files preserve page content. Document attachments, editable forms and original metadata may be lost.
             </p>
           </div>
 
@@ -871,7 +874,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
               data-error-banner="true"
               className="p-3.5 bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-600/80 rounded-2xl text-rose-800 dark:text-rose-200 text-xs font-medium flex items-center gap-2 animate-in fade-in"
             >
-              <Info className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <Info className="w-4 h-4 text-rose-800 dark:text-rose-400 shrink-0" />
               <span>{downloadError}</span>
             </div>
           )}
@@ -897,7 +900,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
           {/* When in Error State: Show placeholder explaining problem */}
           {!validation.isValid ? (
             <div className="bg-slate-50 dark:bg-[#101017] border border-dashed border-rose-300 dark:border-rose-900/60 rounded-2xl p-10 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto border border-rose-200 dark:border-rose-900/80">
+              <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-400 flex items-center justify-center mx-auto border border-rose-200 dark:border-rose-900/80">
                 <AlertOctagon className="w-6 h-6" />
               </div>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">

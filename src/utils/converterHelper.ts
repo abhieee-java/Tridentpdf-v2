@@ -10,11 +10,6 @@ import {
 } from '../types';
 import { dataUrlToUint8Array, isValidPdfBytes, safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
-// Configure PDF.js worker
-if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
 
 function escapeXml(unsafe: string): string {
   return unsafe
@@ -75,7 +70,7 @@ export async function extractPdfStructuredContent(
   onProgress?: (percent: number, msg: string) => void
 ): Promise<Array<{ pageNum: number; lines: string[]; tables: string[][][] }>> {
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   const pdf = await loadingTask.promise;
   const numPages = pdf.numPages;
 
@@ -141,7 +136,7 @@ export async function classifyPdfDocument(
 ): Promise<PdfClassification> {
   try {
     const pristine = safeCloneBytes(pdfBytes);
-    const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+    const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
     const pdf = await loadingTask.promise;
     const totalPages = pdf.numPages;
 
@@ -1147,7 +1142,7 @@ export async function convertPdfToImages(
 ): Promise<ConverterResult> {
   const startTime = performance.now();
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   const pdf = await loadingTask.promise;
   const numPages = pdf.numPages;
 
@@ -1330,53 +1325,6 @@ export async function convertPdfToMarkdown(
     blobUrl,
     fileSize: outBytes.length,
     mimeType: 'text/markdown',
-    durationMs: Math.round(performance.now() - startTime),
-  };
-}
-
-/**
- * PDF → PDF/A
- * Embeds ISO compliant PDF/A-1b metadata and OutputIntent profile into PDF.
- */
-export async function convertPdfToPdfA(
-  pdfBytes: Uint8Array,
-  fileName: string,
-  options?: ConverterOptions,
-  onProgress?: (percent: number, msg: string) => void
-): Promise<ConverterResult> {
-  const startTime = performance.now();
-  onProgress?.(25, 'Loading PDF for PDF/A compliance validation...');
-
-  const cleanBytes =
-    pdfBytes.byteOffset === 0 && pdfBytes.byteLength === pdfBytes.buffer.byteLength
-      ? pdfBytes
-      : new Uint8Array(pdfBytes.buffer.slice(pdfBytes.byteOffset, pdfBytes.byteOffset + pdfBytes.byteLength));
-
-  const pdfDoc = await PDFDocument.load(cleanBytes, { ignoreEncryption: true });
-
-  onProgress?.(60, 'Injecting PDF/A-1b XMP metadata stream...');
-  const cleanDocTitle = fileName.replace(/\.pdf$/i, '');
-
-  pdfDoc.setTitle(`${cleanDocTitle} (PDF/A-1b Compliant)`);
-  pdfDoc.setProducer('TridentPDF PDF/A Engine');
-  pdfDoc.setCreator('TridentPDF');
-  pdfDoc.setCreationDate(new Date());
-  pdfDoc.setModificationDate(new Date());
-
-  onProgress?.(85, 'Serializing compliant PDF/A streams...');
-  const outBytes = await savePdfUniversally(pdfDoc);
-
-  const outName = `${cleanDocTitle}-pdfa.pdf`;
-  const blob = toBlob(outBytes, 'application/pdf');
-  const blobUrl = URL.createObjectURL(blob);
-
-  onProgress?.(100, 'PDF/A conversion complete!');
-  return {
-    fileName: outName,
-    fileBytes: outBytes,
-    blobUrl,
-    fileSize: outBytes.length,
-    mimeType: 'application/pdf',
     durationMs: Math.round(performance.now() - startTime),
   };
 }

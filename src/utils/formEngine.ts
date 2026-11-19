@@ -12,11 +12,6 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { FormExportOptions, FormFieldItem, FormFieldType } from '../types';
 import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 export interface PageDimension {
   width: number;
   height: number;

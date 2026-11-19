@@ -5,8 +5,8 @@ import { DocumentPage, SignaturePlacement, SplitPartPlan, SplitValidationResult,
 import { reportProcessingProgress } from './processingProgress';
 
 // Configure PDF.js worker: prioritize bundled local worker with CDN fallback
-export const LOCAL_PDF_WORKER_PATH = '/assets/pdf.worker.min.js';
-export const CDN_PDF_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+export const LOCAL_PDF_WORKER_PATH = '/assets/pdf.worker-4.10.38.min.mjs';
+export const CDN_PDF_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
 
 export function ensurePdfWorker(): void {
   if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
@@ -534,9 +534,8 @@ export function isPdfFileQuick(file?: File | Blob | null): boolean {
  */
 export async function isPdfFileOrBlob(file?: File | Blob | null): Promise<boolean> {
   if (!file || file.size < 5) return false;
-  if (isPdfFileQuick(file)) return true;
   try {
-    const slice = await file.slice(0, 4096).arrayBuffer();
+    const slice = await file.slice(0, 16384).arrayBuffer();
     return isValidPdfBytes(new Uint8Array(slice));
   } catch {
     return false;
@@ -762,27 +761,30 @@ export async function renderPdfToPages(
     const getDoc = (pdfjsLib as any).getDocument || (pdfjsLib as any).default?.getDocument;
     try {
       const loadingTask = getDoc({
+        isEvalSupported: false,
         data: safeCloneBytes(data),
         password: password || undefined,
-        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/cmaps/',
         cMapPacked: true,
-        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
+        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/standard_fonts/',
       });
       return await loadingTask.promise;
     } catch (loadErr) {
       // Fallback to CDN worker if local worker load failed in browser
       if (
         typeof window !== 'undefined' &&
+        /worker/i.test(String(loadErr)) &&
         pdfjsLib.GlobalWorkerOptions.workerSrc !== CDN_PDF_WORKER_URL
       ) {
         console.warn('Local PDF.js worker load notice, falling back to CDN worker:', loadErr);
         pdfjsLib.GlobalWorkerOptions.workerSrc = CDN_PDF_WORKER_URL;
         const fallbackTask = getDoc({
+          isEvalSupported: false,
           data: safeCloneBytes(data),
           password: password || undefined,
-          cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+          cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/cmaps/',
           cMapPacked: true,
-          standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
+          standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/standard_fonts/',
         });
         return await fallbackTask.promise;
       }
@@ -1021,9 +1023,11 @@ export async function inspectPdfQuickly(
   // 2. Optional lightweight thumbnail for the 1st page only
   let firstPageThumbnail: string | undefined = undefined;
   if (generateThumbnail) {
+    let loadingTask: pdfjsLib.PDFDocumentLoadingTask | undefined;
     try {
       const getDoc = (pdfjsLib as any).getDocument || (pdfjsLib as any).default?.getDocument;
-      const loadingTask = getDoc({
+      loadingTask = getDoc({
+        isEvalSupported: false,
         data: safeCloneBytes(pristinePdfBytes),
         password: password || undefined,
       });
@@ -1055,6 +1059,8 @@ export async function inspectPdfQuickly(
         throw pErr;
       }
       console.warn('Could not generate fast thumbnail for page 1:', thumbErr);
+    } finally {
+      await loadingTask?.destroy();
     }
   }
 
@@ -1644,7 +1650,11 @@ export async function executeSplitPdf(
     const copiedPages = await newDoc.copyPages(srcDoc, pageIndices);
     copiedPages.forEach((page) => newDoc.addPage(page));
 
-    const outBytes = await savePdfUniversally(newDoc, { title: plan.name });
+    const outBytes = await savePdfUniversally(newDoc, {
+      title: plan.name,
+      author: srcDoc.getAuthor(),
+      subject: srcDoc.getSubject(),
+    });
     results.push({
       plan,
       pdfBytes: outBytes,
@@ -1752,7 +1762,8 @@ export async function mergeMultiplePdfs(
         }
 
         try {
-          const srcDoc = await PDFDocument.load(cleanBytes, { ignoreEncryption: true });
+          const srcDoc = await PDFDocument.load(cleanBytes, { throwOnInvalidObject: true });
+          if (!srcDoc.getPageCount()) throw new Error('Document contains no pages.');
           return { srcDoc, fileName, fileIndex, error: null };
         } catch (err: any) {
           return { srcDoc: null, fileName, fileIndex, error: err };
@@ -1763,8 +1774,7 @@ export async function mergeMultiplePdfs(
     // Sequentially assemble into target document to preserve exact page ordering
     for (const { srcDoc, fileName, fileIndex, error } of parsedBatch) {
       if (error || !srcDoc) {
-        console.warn(`Error copying pages from "${fileName}":`, error);
-        continue;
+        throw new Error(`Cannot merge "${fileName}": ${error?.message || 'Unable to read pages.'}`);
       }
 
       try {
@@ -1773,7 +1783,7 @@ export async function mergeMultiplePdfs(
         copiedPages.forEach((page) => mergedDoc.addPage(page));
         totalCopiedPages += copiedPages.length;
       } catch (err: any) {
-        console.warn(`Page transfer warning for "${fileName}":`, err);
+        throw new Error(`Cannot copy pages from "${fileName}": ${err.message}`);
       }
 
       const percent = Math.min(92, Math.round(((fileIndex + 1) / totalFiles) * 88) + 4);
@@ -1829,7 +1839,8 @@ export async function mergeMultiplePdfs(
   const finalBytes = await savePdfUniversally(mergedDoc, { title: 'Merged Document' });
 
   // Self-verification integrity check
-  if (!isValidPdfBytes(finalBytes) || finalBytes.length < 50) {
+  const verification = await validatePdfStructure(finalBytes);
+  if (!verification.isValid || verification.pageCount !== totalCopiedPages) {
     throw new Error('Post-merge verification failed: Output file is not a valid PDF.');
   }
 
@@ -1908,11 +1919,14 @@ export function triggerFileDownload(
   // Pre-flight check for PDF downloads
   if (mimeType === 'application/pdf' && data instanceof Uint8Array) {
     if (!isValidPdfBytes(data)) {
-      console.warn('Pre-download validation warning: byte array lacks standard %PDF- header');
+      throw new Error('PDF download failed: the exported data has no PDF header.');
     }
   }
 
-  const safeFilename = sanitizeFilename(filename, mimeType === 'application/pdf' ? 'pdf' : undefined);
+  const downloadName = mimeType === 'application/pdf' && !/\.pdf$/i.test(filename.trim())
+    ? filename + '.pdf'
+    : filename.trim();
+  const safeFilename = sanitizeFilename(downloadName);
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -2026,6 +2040,7 @@ export async function compressPdfDocument(
       throw new Error(`pdfjsLib.getDocument is not a function (type: ${typeof getDoc}, pdfjsLib keys: ${Object.keys(pdfjsLib || {})})`);
     }
     const loadingTask = getDoc({
+      isEvalSupported: false,
       data: pdfJsData,
       password: options?.password || undefined,
     });
@@ -2060,7 +2075,7 @@ export async function compressPdfDocument(
   ) {
     try {
       const directDoc = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true });
-      if (options?.stripMetadata !== false) {
+      if (options?.stripMetadata === true) {
         directDoc.setAuthor('');
         directDoc.setCreator('PDF Privacy Compressor');
         directDoc.setProducer('PDF Privacy Compressor');
@@ -2071,7 +2086,7 @@ export async function compressPdfDocument(
       const streamOnlyBytes = await savePdfUniversally(directDoc);
       const isCompliant = isPdfUniversalCompliantFast(cleanSourceBytes);
       const finalBytes =
-        streamOnlyBytes.byteLength < cleanSourceBytes.byteLength || !isCompliant
+        options?.stripMetadata === true || streamOnlyBytes.byteLength < cleanSourceBytes.byteLength || !isCompliant
           ? streamOnlyBytes
           : cleanSourceBytes;
       const bUrl = URL.createObjectURL(
@@ -2131,7 +2146,7 @@ export async function compressPdfDocument(
     const doc = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true });
 
     // Scrub metadata for 100% DPDP Act privacy compliance if enabled
-    if (options?.stripMetadata !== false) {
+    if (options?.stripMetadata === true) {
       doc.setAuthor('');
       doc.setCreator('PDF Privacy Compressor');
       doc.setProducer('PDF Privacy Compressor');
@@ -2144,7 +2159,7 @@ export async function compressPdfDocument(
 
     const isCompliant = isPdfUniversalCompliantFast(cleanSourceBytes);
     const isOptimized = losslessBytes.byteLength < cleanSourceBytes.byteLength;
-    const finalLossless = isOptimized || !isCompliant ? losslessBytes : cleanSourceBytes;
+    const finalLossless = options?.stripMetadata === true || isOptimized || !isCompliant ? losslessBytes : cleanSourceBytes;
     const origSize = cleanSourceBytes.byteLength;
     const compSize = finalLossless.byteLength;
     const saved = Math.max(0, origSize - compSize);
@@ -2241,7 +2256,7 @@ export async function compressPdfDocument(
     const pageBreakdown: PageSizeBreakdown[] = [];
 
     // Privacy metadata scrubbing (DPDP Act 2023 compliance)
-    if (options?.stripMetadata !== false) {
+    if (options?.stripMetadata === true) {
       newDoc.setAuthor('');
       newDoc.setCreator('PDF Privacy Compressor');
       newDoc.setProducer('PDF Privacy Compressor');
@@ -2477,7 +2492,7 @@ export async function compressPdfDocument(
   // Test stream compression on the original PDF directly.
   try {
     const directDoc = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true });
-    if (options?.stripMetadata !== false) {
+    if (options?.stripMetadata === true) {
       directDoc.setAuthor('');
       directDoc.setCreator('PDF Privacy Compressor');
       directDoc.setProducer('PDF Privacy Compressor');
@@ -2497,7 +2512,7 @@ export async function compressPdfDocument(
         // Both stream-only and rasterized are >= original size.
         // If cleanSourceBytes lacks universal compliance (e.g. has /ObjStm, /Type /XRef, or missing /ID),
         // we MUST deliver streamOnlyBytes to guarantee government portal acceptance!
-        if (!isPdfUniversalCompliantFast(cleanSourceBytes)) {
+        if (options?.stripMetadata === true || !isPdfUniversalCompliantFast(cleanSourceBytes)) {
           finalBytes = streamOnlyBytes;
           methodUsed = 'lossless_stream';
         } else {

@@ -22,8 +22,8 @@ export async function getFirebaseAuth(): Promise<any> {
   if (!isFirebaseConfigured) return null;
   if (!auth) {
     try {
-      const { initializeApp, getApps, getApp } = await import('firebase/app');
-      const { getAuth } = await import('firebase/auth');
+      const { initializeApp, getApps, getApp } = await import('@firebase/app');
+      const { getAuth } = await import('@firebase/auth');
       app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
       auth = getAuth(app);
     } catch (err) {

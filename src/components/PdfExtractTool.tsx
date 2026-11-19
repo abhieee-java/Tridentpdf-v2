@@ -44,11 +44,6 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
 
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 interface PdfExtractToolProps {
   initialPdfBytes?: Uint8Array;
   initialDocName?: string;
@@ -122,7 +117,7 @@ export const PdfExtractTool: React.FC<PdfExtractToolProps> = ({
 
     try {
       const pristine = safeCloneBytes(bytes);
-      const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+      const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
       const pdf = await loadingTask.promise;
 
       setPdfBytes(safeCloneBytes(pristine));

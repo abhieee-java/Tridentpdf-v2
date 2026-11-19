@@ -17,6 +17,7 @@ export interface DpdpConsentPreferences {
   essentialLocalProcessing: boolean; // Always true for application to function client-side in RAM
   localSessionPreferences: boolean;  // Remembering recent tool choices, theme, and UI state
   clientCrashTelemetry: boolean;     // Local diagnostics (default: false)
+  clarityAnalytics?: boolean;
   webpageRemoteRendering: boolean;   // Permission for server-side Chromium snapshot when requested
   childSafetyConsent: boolean;       // Affirmation regarding users under 18 years
   consentTimestamp: string;
@@ -138,6 +139,7 @@ export function saveDpdpConsentPreferences(prefs: Partial<DpdpConsentPreferences
 
   try {
     localStorage.setItem(STORAGE_KEYS.CONSENT, JSON.stringify(updated));
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('trident-consent-changed'));
   } catch (err) {
     console.warn('Unable to persist DPDP consent to localStorage:', err);
   }
@@ -168,6 +170,7 @@ export async function executeDpdpErasureAndRevocation(): Promise<{ itemsCleared:
     // 1. Count localStorage items
     clearedCount += localStorage.length;
     localStorage.clear();
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('trident-consent-changed'));
 
     // 2. Clear sessionStorage
     clearedCount += sessionStorage.length;
@@ -235,6 +238,7 @@ export function generateDataPrincipalExport(): Record<string, any> {
         essentialLocalProcessing: prefs.essentialLocalProcessing,
         localSessionPreferences: prefs.localSessionPreferences,
         clientCrashTelemetry: prefs.clientCrashTelemetry,
+        clarityAnalytics: prefs.clarityAnalytics === true,
         webpageRemoteRendering: prefs.webpageRemoteRendering,
         childSafetyConsent: prefs.childSafetyConsent,
       },
@@ -242,8 +246,8 @@ export function generateDataPrincipalExport(): Record<string, any> {
     processingArchitecture: {
       type: '100% Client-Side WebAssembly (WASM) / HTML5 Canvas / PDF-Lib',
       remoteServerStorage: '0 bytes (No remote databases, zero server retention)',
-      thirdPartyTrackers: 'None (No cookies, no ad trackers, no behavioral telemetry)',
-      crossBorderTransfer: 'None (Data never leaves browser client RAM)',
+      thirdPartyTrackers: prefs.clarityAnalytics ? 'Microsoft Clarity enabled' : 'Microsoft Clarity disabled',
+      crossBorderTransfer: prefs.clarityAnalytics ? 'Analytics sent to Microsoft Clarity' : 'Microsoft Clarity disabled',
     },
     childProtectionStatus: childRecord || { isMinor: false, parentalConsentGiven: true },
     nomination: nominee || 'No nominee designated under Section 14',

@@ -45,7 +45,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
       } else {
         const current = getDpdpConsentPreferences();
         setAllowPreferences(current.localSessionPreferences ?? true);
-        setAllowTelemetry(current.clientCrashTelemetry ?? false);
+        setAllowTelemetry(current.clarityAnalytics === true);
       }
     } catch {
       // ignore
@@ -83,6 +83,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
         essentialLocalProcessing: true,
         localSessionPreferences: prefs.preferences,
         clientCrashTelemetry: prefs.telemetry,
+        clarityAnalytics: prefs.telemetry,
         webpageRemoteRendering: true,
         childSafetyConsent: true,
       });
@@ -201,14 +202,14 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="font-semibold text-xs text-slate-900 dark:text-white">
-                    3. Anonymous Crash Diagnostics
+                    3. Diagnostics and Microsoft Clarity
                   </span>
                   <span className="text-[9px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 px-1.5 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
                     Diagnostics
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-snug">
-                  Anonymous client error telemetry to fix bugs. Never captures document data or personal identity.
+                  Allow local error diagnostics and Microsoft Clarity usage analytics, including session recordings.
                 </p>
               </div>
               <input

@@ -48,7 +48,6 @@ import {
   convertPdfToXml,
   convertPdfToZip,
   convertPdfToImages,
-  convertPdfToPdfA,
   convertWordToPdf,
   convertExcelToPdf,
   convertPowerPointToPdf,
@@ -104,7 +103,6 @@ const ALLOWED_MAPPING: Record<ConvertFromFormat, Array<{ id: ConvertToFormat; la
     { id: 'bmp', label: 'BMP Image (.bmp)', ext: '.bmp' },
     { id: 'json', label: 'Structured JSON (.json)', ext: '.json' },
     { id: 'xml', label: 'Structured XML (.xml)', ext: '.xml' },
-    { id: 'pdfa', label: 'PDF/A Archive (.pdf)', ext: '.pdf' },
     { id: 'zip', label: 'Master ZIP Archive (.zip)', ext: '.zip' },
   ],
   word: [{ id: 'pdf', label: 'PDF Document (.pdf)', ext: '.pdf' }],
@@ -411,9 +409,6 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
             break;
           case 'xml':
             result = await convertPdfToXml(uploadedFile.bytes, uploadedFile.name, options, onProgress);
-            break;
-          case 'pdfa':
-            result = await convertPdfToPdfA(uploadedFile.bytes, uploadedFile.name, options, onProgress);
             break;
           case 'zip':
             result = await convertPdfToZip(uploadedFile.bytes, uploadedFile.name, options, onProgress);

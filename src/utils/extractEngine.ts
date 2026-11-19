@@ -62,7 +62,7 @@ export async function extractTextFromPdf(
   scannedPagesCount: number;
 }> {
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
     pdf = await loadingTask.promise;
@@ -172,7 +172,7 @@ export async function extractImagesFromPdf(
   pageNumbers: number[]
 ): Promise<ExtractedImageItem[]> {
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
     pdf = await loadingTask.promise;
@@ -315,7 +315,7 @@ export async function extractTablesFromPdf(
   pageNumbers: number[]
 ): Promise<ExtractedTableItem[]> {
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
     pdf = await loadingTask.promise;
@@ -481,7 +481,7 @@ export async function extractLinksFromPdf(
   pageNumbers: number[]
 ): Promise<Array<{ pageNumber: number; url: string; title?: string }>> {
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
     pdf = await loadingTask.promise;
@@ -518,7 +518,7 @@ export async function extractFontsFromPdf(
   pdfBytes: Uint8Array
 ): Promise<Array<{ fontName: string; isEmbedded: boolean; type?: string }>> {
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
     pdf = await loadingTask.promise;

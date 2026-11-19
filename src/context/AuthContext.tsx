@@ -89,7 +89,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try {
           const authInstance = await getFirebaseAuth();
           if (!authInstance || !isMounted) return;
-          const { onAuthStateChanged } = await import('firebase/auth');
+          const { onAuthStateChanged } = await import('@firebase/auth');
           unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
             if (!isMounted) return;
             if (firebaseUser) {
@@ -142,7 +142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     try {
       const authInstance = await getFirebaseAuth();
-      const { signInWithPopup, GoogleAuthProvider } = await import('firebase/auth');
+      const { signInWithPopup, GoogleAuthProvider } = await import('@firebase/auth');
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(authInstance, provider);
       const profile: UserProfile = {
@@ -166,7 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     try {
       const authInstance = await getFirebaseAuth();
-      const { signInWithPopup, OAuthProvider } = await import('firebase/auth');
+      const { signInWithPopup, OAuthProvider } = await import('@firebase/auth');
       const provider = new OAuthProvider('apple.com');
       const result = await signInWithPopup(authInstance, provider);
       const profile: UserProfile = {
@@ -190,7 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     try {
       const authInstance = await getFirebaseAuth();
-      const { signInWithEmailAndPassword } = await import('firebase/auth');
+      const { signInWithEmailAndPassword } = await import('@firebase/auth');
       const result = await signInWithEmailAndPassword(authInstance, email, password);
       const profile: UserProfile = {
         uid: result.user.uid,
@@ -213,7 +213,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     try {
       const authInstance = await getFirebaseAuth();
-      const { createUserWithEmailAndPassword, updateProfile } = await import('firebase/auth');
+      const { createUserWithEmailAndPassword, updateProfile } = await import('@firebase/auth');
       const result = await createUserWithEmailAndPassword(authInstance, email, password);
       if (name) {
         await updateProfile(result.user, { displayName: name });
@@ -239,7 +239,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     try {
       const authInstance = await getFirebaseAuth();
-      const { sendPasswordResetEmail } = await import('firebase/auth');
+      const { sendPasswordResetEmail } = await import('@firebase/auth');
       await sendPasswordResetEmail(authInstance, email);
     } catch (err: any) {
       const friendly = getFriendlyErrorMessage(err);
@@ -253,7 +253,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const authInstance = await getFirebaseAuth();
     if (!authInstance?.currentUser) return;
     try {
-      const { sendEmailVerification } = await import('firebase/auth');
+      const { sendEmailVerification } = await import('@firebase/auth');
       await sendEmailVerification(authInstance.currentUser);
     } catch (err: any) {
       const friendly = getFriendlyErrorMessage(err);
@@ -266,7 +266,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     try {
       const authInstance = await getFirebaseAuth();
-      const { signOut } = await import('firebase/auth');
+      const { signOut } = await import('@firebase/auth');
       await signOut(authInstance);
       setUser(null);
     } catch (err: any) {

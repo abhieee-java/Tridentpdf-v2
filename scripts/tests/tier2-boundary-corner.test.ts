@@ -520,7 +520,7 @@ export const tier2Tests: TestCase[] = [
     feature: 'F9',
     tier: 2,
     run: () => {
-      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker.min.js');
+      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker-4.10.38.min.mjs');
       const buffer = fs.readFileSync(workerPath);
       const head = buffer.subarray(0, 500).toString('utf8');
       assertTrue(
@@ -537,18 +537,18 @@ export const tier2Tests: TestCase[] = [
     run: () => {
       const helperPath = path.join(projectRoot, 'src/utils/pdfHelper.ts');
       const content = fs.readFileSync(helperPath, 'utf8');
-      assertContains(content, "'/assets/pdf.worker.min.js'", 'Path must begin with "/"');
+      assertContains(content, "'/assets/pdf.worker-4.10.38.min.mjs'", 'Path must begin with "/"');
     },
   },
   {
     id: 'T2-F9-03',
-    name: 'CDN worker URL matches exact supported version 3.11.174',
+    name: 'CDN worker URL matches exact supported version 4.10.38',
     feature: 'F9',
     tier: 2,
     run: () => {
       const helperPath = path.join(projectRoot, 'src/utils/pdfHelper.ts');
       const content = fs.readFileSync(helperPath, 'utf8');
-      assertContains(content, '3.11.174', 'CDN URL must match bundled pdfjs-dist version 3.11.174');
+      assertContains(content, '4.10.38', 'CDN URL must match bundled pdfjs-dist version 4.10.38');
     },
   },
   {

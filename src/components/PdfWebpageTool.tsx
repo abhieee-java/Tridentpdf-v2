@@ -42,11 +42,6 @@ import {
 import { formatFileSize, triggerFileDownload } from '../utils/pdfHelper';
 import { revealElement, scrollToWorkspaceTop } from '../utils/scrollHelper';
 
-// Configure PDF.js worker
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
 
 interface PdfWebpageToolProps {
   onSwitchTool: (tool: AppTool) => void;
@@ -102,7 +97,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
       setIsRenderingPreview(true);
       try {
         const copyBytes = new Uint8Array(pdfBytes.slice(0));
-        const loadingTask = pdfjsLib.getDocument({ data: copyBytes });
+        const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: copyBytes });
         const pdfDoc = await loadingTask.promise;
         const page = await pdfDoc.getPage(pageNum);
 

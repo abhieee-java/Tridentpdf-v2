@@ -110,6 +110,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
   // Initialize with initial document if passed explicitly
   useEffect(() => {
+    let cancelled = false;
     const targetBytes = initialPdfBytes;
     const targetName = initialDocName;
 
@@ -121,7 +122,8 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             targetBytes.byteOffset + targetBytes.byteLength
           ) as ArrayBuffer;
           const quick = await inspectPdfQuickly(safeBuf, true);
-          setFileList([
+          if (cancelled) return;
+          setFileList(existing => [
             {
               id: 'initial-' + Date.now(),
               name: targetName,
@@ -131,12 +133,14 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
               previewUris: quick.firstPageThumbnail ? [quick.firstPageThumbnail] : [],
               isDigitallySigned: quick.isDigitallySigned,
             },
+            ...existing,
           ]);
         } catch (e) {
           console.error(e);
         }
       })();
     }
+    return () => { cancelled = true; };
   }, [initialPdfBytes, initialDocName]);
 
   // On-demand thumbnail generator for preview modal
@@ -198,7 +202,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
     setWarningMessage(null);
     const totalFiles = rawFiles.length;
     let completedCount = 0;
-    const addedItems: MergeFileItem[] = [];
+    const rejectedFiles = allFiles.filter(file => !rawFiles.includes(file)).map(file => file.name);
 
     // For large drops (e.g. dozens or hundreds of files), generate thumbnails for the first 8 items
     // and fast-inspect (<1ms) the rest so the entire batch loads in milliseconds!
@@ -237,6 +241,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
           } as MergeFileItem;
         } catch (err) {
           console.warn(`Could not load "${file.name}":`, err);
+          rejectedFiles.push(file.name);
           completedCount++;
           return null;
         }
@@ -244,7 +249,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
       const batchResults = await Promise.all(batchPromises);
       const validResults = batchResults.filter((item): item is MergeFileItem => item !== null);
-      addedItems.push(...validResults);
+
 
       // Stream newly loaded items progressively into state so user sees instant feedback
       setFileList((prev) => [...prev, ...validResults]);
@@ -253,6 +258,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
       await new Promise((r) => setTimeout(r, 0));
     }
 
+    if (rejectedFiles.length) setWarningMessage(`Could not add: ${rejectedFiles.join(', ')}`);
     setIsIngesting(false);
   };
 

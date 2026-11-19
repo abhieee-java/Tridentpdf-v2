@@ -51,11 +51,6 @@ import { generateEditedPdf } from '../utils/editorPdfHelper';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
 
-if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 interface PdfEditorToolProps {
   initialPdfBytes?: Uint8Array;
   initialDocName?: string;
@@ -217,7 +212,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
       const pristineBytes = safeCloneBytes(bytes);
       const workerBytes = safeCloneBytes(bytes);
-      const loadingTask = pdfjsLib.getDocument({ data: workerBytes });
+      const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: workerBytes });
       const pdf = await loadingTask.promise;
       pdfDocProxyRef.current = pdf;
       const count = pdf.numPages;
@@ -301,7 +296,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
       let pdf = pdfDocProxyRef.current;
       if (!pdf && pdfBytes) {
         const workerBytes = safeCloneBytes(pdfBytes);
-        const loadingTask = pdfjsLib.getDocument({ data: workerBytes });
+        const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: workerBytes });
         pdf = await loadingTask.promise;
         pdfDocProxyRef.current = pdf;
       }

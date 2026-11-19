@@ -27,7 +27,7 @@ export async function searchPdfTextMatches(
 
   const cleanTerm = searchTerm.trim().toLowerCase();
   const pristine = safeCloneBytes(pdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
     pdf = await loadingTask.promise;
@@ -101,7 +101,7 @@ export async function executePermanentRedaction(
   originalDocName: string
 ): Promise<RedactExportResult> {
   const pristine = safeCloneBytes(originalPdfBytes);
-  const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+  const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
     pdf = await loadingTask.promise;
@@ -286,7 +286,7 @@ export async function verifyRedactedDocument(
 
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
-    const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(exportedBytes) });
+    const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(exportedBytes) });
     pdf = await loadingTask.promise;
     log.push(`Verified ${pdf.numPages} page(s) in exported PDF document.`);
 

@@ -120,7 +120,7 @@ export const tier3Tests: TestCase[] = [
     tier: 3,
     run: () => {
       // 1. Verify worker bundle exists
-      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker.min.js');
+      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker-4.10.38.min.mjs');
       assertTrue(fs.existsSync(workerPath), 'Local worker must exist');
 
       // 2. Verify extractEngine imports LOCAL_PDF_WORKER_PATH

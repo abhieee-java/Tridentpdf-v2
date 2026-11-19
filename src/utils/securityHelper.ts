@@ -37,7 +37,7 @@ export async function inspectPdfEncryption(bytes: Uint8Array): Promise<PdfEncryp
   // Fallback check via PDF.js worker
   try {
     const workerBytes = safeCloneBytes(bytes);
-    const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(workerBytes) });
+    const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(workerBytes) });
     await loadingTask.promise;
     return { isProtected: false };
   } catch (err: any) {
@@ -156,6 +156,7 @@ export async function unlockPdf(
     try {
       const workerBytes = safeCloneBytes(originalBytes);
       const loadingTask = pdfjsLib.getDocument({
+        isEvalSupported: false,
         data: safeCloneBytes(workerBytes),
         password: password,
       });

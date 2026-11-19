@@ -41,11 +41,6 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
 
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 interface PdfRedactToolProps {
   initialPdfBytes?: Uint8Array;
   initialDocName?: string;
@@ -172,7 +167,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
     try {
       const pristine = safeCloneBytes(bytes);
-      const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pristine) });
+      const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pristine) });
       const pdf = await loadingTask.promise;
       const detectedPages = pdf.numPages;
       try {
@@ -236,7 +231,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
     const renderPage = async () => {
       let pdf: any = null;
       try {
-        const loadingTask = pdfjsLib.getDocument({ data: safeCloneBytes(pdfBytes) });
+        const loadingTask = pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(pdfBytes) });
         pdf = await loadingTask.promise;
         if (isCancelled) {
           try { pdf.destroy(); } catch {}
@@ -740,7 +735,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               <h3 className="text-base font-bold text-white">Apply Permanent Redactions?</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 Redaction permanently removes the selected content and cannot be undone in the exported PDF.
-                The underlying vector text streams, images, and metadata will be physically destroyed.
+                Every page becomes an image, including pages without redactions. The export removes searchable text, form fields, attachments and original metadata.
               </p>
             </div>
 

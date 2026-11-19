@@ -648,11 +648,11 @@ export const tier1Tests: TestCase[] = [
   // =========================================================================
   {
     id: 'T1-F9-01',
-    name: 'Local worker file exists at public/assets/pdf.worker.min.js',
+    name: 'Local worker file exists at public/assets/pdf.worker-4.10.38.min.mjs',
     feature: 'F9',
     tier: 1,
     run: () => {
-      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker.min.js');
+      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker-4.10.38.min.mjs');
       assertTrue(fs.existsSync(workerPath), `Worker must exist at ${workerPath}`);
     },
   },
@@ -662,7 +662,7 @@ export const tier1Tests: TestCase[] = [
     feature: 'F9',
     tier: 1,
     run: () => {
-      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker.min.js');
+      const workerPath = path.join(projectRoot, 'public/assets/pdf.worker-4.10.38.min.mjs');
       assertTrue(fs.existsSync(workerPath), 'Worker must exist');
       const stats = fs.statSync(workerPath);
       assertTrue(
@@ -680,7 +680,7 @@ export const tier1Tests: TestCase[] = [
       const helperPath = path.join(projectRoot, 'src/utils/pdfHelper.ts');
       const content = fs.readFileSync(helperPath, 'utf8');
       assertContains(content, 'LOCAL_PDF_WORKER_PATH', 'Must export LOCAL_PDF_WORKER_PATH');
-      assertContains(content, '/assets/pdf.worker.min.js', 'Must point to /assets/pdf.worker.min.js');
+      assertContains(content, '/assets/pdf.worker-4.10.38.min.mjs', 'Must point to /assets/pdf.worker-4.10.38.min.mjs');
     },
   },
   {

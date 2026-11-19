@@ -62,11 +62,6 @@ import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes,
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
 
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 interface PdfSignFillToolProps {
   initialPdfBytes?: Uint8Array;
   initialDocName?: string;
@@ -263,15 +258,12 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
     let pdf: any = null;
     try {
       const pdfJsData = safeCloneBytes(docBytes);
-      if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      }
       const loadingTask = pdfjsLib.getDocument({
+        isEvalSupported: false,
         data: pdfJsData,
-        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/cmaps/',
         cMapPacked: true,
-        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
+        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/standard_fonts/',
       });
       pdf = await loadingTask.promise;
       const page = await pdf.getPage(currentPage);

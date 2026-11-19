@@ -3,11 +3,6 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { EditableMetadataFields, MetadataExportResult, PdfMetadataInfo } from '../types';
 import { safeCloneBytes, savePdfUniversally } from './pdfHelper';
 
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
 function formatDate(date: Date | undefined): string {
   if (!date || isNaN(date.getTime())) return 'Not specified';
   try {
@@ -197,7 +192,7 @@ async function verifyExportedMetadata(
     // Test with PDF.js to verify browser rendering validity
     let pdfJsValid = true;
     try {
-      const pdfJsDoc = await pdfjsLib.getDocument({ data: safeCloneBytes(exportedBytes) }).promise;
+      const pdfJsDoc = await pdfjsLib.getDocument({ isEvalSupported: false, data: safeCloneBytes(exportedBytes) }).promise;
       pdfJsValid = pdfJsDoc.numPages === expectedPageCount;
     } catch {
       pdfJsValid = false;
