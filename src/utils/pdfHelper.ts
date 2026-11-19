@@ -1931,6 +1931,8 @@ export function triggerFileDownload(
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
+  link.hidden = true;
+  link.tabIndex = -1;
   link.download = safeFilename;
   link.setAttribute('download', safeFilename);
   link.rel = 'noopener noreferrer';

@@ -90,6 +90,18 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
   const [isLoadingPreviewThumb, setIsLoadingPreviewThumb] = useState<boolean>(false);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
 
+  const previewDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = previewDialog.current;
+    if (!dialog || !previewItem) return;
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }, [previewItem]);
+
   // Lock body scroll and listen for Escape key when previewItem or isMerging modal is active
   useEffect(() => {
     if (previewItem || isMerging) {
@@ -438,7 +450,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center gap-2 cursor-pointer"
             >
               <FilePlus className="w-4 h-4" />
               <span>Add PDF Files</span>
@@ -528,7 +540,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
               <button
                 type="button"
                 onClick={() => triggerFileDownload(mergeResult.bytes, outputFileName, 'application/pdf')}
-                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-md cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-md cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 Download Again
@@ -683,7 +695,9 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
                       {/* Thumbnail or Icon */}
                       {item.previewUris && item.previewUris[0] ? (
-                        <div
+                        <button
+                          type="button"
+                          aria-label={`Preview ${item.name}`}
                           onClick={() => setPreviewItem(item)}
                           className="w-10 h-12 rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 overflow-hidden shrink-0 cursor-pointer group relative"
                           title="Click to preview"
@@ -696,25 +710,28 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                             <Eye className="w-3.5 h-3.5 text-white" />
                           </div>
-                        </div>
+                        </button>
                       ) : (
-                        <div
+                        <button
+                          type="button"
+                          aria-label={`Preview ${item.name}`}
                           onClick={() => setPreviewItem(item)}
                           className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 cursor-pointer hover:scale-105 transition-transform"
                           title="Click to inspect"
                         >
                           <FileText className="w-5 h-5" />
-                        </div>
+                        </button>
                       )}
 
                       <div className="min-w-0">
-                        <h4
+                        <button
+                          type="button"
                           onClick={() => setPreviewItem(item)}
                           className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-xs sm:max-w-md lg:max-w-lg cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors"
                           title={item.name}
                         >
                           {item.name}
-                        </h4>
+                        </button>
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
                             {item.totalPages} {item.totalPages === 1 ? 'page' : 'pages'} • {formatFileSize(item.fileSize)}
@@ -785,11 +802,12 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             <div className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4 shadow-xs dark:shadow-xl transition-colors">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-zinc-300">
+                  <label htmlFor="merge-output-filename" className="text-xs font-bold text-slate-700 dark:text-zinc-300">
                     Output File Name
                   </label>
                   <input
                     type="text"
+                    id="merge-output-filename"
                     value={outputFileName}
                     onChange={(e) => setOutputFileName(e.target.value)}
                     className="py-2.5 px-3 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-emerald-500 w-full sm:w-80"
@@ -932,11 +950,12 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
       {/* Single File Quick Preview Modal */}
       {previewItem && createPortal(
-        <div
-          role="dialog"
+        <dialog
+          ref={previewDialog}
+          onCancel={() => setPreviewItem(null)}
           aria-modal="true"
           aria-label="PDF Page Preview"
-          className="fixed inset-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-backdrop-in"
+          className="fixed inset-0 max-w-none max-h-none border-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-backdrop-in"
           style={{
             position: 'fixed',
             top: 0,
@@ -962,6 +981,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
               </h3>
               <button
                 type="button"
+                aria-label="Close preview"
                 onClick={() => setPreviewItem(null)}
                 className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors"
               >
@@ -990,11 +1010,11 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div className="p-2.5 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800">
-                <span className="text-slate-500 dark:text-zinc-500 block text-[10px]">TOTAL PAGES</span>
+                <span className="text-slate-700 dark:text-zinc-300 block text-[10px]">TOTAL PAGES</span>
                 <span className="text-slate-900 dark:text-white font-bold">{previewItem.totalPages}</span>
               </div>
               <div className="p-2.5 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800">
-                <span className="text-slate-500 dark:text-zinc-500 block text-[10px]">FILE SIZE</span>
+                <span className="text-slate-700 dark:text-zinc-300 block text-[10px]">FILE SIZE</span>
                 <span className="text-slate-900 dark:text-white font-bold">{formatFileSize(previewItem.fileSize)}</span>
               </div>
             </div>
@@ -1002,12 +1022,12 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             <button
               type="button"
               onClick={() => setPreviewItem(null)}
-              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs cursor-pointer transition-colors"
+              className="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs cursor-pointer transition-colors"
             >
               Close
             </button>
           </div>
-        </div>,
+        </dialog>,
         document.body
       )}
     </div>

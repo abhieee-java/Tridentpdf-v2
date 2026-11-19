@@ -150,7 +150,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
 
         {/* Minimal Text: Clear and Reassuring */}
         <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
-          Your documents are processed <strong>100% locally in device RAM</strong> via WebAssembly. Nothing is ever saved or uploaded to servers. Choose your cookie preferences:
+          Accept all to allow Microsoft Clarity usage analytics and session recordings. You can also use the PDF tools with essential cookies only.
         </p>
 
         {/* Expanded 3 Category Options */}
@@ -261,7 +261,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
               <button
                 type="button"
                 onClick={handleAllowAll}
-                className="w-full h-11 sm:h-12 text-sm font-bold text-white bg-slate-900 hover:bg-black dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 active:scale-[0.98] rounded-2xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                className="w-full h-11 sm:h-12 text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-700 dark:hover:bg-blue-800 active:scale-[0.98] rounded-2xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
               >
                 <Check className="w-4 h-4" />
                 <span>Accept All</span>

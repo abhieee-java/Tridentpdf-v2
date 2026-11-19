@@ -31,9 +31,14 @@ try {
     await input.uploadFile(...inputs);
     const button = page.locator('::-p-text(Merge & Download)');
     await button.wait();
-    await page.locator('[title="Click to preview"]').click();
-    await page.waitForSelector('[aria-label="PDF Page Preview"]');
+    const previewButton = await page.waitForSelector('button[title="Click to preview"]');
+    assert(previewButton);
+    await previewButton.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog[open][aria-label="PDF Page Preview"]');
     await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog[open]', { hidden: true });
+    assert(await previewButton.evaluate(button => button === document.activeElement), 'Preview must restore keyboard focus');
     const name = 'application.rev' + index;
     const field = await page.waitForSelector('input[value="merged_document.pdf"]');
     assert(field);
