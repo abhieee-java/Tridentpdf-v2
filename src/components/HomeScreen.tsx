@@ -390,7 +390,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <button
                 type="button"
                 onClick={handleGenericSelectPdf}
-                className="app-primary w-full xs:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs shadow-sm hover:shadow transition-all cursor-pointer inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="landing-choose-file w-full xs:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs shadow-sm hover:shadow transition-all cursor-pointer inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <FolderOpen className="w-4 h-4" />
                 <span>Choose a PDF</span>
@@ -552,7 +552,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="relative z-10 grid grid-cols-12 gap-8 lg:gap-12 items-center w-full">
               
               {/* Hero Left: Product Copy & Trust Flags */}
-              <div className="col-span-12 lg:col-span-7 2xl:col-span-8 space-y-5 text-left">
+              <div className="col-span-12 xl:col-span-7 2xl:col-span-8 space-y-5 text-left">
                 <div className="space-y-2.5">
                   <h1 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight text-[#111827] dark:text-white">
                     PDF tools
@@ -567,35 +567,59 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <button
                     type="button"
                     onClick={handleGenericSelectPdf}
-                    className="app-primary"
+                    className="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-600/30 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
                   >
                     <FolderOpen className="w-4 h-4" />
-                    <span>Choose a PDF</span>
+                    <span>Choose PDF File</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleLoadSamplePdf}
                     disabled={loadingSample}
-                    className="app-secondary"
+                    className="px-5 py-3 rounded-full bg-emerald-50 dark:bg-[#0E1A17] hover:bg-emerald-100 dark:hover:bg-[#132621] border border-emerald-300 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer flex items-center gap-2 disabled:opacity-60"
                   >
                     {loadingSample ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <RefreshCw className="w-4 h-4 animate-spin text-emerald-400" />
                     ) : (
-                      <Sparkles className="w-4 h-4" />
+                      <Sparkles className="w-4 h-4 text-emerald-400" />
                     )}
-                    <span>{loadingSample ? 'Loading Sample...' : 'Try a sample'}</span>
+                    <span>{loadingSample ? 'Loading Sample...' : 'Try With a Sample PDF'}</span>
                   </button>
                 </div>
               </div>
 
               {/* Hero Right: Modern Drag & Drop Zone Container */}
-              <div className="col-span-12 lg:col-span-5 2xl:col-span-4 w-full">
-                <button type="button" id="hero-drag-drop-zone" className="file-drop" data-dragging={isDragging}
-                  onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={handleGenericSelectPdf}>
-                  <Upload aria-hidden="true" size={24} />
-                  <strong>{isDragging ? 'Release to open your PDF' : 'Drop a PDF here'}</strong>
-                  <span>Or browse files on your device</span>
+              <div className="col-span-12 xl:col-span-5 2xl:col-span-4 w-full">
+                <button type="button"
+                  id="hero-drag-drop-zone"
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  onClick={handleGenericSelectPdf}
+                  className={`relative w-full group/zone border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center min-h-[220px] ${
+                    isDragging
+                      ? 'border-blue-500 bg-blue-500/10 scale-[1.01] shadow-xl'
+                      : 'border-blue-300 dark:border-zinc-700 hover:border-blue-500 dark:hover:border-blue-400 bg-blue-50/30 dark:bg-[#0E0F17]/95 hover:bg-blue-50/60 dark:hover:bg-[#131522]'
+                  }`}
+                >
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-transform duration-200 ${
+                    isDragging ? 'scale-110 bg-blue-500/10 text-blue-500' : 'bg-blue-100/80 dark:bg-zinc-800/80 text-blue-600 dark:text-blue-400 group-hover/zone:scale-105'
+                  }`}>
+                    <Upload className="w-6 h-6" />
+                  </div>
+
+                  <p className="text-base font-extrabold text-[#111827] dark:text-white">
+                    {isDragging ? 'Drop your PDF file here!' : 'Drop your PDF here, or click to browse'}
+                  </p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1.5 leading-relaxed max-w-xs mx-auto">
+                    Opening a PDF here reads it on your device.
+                  </p>
+
+                  <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>Local file processing</span>
+                  </div>
                 </button>
               </div>
 
