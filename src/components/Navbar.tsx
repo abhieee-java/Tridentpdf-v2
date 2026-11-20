@@ -341,7 +341,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => onSelectTool('home')}
-            className="h-10 inline-flex items-center gap-2 px-2.5 sm:px-3 rounded-2xl bg-white dark:bg-[#13131f] hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] border border-[#D4CFE8] dark:border-zinc-700/80 shadow-[0_2px_8px_rgba(20,20,40,0.06)] dark:shadow-md text-left group cursor-pointer shrink-0 transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 overflow-hidden relative"
+            className="brand-control group"
             aria-label={currentTool === 'home' ? "TridentPDF Home" : "Back to Home"}
           >
             <div className={`relative flex items-center justify-center shrink-0 transition-[width,margin,opacity] duration-200 ease-out ${currentTool === 'home' ? 'w-0 opacity-0 mr-0' : 'w-5.5 h-5.5 opacity-100 mr-1.5'}`}>
@@ -375,7 +375,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenCommandPalette}
             aria-keyshortcuts="Control+K Meta+K"
-            className="w-full h-9 flex items-center justify-between px-2 sm:px-3.5 bg-[#F0EDFA] dark:bg-[#12121c] hover:bg-[#E8E4F7] dark:hover:bg-[#171724] text-[#585766] dark:text-zinc-400 hover:text-[#0F0E1A] dark:hover:text-zinc-200 border border-[#D4CFE8] dark:border-zinc-800 hover:border-blue-400/60 rounded-xl text-xs font-medium transition-all shadow-[0_1px_3px_rgba(20,20,40,0.03)] group cursor-pointer overflow-hidden min-w-0"
+            className="nav-search group"
           >
             <div className="flex items-center gap-1.5 min-w-0 truncate">
               <Search className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform shrink-0" />
@@ -435,7 +435,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <ThemeToggle className="flex" />
 
           {/* Desktop Upload Button (hidden on mobile, visible on desktop) */}
-          {onOpenUploader && currentTool !== 'split' && currentTool !== 'merge' && (
+          {onOpenUploader && currentTool !== 'home' && currentTool !== 'split' && currentTool !== 'merge' && (
             <button
               type="button"
               onClick={onOpenUploader}

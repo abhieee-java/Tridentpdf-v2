@@ -1,7 +1,6 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Sun, Moon, Laptop } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { SunMoonThemeToggle } from '@/components/ui/sun-moon-theme-toggle';
 
 interface ThemeToggleProps {
   variant?: 'icon' | 'segmented';
@@ -15,7 +14,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   size = 36,
 }) => {
   const { theme, isDark, setTheme } = useTheme();
-  const lastClickRef = useRef<React.MouseEvent<HTMLButtonElement> | null>(null);
+
 
   if (variant === 'segmented') {
     return (
@@ -26,6 +25,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       >
         <button
           type="button"
+          aria-pressed={theme === 'light'}
           onClick={(e) => setTheme('light', e)}
           className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
             theme === 'light'
@@ -40,6 +40,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
 
         <button
           type="button"
+          aria-pressed={theme === 'dark'}
           onClick={(e) => setTheme('dark', e)}
           className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
             theme === 'dark'
@@ -54,6 +55,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
 
         <button
           type="button"
+          aria-pressed={theme === 'system'}
           onClick={(e) => setTheme('system', e)}
           className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
             theme === 'system'
@@ -70,22 +72,16 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   }
 
   return (
-    <SunMoonThemeToggle
+    <button
       id="theme-toggle-btn"
-      theme={isDark ? 'dark' : 'light'}
-      onClick={(e) => {
-        lastClickRef.current = e;
-      }}
-      onThemeChange={(nextTheme) => {
-        setTheme(nextTheme, lastClickRef.current ?? undefined);
-      }}
-      size={size}
-      duration={600}
-      sky={true}
-      syncDocument={false}
-      className={`shadow-2xs hover:shadow-xs active:scale-[0.94] transition-all cursor-pointer shrink-0 border-[#D4CFE8] dark:border-zinc-700/80 ${className}`}
-      title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+      type="button"
       aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-    />
+      title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+      onClick={event => setTheme(isDark ? 'light' : 'dark', event)}
+      className={`appearance-button ${className}`}
+      style={{ minWidth: size, minHeight: size }}
+    >
+      {isDark ? <Sun size={19} /> : <Moon size={19} />}
+    </button>
   );
 };

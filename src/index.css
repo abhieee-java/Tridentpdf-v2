@@ -1057,85 +1057,6 @@ html:not(.dark) {
      4. BUTTON VISIBILITY: Fully accessible, high-contrast, beautiful interactive controls.
      ========================================================================== */
 
-  /* CLEAN HERO TYPOGRAPHY */
-  .home-screen-hero-banner h1 {
-    color: #171635 !important;
-    font-weight: 900 !important;
-    letter-spacing: -0.03em !important;
-    line-height: 1.15 !important;
-    text-shadow: none !important;
-  }
-  .home-screen-hero-banner p {
-    color: #434161 !important;
-    font-weight: 500 !important;
-    line-height: 1.6 !important;
-    letter-spacing: -0.015em !important;
-    text-shadow: none !important;
-  }
-
-  /* 3. Canva Privacy Pill Badge (High contrast emerald green trust tag) */
-  .home-screen-privacy-badge {
-    background-color: #ECFDF5 !important;
-    border: 1px solid #A7F3D0 !important;
-    color: #047857 !important;
-    box-shadow: 0 1px 2px 0 rgba(4, 120, 87, 0.04) !important;
-  }
-  .home-screen-privacy-badge span,
-  .home-screen-privacy-badge span * {
-    color: #047857 !important;
-  }
-  .home-screen-privacy-badge svg {
-    color: #059669 !important;
-    fill: none !important;
-  }
-  .home-screen-privacy-badge span:last-child svg {
-    fill: #34D399 !important;
-  }
-
-  /* 4. Primary CTA button inside Hero Banner ("Select a PDF Document") */
-  .home-screen-hero-primary-btn {
-    background-color: #7D2AE8 !important;
-    border: 1px solid #7D2AE8 !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 14px -2px rgba(125, 42, 232, 0.3) !important;
-  }
-  .home-screen-hero-primary-btn:hover {
-    background-color: #6921CE !important;
-    border-color: #6921CE !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 8px 24px -2px rgba(125, 42, 232, 0.45) !important;
-  }
-  .home-screen-hero-primary-btn:active {
-    background-color: #5A19B5 !important;
-    border-color: #5A19B5 !important;
-    color: #FFFFFF !important;
-  }
-  .home-screen-hero-primary-btn svg {
-    color: #FFFFFF !important;
-  }
-
-  /* 5. Secondary CTA button inside Hero Banner ("Explore Tools") */
-  .home-screen-hero-secondary-btn {
-    background-color: #912d90 !important;
-    border: 1px solid #912d90 !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 14px -2px rgba(145, 45, 144, 0.2) !important;
-  }
-  .home-screen-hero-secondary-btn:hover {
-    background-color: #7b217a !important;
-    border-color: #7b217a !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 6px 18px -2px rgba(145, 45, 144, 0.3) !important;
-  }
-  .home-screen-hero-secondary-btn:active {
-    background-color: #641563 !important;
-    border-color: #641563 !important;
-    color: #FFFFFF !important;
-  }
-  .home-screen-hero-secondary-btn svg {
-    color: #FFFFFF !important;
-  }
-
   /* 6. Active Document Banner - Maintain crisp readability & high contrast white text over its gradient */
   .active-document-banner {
     background: linear-gradient(135deg, #1E40AF 0%, #4338CA 50%, #6D28D9 100%) !important;
@@ -1204,7 +1125,7 @@ html:not(.dark) {
     letter-spacing: -0.025em !important;
   }
   .home-screen-container p {
-    color: #55536F !important;
+    color: var(--app-caption) !important;
     font-weight: 500 !important;
     letter-spacing: -0.01em !important;
   }
@@ -1213,7 +1134,7 @@ html:not(.dark) {
     letter-spacing: -0.015em !important;
   }
   .home-screen-container h3 + p {
-    color: #55536F !important;
+    color: var(--app-caption) !important;
     font-weight: 500 !important;
     line-height: 1.55 !important;
   }
@@ -1329,18 +1250,31 @@ html:not(.dark) {
 
 /* Shared application chrome and grouped list surfaces. */
 html:not(.dark) {
-  --bg-page: #f2f2f7;
-  --bg-body-gradient: var(--bg-page);
-  --app-group: white;
-  --app-separator: #d1d1d6;
-  --app-caption: #57575f;
+  --bg-page: #fff;
+  --app-group: #fff;
+  --app-fill: #f3f5f6;
+  --app-separator: #d6dcdf;
+  --app-caption: #536471;
+  --app-ink: #0f1419;
+  --app-blue: #006aa8;
 }
 html.dark {
-  --bg-page: #101012;
+  --bg-page: #000;
+  --app-group: #101214;
+  --app-fill: #202327;
+  --app-separator: #333639;
+  --app-caption: #a1adb5;
+  --app-ink: #eff3f4;
+  --app-blue: #55baff;
+}
+html:is(.dark, :not(.dark)) {
   --bg-body-gradient: var(--bg-page);
-  --app-group: #1c1c1e;
-  --app-separator: #38383a;
-  --app-caption: #b3b3bb;
+  --bg-surface: var(--app-group);
+  --bg-secondary: var(--app-fill);
+  --bg-tertiary: var(--app-group);
+  --border-subtle: var(--app-separator);
+  --text-primary: var(--app-ink);
+  --accent-primary: var(--app-blue);
 }
 .app-shell { background: var(--bg-page); }
 .app-navbar {
@@ -1380,8 +1314,8 @@ html.dark {
   gap: 8px;
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: 12px;
-  background: #005ecc;
+  border-radius: 999px;
+  background: #006aa8;
   color: white;
   font-size: 1rem;
   font-weight: 600;
@@ -1389,3 +1323,37 @@ html.dark {
 }
 .app-primary:enabled:hover { filter: brightness(1.08); }
 .app-primary:disabled { opacity: .5; cursor: default; }
+
+.directory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 8px; }
+.directory-grid .tool-list-row { border: 1px solid var(--app-separator); border-radius: 14px; background: var(--app-group); }
+.directory-grid .tool-list-row::before { content: none; }
+.directory-grid .tool-list-row:hover, .tool-list-row:hover { background: var(--app-fill); }
+.directory-icon, .appearance-button {
+  width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; border-radius: 50%; background: var(--app-fill); color: var(--app-ink);
+}
+.appearance-button { width: 44px; height: 44px; cursor: pointer; }
+.tool-list-row:hover .directory-icon, .file-drop svg { color: var(--app-blue); }
+.app-secondary, .brand-control, .privacy-link, .nav-search {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer;
+  color: var(--app-ink); font-weight: 600;
+}
+.app-secondary { justify-content: center; padding: 8px 18px; border: 1px solid var(--app-separator); border-radius: 999px; }
+.brand-control { padding-inline: 6px; }
+.brand-control > span { font-size: 1rem; }
+.nav-search { width: 100%; min-width: 0; overflow: hidden; justify-content: space-between; border-radius: 999px; background: var(--app-fill); padding-inline: 12px; font-size: .8rem; }
+.privacy-link { color: var(--app-caption); font-size: .875rem; }
+.file-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 180px; border: 1px dashed var(--app-separator); border-radius: 16px;
+  background: var(--app-fill); cursor: pointer; color: var(--app-ink);
+}
+.file-drop span { color: var(--app-caption); font-size: .875rem; }
+.file-drop:hover, .file-drop[data-dragging=true] { border-color: var(--app-blue); }
+.file-drop[data-dragging=true] { background: color-mix(in srgb, var(--app-blue) 12%, var(--app-group)); }
+.app-secondary:hover, .appearance-button:hover { background: var(--app-fill); outline: 1px solid var(--app-separator); }
+.home-screen-container button[aria-pressed] { min-height: 44px; background: var(--app-group); border-color: var(--app-separator); color: var(--app-caption); border-radius: 999px; }
+.home-screen-container button[aria-pressed=true] { color: var(--bg-page); background: var(--app-ink); border-color: var(--app-ink); }
+.app-shell :is(.tool-list-row, .file-drop, .appearance-button, .brand-control, .app-primary, .app-secondary, .nav-search, .privacy-link):focus-visible {
+  outline: 2px solid var(--app-blue); outline-offset: 2px;
+}

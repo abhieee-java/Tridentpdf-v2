@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Lock, Cpu, Heart, CheckCircle2, MessageSquare } from 'lucide-react';
+import { ShieldCheck, Heart, MessageSquare } from 'lucide-react';
 import { StudioLogo } from './StudioLogo';
 
 interface FooterProps {
@@ -17,27 +17,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
       }`}>
         
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           
           {/* Brand & Client-Side Architecture Statement */}
           <div className="space-y-3">
             <StudioLogo size="md" showText={true} />
 
             <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-              Simple, fast, and 100% private PDF tools for everyone. Merge, compress, split, convert, edit, and sign PDFs directly inside your browser with zero server uploads.
+              Merge, split, and organize PDFs on your device. Choose a tool to get started.
             </p>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-700 dark:text-zinc-300">
-              <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
-                <Lock className="w-3.5 h-3.5" />
-                <span>100% Private</span>
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1 text-blue-700 dark:text-cyan-400 font-semibold">
-                <Cpu className="w-3.5 h-3.5" />
-                <span>Runs on Your Device</span>
-              </span>
-            </div>
           </div>
 
           {/* Popular Everyday PDF Tools (Crawlable Links for SEO & AdSense Navigation) */}
@@ -157,32 +145,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
             </ul>
           </div>
 
-          {/* Privacy & Security Safeguards Column */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold text-[#1F1F24] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-blue-700 dark:text-cyan-400" />
-              <span>Security Safeguards</span>
-            </h4>
-            <ul className="space-y-2 text-xs text-zinc-700 dark:text-zinc-300">
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Zero Server File Uploads</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Files Stay on Your Device</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Total Client-Side Privacy</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>AES-256 PDF Password Support</span>
-              </li>
-            </ul>
-          </div>
-
           {/* About & Contact Column */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-[#1F1F24] dark:text-white uppercase tracking-wider">
@@ -220,8 +182,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
         <div className="pt-6 border-t border-[#E6E6EA] dark:border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 xs:gap-4 text-xs text-zinc-700 dark:text-zinc-300">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 xs:gap-2 text-center sm:text-left">
             <span>© {new Date().getFullYear()} TridentPDF Technologies. All rights reserved.</span>
-            <span className="hidden xs:inline">·</span>
-            <span className="w-full xs:w-auto">India DPDP Act, 2023 Certified Architecture</span>
           </div>
 
           <div className="flex items-center justify-center sm:justify-end gap-3 shrink-0">

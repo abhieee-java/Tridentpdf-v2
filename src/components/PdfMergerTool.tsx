@@ -423,7 +423,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
       <div className="bg-white dark:bg-[#0e0e14] border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 xs:p-5 sm:p-6 shadow-xs dark:shadow-xl relative overflow-hidden transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3 xs:gap-3.5">
-            <div className="w-11 h-11 xs:w-12 xs:h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
+            <div className="directory-icon tool-heading-icon">
               <Layers className="w-5.5 h-5.5 xs:w-6 xs:h-6" />
             </div>
             <div>
@@ -442,7 +442,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center gap-2 cursor-pointer"
+              className="app-secondary w-full sm:w-auto"
             >
               <FilePlus className="w-4 h-4" />
               <span>Add PDF Files</span>
@@ -561,21 +561,12 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
           <button type="button"
             data-upload-area="true"
             onClick={() => fileInputRef.current?.click()}
-            className={`w-full border-2 border-dashed rounded-2xl p-12 sm:p-16 text-center transition-all cursor-pointer group relative overflow-hidden ${
-              isDragging
-                ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 scale-[1.01]'
-                : 'border-slate-300 dark:border-zinc-800 hover:border-emerald-500 bg-slate-50/60 dark:bg-[#111118]/80 hover:bg-emerald-50/20 dark:hover:bg-[#151520]'
-            }`}
+            className="file-drop"
+            data-dragging={isDragging}
           >
-            <span className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform shadow-xs dark:shadow-lg dark:shadow-emerald-950/40">
-              <FolderPlus className="w-8 h-8" />
-            </span>
-            <span className="block text-base font-bold text-slate-900 dark:text-white mb-1.5">
-              Select or Drop PDFs to Merge
-            </span>
-            <span className="block text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto mb-4">
-              Choose your PDFs, put them in order, then select Merge & Download.
-            </span>
+            <FolderPlus aria-hidden="true" size={28} />
+            <strong>{isDragging ? 'Release to add your PDFs' : 'Choose PDFs to merge'}</strong>
+            <span>You can also drop files here and arrange them in order.</span>
           </button>
         ) : (
           <div className="space-y-3">

@@ -360,11 +360,11 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Header Card */}
       <div className="bg-white dark:bg-[#0e0e14] border border-slate-200 dark:border-zinc-800/90 rounded-2xl p-4 xs:p-5 sm:p-6 shadow-xs dark:shadow-xl relative overflow-hidden transition-colors">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
           <div className="flex items-start sm:items-center gap-3 xs:gap-3.5">
-            <div className="w-11 h-11 xs:w-12 xs:h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-cyan-500/20">
+            <div className="directory-icon tool-heading-icon">
               <Scissors className="w-5.5 h-5.5 xs:w-6 xs:h-6" />
             </div>
             <div>

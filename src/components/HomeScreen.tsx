@@ -1,13 +1,10 @@
 import React, { useRef, useState, useMemo, useEffect } from 'react';
 import {
   Upload,
-  FileCheck,
   ShieldCheck,
-  Zap,
   Sparkles,
   ArrowRight,
   Lock,
-  Cpu,
   FolderOpen,
   CheckCircle2,
   FileText,
@@ -15,12 +12,9 @@ import {
   X,
   Star,
   RefreshCw,
-  HelpCircle,
-  Activity,
   Command,
   Trash2,
   LayoutGrid,
-  FileSpreadsheet,
   Scissors,
   RotateCw,
   ArrowLeftRight,
@@ -40,7 +34,6 @@ import {
 import { getPrimaryPathForTool } from '../config/seoRegistry';
 import { PdfLoadingSkeleton } from './PdfLoadingSkeleton';
 import { EmptySearchIllustration } from './EmptySearchIllustration';
-import { useRafHover } from '../hooks/useRafHover';
 import { formatFileSize, getPerformanceAssessment } from '../utils/byteHelper';
 import { revealElement } from '../utils/scrollHelper';
 import { createSamplePdf, isPdfFileOrBlob } from '../utils/pdfHelper';
@@ -79,7 +72,7 @@ function highlightMatch(text: string, query?: string): React.ReactNode {
   );
 }
 
-interface SmoothToolCardProps {
+interface ToolCardProps {
   tool: ToolDefinition;
   isDirectTool: boolean;
   hasDocument: boolean;
@@ -91,122 +84,7 @@ interface SmoothToolCardProps {
 /**
  * Desktop Large Tool Card Component (3-column layout on laptop/desktop)
  */
-const SmoothToolCard: React.FC<SmoothToolCardProps> = React.memo(({
-  tool,
-  isDirectTool,
-  hasDocument,
-  searchQuery,
-  onSelectTool,
-  openUploaderWithTool,
-}) => {
-  const { isHovered, handleMouseEnter, handleMouseLeave } = useRafHover(20);
-
-  const ToolIcon = tool.icon;
-  const isNewTool = tool.id === 'webpage-pdf' || tool.isNew || tool.featuredTag === 'New';
-  const isAiPoweredTool = tool.id === 'ocr' || tool.featuredTag === 'AI-Powered' || (tool.isAiTool && !isNewTool);
-  const targetPath = getPrimaryPathForTool(tool.id);
-
-  const handleClick = (e: React.MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
-      return;
-    }
-    e.preventDefault();
-    if (hasDocument || isDirectTool) {
-      onSelectTool(tool.id);
-    } else {
-      openUploaderWithTool(tool.id);
-    }
-  };
-
-  return (
-    <a
-      href={targetPath}
-      onClick={handleClick}
-      role="link"
-      tabIndex={0}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          handleClick(e as any);
-        }
-      }}
-      className={`group tool-card-interactive bg-white dark:bg-[#11111b] border no-underline text-inherit ${
-        isAiPoweredTool
-          ? 'border-purple-200/90 hover:border-purple-600 dark:border-purple-900/30 dark:hover:border-purple-500/80 hover:shadow-[0_12px_24px_rgba(125,42,232,0.06)]'
-          : isNewTool
-          ? 'border-cyan-200/90 hover:border-cyan-500 dark:border-cyan-900/30 dark:hover:border-cyan-500/80 hover:shadow-[0_12px_24px_rgba(6,182,212,0.06)]'
-          : 'border-[#EBE7F7] hover:border-blue-600 dark:border-zinc-850 dark:hover:border-blue-500/80 hover:shadow-[0_12px_24px_rgba(37,99,235,0.06)]'
-      } rounded-2xl p-5 cursor-pointer flex flex-col justify-between h-full relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 shadow-sm active:scale-[0.98] transition-all duration-200 ${
-        isHovered ? '-translate-y-0.5 shadow-md' : ''
-      }`}
-    >
-      {/* Dynamic top bar border line */}
-      <div
-        className={`absolute top-0 inset-x-0 h-1 transition-opacity duration-200 ${
-          isHovered ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{
-          backgroundImage: isAiPoweredTool
-            ? 'linear-gradient(to right, #7D2AE8, #E056FD)'
-            : isNewTool
-            ? 'linear-gradient(to right, #06b6d4, #3b82f6)'
-            : 'linear-gradient(to right, #2563eb, #3b82f6)'
-        }}
-      />
-
-      <div className="space-y-4">
-        {/* Row 1: Icon & Feature Flags */}
-        <div className="flex items-start justify-between gap-3">
-          <div
-            className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-2xs transition-all duration-200 shrink-0 ${
-              isHovered ? 'scale-105 shadow-xs' : ''
-            } ${tool.accentColor}`}
-          >
-            <ToolIcon className="w-5.5 h-5.5" />
-          </div>
-
-        </div>
-
-        {/* Title & Description */}
-        <div className="space-y-1.5">
-          <h3
-            className={`text-sm font-extrabold transition-colors leading-snug line-clamp-1 ${
-              isHovered ? 'text-blue-600 dark:text-blue-400' : 'text-[#111827] dark:text-white'
-            }`}
-          >
-            {highlightMatch(tool.name, searchQuery)}
-          </h3>
-
-          <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed line-clamp-2 min-h-[2.5rem]">
-            {highlightMatch(tool.description, searchQuery)}
-          </p>
-        </div>
-      </div>
-
-      {/* Footer link line */}
-      <div className="pt-3.5 mt-2.5 border-t border-[#F1F3F5] dark:border-zinc-800/50 flex items-center justify-between text-[11px] font-bold">
-        <span
-          className={`transition-colors ${
-            isHovered ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-700 dark:text-zinc-300'
-          }`}
-        >
-          {hasDocument || isDirectTool ? 'Open Tool' : 'Select & Start'}
-        </span>
-        <ArrowRight
-          className={`w-3.5 h-3.5 transition-all duration-200 ${
-            isHovered ? 'text-blue-600 dark:text-blue-400 translate-x-1' : 'text-[#9CA3AF] dark:text-zinc-500'
-          }`}
-        />
-      </div>
-    </a>
-  );
-});
-
-/**
- * Mobile Tool Card Component (Clean, perfectly aligned 2-column or 1-column layout)
- */
-const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
+const ToolCard: React.FC<ToolCardProps> = React.memo(({
   tool,
   isDirectTool,
   hasDocument,
@@ -235,7 +113,7 @@ const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
       onClick={handleClick}
       className="tool-list-row"
     >
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tool.accentColor}`}>
+      <span className="directory-icon">
         <ToolIcon aria-hidden="true" className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
@@ -634,7 +512,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             {filteredTools.map((tool) => {
               const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
               return (
-                <MobileToolCard
+                <ToolCard
                   key={`mob-tool-${tool.id}`}
                   tool={tool}
                   isDirectTool={isDirectTool}
@@ -656,7 +534,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 inline-flex items-center gap-1 cursor-pointer"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>DPDP Act 2023 Compliant & Verified</span>
+            <span>Privacy and data settings</span>
           </button>
         </div>
       </div>
@@ -674,7 +552,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="relative z-10 grid grid-cols-12 gap-8 lg:gap-12 items-center w-full">
               
               {/* Hero Left: Product Copy & Trust Flags */}
-              <div className="col-span-12 xl:col-span-7 2xl:col-span-8 space-y-5 text-left">
+              <div className="col-span-12 lg:col-span-7 2xl:col-span-8 space-y-5 text-left">
                 <div className="space-y-2.5">
                   <h1 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight text-[#111827] dark:text-white">
                     PDF tools
@@ -689,60 +567,36 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <button
                     type="button"
                     onClick={handleGenericSelectPdf}
-                    className="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-600/30 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+                    className="app-primary"
                   >
                     <FolderOpen className="w-4 h-4" />
-                    <span>Choose PDF File</span>
+                    <span>Choose a PDF</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleLoadSamplePdf}
                     disabled={loadingSample}
-                    className="px-5 py-3 rounded-full bg-emerald-50 dark:bg-[#0E1A17] hover:bg-emerald-100 dark:hover:bg-[#132621] border border-emerald-300 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer flex items-center gap-2 disabled:opacity-60"
+                    className="app-secondary"
                   >
                     {loadingSample ? (
-                      <RefreshCw className="w-4 h-4 animate-spin text-emerald-400" />
+                      <RefreshCw className="w-4 h-4 animate-spin" />
                     ) : (
-                      <Sparkles className="w-4 h-4 text-emerald-400" />
+                      <Sparkles className="w-4 h-4" />
                     )}
-                    <span>{loadingSample ? 'Loading Sample...' : 'Try With a Sample PDF'}</span>
+                    <span>{loadingSample ? 'Loading Sample...' : 'Try a sample'}</span>
                   </button>
                 </div>
               </div>
 
               {/* Hero Right: Modern Drag & Drop Zone Container */}
-              <div className="col-span-12 xl:col-span-5 2xl:col-span-4 w-full">
-                <div
-                  id="hero-drag-drop-zone"
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                  onClick={handleGenericSelectPdf}
-                  className={`relative group/zone border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center min-h-[220px] ${
-                    isDragging
-                      ? 'border-blue-500 bg-blue-500/10 scale-[1.01] shadow-xl'
-                      : 'border-blue-300 dark:border-zinc-700 hover:border-blue-500 dark:hover:border-blue-400 bg-blue-50/30 dark:bg-[#0E0F17]/95 hover:bg-blue-50/60 dark:hover:bg-[#131522]'
-                  }`}
-                >
-                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-transform duration-200 ${
-                    isDragging ? 'scale-110 bg-blue-500/10 text-blue-500' : 'bg-blue-100/80 dark:bg-zinc-800/80 text-blue-600 dark:text-blue-400 group-hover/zone:scale-105'
-                  }`}>
-                    <Upload className="w-6 h-6" />
-                  </div>
-
-                  <p className="text-base font-extrabold text-[#111827] dark:text-white">
-                    {isDragging ? 'Drop your PDF file here!' : 'Drop your PDF here, or click to browse'}
-                  </p>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1.5 leading-relaxed max-w-xs mx-auto">
-                    Your file stays 100% on your computer — never uploaded to any server.
-                  </p>
-
-                  <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Safe for IDs, Bank Statements &amp; Official Forms</span>
-                  </div>
-                </div>
+              <div className="col-span-12 lg:col-span-5 2xl:col-span-4 w-full">
+                <button type="button" id="hero-drag-drop-zone" className="file-drop" data-dragging={isDragging}
+                  onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={handleGenericSelectPdf}>
+                  <Upload aria-hidden="true" size={24} />
+                  <strong>{isDragging ? 'Release to open your PDF' : 'Drop a PDF here'}</strong>
+                  <span>Or browse files on your device</span>
+                </button>
               </div>
 
             </div>
@@ -838,7 +692,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     className="p-4 bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 hover:border-blue-500 dark:hover:border-blue-400/80 rounded-xl cursor-pointer transition-all hover:shadow-xs active:scale-98 flex items-center justify-between group no-underline text-inherit"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center border shrink-0 ${tool.accentColor}`}>
+                      <div className="directory-icon">
                         {React.createElement(tool.icon, { className: 'w-4.5 h-4.5' })}
                       </div>
                       <div className="min-w-0">
@@ -926,6 +780,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 return (
                   <button
                     key={`desk-cat-${cat.id}`}
+                    aria-pressed={isActive}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer border ${
@@ -979,7 +834,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {desktopToolGroups.map((group) => (
                 <div
                   key={group.id}
-                  className="space-y-4 p-6 rounded-3xl bg-white/80 dark:bg-[#0c0d14] border border-[#E2E8F0] dark:border-zinc-800/80 shadow-xs"
+                  className="space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 dark:border-zinc-800/70 pb-3.5">
                     <div className="space-y-1">
@@ -994,11 +849,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 w-full">
+                  <div className="directory-grid">
                     {group.tools.map((tool) => {
                       const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
                       return (
-                        <SmoothToolCard
+                        <ToolCard
                           key={tool.id}
                           tool={tool}
                           isDirectTool={isDirectTool}
@@ -1014,11 +869,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               ))}
             </div>
           ) : (
-            <div key={`desk-grid-${selectedCategory}-${Boolean(searchQuery)}`} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-6 animate-tool-grid w-full">
+            <div key={`desk-grid-${selectedCategory}-${Boolean(searchQuery)}`} className="directory-grid">
               {filteredTools.map((tool) => {
                 const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
                 return (
-                  <SmoothToolCard
+                  <ToolCard
                     key={tool.id}
                     tool={tool}
                     isDirectTool={isDirectTool}
@@ -1034,156 +889,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         </div>
 
-        {/* Desktop Privacy, Architecture & Stepper Educational Cards */}
-        <div className="grid grid-cols-3 gap-6 pt-4">
-          
-          {/* Visual Stepper Card */}
-          <div className="col-span-2 p-6 rounded-2xl bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 shadow-xs flex flex-col justify-between">
-            <div>
-              <h4 className="text-sm font-extrabold text-[#111827] dark:text-white mb-2 flex items-center gap-1.5">
-                <Activity className="w-4.5 h-4.5 text-blue-600 dark:text-cyan-400" />
-                <span>Why TridentPDF is 100% Safe for Private Documents</span>
-              </h4>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-6">
-                Unlike other PDF websites that upload your personal files to their cloud servers, TridentPDF does all the work right inside your own web browser:
-              </p>
-
-              <div className="grid grid-cols-3 gap-4 text-xs">
-                <div className="p-3 bg-[#F8FAFC] dark:bg-zinc-900/60 rounded-xl space-y-1.5 border border-[#EBE7F7] dark:border-zinc-800">
-                  <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">1</div>
-                  <h5 className="font-bold text-[#111827] dark:text-white">Opens on Your Device</h5>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal">Your PDF stays inside your own computer or phone browser.</p>
-                </div>
-
-                <div className="p-3 bg-[#F8FAFC] dark:bg-zinc-900/60 rounded-xl space-y-1.5 border border-[#EBE7F7] dark:border-zinc-800">
-                  <div className="w-6 h-6 rounded-full bg-cyan-100 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold">2</div>
-                  <h5 className="font-bold text-[#111827] dark:text-white">Instant Editing</h5>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal">No waiting in queues or slow uploads — tools work right away.</p>
-                </div>
-
-                <div className="p-3 bg-[#F8FAFC] dark:bg-zinc-900/60 rounded-xl space-y-1.5 border border-[#EBE7F7] dark:border-zinc-800">
-                  <div className="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">3</div>
-                  <h5 className="font-bold text-[#111827] dark:text-white">Save Directly</h5>
-                  <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-normal">Download your finished file with zero copies stored anywhere online.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 pt-3 border-t border-[#F1F3F5] dark:border-zinc-800/40 flex items-center justify-between text-[11px] text-zinc-700 dark:text-zinc-300">
-              <span className="flex items-center gap-1">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                Complies with India's DPDP Act 2023 privacy rules
-              </span>
-              <button
-                type="button"
-                onClick={() => onOpenComplianceCenter?.('notice')}
-                className="font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-              >
-                Privacy &amp; Data Protection Details
-              </button>
-            </div>
-          </div>
-
-          {/* Tips & Keyboard Shortcuts HUD */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 shadow-xs flex flex-col justify-between">
-            <div>
-              <h4 className="text-sm font-extrabold text-[#111827] dark:text-white mb-2 flex items-center gap-1.5">
-                <Command className="w-4.5 h-4.5 text-blue-600 dark:text-cyan-400" />
-                <span>Keyboard Shortcuts & Tips</span>
-              </h4>
-              <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mb-4">
-                Use these shortcuts to find tools and open files.
-              </p>
-
-              <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Focus Search Bar</span>
-                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded font-bold">/</kbd>
-                </div>
-                <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Search Palette Modal</span>
-                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded font-bold">Ctrl/Cmd + K</kbd>
-                </div>
-                <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Clear Search Input</span>
-                  <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded font-bold">Esc</kbd>
-                </div>
-                <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Open a file</span>
-                  <span className="text-[10px] text-zinc-700 dark:text-zinc-300 font-bold uppercase tracking-wider">Drag Anywhere</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Bottom Trust Grid */}
-        <div className="grid grid-cols-4 gap-4 pt-2">
-          <div
-            onClick={() => onOpenComplianceCenter?.('notice')}
-            role="button"
-            tabIndex={0}
-            className="home-screen-trust-card p-4 rounded-2xl bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 hover:border-emerald-500 dark:hover:border-emerald-600 flex items-start gap-3 transition-all cursor-pointer group shadow-2xs hover:shadow-xs"
-          >
-            <div className="w-8.5 h-8.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/40 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="text-xs font-bold text-[#111827] dark:text-white mb-0.5 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors flex items-center gap-1">
-                <span>DPDP Act 2023</span>
-                <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-emerald-600 dark:text-emerald-400" />
-              </h4>
-              <p className="text-[11px] text-[#4B5563] dark:text-zinc-400 leading-snug">
-                Review your privacy choices and clear your saved data.
-              </p>
-            </div>
-          </div>
-
-          <div className="home-screen-trust-card p-4 rounded-2xl bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 flex items-start gap-3 shadow-2xs">
-            <div className="w-8.5 h-8.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/40 flex items-center justify-center shrink-0">
-              <Cpu className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="text-xs font-bold text-[#111827] dark:text-white mb-0.5">
-                Works on your device
-              </h4>
-              <p className="text-[11px] text-[#4B5563] dark:text-zinc-400 leading-snug">
-                Merge, split, and edit PDFs in your browser.
-              </p>
-            </div>
-          </div>
-
-          <div className="home-screen-trust-card p-4 rounded-2xl bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 flex items-start gap-3 shadow-2xs">
-            <div className="w-8.5 h-8.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/40 flex items-center justify-center shrink-0">
-              <Lock className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="text-xs font-bold text-[#111827] dark:text-white mb-0.5">
-                Zero Server Storage
-              </h4>
-              <p className="text-[11px] text-[#4B5563] dark:text-zinc-400 leading-snug">
-                Your private files and passwords are never uploaded or stored remotely.
-              </p>
-            </div>
-          </div>
-
-          <div className="home-screen-trust-card p-4 rounded-2xl bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 flex items-start gap-3 shadow-2xs">
-            <div className="w-8.5 h-8.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-900/40 flex items-center justify-center shrink-0">
-              <Zap className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="text-xs font-bold text-[#111827] dark:text-white mb-0.5">
-                Instant Processing
-              </h4>
-              <p className="text-[11px] text-[#4B5563] dark:text-zinc-400 leading-snug">
-                Start editing as soon as your file opens.
-              </p>
-            </div>
-          </div>
-        </div>
-
+        <button type="button" className="privacy-link" onClick={() => onOpenComplianceCenter?.('notice')}>
+          <ShieldCheck aria-hidden="true" size={16} /> Privacy and data settings
+        </button>
       </div>
     </div>
   );
