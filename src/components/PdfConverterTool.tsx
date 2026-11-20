@@ -519,9 +519,6 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 PDF Converter
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-400 border border-violet-300 dark:border-violet-800">
-                Unified Engine
-              </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
               Convert your documents to the format you need.

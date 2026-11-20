@@ -583,9 +583,6 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
               <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
                 PDF Forms
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800">
-                AcroForm Engine
-              </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
               Fill interactive PDF forms or create new interactive form fields.

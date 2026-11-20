@@ -717,7 +717,7 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
                     <HardDrive className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>Producer Engine</span>
+                    <span>Software that created the PDF</span>
                   </label>
                   <input
                     type="text"
@@ -764,7 +764,7 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
 
                 <div className="pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-400 font-sans flex items-start gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
-                  <span>Modifications are written directly to the binary PDF trailer & catalog dictionaries without rasterization.</span>
+                  <span>Changing these details keeps the pages as they are.</span>
                 </div>
               </div>
             </div>

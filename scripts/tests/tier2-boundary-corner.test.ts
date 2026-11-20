@@ -936,7 +936,7 @@ export const tier2Tests: TestCase[] = [
     run: () => {
       const config = getSeoConfigByPath('/merge-pdf');
       const body = generateSemanticCrawlerBody(config, 'https://tridentpdf.vercel.app');
-      assertContains(body, 'Related Document Processing Tools', 'Must include related tools section');
+      assertContains(body, '<nav aria-label="Related PDF Tools"', 'Must include related tools section');
     },
   },
   {

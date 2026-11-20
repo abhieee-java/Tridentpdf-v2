@@ -166,21 +166,6 @@ const SmoothToolCard: React.FC<SmoothToolCardProps> = React.memo(({
             <ToolIcon className="w-5.5 h-5.5" />
           </div>
 
-          <div className="shrink-0 flex items-center gap-1.5 pt-0.5 text-[10px] font-bold">
-            {tool.badge && (
-              <span
-                className={`px-2 py-0.5 rounded-full border text-[10px] font-extrabold tracking-wide ${
-                  isAiPoweredTool
-                    ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/80 dark:border-purple-800/60'
-                    : isNewTool
-                    ? 'bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border-cyan-200/80 dark:border-cyan-800/60'
-                    : 'bg-blue-50/90 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200/70 dark:border-blue-800/60'
-                }`}
-              >
-                {tool.badge}
-              </span>
-            )}
-          </div>
         </div>
 
         {/* Title & Description */}
@@ -519,70 +504,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, []);
 
   // Grouped sections for Desktop when "All Tools" is active and no search query is entered
-  const desktopToolGroups = useMemo(() => {
-    const groups: {
-      id: string;
-      title: string;
-      subtitle: string;
-      badge: string;
-      toolIds: AppTool[];
-    }[] = [
-      {
-        id: 'everyday-popular',
-        title: '1. Most Used Everyday Tools',
-        subtitle: 'Start here for the most common tasks: combine PDFs, reduce file size in KB, separate pages, or convert to Word/JPG.',
-        badge: 'Start Here',
-        toolIds: ['merge', 'compress', 'split', 'convert', 'compress-jpg'],
-      },
-      {
-        id: 'edit-sign-pages',
-        title: '2. Edit Text, Sign & Fix Pages',
-        subtitle: 'Write text on your PDF, add your signature, fill out forms, rotate upside-down pages, or delete unwanted pages.',
-        badge: 'Edit & Sign',
-        toolIds: ['edit', 'sign-fill', 'organize', 'forms', 'sign', 'crop', 'compare'],
-      },
-      {
-        id: 'scan-ocr-extract',
-        title: '3. Camera Scan, Copy Text (OCR) & Save Pictures',
-        subtitle: 'Scan paper documents with your camera, copy text from scanned pages, or save images and websites as PDF.',
-        badge: 'Scan & Copy Text',
-        toolIds: ['scanner', 'ocr', 'extract', 'webpage-pdf'],
-      },
-      {
-        id: 'password-privacy',
-        title: '4. Password Lock, Watermark & Privacy',
-        subtitle: 'Add or remove PDF passwords, stamp your logo/watermark, or permanently black out private details.',
-        badge: 'Password & Privacy',
-        toolIds: ['security', 'watermark', 'redact', 'metadata'],
-      },
-      {
-        id: 'ai-smart-helpers',
-        title: '5. AI Smart Assistant Tools',
-        subtitle: 'Summarize long PDFs into bullet points, ask questions to your PDF, translate languages, or extract bills to Excel.',
-        badge: 'AI Helpers',
-        toolIds: ['ai-summarize', 'ai-chat', 'ai-translate', 'ai-extract', 'ai-redact'],
-      },
-    ];
-
-    return groups.map((g) => ({
-      ...g,
-      tools: g.toolIds
-        .map((id) => TOOL_REGISTRY.find((t) => t.id === id))
-        .filter((t): t is ToolDefinition => Boolean(t)),
-    }));
-  }, []);
-
-  // Quick 1-click tasks for non-technical users on Desktop
-  const quickStartTasks: { label: string; sub: string; toolId: AppTool; isDirect: boolean }[] = [
-    { label: 'Combine 2+ PDFs', sub: 'Merge PDF', toolId: 'merge', isDirect: true },
-    { label: 'Reduce Size (100KB)', sub: 'Compress PDF', toolId: 'compress', isDirect: false },
-    { label: 'Separate Pages', sub: 'Split PDF', toolId: 'split', isDirect: false },
-    { label: 'PDF to Word / JPG', sub: 'Convert PDF', toolId: 'convert', isDirect: false },
-    { label: 'Write or Edit Text', sub: 'Edit PDF', toolId: 'edit', isDirect: false },
-    { label: 'Add Signature', sub: 'Sign & Fill', toolId: 'sign-fill', isDirect: true },
-    { label: 'Rotate / Delete Pages', sub: 'Fix Pages', toolId: 'organize', isDirect: false },
-    { label: 'Shrink Photo KB', sub: 'Compress JPG', toolId: 'compress-jpg', isDirect: true },
-  ];
+  const desktopToolGroups = useMemo(() =>
+    TOOL_CATEGORIES.filter(category => category.id !== 'all').map(category => ({
+      ...category,
+      tools: TOOL_REGISTRY.filter(tool => tool.category === category.id),
+    })), []);
 
   const performanceRating = useMemo(() => {
     if (!documentInfo) return null;
@@ -625,18 +551,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="text-center space-y-3 pt-1 px-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-semibold bg-blue-50/75 dark:bg-zinc-900/90 border-blue-200/60 dark:border-zinc-800 text-blue-700 dark:text-blue-300 shadow-2xs">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>100% Private Client-Side PDF Tools</span>
+              <span>PDF tools for your browser</span>
             </div>
 
             <div className="space-y-2">
               <h1 className="text-2.5xl xs:text-3.5xl font-black tracking-tight text-[#111827] dark:text-white">
                 <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-blue-400 dark:via-cyan-400 dark:to-violet-400 bg-clip-text text-transparent">TridentPDF</span>
                 <span className="block text-xs xs:text-sm font-bold text-[#4B5563] dark:text-zinc-300 mt-1">
-                  Complete Private PDF Toolkit in Your Browser
+                  What would you like to do?
                 </span>
               </h1>
               <p className="text-xs sm:text-sm text-[#4B5563] dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
-                Everything you need to work with PDFs directly in your browser. Split, merge, compress, convert, sign, and edit documents with 100% private, client-side WebAssembly processing. Zero server uploads.
+                Choose a tool to combine files, make a PDF smaller, sign a document, or edit a page.
               </p>
             </div>
 
@@ -824,7 +750,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     Simple, Private PDF Tools for Everyone
                   </h1>
                   <p className="text-sm lg:text-base xl:text-lg font-medium leading-relaxed max-w-3xl text-[#4B5563] dark:text-zinc-300">
-                    Combine PDFs, reduce file size (to 100KB or 200KB), convert to Word or JPG, edit text, or sign documents in seconds — with zero sign-up and zero server uploads.
+                    Combine files, make a PDF smaller, convert it to Word or JPG, or add your signature.
                   </p>
                 </div>
 
@@ -1018,62 +944,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         )}
 
-        {/* Quick Start Task Bar for Non-Technical Users */}
-        {!documentInfo && !searchQuery && (
-          <div className="bg-white dark:bg-[#11111b] border border-[#E2E8F0] dark:border-zinc-800/90 rounded-2xl p-5 shadow-xs space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold">
-                  Quick Start
-                </span>
-                <h2 className="text-sm font-extrabold text-[#111827] dark:text-white">
-                  What do you want to do today? (Click any task to start immediately)
-                </h2>
-              </div>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
-                No technical skills needed
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {quickStartTasks.map((task) => {
-                const toolObj = TOOL_REGISTRY.find((t) => t.id === task.toolId);
-                if (!toolObj) return null;
-                const TaskIcon = toolObj.icon;
-                return (
-                  <button
-                    key={`quick-${task.toolId}`}
-                    type="button"
-                    onClick={() => {
-                      if (task.isDirect || documentInfo) {
-                        onSelectTool(task.toolId);
-                      } else {
-                        openUploaderWithTool(task.toolId);
-                      }
-                    }}
-                    className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-zinc-900/70 hover:bg-blue-50/90 dark:hover:bg-blue-950/40 border border-slate-200/80 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-500/70 transition-all text-left cursor-pointer active:scale-98"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${toolObj.accentColor}`}>
-                        <TaskIcon className="w-4.5 h-4.5" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-extrabold text-[#111827] dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                          {task.label}
-                        </div>
-                        <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">
-                          {task.sub}
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all shrink-0" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {/* Desktop Studio Tools Directory */}
         <div id="studio-tools-section" tabIndex={-1} className="space-y-6 focus:outline-none scroll-mt-20">
           
@@ -1082,7 +952,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-extrabold text-[#111827] dark:text-white tracking-tight">
-                  {documentInfo ? 'Choose a Tool for Your Loaded PDF' : 'All PDF Tools (Organized by Simple Tasks)'}
+                  {documentInfo ? 'Choose a tool for this PDF' : 'All PDF tools'}
                 </h2>
                 <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/60 tabular-nums">
                   {filteredTools.length} {filteredTools.length === 1 ? 'Tool' : 'Tools'}
@@ -1090,8 +960,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
                 {documentInfo
-                  ? 'Click any tool below — your loaded PDF will open inside it automatically.'
-                  : 'Grouped clearly into 5 simple sections so you can find the exact tool you need in seconds.'}
+                  ? 'Choose a tool to continue with your open file.'
+                  : 'Search for a task or browse by category.'}
               </p>
             </div>
 
@@ -1111,7 +981,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     setSearchQuery('');
                   }
                 }}
-                placeholder="Type what you want to do (e.g. combine, 100kb, word, sign, password)..."
+                placeholder="Try “combine files” or “sign a PDF”"
                 className="w-full pl-9 pr-14 py-2.5 rounded-xl bg-white dark:bg-[#11111b] border border-[#E2E6EA] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15 shadow-3xs font-semibold transition-all duration-200"
               />
               <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -1201,15 +1071,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <div className="space-y-1">
                       <div className="flex items-center gap-2.5">
                         <h3 className="text-base lg:text-lg font-extrabold text-[#111827] dark:text-white">
-                          {group.title}
+                          {group.label}
                         </h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
-                          {group.badge}
-                        </span>
                       </div>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                        {group.subtitle}
-                      </p>
                     </div>
                     <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400 shrink-0">
                       {group.tools.length} {group.tools.length === 1 ? 'Tool' : 'Tools'}
@@ -1314,7 +1178,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <span>Keyboard Shortcuts & Tips</span>
               </h4>
               <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mb-4">
-                Designed for speed. Use these shortcuts to pilot TridentPDF instantly:
+                Use these shortcuts to find tools and open files.
               </p>
 
               <div className="space-y-2.5 text-xs">
@@ -1331,15 +1195,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded font-bold">Esc</kbd>
                 </div>
                 <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg transition-colors">
-                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Drag File Import</span>
+                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">Open a file</span>
                   <span className="text-[10px] text-zinc-700 dark:text-zinc-300 font-bold uppercase tracking-wider">Drag Anywhere</span>
                 </div>
               </div>
             </div>
 
-            <div className="text-[10px] text-zinc-700 dark:text-zinc-300 font-bold uppercase tracking-wider pt-3 border-t border-[#F1F3F5] dark:border-zinc-800/40 text-center">
-              Zero latency volatile RAM memory
-            </div>
           </div>
 
         </div>
@@ -1361,7 +1222,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-emerald-600 dark:text-emerald-400" />
               </h4>
               <p className="text-[11px] text-[#4B5563] dark:text-zinc-400 leading-snug">
-                Compliant with Section 5 Notice, Section 6 Consent & Section 12 Erasure.
+                Review your privacy choices and clear your saved data.
               </p>
             </div>
           </div>
@@ -1372,10 +1233,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
             <div>
               <h4 className="text-xs font-bold text-[#111827] dark:text-white mb-0.5">
-                100% Client-Side
+                Works on your device
               </h4>
               <p className="text-[11px] text-[#4B5563] dark:text-zinc-400 leading-snug">
-                Executes locally in browser RAM memory via WebAssembly and HTML5 Canvas.
+                Merge, split, and edit PDFs in your browser.
               </p>
             </div>
           </div>
@@ -1403,7 +1264,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 Instant Processing
               </h4>
               <p className="text-[11px] text-[#4B5563] dark:text-zinc-400 leading-snug">
-                Ultra-low latency operations without network bottlenecks.
+                Start editing as soon as your file opens.
               </p>
             </div>
           </div>

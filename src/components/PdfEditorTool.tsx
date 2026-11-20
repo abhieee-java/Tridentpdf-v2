@@ -784,9 +784,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
               <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
                 PDF Editor
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-violet-950 text-violet-400 border border-violet-800">
-                Studio Suite
-              </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
               Edit, annotate, draw and add content to PDF documents.

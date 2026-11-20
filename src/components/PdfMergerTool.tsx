@@ -371,10 +371,6 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
     return fileList.reduce((acc, curr) => acc + curr.fileSize, 0);
   }, [fileList]);
 
-  const totalCombinedSizeMb = useMemo(() => {
-    return (totalCombinedBytes / (1024 * 1024)).toFixed(2);
-  }, [totalCombinedBytes]);
-
   // Execute high-speed vector merge
   const handleMergeAndDownload = async () => {
     if (fileList.length < 2) {
@@ -433,20 +429,16 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <h2 className="text-base xs:text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  High-Speed PDF Merger
+                  Merge PDFs
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/60 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1 shrink-0">
-                  <Zap className="w-3 h-3 text-emerald-500 fill-emerald-500" />
-                  Stream Accelerated
-                </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
-                Combine single files or drop hundreds of PDFs instantly with lossless vector page preservation.
+                Combine two or more PDFs into one file.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto self-start sm:self-center">
+          {fileList.length > 0 && <div className="flex items-center gap-2 w-full sm:w-auto self-start sm:self-center">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -455,7 +447,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
               <FilePlus className="w-4 h-4" />
               <span>Add PDF Files</span>
             </button>
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -566,28 +558,25 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
       {/* Queue & Dropzone */}
       <div className="space-y-4">
         {fileList.length === 0 ? (
-          <div
+          <button type="button"
             data-upload-area="true"
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-12 sm:p-16 text-center transition-all cursor-pointer group relative overflow-hidden ${
+            className={`w-full border-2 border-dashed rounded-2xl p-12 sm:p-16 text-center transition-all cursor-pointer group relative overflow-hidden ${
               isDragging
                 ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 scale-[1.01]'
                 : 'border-slate-300 dark:border-zinc-800 hover:border-emerald-500 bg-slate-50/60 dark:bg-[#111118]/80 hover:bg-emerald-50/20 dark:hover:bg-[#151520]'
             }`}
           >
-            <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform shadow-xs dark:shadow-lg dark:shadow-emerald-950/40">
+            <span className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform shadow-xs dark:shadow-lg dark:shadow-emerald-950/40">
               <FolderPlus className="w-8 h-8" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1.5">
+            </span>
+            <span className="block text-base font-bold text-slate-900 dark:text-white mb-1.5">
               Select or Drop PDFs to Merge
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto mb-4">
-              Drop 1, 2, or hundreds of PDF files here. Re-order, sort, inspect, and combine them into a single unified document with instant parallel stream processing.
-            </p>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 text-xs font-mono">
-              <span>Supports batch uploads & unlimited pages</span>
-            </div>
-          </div>
+            </span>
+            <span className="block text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto mb-4">
+              Choose your PDFs, put them in order, then select Merge & Download.
+            </span>
+          </button>
         ) : (
           <div className="space-y-3">
             {/* Toolbar: Stats & Bulk Actions */}
@@ -601,11 +590,12 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                 </span>
                 <span className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-mono text-[11px] flex items-center gap-1.5">
                   <HardDrive className="w-3.5 h-3.5 text-slate-400" />
-                  Total: {formatFileSize(totalCombinedBytes)} (~{totalCombinedSizeMb} MB)
+                  {formatFileSize(totalCombinedBytes)}
                 </span>
               </div>
 
-              {/* Sorting & Search */}
+              <details className="text-sm">
+                <summary className="cursor-pointer py-2 font-semibold">Sort & manage files</summary>
               <div className="flex flex-wrap items-center gap-2">
                 {/* Search in queue */}
                 {fileList.length > 5 && (
@@ -613,7 +603,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                     <Search className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
-                      placeholder="Filter queue..."
+                      aria-label="Find a file in the list" placeholder="Find a file…"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="pl-8 pr-2.5 py-1.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-emerald-500 w-36 sm:w-44 font-mono"
@@ -664,6 +654,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                   <span>Remove All Files</span>
                 </button>
               </div>
+              </details>
             </div>
 
             {/* Warning if any document has a cryptographic digital signature */}
@@ -746,53 +737,55 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                       </div>
                     </div>
 
-                    {/* Reorder and Delete Actions */}
-                    <div className="flex items-center gap-1 self-end sm:self-center shrink-0">
+                    <details className="text-sm">
+                      <summary className="cursor-pointer py-2 font-semibold" aria-label={`Actions for ${item.name}`}>File actions</summary>
+                    <div className="grid grid-cols-2 gap-1 mt-1 text-xs">
                       <button
                         type="button"
                         onClick={() => moveItem(actualIndex, 'top')}
                         disabled={actualIndex === 0}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                         title="Move to top"
                       >
-                        <ChevronsUp className="w-3.5 h-3.5" />
+                        <ChevronsUp className="w-3.5 h-3.5" /> Move to top
                       </button>
                       <button
                         type="button"
                         onClick={() => moveItem(actualIndex, 'up')}
                         disabled={actualIndex === 0}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                         title="Move up"
                       >
-                        <ArrowUp className="w-3.5 h-3.5" />
+                        <ArrowUp className="w-3.5 h-3.5" /> Move up
                       </button>
                       <button
                         type="button"
                         onClick={() => moveItem(actualIndex, 'down')}
                         disabled={actualIndex === fileList.length - 1}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                         title="Move down"
                       >
-                        <ArrowDown className="w-3.5 h-3.5" />
+                        <ArrowDown className="w-3.5 h-3.5" /> Move down
                       </button>
                       <button
                         type="button"
                         onClick={() => moveItem(actualIndex, 'bottom')}
                         disabled={actualIndex === fileList.length - 1}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                         title="Move to bottom"
                       >
-                        <ChevronsDown className="w-3.5 h-3.5" />
+                        <ChevronsDown className="w-3.5 h-3.5" /> Move to bottom
                       </button>
                       <button
                         type="button"
                         onClick={() => removeItem(item.id)}
-                        className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/70 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 transition-colors cursor-pointer ml-1"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/70 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 transition-colors cursor-pointer ml-1"
                         title="Remove file"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" /> Remove file
                       </button>
                     </div>
+                    </details>
                   </div>
                 );
               })}
@@ -844,39 +837,6 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
           </div>
         )}
 
-        {/* Mobile Sticky Thumb-Zone Action Bar for PDF Merger */}
-        {fileList.length >= 2 && !mergeResult && (
-          <div className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/85 dark:bg-[#111119]/90 backdrop-blur-xl border-t border-slate-200/90 dark:border-zinc-800/90 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.5)] px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] transition-transform duration-200">
-            <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
-                  {fileList.length} PDFs queued
-                </p>
-                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                  {totalCombinedPages} pages • {formatFileSize(totalCombinedBytes)}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={isMerging}
-                onClick={handleMergeAndDownload}
-                className="px-4 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 active:scale-95 rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                {isMerging ? (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Merging...</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Merge</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Live Merge Progress Modal (Appears when merging) */}

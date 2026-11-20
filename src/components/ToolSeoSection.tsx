@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   ChevronRight,
-  ShieldCheck,
   Zap,
   HelpCircle,
   FileCheck,
@@ -61,35 +60,21 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
 
       {/* 2. Main Title & Fact Card for GEO/AEO */}
       <div className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-cyan-950/80 text-blue-800 dark:text-cyan-300 border border-blue-200 dark:border-cyan-800/80">
-          <ShieldCheck className="w-3.5 h-3.5 text-blue-700 dark:text-cyan-400" />
-          <span>Factual Tool Specifications & Security</span>
-        </div>
 
         <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F1F24] dark:text-white tracking-tight">
-          About {config.h1Title} & Technical Specifications
+          About this tool
         </h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-3xl">
-          {config.geoAnswer.whatIsIt} {config.geoAnswer.whatItDoes}
+          {getToolById(config.toolId)?.description ?? config.geoAnswer.whatItDoes}
         </p>
       </div>
 
       {/* 3. Quick Facts Grid for Search Engine & AI Extraction */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-800 rounded-2xl space-y-1.5 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-bold text-blue-700 dark:text-cyan-400">
-            <Zap className="w-4 h-4" />
-            <span>Processing Model</span>
-          </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-normal">
-            100% Client-Side WebAssembly (Zero Server Upload)
-          </p>
-        </div>
-
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="p-4 bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-800 rounded-2xl space-y-1.5 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
             <Lock className="w-4 h-4" />
-            <span>Privacy & Storage</span>
+            <span>What happens to your file</span>
           </div>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-normal">
             {config.geoAnswer.whatHappensToFiles}
@@ -99,7 +84,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
         <div className="p-4 bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-800 rounded-2xl space-y-1.5 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-400">
             <FileCheck className="w-4 h-4" />
-            <span>Supported Formats</span>
+            <span>File types</span>
           </div>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-normal truncate" title={config.geoAnswer.supportedFormats}>
             {config.geoAnswer.supportedFormats}
@@ -109,7 +94,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
         <div className="p-4 bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-800 rounded-2xl space-y-1.5 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-400">
             <CheckCircle2 className="w-4 h-4" />
-            <span>Pricing & Access</span>
+            <span>Cost</span>
           </div>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-normal">
             {config.geoAnswer.isFreeAndPrivate}
@@ -124,7 +109,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
             <Zap className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
             How to Use {config.h1Title}
           </h3>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {config.geoAnswer.howToUseSteps.map((step, idx) => (
               <li key={idx} className="flex flex-col space-y-1.5 p-3 rounded-xl bg-[#FAFAFB] dark:bg-[#09090e] border border-[#E6E6EA] dark:border-zinc-800/80">
                 <span className="w-6 h-6 rounded-lg bg-blue-100 dark:bg-cyan-950 text-blue-700 dark:text-cyan-400 text-xs font-extrabold flex items-center justify-center border border-blue-200 dark:border-cyan-800">

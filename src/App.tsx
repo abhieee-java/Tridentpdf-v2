@@ -90,8 +90,7 @@ const LoadingFallback = () => (
   <div className="py-24 flex flex-col items-center justify-center space-y-4 animate-in fade-in duration-300">
     <div className="w-12 h-12 border-4 border-blue-600/20 border-t-blue-600 dark:border-cyan-500/20 dark:border-t-cyan-400 rounded-full animate-spin" />
     <div className="text-center">
-      <p className="text-xs font-black text-[#1F1F24] dark:text-zinc-200">Loading Secure Tool Engine...</p>
-      <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono mt-1">100% private local browser sandbox</p>
+      <p className="text-xs font-black text-[#1F1F24] dark:text-zinc-200">Opening tool…</p>
     </div>
   </div>
 );
@@ -806,9 +805,7 @@ export default function App() {
         {/* GLOBAL ACTIVE DOCUMENT BAR */}
         {currentTool !== 'home' && documentInfo && (
           <ActiveDocumentBar
-            currentTool={currentTool}
             documentInfo={documentInfo}
-            onSwitchTool={setCurrentTool}
             onOpenUploader={handleDirectSwitchDocument}
             onSwitchDocument={handleDirectSwitchDocument}
             onReset={handleReset}
@@ -944,7 +941,7 @@ export default function App() {
                 <PdfLoadingSkeleton
                   fileName={documentInfo?.name || 'Processing PDF for Splitting...'}
                   fileSize={documentInfo?.fileSize ? (documentInfo.fileSize > 1024 * 1024 ? `${(documentInfo.fileSize / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(documentInfo.fileSize / 1024)} KB`) : undefined}
-                  stepMessage="Parsing page trees & preparing vector splitting engine..."
+                  stepMessage="Preparing your pages…"
                   pageCountEstimate={4}
                 />
               </div>
@@ -952,15 +949,13 @@ export default function App() {
               <PdfSplitterTool
                 documentInfo={documentInfo}
                 pages={pages}
-                onOpenUploader={handleSwitchDocument}
-                onSwitchTool={setCurrentTool}
               />
             ) : (
               <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in" data-upload-area="true">
                 <div className="text-center space-y-2">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
                     <Scissors className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                    <span>PDF Splitter Studio</span>
+                    <span>Split PDF</span>
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F1F24] dark:text-white tracking-tight">
                     Select a PDF to Split into Parts

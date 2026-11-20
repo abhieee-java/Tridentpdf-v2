@@ -398,7 +398,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                Production-Grade OCR PDF Engine
+                Copy text from a scan
               </h2>
               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                 100% Searchable Layer
@@ -479,7 +479,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
             <div className="mt-8 pt-6 border-t border-slate-200 dark:border-zinc-800/80 flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-                Zero Cloud Uploads (Client-Side Privacy)
+                On your device
               </span>
               <span>•</span>
               <span>Multilingual (English, Hindi, Assamese, Bengali, Spanish, etc.)</span>
@@ -549,7 +549,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
             <div className="space-y-3">
               <label className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>OCR Processing Engine</span>
+                <span>Where to read the text</span>
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -566,14 +566,14 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      Browser Local (Tesseract WASM)
+                      On this device
                     </span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold">
                       100% Private
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
-                    Runs offline in browser RAM via WebAssembly. Zero server uploads. Best for quick standard text extraction and privacy.
+                    Reads the text on your device and keeps your file there.
                   </p>
                 </button>
 
@@ -762,7 +762,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                       onChange={(e) => setSharpen(e.target.checked)}
                       className="rounded border-slate-300 dark:border-zinc-700 text-emerald-600 focus:ring-emerald-500"
                     />
-                    <span>Sharpening Matrix Filter</span>
+                    <span>Sharpen blurry letters</span>
                   </label>
 
                   <label className="flex items-center gap-2 text-slate-700 dark:text-zinc-300 cursor-pointer">
@@ -863,7 +863,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                   ) : (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                       <Zap className="w-3 h-3 text-emerald-500" />
-                      Local WASM (Tesseract)
+                      On this device
                     </span>
                   )}
                 </div>

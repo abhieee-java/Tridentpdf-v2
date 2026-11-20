@@ -264,7 +264,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-800/80 shadow-xs">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Headless Chromium Engine</span>
+                <span>Web page capture</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-950/80 text-blue-300 border border-blue-800/80 shadow-xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-400 shrink-0" />
@@ -749,7 +749,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                 <div className="flex items-center gap-3">
                   <RefreshCw className="w-5 h-5 text-cyan-400 animate-spin shrink-0" />
                   <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white">Rendering Webpage in Server Engine...</h4>
+                    <h4 className="text-xs sm:text-sm font-bold text-white">Preparing the web page…</h4>
                     <p className="text-xs text-cyan-300/90 font-mono mt-0.5">{loadingStep}</p>
                   </div>
                 </div>

@@ -415,9 +415,9 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       "supportedFormats": "PDF (.pdf).",
       "howToUseSteps": [
         "Upload your PDF file.",
-        "Choose split mode: N Equal Parts, Specific Ranges (e.g. 1-3, 5, 8-10), or All Single Pages.",
-        "Click \"Split PDF Now\".",
-        "Download your split PDF files or ZIP bundle."
+        "Choose how to split your PDF and check the pages in each file.",
+        "Choose PDF files or a ZIP folder.",
+        "Select Split & download."
       ],
       "isFreeAndPrivate": "100% free and browser-private.",
       "whatHappensToFiles": "Files remain strictly on your local computer.",
@@ -475,8 +475,8 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       "supportedFormats": "PDF (.pdf).",
       "howToUseSteps": [
         "Select two or more PDF files.",
-        "Drag and drop files into your preferred order.",
-        "Click \"Merge PDFs\".",
+        "Use File actions to move a file, or sort the whole list.",
+        "Select Merge & Download.",
         "Download your combined PDF document."
       ],
       "isFreeAndPrivate": "100% free and private.",

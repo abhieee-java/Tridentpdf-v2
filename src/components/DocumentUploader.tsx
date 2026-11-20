@@ -478,10 +478,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               ? 'Drop files here to process'
               : mode === 'append'
               ? 'Add Pages to Document'
-              : 'Select Document or Multi-Page Images'}
+              : 'Choose a PDF or photos'}
           </h3>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto mb-3 xs:mb-4 leading-relaxed">
-            Drop your <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">PDF document</strong> or <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">page photos/scans</strong> (JPG, PNG). All pages process 100% in local memory with zero server uploads.
+            Drop your <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">PDF document</strong> or <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">page photos/scans</strong> (JPG, PNG).
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-2">
@@ -492,10 +492,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               <Images className="w-3.5 h-3.5" /> Batch Page Images
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[10px] xs:text-[11px] sm:text-xs font-semibold border border-emerald-200 dark:border-emerald-800">
-              <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> 100% Client-Side • Volatile RAM
+              <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Opens on your device
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#FAFAFB] dark:bg-zinc-800 text-[#1F1F24] dark:text-zinc-300 text-[10px] xs:text-[11px] sm:text-xs font-mono font-medium border border-[#E6E6EA] dark:border-zinc-700">
-              <HardDrive className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400" /> Live KB/MB tracking
+              <HardDrive className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400" /> File size shown before you start
             </span>
           </div>
         </div>
@@ -601,12 +601,12 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                         {card.status === 'uploading' && (
                           <>
                             {formatBytes(card.size * card.progress)} of{' '}
-                            {formatBytes(card.size)} · Client-side stream decoding
+                            {formatBytes(card.size)} · Reading file
                           </>
                         )}
                         {card.status === 'done' && (
                           <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                            Ready in RAM · {formatBytes(card.size)}
+                            Ready to use · {formatBytes(card.size)}
                           </span>
                         )}
                         {card.status === 'error' && (

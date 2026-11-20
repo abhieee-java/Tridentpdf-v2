@@ -618,7 +618,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                PDF Compressor Studio
+                Make a PDF smaller
               </h2>
               <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
                 100% Client-Side
@@ -631,7 +631,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Lossless vector compression, adaptive target size solver, and high-contrast B&W document scan optimization.
+              Choose a smaller file size for sharing, or keep text and images at their original quality.
             </p>
           </div>
         </div>
@@ -1217,7 +1217,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                     100% Lossless Vector Stream Compression (0% Visual Degradation)
                   </div>
                   <p className="text-zinc-400">
-                    Compacts cross-reference streams, removes redundant object duplicates, and strips tracking metadata without modifying text or vector sharpness.
+                    Keeps text and graphics sharp. The file size may stay the same.
                   </p>
                 </div>
               )}

@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Home,
+  LayoutGrid,
   Upload,
   Download,
   RotateCcw,
@@ -28,7 +29,7 @@ import {
 import { AppTool, DocumentInfo } from '../types';
 import { ThemeToggle } from './ThemeToggle';
 import { StudioLogo } from './StudioLogo';
-import { TOOL_REGISTRY, ToolDefinition } from '../config/toolRegistry';
+import { TOOL_REGISTRY, TOOL_CATEGORIES } from '../config/toolRegistry';
 import { useAuth } from '../context/AuthContext';
 import { AuthModal } from './AuthModal';
 
@@ -176,7 +177,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       setDropdownOpen(false);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDropdownOpen(false);
+      if (e.key === 'Escape') {
+        setDropdownOpen(false);
+        toolMenuRef.current?.querySelector('button')?.focus();
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
@@ -218,7 +222,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [isShortcutsOpen, isHelpOpen, isFeedbackOpen]);
 
   const tools = TOOL_REGISTRY;
-  const currentToolObj = tools.find((t) => t.id === currentTool);
+
 
   const renderSidebarContent = () => {
     return (
@@ -318,7 +322,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Footer */}
         <div className="pt-4 border-t border-[#F1F3F5] dark:border-zinc-800/40 text-center">
-          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">TridentPDF Sandbox</span>
+          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">PDF tools</span>
         </div>
       </div>
     );
@@ -397,78 +401,32 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
               className="w-9 h-9 sm:w-auto sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 p-0 sm:px-3 bg-[#E7D8FF]/30 dark:bg-[#14141e] hover:bg-[#E7D8FF]/60 dark:hover:bg-[#1a1a26] border border-[#B8C0FF]/70 dark:border-zinc-700/80 rounded-full text-xs font-extrabold text-indigo-950 dark:text-white transition-all cursor-pointer shrink-0"
-              title={currentTool === 'home' ? 'All Tools' : currentToolObj?.shortName || 'Select Tool'}
-              aria-label={currentTool === 'home' ? 'All Tools' : currentToolObj?.shortName || 'Select Tool'}
+              title="Choose a PDF tool"
+              aria-label="Choose a PDF tool"
+              aria-expanded={dropdownOpen}
+              aria-controls="pdf-tool-picker"
             >
-              {currentTool === 'home' ? (
-                <Home className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-              ) : (
-                currentToolObj && <currentToolObj.icon className="w-4 h-4 text-blue-600 dark:text-cyan-400 shrink-0" />
-              )}
-              <span className="hidden sm:inline truncate max-w-[110px] text-xs">
-                {currentTool === 'home' ? 'All Tools' : currentToolObj?.shortName || 'Tool'}
-              </span>
+              <LayoutGrid className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Tools</span>
               <ChevronDown className={`hidden sm:block w-3 h-3 text-[#585766] dark:text-zinc-400 shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Dropdown Menu Popup (Fully Animated, Smooth, and Buttery) */}
             {dropdownOpen && (
-              <div className="absolute right-0 top-12 mt-1 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white dark:bg-[#11111d] border border-[#D4CFE8] dark:border-zinc-800/80 rounded-2xl shadow-2xl z-50 p-2 max-h-[460px] overflow-y-auto animate-dropdown-in origin-top-right custom-scrollbar">
-                <div className="p-2 border-b border-slate-100 dark:border-zinc-800/80 mb-1 flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#585766] dark:text-zinc-500">Quick Access Tools</span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 text-indigo-600 dark:text-indigo-400 font-bold">100% Client-Side</span>
-                </div>
-                <div className="space-y-0.5">
-                  {tools.map((t) => {
-                    const IconComponent = t.icon;
-                    const isSelected = currentTool === t.id;
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          onSelectTool(t.id);
-                          setDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-all text-left cursor-pointer text-xs font-bold ${
-                          isSelected
-                            ? 'bg-blue-600 text-white shadow-md shadow-blue-600/10'
-                            : 'hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] text-[#1F1F24] dark:text-zinc-200'
-                        }`}
-                      >
-                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
-                          isSelected
-                            ? 'bg-white/20 border-white/10 text-white'
-                            : 'bg-[#F2EFFC] dark:bg-zinc-800 border-[#D4CFE8]/40 dark:border-zinc-700 text-blue-600 dark:text-cyan-400'
-                        }`}>
-                          <IconComponent className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate">{t.name}</span>
-                            {t.badge && (
-                              <span className={`text-[9px] px-1.5 py-0.2 rounded font-extrabold shrink-0 ${
-                                isSelected
-                                  ? 'bg-white/25 text-white'
-                                  : t.badgeType === 'ai'
-                                  ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
-                                  : 'bg-blue-500/10 text-blue-500 border border-blue-500/20'
-                              }`}>
-                                {t.badge}
-                              </span>
-                            )}
-                          </div>
-                          <p className={`text-[10px] font-medium truncate mt-0.5 leading-tight ${
-                            isSelected ? 'text-blue-100' : 'text-zinc-500 dark:text-zinc-400'
-                          }`}>
-                            {t.description}
-                          </p>
-                        </div>
+              <nav id="pdf-tool-picker" aria-label="PDF tools by task" className="absolute right-0 top-12 mt-1 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white dark:bg-[#11111d] border border-[#D4CFE8] dark:border-zinc-800 rounded-2xl shadow-2xl z-50 p-3 max-h-[min(65vh,460px)] overflow-y-auto">
+                {TOOL_CATEGORIES.filter(category => category.id !== 'all').map(category => (
+                  <section key={category.id} className="mb-3 last:mb-0">
+                    <h3 className="px-2 py-1 text-xs font-bold text-zinc-600 dark:text-zinc-300">{category.label}</h3>
+                    {tools.filter(tool => tool.category === category.id).map(tool => (
+                      <button key={tool.id} type="button" aria-current={tool.id === currentTool ? 'page' : undefined}
+                        onClick={() => { onSelectTool(tool.id); setDropdownOpen(false); }}
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-blue-50 dark:hover:bg-zinc-800 aria-[current=page]:font-bold">
+                        <tool.icon className="h-4 w-4 shrink-0" />{tool.name}
                       </button>
-                    );
-                  })}
-                </div>
-              </div>
+                    ))}
+                  </section>
+                ))}
+              </nav>
             )}
           </div>
 
@@ -477,7 +435,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <ThemeToggle className="flex" />
 
           {/* Desktop Upload Button (hidden on mobile, visible on desktop) */}
-          {onOpenUploader && (
+          {onOpenUploader && currentTool !== 'split' && currentTool !== 'merge' && (
             <button
               type="button"
               onClick={onOpenUploader}
@@ -639,15 +597,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="space-y-4 max-h-[60vh] overflow-y-auto text-xs leading-relaxed pr-1 custom-scrollbar">
             <div className="space-y-1">
               <h4 className="font-extrabold text-[#111827] dark:text-white">Is my document uploaded to a server?</h4>
-              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">No. TridentPDF operates 100% client-side in volatile memory. All conversions and modifications are processed locally in your browser sandbox.</p>
+              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">Tools like Merge and Split work on your device. Some features, including AI tools, use online services.</p>
             </div>
             <div className="space-y-1">
               <h4 className="font-extrabold text-[#111827] dark:text-white">Why does local processing matter?</h4>
-              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">Local processing is secure, instant, offline-capable, and fully compliant with India's DPDP Act 2023 regulations.</p>
+              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">When a tool runs on your device, you can work on your file without sending it to a server.</p>
             </div>
             <div className="space-y-1">
               <h4 className="font-extrabold text-[#111827] dark:text-white">What is the maximum file size?</h4>
-              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">Since files are processed directly in browser RAM, TridentPDF supports extremely large documents without server-side memory bottlenecks.</p>
+              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">Large PDFs may take longer to open. The size your browser can handle depends on the memory available on your device.</p>
             </div>
           </div>
           <button type="button" onClick={() => setIsHelpOpen(false)} className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer">

@@ -760,9 +760,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                 Compress JPG & Images
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-zinc-950 uppercase tracking-wider">
-                Real JPEG Engine
-              </span>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                 100% Client-Side
               </span>
@@ -1197,7 +1194,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
               <div className="flex items-center gap-3">
                 <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-amber-400" />
-                  <span>Compression Engine & Presets</span>
+                  <span>Quality and file size</span>
                 </h3>
                 {isRecompressing && (
                   <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-bold flex items-center gap-1.5 animate-pulse">

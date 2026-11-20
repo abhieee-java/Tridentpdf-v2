@@ -72,7 +72,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           ${config.geoAnswer.whatIsIt} ${config.geoAnswer.whatItDoes}
         </p>
         <div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 16px; border-radius: 0 8px 8px 0; margin: 16px 0;">
-          <p style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.6;"><strong>Technical Architecture:</strong> ${config.geoAnswer.howItWorks}</p>
+          <p style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.6;"><strong>How it works:</strong> ${config.geoAnswer.howItWorks}</p>
           <p style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.6;"><strong>Supported Formats:</strong> ${config.geoAnswer.supportedFormats}</p>
           <p style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.6;"><strong>Security & Privacy:</strong> ${config.geoAnswer.whatHappensToFiles}</p>
           <p style="margin: 0; font-size: 16px; line-height: 1.6;"><strong>Pricing & Access:</strong> ${config.geoAnswer.isFreeAndPrivate}</p>
@@ -81,7 +81,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
 
       <section aria-labelledby="sec-privacy-arch" style="margin-bottom: 36px;">
         <h2 id="sec-privacy-arch" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
-          Client-Side Security & Privacy
+          File privacy
         </h2>
         <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
           TridentPDF operates entirely in your web browser. When you open a PDF file, your device processes every page locally. No files are uploaded to external cloud servers. Your private data stays under your control.
@@ -142,7 +142,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           : relatedToolsList
           ? `
       <nav aria-label="Related PDF Tools" style="margin-bottom: 36px; padding: 20px; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-        <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 12px 0;">Related Document Processing Tools</h3>
+        <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 12px 0;">Related PDF tools</h3>
         <ul style="list-style: none; padding: 0; margin: 0; font-size: 16px;">
           ${relatedToolsList}
         </ul>
