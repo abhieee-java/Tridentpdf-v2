@@ -811,7 +811,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                   type="button"
                   disabled={fileList.length < 2 || isMerging || isIngesting}
                   onClick={handleMergeAndDownload}
-                  className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm shadow-md shadow-emerald-600/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer self-stretch sm:self-end"
+                  className="app-primary self-stretch sm:self-end"
                 >
                   {isMerging ? (
                     <>

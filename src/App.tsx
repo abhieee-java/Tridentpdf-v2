@@ -719,11 +719,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen text-[#0F0E1A] dark:text-zinc-100 flex flex-col antialiased selection:bg-blue-600 selection:text-white transition-colors duration-150 relative ${
-        currentTool === 'home'
-          ? 'homepage-canvas-bg'
-          : 'bg-[#F8F9FA] bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(120,119,198,0.06),rgba(255,255,255,0))] dark:bg-[#07070a] dark:bg-none'
-      }`}
+      className="app-shell min-h-screen flex flex-col antialiased relative text-zinc-900 dark:text-zinc-100"
     >
       <input
         id="global-pdf-file-input"

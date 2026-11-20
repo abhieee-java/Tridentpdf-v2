@@ -215,8 +215,6 @@ const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
   openUploaderWithTool,
 }) => {
   const ToolIcon = tool.icon;
-  const isNewTool = tool.id === 'webpage-pdf' || tool.isNew || tool.featuredTag === 'New';
-  const isAiPoweredTool = tool.id === 'ocr' || tool.featuredTag === 'AI-Powered' || (tool.isAiTool && !isNewTool);
   const targetPath = getPrimaryPathForTool(tool.id);
 
   const handleClick = (e: React.MouseEvent) => {
@@ -235,56 +233,16 @@ const MobileToolCard: React.FC<SmoothToolCardProps> = React.memo(({
     <a
       href={targetPath}
       onClick={handleClick}
-      role="link"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          handleClick(e as any);
-        }
-      }}
-      className="group w-full h-full text-left p-3 xs:p-3.5 bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800/90 hover:border-blue-400 dark:hover:border-zinc-700 active:border-blue-500 rounded-2xl flex flex-col justify-between gap-2.5 shadow-2xs dark:shadow-none hover:shadow-xs active:scale-[0.98] transition-all duration-150 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 no-underline text-inherit"
+      className="tool-list-row"
     >
-      <div className="space-y-2 xs:space-y-2.5 w-full">
-        {/* Top Header: Icon and Badges */}
-        <div className="flex items-center justify-between gap-1.5 w-full h-9">
-          <div className={`w-8.5 h-8.5 xs:w-9 xs:h-9 rounded-xl flex items-center justify-center border shrink-0 transition-transform duration-150 group-hover:scale-105 ${tool.accentColor}`}>
-            <ToolIcon className="w-4 h-4 xs:w-4.5 xs:h-4.5" />
-          </div>
-          <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
-            {isNewTool && (
-              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/60">
-                New
-              </span>
-            )}
-            {isAiPoweredTool && (
-              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/60 flex items-center gap-0.5">
-                <Sparkles className="w-2.5 h-2.5" /> AI
-              </span>
-            )}
-            {!isNewTool && !isAiPoweredTool && tool.badge && (
-              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-50/80 dark:bg-zinc-800/80 text-blue-700 dark:text-zinc-300 border border-blue-100/80 dark:border-zinc-700/60">
-                {tool.badge}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Title & Description with guaranteed fixed heights for row alignment & zero CLS */}
-        <div className="space-y-1 w-full min-w-0">
-          <h2 className="text-xs font-bold text-[#111827] dark:text-white line-clamp-1 h-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-            {highlightMatch(tool.name, searchQuery)}
-          </h2>
-          <p className="text-xs text-[#4B5563] dark:text-zinc-400 line-clamp-2 leading-snug h-[2.35rem]">
-            {highlightMatch(tool.description, searchQuery)}
-          </p>
-        </div>
-      </div>
-
-      {/* Compact Bottom Footer */}
-      <div className="pt-2 border-t border-[#F1F3F5] dark:border-zinc-800/60 flex items-center justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-        <span>Open</span>
-        <ArrowRight className="w-3.5 h-3.5 text-[#9CA3AF] dark:text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-active:translate-x-0.5" />
-      </div>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tool.accentColor}`}>
+        <ToolIcon aria-hidden="true" className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <strong className="block text-base font-semibold">{highlightMatch(tool.name, searchQuery)}</strong>
+        <span className="tool-list-caption">{highlightMatch(tool.description, searchQuery)}</span>
+      </span>
+      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 opacity-60" />
     </a>
   );
 });
@@ -548,32 +506,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         
         {/* Mobile Header & Action */}
         {!documentInfo ? (
-          <div className="text-center space-y-3 pt-1 px-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-semibold bg-blue-50/75 dark:bg-zinc-900/90 border-blue-200/60 dark:border-zinc-800 text-blue-700 dark:text-blue-300 shadow-2xs">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>PDF tools for your browser</span>
-            </div>
-
-            <div className="space-y-2">
-              <h1 className="text-2.5xl xs:text-3.5xl font-black tracking-tight text-[#111827] dark:text-white">
-                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-blue-400 dark:via-cyan-400 dark:to-violet-400 bg-clip-text text-transparent">TridentPDF</span>
-                <span className="block text-xs xs:text-sm font-bold text-[#4B5563] dark:text-zinc-300 mt-1">
-                  What would you like to do?
-                </span>
-              </h1>
-              <p className="text-xs sm:text-sm text-[#4B5563] dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
-                Choose a tool to combine files, make a PDF smaller, sign a document, or edit a page.
-              </p>
-            </div>
-
-            <div className="pt-1 flex justify-center">
+          <div className="space-y-4 pt-2">
+            <h1 className="text-4xl font-bold tracking-tight">PDF tools</h1>
+            <div>
               <button
                 type="button"
                 onClick={handleGenericSelectPdf}
-                className="w-full xs:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs shadow-sm hover:shadow transition-all cursor-pointer inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="app-primary w-full xs:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs shadow-sm hover:shadow transition-all cursor-pointer inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <FolderOpen className="w-4 h-4" />
-                <span>Select PDF File</span>
+                <span>Choose a PDF</span>
               </button>
             </div>
           </div>
@@ -653,9 +595,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               return (
                 <button
                   key={`mob-cat-${cat.id}`}
+                  aria-pressed={isActive}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer border ${
+                  className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer border ${
                     isActive
                       ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-700 dark:border-blue-600 shadow-xs'
                       : 'bg-white dark:bg-[#11111b] hover:bg-slate-50 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-[#EBE7F7] dark:border-zinc-800 shadow-2xs'
@@ -687,7 +630,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             />
           </div>
         ) : (
-          <div key={`mob-grid-${selectedCategory}-${Boolean(searchQuery)}`} className="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3 w-full animate-tool-grid">
+          <div key={`mob-grid-${selectedCategory}-${Boolean(searchQuery)}`} className="tool-list">
             {filteredTools.map((tool) => {
               const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
               return (
@@ -728,46 +671,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div
             className="home-screen-hero-banner relative rounded-3xl bg-white dark:bg-[#08090E] p-8 lg:p-10 overflow-hidden border border-[#E2E8F0] dark:border-zinc-800 shadow-xl dark:shadow-2xl"
           >
-            {/* Ambient Glows */}
-            <div className="absolute -top-32 right-1/4 w-72 h-72 bg-blue-600/5 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 left-10 w-64 h-64 bg-cyan-600/5 dark:bg-cyan-600/10 rounded-full blur-3xl pointer-events-none" />
-
             <div className="relative z-10 grid grid-cols-12 gap-8 lg:gap-12 items-center w-full">
               
               {/* Hero Left: Product Copy & Trust Flags */}
               <div className="col-span-12 xl:col-span-7 2xl:col-span-8 space-y-5 text-left">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold shadow-2xs bg-blue-50/80 dark:bg-zinc-900/90 border-blue-100 dark:border-zinc-800 text-blue-900 dark:text-zinc-300">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>100% Free &amp; Private</span>
-                  <span className="w-1 h-1 rounded-full bg-zinc-400" />
-                  <span className="flex items-center gap-0.5 text-zinc-700 dark:text-zinc-300">
-                    <Zap className="w-3 h-3 text-amber-500 fill-amber-500" /> Files Stay on Your Computer
-                  </span>
-                </div>
-
                 <div className="space-y-2.5">
                   <h1 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight text-[#111827] dark:text-white">
-                    Simple, Private PDF Tools for Everyone
+                    PDF tools
                   </h1>
                   <p className="text-sm lg:text-base xl:text-lg font-medium leading-relaxed max-w-3xl text-[#4B5563] dark:text-zinc-300">
                     Combine files, make a PDF smaller, convert it to Word or JPG, or add your signature.
                   </p>
-                </div>
-
-                {/* Step Highlights */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-50/90 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800/80 space-y-1">
-                    <div className="font-extrabold text-blue-600 dark:text-blue-400">Step 1: Pick a Tool or File</div>
-                    <div className="text-zinc-600 dark:text-zinc-400 leading-normal">Click any tool below or drop your PDF on the right.</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50/90 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800/80 space-y-1">
-                    <div className="font-extrabold text-blue-600 dark:text-blue-400">Step 2: Make Changes</div>
-                    <div className="text-zinc-600 dark:text-zinc-400 leading-normal">Combine, shrink size, edit text, sign, or convert easily.</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50/90 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800/80 space-y-1">
-                    <div className="font-extrabold text-blue-600 dark:text-blue-400">Step 3: Download Ready File</div>
-                    <div className="text-zinc-600 dark:text-zinc-400 leading-normal">Save your finished file immediately — ready for any portal.</div>
-                  </div>
                 </div>
 
                 {/* Hero Action Buttons */}

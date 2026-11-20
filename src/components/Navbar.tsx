@@ -330,7 +330,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#09090e]/85 backdrop-blur-xl backdrop-saturate-180 border-b border-[#E6E6EA]/80 dark:border-zinc-800/80 shadow-[0_1px_6px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-colors overflow-x-clip">
+      <header className="app-navbar sticky top-0 z-40 backdrop-blur-xl overflow-x-clip">
       <div className={`w-full mx-auto h-16 flex items-center justify-between gap-1 sm:gap-2.5 min-w-0 relative ${
         currentTool === 'home'
           ? 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16'

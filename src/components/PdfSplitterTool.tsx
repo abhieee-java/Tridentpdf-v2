@@ -701,7 +701,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
             </label>
             <button type="button" disabled={!validation.isValid || !activePlans.length || isProcessing}
               onClick={downloadFormat === 'zip' ? handleExportAllZip : handleDownloadAllPdfs}
-              className="w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50">
+              className="app-primary w-full">
               {isProcessing ? processingStatus : 'Split & download'}
             </button>
 
