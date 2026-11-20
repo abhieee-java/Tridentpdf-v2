@@ -58,4 +58,4 @@ async function testLifecycle() {
   console.log('All 4 test outputs written to temp-gov-test-artifacts');
 }
 
-testLifecycle().catch(console.error);
+testLifecycle().catch(error => { console.error(error); process.exitCode = 1; });

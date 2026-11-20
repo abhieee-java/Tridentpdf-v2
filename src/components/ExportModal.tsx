@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { PDFDocument } from 'pdf-lib';
+import { needsNativeExport } from '../utils/pdfPreservation';
 import JSZip from 'jszip';
 import { DocumentInfo, DocumentPage, SignatureData, SignaturePlacement } from '../types';
 import {
@@ -169,38 +171,30 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         isValidPdfBytes(documentInfo.pdfBytes) &&
         !hasAddedPages
       ) {
-        try {
-          if (signature?.dataUrl) {
-            // Stamp directly onto native PDF
-            pdfBytes = await stampSignatureOnPdf(
-              documentInfo.pdfBytes,
-              signature.dataUrl,
-              placement,
-              effectivePagesToStamp,
-              pageRotations
-            );
-          } else {
-            // Export native PDF with any rotations or page ordering
-            pdfBytes = await manipulatePdfPages(
-              documentInfo.pdfBytes,
-              pages.map((p) => p.pageNumber),
-              pageRotations
-            );
-          }
-        } catch (nativePdfErr) {
-          console.warn(
-            'Native vector PDF stamping encountered an issue, falling back to high-DPI image compositor:',
-            nativePdfErr
-          );
-          // 100% fail-safe fallback: construct clean PDF from high-DPI rendered page images
-          pdfBytes = await createPdfFromStampedImages(
-            pages,
-            signature?.dataUrl || null,
+        // Keep native PDF content. Turning a failed edit into page images would
+        // discard searchable text, links, form fields and document metadata.
+        if (signature?.dataUrl) {
+          // Stamp directly onto native PDF
+          pdfBytes = await stampSignatureOnPdf(
+            documentInfo.pdfBytes,
+            signature.dataUrl,
             placement,
-            effectivePagesToStamp
+            effectivePagesToStamp,
+            pageRotations
+          );
+        } else {
+          // Export native PDF with any rotations or page ordering
+          pdfBytes = await manipulatePdfPages(
+            documentInfo.pdfBytes,
+            pages.map((p) => p.pageNumber),
+            pageRotations
           );
         }
       } else {
+        if (documentInfo.type === 'pdf' && documentInfo.pdfBytes) {
+          const original = await PDFDocument.load(documentInfo.pdfBytes, { updateMetadata: false });
+          if (needsNativeExport(original)) throw new Error('Adding pages this way would remove information from the original PDF. Export the original page set to keep it intact.');
+        }
         // Create PDF from page images
         pdfBytes = await createPdfFromStampedImages(
           pages,

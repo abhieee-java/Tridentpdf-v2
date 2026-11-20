@@ -1,5 +1,6 @@
 import { PDFDocument, degrees, rgb, StandardFonts, PDFImage, PDFArray, PDFHexString } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
+import { archivalIdentification, copyArchiveCatalog, inspectPageCopy, needsNativeExport, requireCompatibleArchives } from './pdfPreservation';
 import JSZip from 'jszip';
 import { DocumentPage, SignaturePlacement, SplitPartPlan, SplitValidationResult, CompressionLevel, CompressionOptions, CompressionProgressUpdate, CompressionResult, PageSizeBreakdown } from '../types';
 import { reportProcessingProgress } from './processingProgress';
@@ -1102,6 +1103,10 @@ export async function stampSignatureOnPdf(
 
   const pdfDoc = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true });
 
+  if (placement.includeDate && placement.dateText && archivalIdentification(pdfDoc)) {
+    throw new Error('Turn off the date stamp to keep the archival PDF’s fonts embedded.');
+  }
+
   reportProcessingProgress(35, 'Encoding signature graphics...', true);
 
   // Embed signature safely without fetch()
@@ -1633,6 +1638,7 @@ export async function executeSplitPdf(
           )
         );
   const srcDoc = await PDFDocument.load(cleanBytes, { ignoreEncryption: true });
+  const archive = inspectPageCopy(srcDoc);
   const totalSrcPages = srcDoc.getPageCount();
 
   const results: Array<{ plan: SplitPartPlan; pdfBytes: Uint8Array }> = [];
@@ -1650,6 +1656,7 @@ export async function executeSplitPdf(
     const copiedPages = await newDoc.copyPages(srcDoc, pageIndices);
     copiedPages.forEach((page) => newDoc.addPage(page));
 
+    copyArchiveCatalog(archive, newDoc);
     const outBytes = await savePdfUniversally(newDoc, {
       title: plan.name,
       author: srcDoc.getAuthor(),
@@ -1713,6 +1720,7 @@ export async function mergeMultiplePdfs(
 
   const startTime = performance.now();
   const mergedDoc = await PDFDocument.create();
+  let archive: ReturnType<typeof inspectPageCopy> = null;
   let totalCopiedPages = 0;
 
   // Rough estimation of total pages
@@ -1778,6 +1786,9 @@ export async function mergeMultiplePdfs(
       }
 
       try {
+        const inputArchive = inspectPageCopy(srcDoc);
+        if (fileIndex === 0) archive = inputArchive;
+        else requireCompatibleArchives(archive, inputArchive);
         const indices = srcDoc.getPageIndices();
         const copiedPages = await mergedDoc.copyPages(srcDoc, indices);
         copiedPages.forEach((page) => mergedDoc.addPage(page));
@@ -1835,7 +1846,7 @@ export async function mergeMultiplePdfs(
   await new Promise((resolve) => setTimeout(resolve, 10));
 
   // Save with traditional uncompressed object streams (classical ASCII xref table & trailer with /ID array)
-  // This guarantees 100% universal compatibility with government/educational/official upload portals (e.g. UPSC, EPFO, Passport, court e-filing)
+  copyArchiveCatalog(archive, mergedDoc);
   const finalBytes = await savePdfUniversally(mergedDoc, { title: 'Merged Document' });
 
   // Self-verification integrity check
@@ -1873,7 +1884,17 @@ export async function manipulatePdfPages(
       ? srcPdfBytes
       : new Uint8Array(srcPdfBytes.buffer.slice(srcPdfBytes.byteOffset, srcPdfBytes.byteOffset + srcPdfBytes.byteLength));
   const srcDoc = await PDFDocument.load(cleanBytes, { ignoreEncryption: true });
+  if (pageOrder.length === srcDoc.getPageCount() && pageOrder.every((page, i) => page === i + 1)) {
+    if (!pageOrder.some(page => pageRotations[page])) return safeCloneBytes(cleanBytes);
+    for (const pageNumber of pageOrder) {
+      const page = srcDoc.getPage(pageNumber - 1);
+      page.setRotation(degrees((page.getRotation().angle + (pageRotations[pageNumber] || 0)) % 360));
+    }
+    return savePdfUniversally(srcDoc);
+  }
+  const archive = inspectPageCopy(srcDoc);
   const newDoc = await PDFDocument.create();
+  copyArchiveCatalog(archive, newDoc);
 
   const indices = pageOrder.map((p) => p - 1);
   const copiedPages = await newDoc.copyPages(srcDoc, indices);
@@ -2201,6 +2222,13 @@ export async function compressPdfDocument(
       isAlreadyOptimized: !isOptimized,
       methodUsed: 'lossless_stream',
     };
+  }
+
+  // Raster compression discards the catalog and searchable page content.
+  // Password-protected ordinary PDFs retain the existing PDF.js password path.
+  const original = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true, updateMetadata: false });
+  if (needsNativeExport(original)) {
+    throw new Error('Choose Lossless compression to keep this PDF’s archival information or document features.');
   }
 
   // 5. Determine Compression settings based on mode & options (Standard 72pt scale calculation)
