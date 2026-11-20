@@ -1357,5 +1357,3 @@ html:is(.dark, :not(.dark)) {
 .app-shell :is(.tool-list-row, .file-drop, .appearance-button, .brand-control, .app-primary, .app-secondary, .nav-search, .privacy-link):focus-visible {
   outline: 2px solid var(--app-blue); outline-offset: 2px;
 }
-
-.landing-choose-file { min-height: 44px; background: #005ecc; font-size: 1rem; }
