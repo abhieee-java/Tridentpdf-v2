@@ -36,7 +36,7 @@ import { PdfLoadingSkeleton } from './PdfLoadingSkeleton';
 import { EmptySearchIllustration } from './EmptySearchIllustration';
 import { formatFileSize, getPerformanceAssessment } from '../utils/byteHelper';
 import { revealElement } from '../utils/scrollHelper';
-import { createSamplePdf, isPdfFileOrBlob } from '../utils/pdfHelper';
+import { createSamplePdf, isValidPdfBytes } from '../utils/pdfHelper';
 
 /**
  * Highlights matching search query tokens safely without regex crashes
@@ -148,7 +148,7 @@ const CategoryIcon = ({ id, className }: { id: string; className?: string }) => 
 
 interface HomeScreenProps {
   onSelectTool: (tool: AppTool) => void;
-  onLoadDocument: (info: DocumentInfo, arrayBuffer: ArrayBuffer) => Promise<void>;
+  onLoadDocument: (info: DocumentInfo, arrayBuffer: ArrayBuffer) => Promise<boolean>;
   onOpenCommandPalette?: () => void;
   onOpenComplianceCenter?: (tab?: 'notice' | 'rights' | 'consent' | 'grievance' | 'nomination' | 'children') => void;
   isLoading?: boolean;
@@ -211,9 +211,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, []);
 
   const scrollToToolsSection = () => {
-    revealElement('#studio-tools-section', { offset: 80, onlyIfNotVisible: false, focus: true });
+    const mobile = window.matchMedia('(max-width: 63.999rem)').matches;
+    revealElement(mobile ? '#mobile-tools-section' : '#studio-tools-section', { offset: 80, onlyIfNotVisible: false, focus: true });
   };
 
+  const [fileError, setFileError] = useState('');
   const [loadingSample, setLoadingSample] = useState<boolean>(false);
 
   const handleGenericSelectPdf = () => {
@@ -224,11 +226,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const handleLoadSamplePdf = async () => {
     if (loadingSample) return;
     try {
+      setFileError('');
       setLoadingSample(true);
       setUploadingFileName('TridentPDF-Interactive-Sample.pdf');
-      setUploadingFileSize('18 KB');
       const sampleBytes = await createSamplePdf();
-      await onLoadDocument(
+      setUploadingFileSize(formatFileSize(sampleBytes.byteLength));
+      const loaded = await onLoadDocument(
         {
           name: 'TridentPDF-Interactive-Sample.pdf',
           type: 'pdf',
@@ -238,9 +241,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         },
         sampleBytes.buffer.slice(0) as ArrayBuffer
       );
-      scrollToToolsSection();
-    } catch (err) {
-      console.error('Failed to generate sample PDF:', err);
+      if (loaded) scrollToToolsSection();
+    } catch {
+      setFileError('The sample could not be opened. Try again or choose your own PDF.');
     } finally {
       setLoadingSample(false);
     }
@@ -251,10 +254,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    await processSelectedFile(file);
+    e.target.value = '';
+    await processSelectedFile(file, selectedToolForUpload);
   };
 
-  const processSelectedFile = async (file: File) => {
+  const processSelectedFile = async (file: File, tool: AppTool | null = null) => {
+    setFileError('');
+    let arrayBuffer: ArrayBuffer;
+    try {
+      arrayBuffer = await file.arrayBuffer();
+    } catch {
+      setFileError('This file could not be read. Choose it again to retry.');
+      return;
+    }
+    if (!isValidPdfBytes(new Uint8Array(arrayBuffer))) {
+      setFileError('This file could not be opened as a PDF. Choose a PDF file and try again.');
+      return;
+    }
     setUploadingFileName(file.name);
     setUploadingFileSize(
       file.size > 1024 * 1024
@@ -262,9 +278,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         : `${Math.round(file.size / 1024)} KB`
     );
 
-    const arrayBuffer = await file.arrayBuffer();
-
-    await onLoadDocument(
+    const loaded = await onLoadDocument(
       {
         name: file.name,
         type: 'pdf',
@@ -274,15 +288,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       arrayBuffer
     );
 
-    if (selectedToolForUpload) {
-      onSelectTool(selectedToolForUpload);
+    if (!loaded) return;
+    if (tool) {
+      onSelectTool(tool);
     } else {
       scrollToToolsSection();
-    }
-    
-    // Clear input so same file can be chosen again
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
     }
   };
 
@@ -312,9 +322,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     const files = e.dataTransfer.files;
     if (files && files.length > 0) {
       const file = files[0];
-      if (await isPdfFileOrBlob(file)) {
-        await processSelectedFile(file);
-      }
+      await processSelectedFile(file);
     }
   };
 
@@ -357,7 +365,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <PdfLoadingSkeleton
           fileName={uploadingFileName || 'Processing PDF Document...'}
           fileSize={uploadingFileSize || undefined}
-          stepMessage="Rasterizing high-definition page canvases & preparing tools..."
+          stepMessage="Opening your PDF and preparing the page previews…"
           pageCountEstimate={3}
         />
       </div>
@@ -377,6 +385,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         className="hidden"
       />
 
+      {fileError && <p role="alert" className="mb-3 rounded-xl border border-red-300 p-3 text-sm text-red-800 dark:text-red-300">{fileError}</p>}
       {/* ========================================================================= */}
       {/* 1. MOBILE-ONLY HOME SCREEN (Clean, perfectly aligned, thumb-friendly)     */}
       {/* ========================================================================= */}
@@ -384,19 +393,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         
         {/* Mobile Header & Action */}
         {!documentInfo ? (
-          <div className="space-y-4 pt-2">
-            <h1 className="text-4xl font-bold tracking-tight">PDF tools</h1>
-            <div>
-              <button
-                type="button"
-                onClick={handleGenericSelectPdf}
-                className="app-primary w-full xs:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs shadow-sm hover:shadow transition-all cursor-pointer inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              >
-                <FolderOpen className="w-4 h-4" />
-                <span>Choose a PDF</span>
-              </button>
-            </div>
-          </div>
+          <section className="mobile-pdf-intro" aria-labelledby="mobile-tools-title">
+            <h1 id="mobile-tools-title">PDF tools</h1>
+            <p>Merge files, split pages, or sign a document. Choose a PDF to start or explore the tools below.</p>
+            <button type="button" className="app-primary" onClick={handleGenericSelectPdf}>
+              <FolderOpen aria-hidden="true" size={18} /> Choose a PDF
+            </button>
+            <button type="button" className="sample-link" disabled={loadingSample} onClick={handleLoadSamplePdf}>
+              {loadingSample ? 'Opening sample…' : 'Try a sample PDF'}
+            </button>
+          </section>
         ) : (
           /* Mobile Active Document Card with gorgeous high-contrast backdrop and vibrant typography */
           <div className="p-4 rounded-2xl bg-[#f4f1ff] dark:bg-[#10101c] border-2 border-blue-600/70 dark:border-cyan-400/70 text-[#1F1F24] dark:text-white shadow-md space-y-3 w-full animate-in fade-in duration-200">
@@ -441,7 +447,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         )}
 
         {/* Mobile Search Input */}
-        <div className="relative w-full group/mobsearch">
+        <div id="mobile-tools-section" tabIndex={-1} className="relative w-full group/mobsearch scroll-mt-20">
           <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-200 group-focus-within/mobsearch:scale-110" />
           <input
             id="mobile-tool-search-input"
@@ -451,12 +457,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search tools (split, sign, ocr, edit...)"
+            placeholder="Search tools by name or task"
             className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white/90 dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs font-medium transition-all duration-200"
           />
           {searchQuery && (
             <button
               type="button"
+              aria-label="Clear tool search"
               onClick={() => setSearchQuery('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:scale-110 active:scale-95 transition-all duration-150 cursor-pointer"
             >

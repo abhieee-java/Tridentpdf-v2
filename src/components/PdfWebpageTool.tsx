@@ -45,7 +45,7 @@ import { revealElement, scrollToWorkspaceTop } from '../utils/scrollHelper';
 
 interface PdfWebpageToolProps {
   onSwitchTool: (tool: AppTool) => void;
-  onLoadDocument?: (info: DocumentInfo, arrayBuffer: ArrayBuffer) => Promise<void>;
+  onLoadDocument?: (info: DocumentInfo, arrayBuffer: ArrayBuffer) => Promise<void | boolean>;
 }
 
 export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({

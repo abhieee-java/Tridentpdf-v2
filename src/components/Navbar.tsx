@@ -44,7 +44,7 @@ interface NavbarProps {
   onOpenUploader?: () => void;
   onOpenCommandPalette: () => void;
   onOpenCompliance?: (tab?: 'notice' | 'rights' | 'consent' | 'grievance' | 'nomination' | 'children') => void;
-  onLoadDocument?: (info: DocumentInfo, arrayBuffer: ArrayBuffer, password?: string) => Promise<void>;
+  onLoadDocument?: (info: DocumentInfo, arrayBuffer: ArrayBuffer, password?: string) => Promise<void | boolean>;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({

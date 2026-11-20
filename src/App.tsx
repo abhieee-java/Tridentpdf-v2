@@ -427,6 +427,7 @@ export default function App() {
       setIsReplacementMode(false);
       setActiveDocument(newDoc, renderedPages);
       scrollToWorkspaceTop();
+      return true;
     } catch (err: any) {
       if (err?.isPasswordProtected || err?.message?.includes('PASSWORD_REQUIRED') || err?.message?.toLowerCase().includes('password')) {
         setIsReplacementMode(true);
@@ -436,6 +437,7 @@ export default function App() {
         console.warn('PDF document load notice:', msg);
         setUploadError(msg);
       }
+      return false;
     } finally {
       setIsLoading(false);
     }
