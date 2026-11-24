@@ -54,6 +54,7 @@ import {
   convertImagesToPdf,
   convertHtmlToPdf
 } from '../utils/converterHelper';
+import { pdfJsonToJsonl } from '../utils/pdfJsonExport';
 import { formatFileSize, inspectPdfQuickly, triggerFileDownload, isPdfFileOrBlob } from '../utils/pdfHelper';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
@@ -516,12 +517,14 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                PDF Converter
-              </h2>
+              {initialTargetFormat === 'json' ? (
+                <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">PDF to JSON Converter</h1>
+              ) : (
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">PDF Converter</h2>
+              )}
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-              Convert your documents to the format you need.
+              {initialTargetFormat === 'json' ? 'Extract PDF text and detected tables into JSON, then inspect the result or export JSONL.' : 'Convert your documents to the format you need.'}
             </p>
           </div>
         </div>
@@ -900,6 +903,22 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
                   </span>
                 </div>
 
+                {conversionResult.mimeType === 'application/json' && (
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-semibold text-zinc-200">JSON output preview</h4>
+                    <pre className="max-h-72 overflow-auto rounded-xl border border-zinc-700 bg-black p-3 text-xs leading-relaxed text-emerald-200 whitespace-pre-wrap break-words">{new TextDecoder().decode(conversionResult.fileBytes.slice(0, 16000))}</pre>
+                    {conversionResult.fileBytes.length > 16000 && <p className="text-xs text-zinc-400">Preview limited to the first 16 KB. Downloads include the full output.</p>}
+                    <button type="button" className="w-full rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs px-4 py-3" onClick={() => {
+                      try {
+                        const jsonl = pdfJsonToJsonl(new TextDecoder().decode(conversionResult.fileBytes));
+                        triggerFileDownload(new TextEncoder().encode(jsonl), conversionResult.fileName.replace(/\.json$/i, '.jsonl'));
+                      } catch {
+                        setErrorMessage('Unable to export JSONL from this conversion. Download JSON instead.');
+                      }
+                    }}>Download JSONL (one record per page)</button>
+                  </div>
+                )}
+
                 <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
                   <button
                     type="button"
@@ -907,7 +926,7 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
                     className="w-full sm:w-auto flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/20 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download File</span>
+                    <span>{conversionResult.mimeType === 'application/json' ? 'Download JSON' : 'Download File'}</span>
                   </button>
 
                   <button
