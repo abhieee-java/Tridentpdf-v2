@@ -10,7 +10,7 @@ import {
   ChevronDown,
   Layers
 } from 'lucide-react';
-import { SeoPageConfig, getPrimaryPathForTool } from '../config/seoRegistry';
+import { SeoPageConfig, getPrimaryPathForTool, getAdditionalSeoLinks } from '../config/seoRegistry';
 import { getToolById } from '../config/toolRegistry';
 import { AppTool } from '../types';
 
@@ -20,6 +20,7 @@ interface ToolSeoSectionProps {
 }
 
 export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitchTool }) => {
+  const additionalPages = getAdditionalSeoLinks(config);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const toggleFaq = (idx: number) => {
@@ -65,7 +66,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
           About this tool
         </h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-3xl">
-          {getToolById(config.toolId)?.description ?? config.geoAnswer.whatItDoes}
+          {config.geoAnswer.whatIsIt} {config.geoAnswer.whatItDoes}
         </p>
       </div>
 
@@ -190,6 +191,16 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
             })}
           </div>
         </div>
+      )}
+      {additionalPages.length > 0 && (
+        <nav aria-label="More PDF tools" className="space-y-3">
+          <h3 className="text-base font-semibold text-[#1F1F24] dark:text-white">More PDF tools</h3>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {additionalPages.map(page => (
+              <li key={page.path}><a className="text-sm text-blue-700 dark:text-cyan-400 hover:underline" href={page.path}>{page.h1Title}</a></li>
+            ))}
+          </ul>
+        </nav>
       )}
     </section>
   );
