@@ -1,66 +1,25 @@
-# TridentPDF — Comprehensive Architecture, Tool Specifications & DPDP Act Compliance
+# TridentPDF
 
-> TridentPDF is an enterprise-grade, 100% private in-browser document engineering workstation. All document parsing, rasterization, cryptographic encryption, digital signing, and vector mutations execute strictly inside the user's browser client volatile RAM via WebAssembly and JavaScript. Zero bytes are ever transmitted to or stored on remote cloud servers.
+TridentPDF provides browser-based PDF tools, with optional remote AI, OCR and webpage rendering.
 
----
+## Processing and limitations
 
-## 1. Privacy Architecture & Legal Compliance (DPDP Act 2023)
+Many PDF operations run locally. Active documents may be cached in IndexedDB with a one-hour expiry; cleanup happens while the app runs or on reload. Downloaded copies are not deleted. AI requests send extracted text to the server and configured Groq or Google Gemini models. Optional Unlimited-OCR sends rendered page images to an inference endpoint; default Tesseract OCR runs locally. Webpage rendering sends URLs and settings to Browserless on Vercel. Authentication, analytics, advertising, diagnostics and support may contact remote services. Provider retention is not independently verified.
 
-TridentPDF is engineered from the ground up for strict alignment with the Indian Digital Personal Data Protection (DPDP) Act, 2023, the European Union General Data Protection Regulation (GDPR), and the California Consumer Privacy Act (CCPA):
-- **Zero Server Uploads**: The entire processing pipeline operates through local Web Workers, WebAssembly bytecode (Baidu Unlimited-OCR, PDF-Lib, PDF.js), and HTML5 Canvas API.
-- **Volatile Device Memory Execution**: Documents reside in ephemeral browser memory and are purged automatically when the tab is closed, refreshed, or when the user loads a new document.
-- **Client-Side Cryptography**: 256-bit AES password encryption, digital hashing, and document sanitization happen directly on the CPU of the client machine.
-- **No Third-Party Tracking of Documents**: Document contents, filenames, metadata, and extracted text never touch third-party telemetry, CDNs, or server logs.
+AI requests currently have a 10-request limit per 24 hours. Review all generated results. Conversion can change document layout and editing a PDF may invalidate cryptographic signatures. No independent legal compliance, security certification or guaranteed retention period for remote services is claimed.
 
----
+## Tools
 
-## 2. Directory of 25 Core In-Browser PDF Tools
+- [Merge PDF](https://tridentpdf.vercel.app/merge-pdf)
+- [Split PDF](https://tridentpdf.vercel.app/split-pdf)
+- [Compress PDF](https://tridentpdf.vercel.app/compress-pdf)
+- [PDF to JSON](https://tridentpdf.vercel.app/pdf-to-json)
+- [PDF to Word](https://tridentpdf.vercel.app/pdf-to-word)
+- [OCR PDF](https://tridentpdf.vercel.app/pdf-ocr)
+- [Ask questions about a PDF](https://tridentpdf.vercel.app/ask-ai-pdf)
 
-### Document Manipulation & Structure
-1. **Merge PDF** (`/merge-pdf`): Combine multiple PDF documents into a single file with bookmarks, hyperlinks, and form preservation.
-2. **Split PDF** (`/split-pdf`): Cut, extract, and divide multi-page PDFs by custom ranges, individual pages, or even/odd splits.
-3. **Organize PDF** (`/organize-pdf`): Interactive drag-and-drop page reordering, 90-degree rotations, page duplication, and page deletion.
-4. **Crop & Resize PDF** (`/crop-pdf`): Standardize page dimensions (A4, Letter, Legal, Tabloid), adjust margins, and trim white space.
-5. **Extract Pages** (`/extract-pdf`): Isolate specific pages and save them into a clean, standalone PDF.
+## Documentation
 
-### Optimization & Compression
-6. **Compress PDF** (`/compress-pdf`): Reduce PDF byte sizes for official government portals (EPFO, GST, MCA21, UPSC) with adjustable target thresholds (under 100KB, 200KB, 500KB).
-7. **Compress JPG / Images** (`/compress-jpg`): Client-side WebP and JPEG quantization reducing file sizes up to 90% without visible loss.
-
-### Conversion & Scanning
-8. **PDF to Word** (`/pdf-to-word`): Convert PDF files to editable DOCX format with formatted paragraphs and text hierarchy.
-9. **PDF to Excel** (`/pdf-to-excel`): Detect tables and export structured tabular data into XLSX spreadsheets.
-10. **PDF to JPG** (`/pdf-to-jpg`): Render high-fidelity 300 DPI raster images of individual PDF pages.
-11. **JPG to PDF** (`/jpg-to-pdf`): Assemble batches of camera photos, scans, and PNGs into a formatted PDF document.
-12. **Camera PDF Scanner** (`/camera-pdf-scanner`): Capture documents using desktop or mobile camera with auto edge detection and perspective correction.
-13. **Webpage to PDF** (`/webpage-to-pdf`): Convert clean HTML and web articles into paginated, printable PDF documents.
-
-### Signing, Forms & Annotations
-14. **Sign PDF** (`/sign-pdf`): Draw, type, or upload legal signatures with transparency filters and timestamp stamping.
-15. **Batch Sign PDF** (`/batch-sign-pdf`): Place signatures, dates, and initials across all pages or multiple files in a single tap.
-16. **Sign & Fill Forms** (`/sign-and-fill-pdf`): Interactive text entry, date pickers, checkmarks, and signatures on government and tax forms.
-17. **PDF Forms Tool** (`/pdf-forms`): Complete AcroForms, interactive checkboxes, radio buttons, and dropdowns.
-18. **PDF Editor** (`/edit-pdf`): Add text overlays, highlights, rectangles, arrows, and freehand annotations.
-
-### Security, Redaction & Privacy
-19. **Protect PDF** (`/password-protect-pdf`): Apply 256-bit AES encryption, owner passwords, and restrict printing or copying.
-20. **Unlock PDF** (`/unlock-pdf`): Remove forgotten passwords and encryption restrictions from authorized PDF files.
-21. **Redact PDF** (`/redact-pdf`): Permanently destroy sensitive text, social security numbers, bank details, and names from vector streams.
-22. **Watermark PDF** (`/watermark-pdf`): Stamp customizable text or image watermarks, confidentiality notices, and draft labels.
-23. **PDF Metadata Editor** (`/pdf-metadata`): View, edit, or strip author, creator, keywords, and title tags from document headers.
-24. **Compare PDF** (`/compare-pdf`): Side-by-side visual diff and text comparison highlighting insertions, deletions, and layout modifications.
-
-### Intelligent Assistance
-25. **AI Studio PDF** (`/ai-studio-pdf`): Summarize contracts, translate foreign language documents, and extract structured tables using client-orchestrated AI.
-
----
-
-## 3. Canonical Endpoints & Agent Resources
-
-- **Website Root**: `https://tridentpdf.vercel.app/`
-- **XML Sitemap**: `https://tridentpdf.vercel.app/sitemap.xml`
-- **Agent Card**: `https://tridentpdf.vercel.app/.well-known/agent-card.json`
-- **Model Context Protocol (MCP)**: `https://tridentpdf.vercel.app/.well-known/mcp.json`
-- **AI Catalog**: `https://tridentpdf.vercel.app/.well-known/ai-catalog.json`
-- **Markdown Documentation**: `https://tridentpdf.vercel.app/index.md`
-- **Plaintext LLMs Summary**: `https://tridentpdf.vercel.app/llms.txt`
+- Processing, limitations and verification: https://tridentpdf.vercel.app/transparency.html
+- Tools and current canonical routes: https://tridentpdf.vercel.app/sitemap.xml
+- Support: ad4064773@gmail.com
