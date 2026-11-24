@@ -401,7 +401,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                 Copy text from a scan
               </h2>
               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                100% Searchable Layer
+                Searchable text layer
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
@@ -569,7 +569,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                       On this device
                     </span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold">
-                      100% Private
+                      Local OCR
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
@@ -597,7 +597,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
-                    End-to-end Vision-Language Model with R-SWA attention. Generates structured Markdown, complex tables, and long-horizon multi-page parsing.
+                    Sends rendered page images to the configured inference endpoint or server bridge. Use local OCR for sensitive files. Results and availability depend on the endpoint.
                   </p>
                 </button>
               </div>
