@@ -11,6 +11,7 @@ import {
   Layers
 } from 'lucide-react';
 import { SeoPageConfig, getPrimaryPathForTool, getAdditionalSeoLinks } from '../config/seoRegistry';
+import { PDF_JSON_EXAMPLE, PDF_JSON_GUIDE } from '../config/pdfJsonGuide';
 import { getToolById } from '../config/toolRegistry';
 import { AppTool } from '../types';
 
@@ -123,6 +124,20 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
             ))}
           </ol>
         </div>
+      )}
+
+      {config.path === '/pdf-to-json' && (
+        <section aria-labelledby="pdf-json-guide" className="space-y-5">
+          <h3 id="pdf-json-guide" className="text-lg font-bold text-[#1F1F24] dark:text-white">{PDF_JSON_GUIDE.heading}</h3>
+          <p className="text-sm leading-relaxed">{PDF_JSON_GUIDE.intro}</p>
+          <pre className="max-h-96 overflow-auto rounded-xl bg-slate-100 dark:bg-zinc-900 p-4 text-xs text-slate-800 dark:text-zinc-200">{JSON.stringify(PDF_JSON_EXAMPLE, null, 2)}</pre>
+          {PDF_JSON_GUIDE.sections.map(item => <div key={item.heading} className="space-y-2"><h4 className="font-semibold text-[#1F1F24] dark:text-white">{item.heading}</h4><p className="text-sm leading-relaxed">{item.text}</p></div>)}
+          <h4 className="font-semibold text-[#1F1F24] dark:text-white">Read JSON using Python</h4>
+          <pre className="overflow-auto rounded-xl bg-slate-100 dark:bg-zinc-900 p-4 text-xs">{PDF_JSON_GUIDE.python}</pre>
+          <h4 className="font-semibold text-[#1F1F24] dark:text-white">Read JSON using C# and .NET</h4>
+          <pre className="overflow-auto rounded-xl bg-slate-100 dark:bg-zinc-900 p-4 text-xs">{PDF_JSON_GUIDE.csharp}</pre>
+          <ul className="flex flex-wrap gap-4 text-sm">{PDF_JSON_GUIDE.links.map(link => <li key={link.href}><a href={link.href} className="text-blue-700 dark:text-cyan-400 underline">{link.label}</a></li>)}</ul>
+        </section>
       )}
 
       {/* 5. Frequently Asked Questions Accordion */}
