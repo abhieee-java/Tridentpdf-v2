@@ -813,7 +813,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
             </div>
             <div className="flex items-center justify-between">
               <span className="text-zinc-400">Text Selection & Copy Proof:</span>
-              <span className="font-bold text-emerald-400 font-mono">100% Scrubbed</span>
+              <span className="font-bold text-emerald-400 font-mono">Check exported redactions</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-zinc-400">Document Metadata:</span>
@@ -910,7 +910,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
             <div className="mt-8 pt-6 border-t border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                100% Client-Side Privacy
+                Browser-based redaction
               </span>
               <span>•</span>
               <span>Vector Text & Metadata Sanitization</span>
