@@ -882,14 +882,14 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   "/ask-ai-pdf": {
     "path": "/ask-ai-pdf",
     "toolId": "ai-chat",
-    "title": "Ask questions about a PDF Online",
-    "metaDescription": "Ask an AI assistant questions about extracted PDF text. Uses remote AI processing.",
-    "h1Title": "Ask questions about a PDF",
+    "title": "Ask Questions to PDF Online",
+    "metaDescription": "Ask questions about your PDF text, review AI answers and check citations against the original. Free access subject to a daily AI request limit.",
+    "h1Title": "Ask Questions to PDF",
     "subtitle": "Ask an AI assistant questions about extracted PDF text.",
     "categoryName": "AI & Smart Tools",
     "geoAnswer": {
-      "whatIsIt": "Ask questions about a PDF is a TridentPDF utility.",
-      "whatItDoes": "Ask an AI assistant questions about extracted PDF text.",
+      "whatIsIt": "Ask an AI assistant questions about the contents of a readable PDF.",
+      "whatItDoes": "Enter a question about a document, such as a definition, summary of a clause or explanation of a passage. Check the answer against the original PDF.",
       "howItWorks": "Extracted PDF text is submitted to a server API for model processing.",
       "supportedFormats": "PDF input; text or structured AI output.",
       "howToUseSteps": [
@@ -905,6 +905,10 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       {
         "question": "Can I trust AI page citations?",
         "answer": "Treat citations as suggestions and verify them against the original PDF. The service sends extracted text and your question to a remote AI model."
+      },
+      {
+        "question": "What questions can I ask about a PDF?",
+        "answer": "Try asking for the meaning of a specific paragraph, a summary of a section or the location of a statement. Questions should relate to the document; answers can be inaccurate or incomplete."
       },
       {
         "question": "What should I check before using the result?",
@@ -1981,33 +1985,49 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     "path": "/pdf-to-json",
     "toolId": "convert",
     "targetFormat": "json",
-    "title": "PDF to JSON Online",
-    "metaDescription": "Export documentTitle, totalPages, extractedAt and per-page pageNumber, lineCount, lines and tables as JSON. Process in your browser.",
-    "h1Title": "PDF to JSON",
-    "subtitle": "Export documentTitle, totalPages, extractedAt and per-page pageNumber, lineCount, lines and tables as JSON.",
+    "title": "PDF to JSON Converter Online Free",
+    "metaDescription": "Convert PDF to JSON online. Extract page text and detected tables into a JSON file in your browser, inspect the output, or download JSONL for data pipelines.",
+    "h1Title": "PDF to JSON Converter",
+    "subtitle": "Extract page text and detected tables from PDFs into structured JSON for scripts, applications and data pipelines.",
     "categoryName": "PDF Conversion",
     "geoAnswer": {
-      "whatIsIt": "PDF to JSON is a TridentPDF utility.",
-      "whatItDoes": "Export documentTitle, totalPages, extractedAt and per-page pageNumber, lineCount, lines and tables as JSON.",
-      "howItWorks": "The tool runs its document operation using browser JavaScript and supported PDF libraries.",
-      "supportedFormats": "Input PDF; output JSON.",
+      "whatIsIt": "Convert a text-based PDF into a page-by-page JSON document without installing conversion software.",
+      "whatItDoes": "Export the document title, page count, extracted lines and detected table rows as a JSON file. After conversion, you can also export one JSON object per page as JSONL.",
+      "howItWorks": "PDF.js reads the text layer. TridentPDF groups text fragments by vertical position, sorts them horizontally and estimates table rows. This is heuristic extraction, not a layout or field recognition guarantee.",
+      "supportedFormats": "Input: PDF. Output: JSON (.json) or page-based JSON Lines (.jsonl).",
       "howToUseSteps": [
-        "Choose a PDF file.",
-        "Select JSON as the output format.",
-        "Run conversion and review the downloaded result."
+        "Select a PDF with a readable text layer.",
+        "Keep JSON selected as the output format and convert the document.",
+        "Inspect the JSON preview, then download JSON or page-based JSONL."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
       "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
-      "outputGenerated": "JSON file."
+      "outputGenerated": "JSON document; optional JSONL export with one record per page."
     },
     "faqs": [
       {
         "question": "What fields are included in the JSON output?",
-        "answer": "The exported object includes documentTitle, totalPages, extractedAt and a pages array. Each page includes pageNumber, lineCount, lines and tables when available. It is not a complete PDF object tree or JSONL file."
+        "answer": "The JSON object contains documentTitle (derived from the filename), totalPages, extractedAt and a pages array. Each page includes pageNumber, lineCount, lines and tables. Tables are nested arrays of text strings, not automatically typed database records."
       },
       {
-        "question": "What should I check before using the result?",
-        "answer": "Conversion may change layout, fonts, images or tables. Review the output before relying on it."
+        "question": "Can I convert PDF to JSONL?",
+        "answer": "Yes. Convert the PDF to JSON, then choose Download JSONL. Each line is a standalone JSON object containing documentTitle, totalPages, extractedAt and that page's fields."
+      },
+      {
+        "question": "Can I convert scanned PDF files to JSON?",
+        "answer": "Image-only pages may produce empty or incomplete text. Run local OCR first, save the searchable PDF, then convert it to JSON and check recognition accuracy."
+      },
+      {
+        "question": "Will all tables and columns be extracted correctly?",
+        "answer": "Table detection uses text fragments positioned on the same line. Complex tables, merged cells and multiple columns may be misidentified. Verify rows and columns before importing data."
+      },
+      {
+        "question": "Does the export contain font metadata or text coordinates?",
+        "answer": "The current JSON export contains page numbers, lines and detected tables. It does not export font metadata, bounding boxes or a complete PDF object tree."
+      },
+      {
+        "question": "Is an API key or account required?",
+        "answer": "The browser PDF to JSON converter does not need an AI API key. This page documents the browser utility, not a hosted conversion API."
       },
       {
         "question": "Where is my data processed?",
@@ -2022,11 +2042,11 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     ],
     "keywords": [
       "pdf to json",
-      "convert pdf to structured json",
-      "parse pdf to json online free",
-      "extract text coordinates json",
-      "pdf document data tree",
-      "private pdf to json converter"
+      "pdf to json converter",
+      "online pdf to json converter",
+      "convert pdf to json",
+      "pdf to jsonl",
+      "pdf json file format"
     ]
   },
   "/pdf-to-xml": {
@@ -3698,7 +3718,9 @@ export function getIndexableSeoPages(): SeoPageConfig[] {
 }
 
 export function getAdditionalSeoLinks(config: SeoPageConfig): SeoPageConfig[] {
+  const relevant = new Set<string>(config.toolId === 'extract' || config.toolId === 'ocr' || config.toolId === 'ai-extract' ? ['/pdf-to-json', '/pdf-to-csv'] : []);
+  if (config.path === '/') relevant.add('/ask-ai-pdf');
   return getIndexableSeoPages().filter(page => page.path !== config.path && (
-    config.path === '/' ? page.path !== TOOL_PRIMARY_PATH_MAP[page.toolId] : page.toolId === config.toolId
+    relevant.has(page.path) || (config.path === '/' ? page.path !== TOOL_PRIMARY_PATH_MAP[page.toolId] : page.toolId === config.toolId)
   ));
 }
