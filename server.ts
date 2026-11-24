@@ -1141,7 +1141,7 @@ app.get('/api/health', (_req, res) => {
     status: 'ok',
     service: 'TridentPDF Full-Stack Engine',
     engine: 'Chromium / Puppeteer + Sharp + PDF-Lib',
-    dpdpCompliance: 'DPDP Act 2023 Compliant (Zero Server Retention)',
+    dpdpCompliance: 'Legal compliance not independently verified',
     timestamp: new Date().toISOString(),
   });
 });
@@ -1150,20 +1150,18 @@ app.get('/api/health', (_req, res) => {
 app.get('/api/dpdp/status', (_req: Request, res: Response) => {
   res.json({
     statutoryRegime: 'Digital Personal Data Protection Act, 2023 (Act No. 22 of 2023, Republic of India)',
-    complianceStatus: 'VERIFIED_COMPLIANT',
-    dataFiduciary: 'TridentPDF (Abhijit Kalita Technologies)',
-    registration: 'IN-DL-DPDP-2024-8849',
+    complianceStatus: 'NOT_INDEPENDENTLY_VERIFIED',
+    dataFiduciary: 'TridentPDF',
     dataProtectionOfficer: {
       name: 'Abhijit Kalita',
-      designation: 'Data Protection Officer & Chief Grievance Redressal Officer',
+      designation: 'Privacy support contact',
       email: 'ad4064773@gmail.com',
-      slaHours: 72,
     },
     architecture: {
-      storageModel: 'Zero Server Retention (100% In-Browser RAM Execution)',
-      remoteFilePersistence: '0 bytes',
-      behavioralCookiesOrTrackers: 'None',
-      purposeLimitation: 'Statutory Section 5 & 6 compliance',
+      storageModel: 'Browser storage and optional remote processing',
+      remoteFilePersistence: 'Not independently verified',
+      behavioralCookiesOrTrackers: 'Analytics and advertising may be used',
+      purposeLimitation: 'See processing and privacy notice',
     },
     appellateAuthority: {
       name: 'Data Protection Board of India (DPBI)',
@@ -1173,27 +1171,8 @@ app.get('/api/dpdp/status', (_req: Request, res: Response) => {
   });
 });
 
-app.post('/api/dpdp/grievance', (req: Request, res: Response) => {
-  const { category, description, contactEmail, dataPrincipalId } = req.body;
-
-  if (!description || !contactEmail) {
-    return res.status(400).json({ error: 'Description and contact email are required under Section 13.' });
-  }
-
-  const ticketId = 'DPDP-IN-' + Math.floor(100000 + Math.random() * 900000);
-  const now = new Date();
-  const deadline = new Date(now.getTime() + 72 * 60 * 60 * 1000);
-
-  res.json({
-    success: true,
-    ticketId,
-    category: category || 'general',
-    status: 'logged',
-    slaDeadline: deadline.toISOString(),
-    message: 'Grievance successfully recorded with Data Protection Officer (Abhijit Kalita). Acknowledgment dispatched. Statutory turnaround SLA is 72 business hours.',
-    dpoContact: 'ad4064773@gmail.com',
-    dataPrincipalId: dataPrincipalId || 'ANONYMOUS_PRINCIPAL',
-  });
+app.post('/api/dpdp/grievance', (_req: Request, res: Response) => {
+  res.status(503).json({ success: false, error: 'Privacy request delivery is not configured on this server. Contact support by email.' });
 });
 
 // Primary Conversion Endpoint: POST /api/webpage-to-pdf
