@@ -131,7 +131,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                  Zero Server Uploads
+                  Choose privacy preferences
                 </span>
               </div>
             </div>
