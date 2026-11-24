@@ -60,7 +60,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "Many PDF tools run in your browser. Active documents may be cached in IndexedDB for up to one hour. AI tools send extracted text to configured AI providers; webpage rendering sends URLs to a remote service.",
+      "whatHappensToFiles": "Many PDF tools run in your browser. Active documents may be cached in IndexedDB for up to one hour. AI tools send extracted text to configured AI providers; webpage rendering sends URLs to a remote service. Optional remote OCR sends page images to an inference endpoint.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -70,7 +70,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "Many PDF tools run in your browser. Active documents may be cached in IndexedDB for up to one hour. AI tools send extracted text to configured AI providers; webpage rendering sends URLs to a remote service."
+        "answer": "Many PDF tools run in your browser. Active documents may be cached in IndexedDB for up to one hour. AI tools send extracted text to configured AI providers; webpage rendering sends URLs to a remote service. Optional remote OCR sends page images to an inference endpoint."
       }
     ],
     "relatedToolIds": [
@@ -500,14 +500,14 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     "path": "/pdf-ocr",
     "toolId": "ocr",
     "title": "OCR PDF Online",
-    "metaDescription": "Recognize text in scanned PDF pages using browser OCR. Process in your browser.",
+    "metaDescription": "Recognize text in scanned PDFs using local Tesseract OCR or an optional remote inference engine. Review recognition accuracy.",
     "h1Title": "OCR PDF",
-    "subtitle": "Recognize text in scanned PDF pages using browser OCR.",
+    "subtitle": "Recognize text in scanned PDF pages using local or optional remote OCR.",
     "categoryName": "Extract & OCR",
     "geoAnswer": {
       "whatIsIt": "OCR PDF is a TridentPDF utility.",
-      "whatItDoes": "Recognize text in scanned PDF pages using browser OCR.",
-      "howItWorks": "The tool runs its document operation using browser JavaScript and supported PDF libraries.",
+      "whatItDoes": "Recognize text in scanned PDF pages using local or optional remote OCR.",
+      "howItWorks": "Tesseract runs in the browser; optional Unlimited-OCR submits page images to an inference endpoint.",
       "supportedFormats": "PDF input; output depends on the selected operation.",
       "howToUseSteps": [
         "Open the tool.",
@@ -515,7 +515,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "The default Tesseract engine processes pages on your device. Optional Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Use the local engine for sensitive files. Active documents may be cached in IndexedDB for up to one hour.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -525,7 +525,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "The default Tesseract engine processes pages on your device. Optional Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Use the local engine for sensitive files. Active documents may be cached in IndexedDB for up to one hour."
       }
     ],
     "relatedToolIds": [
@@ -795,7 +795,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     "geoAnswer": {
       "whatIsIt": "Redact PDF is a TridentPDF utility.",
       "whatItDoes": "Mark sensitive regions or text for removal from an exported PDF.",
-      "howItWorks": "The tool runs its document operation using browser JavaScript and supported PDF libraries.",
+      "howItWorks": "The redaction engine rasterizes affected pages and burns selected boxes into the rendered pixels; verify the exported file.",
       "supportedFormats": "PDF input; output depends on the selected operation.",
       "howToUseSteps": [
         "Open the tool.",
@@ -809,7 +809,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Check exported pages and extracted text before sharing. Redaction does not remove copies of the original file; no forensic guarantee is made."
+        "answer": "Affected pages are rasterized with redaction boxes burned into the pixels. Check exported pages and extracted text before sharing. Redaction does not remove copies of the original file; no forensic guarantee is made."
       },
       {
         "question": "Where is my data processed?",
@@ -1176,14 +1176,14 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     "path": "/ocr-pdf",
     "toolId": "ocr",
     "title": "OCR PDF Online",
-    "metaDescription": "Recognize text in scanned PDF pages using browser OCR. Process in your browser.",
+    "metaDescription": "Recognize text in scanned PDFs using local Tesseract OCR or an optional remote inference engine. Review recognition accuracy.",
     "h1Title": "OCR PDF",
-    "subtitle": "Recognize text in scanned PDF pages using browser OCR.",
+    "subtitle": "Recognize text in scanned PDF pages using local or optional remote OCR.",
     "categoryName": "Extract & OCR",
     "geoAnswer": {
       "whatIsIt": "OCR PDF is a TridentPDF utility.",
-      "whatItDoes": "Recognize text in scanned PDF pages using browser OCR.",
-      "howItWorks": "The tool runs its document operation using browser JavaScript and supported PDF libraries.",
+      "whatItDoes": "Recognize text in scanned PDF pages using local or optional remote OCR.",
+      "howItWorks": "Tesseract runs in the browser; optional Unlimited-OCR submits page images to an inference endpoint.",
       "supportedFormats": "PDF input; output depends on the selected operation.",
       "howToUseSteps": [
         "Open the tool.",
@@ -1191,7 +1191,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "The default Tesseract engine processes pages on your device. Optional Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Use the local engine for sensitive files. Active documents may be cached in IndexedDB for up to one hour.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1201,7 +1201,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "The default Tesseract engine processes pages on your device. Optional Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Use the local engine for sensitive files. Active documents may be cached in IndexedDB for up to one hour."
       }
     ],
     "relatedToolIds": [
@@ -3449,7 +3449,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     "geoAnswer": {
       "whatIsIt": "Redact PDF is a TridentPDF utility.",
       "whatItDoes": "Mark sensitive regions or text for removal from an exported PDF.",
-      "howItWorks": "The tool runs its document operation using browser JavaScript and supported PDF libraries.",
+      "howItWorks": "The redaction engine rasterizes affected pages and burns selected boxes into the rendered pixels; verify the exported file.",
       "supportedFormats": "PDF input; output depends on the selected operation.",
       "howToUseSteps": [
         "Open the tool.",
@@ -3463,7 +3463,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Check exported pages and extracted text before sharing. Redaction does not remove copies of the original file; no forensic guarantee is made."
+        "answer": "Affected pages are rasterized with redaction boxes burned into the pixels. Check exported pages and extracted text before sharing. Redaction does not remove copies of the original file; no forensic guarantee is made."
       },
       {
         "question": "Where is my data processed?",
