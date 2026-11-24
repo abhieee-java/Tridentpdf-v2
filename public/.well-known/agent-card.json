@@ -1,10 +1,8 @@
 {
   "name": "TridentPDF Agent Card",
-  "description": "Zero-server-upload, 100% browser-based private PDF suite for document conversion, merging, splitting, OCR, compression, and digital signing.",
+  "description": "TridentPDF provides browser-based PDF tools, with optional remote AI, OCR and webpage rendering.",
   "version": "2.0.0",
   "url": "https://tridentpdf.vercel.app",
-  "privacyPolicy": "https://tridentpdf.vercel.app/privacy",
-  "termsOfService": "https://tridentpdf.vercel.app/terms",
   "capabilities": [
     "pdf-merge",
     "pdf-split",
@@ -17,7 +15,8 @@
   ],
   "agentInterface": {
     "type": "browser-client",
-    "dataProcessing": "client-side-only",
-    "dpdpCompliance": true
-  }
+    "dataProcessing": "Browser processing with optional remote services",
+    "notes": "Informational capability catalog, not a claim of an agent protocol endpoint."
+  },
+  "documentation": "https://tridentpdf.vercel.app/transparency.html"
 }
