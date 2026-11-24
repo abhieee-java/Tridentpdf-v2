@@ -429,7 +429,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
             </h3>
 
             <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-              or <span className="text-blue-400 font-bold underline">Browse Files</span> to {activeMode === 'protect' ? 'apply military-grade encryption' : 'remove password protection'}
+              or <span className="text-blue-400 font-bold underline">Browse Files</span> to {activeMode === 'protect' ? 'apply password protection' : 'remove password protection'}
             </p>
 
             <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-600/30 transition-all">
@@ -439,7 +439,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
             <div className="mt-8 pt-6 border-t border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                100% Client-Side Privacy
+                Browser-based processing
               </span>
               <span>•</span>
               <span>AES-256 Bit Encryption</span>
