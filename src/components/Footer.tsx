@@ -155,10 +155,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
                 <strong className="text-[#1F1F24] dark:text-zinc-200">Publisher:</strong> TridentPDF
               </p>
               <p>
-                <strong className="text-[#1F1F24] dark:text-zinc-200">Compliance:</strong> India DPDP Act 2023
+                <a href="/transparency.html" className="text-blue-700 dark:text-cyan-400 hover:underline">Processing, privacy and verification</a>
               </p>
               <p>
-                <strong className="text-[#1F1F24] dark:text-zinc-200">Support &amp; DPO:</strong> ad4064773@gmail.com
+                <strong className="text-[#1F1F24] dark:text-zinc-200">Support:</strong> ad4064773@gmail.com
               </p>
               <p className="pt-0.5">
                 <button
@@ -171,7 +171,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
                 </button>
               </p>
               <p className="text-xs text-zinc-700 dark:text-zinc-300 pt-1">
-                Zero tracking of document contents. Built for students, professionals &amp; everyday users.
+                Many tools run locally. AI and webpage rendering use remote services.
               </p>
             </div>
           </div>
