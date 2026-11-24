@@ -12,6 +12,8 @@ import {
   getSeoConfigByPath,
   BRAND_ENTITY,
   SEO_PAGES_REGISTRY,
+  SEO_ROUTE_REDIRECTS,
+  getIndexableSeoPages,
   TOOL_PRIMARY_PATH_MAP,
   SeoPageConfig,
 } from './src/config/seoRegistry';
@@ -47,6 +49,8 @@ app.use((req, res, next) => {
   if (rawPath !== rawPath.toLowerCase()) {
     return res.redirect(301, rawPath.toLowerCase() + query);
   }
+  const destination = Object.prototype.hasOwnProperty.call(SEO_ROUTE_REDIRECTS, rawPath) ? SEO_ROUTE_REDIRECTS[rawPath] : undefined;
+  if (destination) return res.redirect(301, destination + query);
   next();
 });
 
@@ -1538,7 +1542,7 @@ async function startServer() {
     try {
       const host = baseDomain.replace(/^https?:\/\//, '').replace(/\/$/, '');
       const key = '30b42f6b89c7438198f2178e2d4f828a';
-      const urlList = Object.keys(SEO_PAGES_REGISTRY).map(
+      const urlList = getIndexableSeoPages().map(page => page.path).map(
         (p) => `https://${host}${p === '/' ? '' : p}`
       );
       const payload = {
@@ -1606,17 +1610,17 @@ async function startServer() {
           return;
         }
 
-        if (fs.existsSync(distIndexHtmlPath)) {
-          const rawHtml = fs.readFileSync(distIndexHtmlPath, 'utf-8');
-          const seoHtml = injectSeoIntoHtml(rawHtml, req.path, req.get('host'));
-          res.setHeader('Content-Type', 'text/html; charset=utf-8');
-          res.status(200).send(seoHtml);
+        const routeHtmlPath = cleanPath === '/' ? distIndexHtmlPath : path.resolve(__dirname, 'dist', `${cleanPath.slice(1)}.html`);
+        if (fs.existsSync(routeHtmlPath)) {
+          res.status(200).sendFile(routeHtmlPath);
           return;
         }
+        res.status(503).set('Retry-After', '60').send('Page temporarily unavailable');
+        return;
       } catch (e) {
         console.error('Error serving SEO HTML:', e);
       }
-      res.sendFile(distIndexHtmlPath);
+      res.status(503).set('Retry-After', '60').send('Page temporarily unavailable');
     });
   }
 
