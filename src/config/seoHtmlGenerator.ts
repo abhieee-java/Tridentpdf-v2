@@ -3,6 +3,7 @@ import {
   BRAND_ENTITY,
   TOOL_PRIMARY_PATH_MAP,
   SeoPageConfig,
+  getAdditionalSeoLinks,
 } from './seoRegistry';
 import { TOOL_REGISTRY, TOOL_CATEGORIES } from './toolRegistry';
 
@@ -36,6 +37,8 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
     })
     .join('');
 
+  const additionalPages = getAdditionalSeoLinks(config);
+
   return `
     <main id="seo-pre-rendered-view" role="main" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; color: #0f172a;">
       <nav aria-label="Breadcrumb" style="font-size: 14px; color: #64748b; margin-bottom: 20px;">
@@ -57,7 +60,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           ${config.subtitle}
         </p>
         <div style="font-size: 14px; color: #64748b;">
-          <time datetime="2026-10-30" itemprop="dateModified">Updated: October 30, 2026</time> · Verified Client-Side
+          TridentPDF tool guide
         </div>
         <p style="font-size: 13px; color: #64748b; margin: 6px 0 0 0;">
           Canonical URL: <a href="${baseDomain}${config.path === '/' ? '/' : config.path}" style="color: #2563eb; text-decoration: underline;">${baseDomain}${config.path === '/' ? '/' : config.path}</a>
@@ -80,18 +83,8 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
       </section>
 
       <section aria-labelledby="sec-privacy-arch" style="margin-bottom: 36px;">
-        <h2 id="sec-privacy-arch" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
-          File privacy
-        </h2>
-        <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
-          TridentPDF operates entirely in your web browser. When you open a PDF file, your device processes every page locally. No files are uploaded to external cloud servers. Your private data stays under your control.
-        </p>
-        <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
-          This local Zero-Server Architecture complies with statutory data privacy laws, including the <a href="https://www.prsindia.org/billtrack/digital-personal-data-protection-bill-2023" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">DPDP Act 2023</a> (Digital Personal Data Protection Act, 2023). When you close the browser tab, the system clears all document memory immediately.
-        </p>
-        <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
-          TridentPDF processes documents directly using client-side WebAssembly threads and PDF.js. All computations run inside your local web browser sandbox. No file data is ever transmitted across the network or stored on third-party infrastructure. This provides instant processing speed with zero queue wait times and guarantees total confidentiality for sensitive legal, financial, and personal records.
-        </p>
+        <h2 id="sec-privacy-arch">File privacy</h2>
+        <p>${config.geoAnswer.whatHappensToFiles}</p>
       </section>
 
       <section aria-labelledby="sec-how-to" style="margin-bottom: 36px;">
@@ -150,6 +143,11 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           : ''
       }
 
+      ${additionalPages.length ? `<nav aria-label="More PDF tools" style="margin: 24px 0;">
+        <h2>More PDF tools</h2>
+        <ul>${additionalPages.map(page => `<li><a href="${page.path}">${page.h1Title}</a></li>`).join('')}</ul>
+      </nav>` : ''}
+
       <footer style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #e2e8f0; font-size: 16px; color: #64748b; line-height: 1.6;">
         <p style="margin: 0 0 8px 0; font-size: 16px;">
           <strong>Data Privacy Notice:</strong> TridentPDF operates on a zero-server-upload architecture under the <a href="https://www.prsindia.org/billtrack/digital-personal-data-protection-bill-2023" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">DPDP Act, 2023</a>. Document processing executes strictly within the user local web browser environment.
@@ -167,7 +165,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           <strong>Share:</strong> <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ftridentpdf.vercel.app&text=Free%20private%20client-side%20PDF%20tools" target="_blank" rel="noopener noreferrer" style="color: #2563eb; margin-right: 12px; text-decoration: none;">Share on X</a> <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftridentpdf.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #2563eb; margin-right: 12px; text-decoration: none;">Share on Facebook</a> <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ftridentpdf.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: none;">Share on LinkedIn</a>
         </p>
         <p style="margin: 0; font-size: 16px;">
-          © ${new Date().getFullYear()} ${BRAND_ENTITY.publisher}. All rights reserved. · <a href="/" style="color: #2563eb; text-decoration: none;">Home</a> · <a href="/#tools" style="color: #2563eb; text-decoration: none;">Tools Directory</a> · <a href="/privacy" style="color: #2563eb; text-decoration: none;">Privacy Policy</a> · <a href="/terms" style="color: #2563eb; text-decoration: none;">Terms of Service</a> · <a href="/about" style="color: #2563eb; text-decoration: none;">About</a> · <a href="/llms.txt" style="color: #2563eb; text-decoration: none;">LLMs.txt</a>
+          © ${new Date().getFullYear()} ${BRAND_ENTITY.publisher}. All rights reserved. · <a href="/" style="color: #2563eb; text-decoration: none;">Home</a> · <a href="/#tools" style="color: #2563eb; text-decoration: none;">Tools Directory</a> · <a href="/llms.txt" style="color: #2563eb; text-decoration: none;">LLMs.txt</a>
         </p>
       </footer>
     </main>
@@ -179,27 +177,7 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
  * and guards against legacy or misconfigured environment variables.
  */
 export function getAuthoritativeDomain(): string {
-  let envDomain: string | undefined;
-  if (typeof process !== 'undefined' && process.env) {
-    envDomain =
-      process.env.VITE_APP_URL ||
-      process.env.PUBLIC_URL ||
-      process.env.SITE_URL ||
-      process.env.DOMAIN;
-  }
-  if (!envDomain && typeof import.meta !== 'undefined' && (import.meta as any).env) {
-    envDomain =
-      (import.meta as any).env.VITE_APP_URL ||
-      (import.meta as any).env.PUBLIC_URL ||
-      (import.meta as any).env.SITE_URL ||
-      (import.meta as any).env.DOMAIN;
-  }
-
-  const clean = (envDomain || BRAND_ENTITY.websiteUrl || '').trim().replace(/\/$/, '');
-  if (!clean || clean.includes('ravi') || clean.includes('tridentpdf.com')) {
-    return 'https://tridentpdf.vercel.app';
-  }
-  return clean;
+  return BRAND_ENTITY.websiteUrl.replace(/\/$/, '');
 }
 
 /**
@@ -272,8 +250,6 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
         'operatingSystem': 'All (Web Browser)',
         'browserRequirements': 'Requires HTML5, WebAssembly, and JavaScript support',
         'isAccessibleForFree': true,
-        'datePublished': '2026-01-01T00:00:00+05:30',
-        'dateModified': '2026-10-30T00:00:00+05:30',
         'author': {
           '@type': 'Person',
           '@id': `${baseDomain}/#author-abhijit-kalita`,
@@ -431,6 +407,8 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
   newHtml = newHtml.replace(/<meta\s+property="og:title"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:description"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:url"\s+content=".*?"\s*\/?>/gi, '');
+  newHtml = newHtml.replace(/<meta\s+property="og:type"[^>]*>/gi, '');
+  newHtml = newHtml.replace(/<meta\s+name="(?:robots|googlebot|bingbot)"[^>]*>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:site_name"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:image"\s+content=".*?"\s*\/?>/gi, '');
   newHtml = newHtml.replace(/<meta\s+property="og:image:width"\s+content=".*?"\s*\/?>/gi, '');

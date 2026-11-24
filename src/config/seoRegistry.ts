@@ -4313,3 +4313,38 @@ export const TOOL_PRIMARY_PATH_MAP: Record<AppTool, string> = {
 export function getPrimaryPathForTool(toolId: AppTool): string {
   return TOOL_PRIMARY_PATH_MAP[toolId] || '/';
 }
+
+// Equivalent search intents share one indexable destination. Keep distinct formats and operations.
+export const SEO_ROUTE_REDIRECTS: Readonly<Record<string, string>> = {
+  "/combine-pdf": "/merge-pdf",
+  "/pdf-compressor": "/compress-pdf",
+  "/reduce-pdf-size": "/compress-pdf",
+  "/pdf-splitter": "/split-pdf",
+  "/ocr-pdf": "/pdf-ocr",
+  "/ai-summarize-pdf": "/ai-pdf-summarizer",
+  "/ai-chat-pdf": "/ask-ai-pdf",
+  "/crop-resize-pdf": "/crop-pdf",
+  "/organize-pdf-pages": "/organize-pdf",
+  "/pdf-metadata-editor": "/pdf-metadata",
+  "/extract-pdf-content": "/extract-pdf",
+  "/ai-pii-redactor": "/ai-redact-pdf",
+  "/ai-pdf-translator": "/ai-translate-pdf",
+  "/pdf-editor": "/edit-pdf",
+  "/scan-pdf": "/camera-pdf-scanner",
+  "/rotate-pdf-pages": "/rotate-pdf",
+  "/protect-pdf": "/password-protect-pdf",
+  "/encrypt-pdf": "/password-protect-pdf",
+  "/redact-pdf-content": "/redact-pdf",
+  "/compare-pdf-files": "/compare-pdf",
+  "/signs-pdf": "/sign-pdf"
+};
+
+export function getIndexableSeoPages(): SeoPageConfig[] {
+  return Object.values(SEO_PAGES_REGISTRY).filter(page => !Object.prototype.hasOwnProperty.call(SEO_ROUTE_REDIRECTS, page.path));
+}
+
+export function getAdditionalSeoLinks(config: SeoPageConfig): SeoPageConfig[] {
+  return getIndexableSeoPages().filter(page => page.path !== config.path && (
+    config.path === '/' ? page.path !== TOOL_PRIMARY_PATH_MAP[page.toolId] : page.toolId === config.toolId
+  ));
+}

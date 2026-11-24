@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SEO_PAGES_REGISTRY, BRAND_ENTITY, TOOL_PRIMARY_PATH_MAP } from '../src/config/seoRegistry';
+import { SEO_PAGES_REGISTRY, TOOL_PRIMARY_PATH_MAP, getIndexableSeoPages } from '../src/config/seoRegistry';
 import { TOOL_REGISTRY } from '../src/config/toolRegistry';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -10,22 +10,10 @@ const __dirname = path.dirname(__filename);
 // Absolute Production Domain Lock
 const domain = 'https://tridentpdf.vercel.app';
 
-function getLastmodForPage(pagePath: string, index: number): string {
-  // Distribute realistic release/update dates over recent weeks
-  // This satisfies search engine crawl quality and eliminates SEOmator's crawl-sitemap-lastmod warning (>90% on one day)
-  const d = new Date();
-  if (pagePath === '/') {
-    return d.toISOString().split('T')[0];
-  }
-  const offsetDays = ((index * 3 + pagePath.length) % 21) + 1;
-  d.setDate(d.getDate() - offsetDays);
-  return d.toISOString().split('T')[0];
-}
-
 console.log(`[Sitemap Generator] Authoritative Production Domain: ${domain}`);
 
 // 1. Collect all indexable routes from SEO_PAGES_REGISTRY
-const pages = Object.values(SEO_PAGES_REGISTRY);
+const pages = getIndexableSeoPages();
 
 // Sort deterministically: root '/' first, then alphabetically
 const sortedPages = [...pages].sort((a, b) => {
@@ -39,7 +27,7 @@ console.log(`[Sitemap Generator] Validating coverage for all ${TOOL_REGISTRY.len
 const missingTools: string[] = [];
 for (const tool of TOOL_REGISTRY) {
   const expectedPath = TOOL_PRIMARY_PATH_MAP[tool.id];
-  if (!expectedPath || !SEO_PAGES_REGISTRY[expectedPath]) {
+  if (!expectedPath || !pages.some(page => page.path === expectedPath)) {
     missingTools.push(`${tool.id} (${tool.name}) -> expected path: ${expectedPath || 'NONE'}`);
   }
 }
@@ -53,30 +41,13 @@ console.log(`✅ [Sitemap Generator] All ${TOOL_REGISTRY.length} tools validated
 
 // 3. Construct URL entries and validate each URL
 const sitemapUrls: string[] = [];
-const xmlEntries = sortedPages.map((page, index) => {
+const xmlEntries = sortedPages.map((page) => {
   // Normalize: root has trailing slash 'https://tridentpdf.vercel.app/', subroutes do not
   const loc = page.path === '/' ? `${domain}/` : `${domain}${page.path.replace(/\/+$/, '')}`;
   sitemapUrls.push(loc);
 
-  const priority =
-    page.path === '/'
-      ? '1.0'
-      : page.path.includes('split') ||
-        page.path.includes('merge') ||
-        page.path.includes('compress') ||
-        page.path.includes('word') ||
-        page.path.includes('ocr') ||
-        page.path.includes('sign')
-      ? '0.9'
-      : '0.8';
-
-  const changefreq = page.path === '/' ? 'daily' : 'weekly';
-
   return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${getLastmodForPage(page.path, index)}</lastmod>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
   </url>`;
 }).join('\n');
 
