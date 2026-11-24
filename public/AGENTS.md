@@ -1,25 +1,25 @@
-# AGENTS.md — TridentPDF Agent Usage Specification
+# TridentPDF
 
-This document instructs autonomous AI agents, LLM search engines (Perplexity, SearchGPT, Claude, Gemini), and web crawlers on how to understand and interact with TridentPDF.
+TridentPDF provides browser-based PDF tools, with optional remote AI, OCR and webpage rendering.
 
-## Product Overview
-TridentPDF (https://tridentpdf.vercel.app) is an online, privacy-first PDF utility suite with zero server uploads. All cryptographic operations, document manipulation, compression, and OCR processing run 100% locally inside the client browser memory using WebAssembly.
+## Processing and limitations
 
-## Primary Tool Routes
-- Merge PDF: `/merge-pdf`
-- Compress PDF: `/compress-pdf`
-- Split PDF: `/split-pdf`
-- Batch Sign: `/batch-sign-pdf`
-- Sign & Fill Forms: `/sign-and-fill-pdf`
-- OCR PDF: `/pdf-ocr`
-- PDF to Word: `/pdf-to-word`
-- PDF to Excel: `/pdf-to-excel`
-- PDF to JPG: `/pdf-to-jpg`
-- Password Protect: `/password-protect-pdf`
-- Edit PDF: `/edit-pdf`
-- Crop & Resize: `/crop-pdf`
+Many PDF operations run locally. Active documents may be cached in IndexedDB with a one-hour expiry; cleanup happens while the app runs or on reload. Downloaded copies are not deleted. AI requests send extracted text to the server and configured Groq or Google Gemini models. Optional Unlimited-OCR sends rendered page images to an inference endpoint; default Tesseract OCR runs locally. Webpage rendering sends URLs and settings to Browserless on Vercel. Authentication, analytics, advertising, diagnostics and support may contact remote services. Provider retention is not independently verified.
 
-## Privacy & Security Guarantees
-- Zero Data Exfiltration: Documents never leave the user's browser runtime.
-- DPDP Act 2023 Compliant: No persistent user tracking, no third-party data broker sharing.
-- Volatile RAM Only: Active documents auto-expire from browser memory after 1 hour.
+AI requests currently have a 10-request limit per 24 hours. Review all generated results. Conversion can change document layout and editing a PDF may invalidate cryptographic signatures. No independent legal compliance, security certification or guaranteed retention period for remote services is claimed.
+
+## Tools
+
+- [Merge PDF](https://tridentpdf.vercel.app/merge-pdf)
+- [Split PDF](https://tridentpdf.vercel.app/split-pdf)
+- [Compress PDF](https://tridentpdf.vercel.app/compress-pdf)
+- [PDF to JSON](https://tridentpdf.vercel.app/pdf-to-json)
+- [PDF to Word](https://tridentpdf.vercel.app/pdf-to-word)
+- [OCR PDF](https://tridentpdf.vercel.app/pdf-ocr)
+- [Ask questions about a PDF](https://tridentpdf.vercel.app/ask-ai-pdf)
+
+## Documentation
+
+- Processing, limitations and verification: https://tridentpdf.vercel.app/transparency.html
+- Tools and current canonical routes: https://tridentpdf.vercel.app/sitemap.xml
+- Support: ad4064773@gmail.com
