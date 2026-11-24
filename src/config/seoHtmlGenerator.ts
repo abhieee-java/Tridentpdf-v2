@@ -150,19 +150,19 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
 
       <footer style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #e2e8f0; font-size: 16px; color: #64748b; line-height: 1.6;">
         <p style="margin: 0 0 8px 0; font-size: 16px;">
-          <strong>Data Privacy Notice:</strong> TridentPDF operates on a zero-server-upload architecture under the <a href="https://www.prsindia.org/billtrack/digital-personal-data-protection-bill-2023" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">DPDP Act, 2023</a>. Document processing executes strictly within the user local web browser environment.
+          <strong>Processing and privacy:</strong> ${config.geoAnswer.whatHappensToFiles} <a href="/transparency.html">Read processing details and limitations</a>.
         </p>
         <p style="margin: 0 0 8px 0; font-size: 16px;">
-          <strong>Published by:</strong> ${BRAND_ENTITY.publisher} · <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress"><span itemprop="addressLocality">Guwahati</span>, <span itemprop="addressRegion">Assam</span>, <span itemprop="addressCountry">India</span></span> · <a href="mailto:${BRAND_ENTITY.contactEmail}" style="color: #2563eb; text-decoration: none;">Email Support</a>
+          <strong>Published by:</strong> ${BRAND_ENTITY.publisher} · <a href="mailto:${BRAND_ENTITY.contactEmail}" style="color: #2563eb; text-decoration: none;">Email Support</a>
         </p>
         <p style="margin: 0 0 8px 0; font-size: 16px;">
-          <strong>Lead Engineer:</strong> <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a href="https://github.com/kalitaabhijit" itemprop="url" rel="author" style="color: #2563eb; text-decoration: none;"><span itemprop="name">Abhijit Kalita</span></a></span>, Lead Software Architect & Systems Security Specialist
+          <strong>Maintained by:</strong> TridentPDF. Contact the developer through the support address.
         </p>
         <p style="margin: 0 0 12px 0; font-size: 16px;">
-          <strong>Connect:</strong> <a href="https://github.com/abhieee-java/Tridentpdf-v2" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: none;">GitHub Repository</a> · <a href="https://github.com/kalitaabhijit" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: none;">Author Profile</a>
+          <strong>Documentation:</strong> <a href="/transparency.html">Processing architecture, limitations and verification</a>
         </p>
         <p style="margin: 0 0 12px 0; font-size: 16px;">
-          <strong>Share:</strong> <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ftridentpdf.vercel.app&text=Free%20private%20client-side%20PDF%20tools" target="_blank" rel="noopener noreferrer" style="color: #2563eb; margin-right: 12px; text-decoration: none;">Share on X</a> <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftridentpdf.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #2563eb; margin-right: 12px; text-decoration: none;">Share on Facebook</a> <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ftridentpdf.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: none;">Share on LinkedIn</a>
+          <strong>Share:</strong> <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ftridentpdf.vercel.app&text=TridentPDF%20tools" target="_blank" rel="noopener noreferrer" style="color: #2563eb; margin-right: 12px; text-decoration: none;">Share on X</a> <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftridentpdf.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #2563eb; margin-right: 12px; text-decoration: none;">Share on Facebook</a> <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ftridentpdf.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: none;">Share on LinkedIn</a>
         </p>
         <p style="margin: 0; font-size: 16px;">
           © ${new Date().getFullYear()} ${BRAND_ENTITY.publisher}. All rights reserved. · <a href="/" style="color: #2563eb; text-decoration: none;">Home</a> · <a href="/#tools" style="color: #2563eb; text-decoration: none;">Tools Directory</a> · <a href="/llms.txt" style="color: #2563eb; text-decoration: none;">LLMs.txt</a>
@@ -205,39 +205,19 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
           '@id': `${baseDomain}/#organization`,
         },
         'inLanguage': 'en-US',
-        'potentialAction': {
-          '@type': 'SearchAction',
-          'target': `${baseDomain}/#tools?q={search_term_string}`,
-          'query-input': 'required name=search_term_string',
-        },
       },
       // Organization
       {
         '@type': 'Organization',
         '@id': `${baseDomain}/#organization`,
         'name': BRAND_ENTITY.name,
-        'legalName': BRAND_ENTITY.publisher,
         'url': `${baseDomain}/`,
         'logo': BRAND_ENTITY.logoUrl,
         'contactPoint': {
           '@type': 'ContactPoint',
-          'contactType': 'Customer Support / DPO',
+          'contactType': 'Customer Support',
           'email': BRAND_ENTITY.contactEmail,
         },
-        'address': {
-          '@type': 'PostalAddress',
-          'streetAddress': 'G.S. Road',
-          'addressLocality': 'Guwahati',
-          'addressRegion': 'Assam',
-          'postalCode': '781005',
-          'addressCountry': 'IN',
-        },
-        'sameAs': [
-          'https://github.com/abhieee-java/Tridentpdf-v2',
-          'https://github.com/kalitaabhijit',
-          'https://x.com/abhieee_java',
-          'https://linkedin.com/in/abhijit-kalita',
-        ],
       },
       // WebApplication
       {
@@ -250,37 +230,12 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
         'operatingSystem': 'All (Web Browser)',
         'browserRequirements': 'Requires HTML5, WebAssembly, and JavaScript support',
         'isAccessibleForFree': true,
-        'author': {
-          '@type': 'Person',
-          '@id': `${baseDomain}/#author-abhijit-kalita`,
-          'name': 'Abhijit Kalita',
-          'url': 'https://github.com/kalitaabhijit',
-          'jobTitle': 'Lead Software Architect & Security Specialist',
-          'sameAs': [
-            'https://github.com/kalitaabhijit',
-            'https://github.com/abhieee-java',
-            'https://linkedin.com/in/abhijit-kalita',
-          ],
-          'knowsAbout': [
-            'WebAssembly',
-            'PDF Processing ISO 32000-2',
-            'Browser Sandboxing',
-            'Cryptography',
-            'DPDP Act 2023 Data Privacy',
-          ],
-          'description': 'Full-stack software architect specializing in client-side WebAssembly document processing engines and zero-knowledge privacy workflows.',
-        },
         'offers': {
           '@type': 'Offer',
           'price': '0',
           'priceCurrency': 'USD',
         },
-        'featureList': [
-          '100% Client-Side WebAssembly Processing',
-          'Zero Server Document Uploads',
-          'DPDP Act 2023 Data Privacy Compliance',
-          config.geoAnswer.whatItDoes,
-        ],
+        'featureList': [config.geoAnswer.whatItDoes],
         'publisher': {
           '@id': `${baseDomain}/#organization`,
         },
@@ -314,40 +269,7 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
             : []),
         ],
       },
-      // HowTo
-      ...(config.geoAnswer.howToUseSteps && config.geoAnswer.howToUseSteps.length > 0 && config.path !== '/'
-        ? [
-            {
-              '@type': 'HowTo',
-              '@id': `${fullCanonicalUrl}/#howto`,
-              'name': `How to use ${config.h1Title}`,
-              'description': config.geoAnswer.whatItDoes,
-              'step': config.geoAnswer.howToUseSteps.map((stepText, idx) => ({
-                '@type': 'HowToStep',
-                'position': idx + 1,
-                'name': `Step ${idx + 1}: ${stepText.split('.')[0].slice(0, 60)}`,
-                'text': stepText,
-              })),
-            },
-          ]
-        : []),
-      // FAQPage (if applicable)
-      ...(config.faqs && config.faqs.length > 0
-        ? [
-            {
-              '@type': 'FAQPage',
-              '@id': `${fullCanonicalUrl}/#faqs`,
-              'mainEntity': config.faqs.map((faq) => ({
-                '@type': 'Question',
-                'name': faq.question,
-                'acceptedAnswer': {
-                  '@type': 'Answer',
-                  'text': faq.answer,
-                },
-              })),
-            },
-          ]
-        : []),
+
     ],
   };
 }
@@ -370,16 +292,11 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
   const headReplacements = `
     <title>${fullTitle}</title>
     <meta name="description" content="${config.metaDescription}" />
-    <meta name="keywords" content="${config.keywords.join(', ')}" />
     <meta name="google-site-verification" content="-eaprYUdxOmD1IOzyYWZejPqTJGPrfMyZcIMoL9ka4k" />
     <link rel="canonical" href="${fullCanonicalUrl}" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="googlebot" content="index, follow, max-image-preview:large" />
     <meta name="bingbot" content="index, follow, max-image-preview:large" />
-    <meta name="chatgpt:description" content="${config.geoAnswer.whatIsIt} ${config.geoAnswer.whatItDoes} 100% private in browser memory." />
-    <meta name="perplexity:topics" content="${config.keywords.slice(0, 5).join(', ')}" />
-    <meta name="ai:privacy" content="Zero Server Uploads - Client-Side Browser Memory Only" />
-    <meta name="ai:compliance" content="DPDP Act 2023 Compliant" />
     <meta property="og:title" content="${fullTitle}" />
     <meta property="og:description" content="${config.metaDescription}" />
     <meta property="og:url" content="${fullCanonicalUrl}" />
