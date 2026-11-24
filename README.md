@@ -2,7 +2,7 @@
 
 TridentPDF is a high-performance, privacy-first web application designed for document manipulation, digital signatures, optical character recognition (OCR), page batching, and compliance workflows. 
 
-All heavy document operations run 100% locally inside client-side WebAssembly and volatile browser memory (RAM), ensuring zero server-side file retention and full alignment with global data protection frameworks (such as India's DPDP Act, 2023).
+Many document operations run locally in the browser. Optional AI, remote OCR and webpage rendering transmit data to configured services. The active document can be cached in IndexedDB. See [processing architecture and verification](public/transparency.html). No independent privacy or legal certification is claimed.
 
 ---
 
@@ -50,17 +50,13 @@ npx tsx scripts/test-archival-exports.ts temp-gov-test-artifacts/test_pdfa_with_
 * **Covered Interactions**:
   * **Download Dialog**: Batch Sign PDF export choice modal.
   * **Camera Viewfinder & Crop Tool**: Document scanner camera stream and 4-corner perspective adjustment dialogs.
-  * **DPDP Compliance Center**: Statutory privacy, rights, consent manager, grievance ticket, nominee designation, and child privacy popups.
+  * **Privacy controls**: Local privacy preferences, browser records and support contact.
 
-### 3. Digital Personal Data Protection (DPDP Act, 2023) Compliance
-* **Section 5 Statutory Notice**: Clear explanation of client-side RAM processing with zero remote retention.
-* **Section 6 Consent Manager**: Granular controls for local session storage and local WASM execution.
-* **Section 11–12 Principal Rights**: Data summary downloads and complete one-click local storage erasure.
-* **Section 13 Grievance Desk**: In-app ticketing system connected to the Data Protection Officer (DPO).
-* **Section 14 Nominee Designation**: Official designation form for legal nominees.
-* **Section 9 Child Protection**: Verifiable parental/guardian consent declarations and tracking prohibitions.
+### 3. Privacy and data controls
 
----
+Many PDF operations run locally. Active documents may be cached in IndexedDB with a one-hour expiry; cleanup happens while the app runs or on reload. Downloaded copies are not deleted. AI requests send extracted text to the server and configured Groq or Google Gemini models. Optional Unlimited-OCR sends rendered page images to an inference endpoint; default Tesseract OCR runs locally. Webpage rendering sends URLs and settings to Browserless on Vercel. Authentication, analytics, advertising, diagnostics and support may contact remote services. Provider retention is not independently verified.
+
+The controls are not evidence of statutory compliance or verified identity. See [processing documentation](public/transparency.html).
 
 ## Environment Variables
 
