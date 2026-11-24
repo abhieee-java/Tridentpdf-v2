@@ -240,7 +240,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="DPDP Act 2023 Compliance Center"
+      aria-label="Privacy and data controls"
       className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-backdrop-in"
       style={{
         position: 'fixed',
@@ -271,14 +271,14 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base sm:text-lg font-black text-[#111827] dark:text-white tracking-tight">
-                  DPDP Act, 2023 Compliance Center
+                  Privacy and data controls
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                   Act No. 22 of 2023
                 </span>
               </div>
               <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
-                Digital Personal Data Protection Act &bull; Statutory Data Fiduciary Governance
+                Privacy information and browser records &bull; No legal certification
               </p>
             </div>
           </div>
@@ -288,7 +288,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               type="button"
               onClick={onClose}
               className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-[#111827] dark:hover:text-white rounded-xl hover:bg-[#E5E7EB] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-              aria-label="Close DPDP Compliance Center"
+              aria-label="Close privacy controls"
             >
               <X className="w-5 h-5" />
             </button>
@@ -346,7 +346,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
             }`}
           >
             <Mail className="w-3.5 h-3.5" />
-            <span>Grievance & DPO (Sec. 13)</span>
+            <span>Privacy support</span>
           </button>
 
           <button
@@ -423,10 +423,10 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                 </div>
                 <div className="space-y-1">
                   <h4 className="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
-                    Statutory Data Minimization: 100% Client-Side In-Memory Execution
+                    Local and remote processing
                   </h4>
                   <p className="text-xs text-[#111827] dark:text-zinc-300 leading-relaxed">
-                    Under Section 8(7) of the DPDP Act 2023, data minimization and purpose limitation are non-negotiable. All PDFs, images, signatures, OCR matrices, and conversion outputs are processed exclusively inside your browser via WebAssembly and HTML5 Canvas. Zero bytes of your documents are ever transmitted to or retained on remote servers.
+                    Many PDF tools run in your browser. AI requests send extracted text to a server and AI provider; optional remote OCR sends page images, and webpage rendering sends URLs to a remote service. Active documents may be cached locally in IndexedDB. Provider retention is not independently verified.
                   </p>
                 </div>
               </div>
@@ -450,7 +450,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
 
               {/* Statutory Fiduciary Metadata Footer */}
               <div className="p-3.5 rounded-xl bg-[#F8F9FA] dark:bg-[#090910] border border-[#E2E6EA] dark:border-zinc-800 text-[11px] text-[#4B5563] dark:text-zinc-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span>Data Fiduciary: <strong>{DPDP_CONSTANTS.DATA_FIDUCIARY}</strong> ({DPDP_CONSTANTS.FIDUCIARY_REGISTRATION})</span>
+                <span>Service: <strong>{DPDP_CONSTANTS.DATA_FIDUCIARY}</strong></span>
                 <span>Jurisdiction: <strong>{DPDP_CONSTANTS.JURISDICTION}</strong></span>
               </div>
             </div>
@@ -483,7 +483,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                 <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 space-y-1">
                   <span className="text-[11px] text-[#4B5563] dark:text-zinc-400 font-bold uppercase tracking-wider">Cloud Server Storage</span>
                   <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                    0 Bytes (Zero server retention)
+                    Remote retention not verified
                   </p>
                 </div>
               </div>
@@ -524,11 +524,11 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                         <Printer className="w-4 h-4" />
                       </div>
                       <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
-                        Statutory Certificate
+                        Local privacy summary
                       </h4>
                     </div>
                     <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Generate and print an official Certificate of Data Sovereignty with cryptographic timestamp and statutory ID.
+                      Print a self-generated summary of browser preferences. It is not an official certificate or evidence of legal compliance.
                     </p>
                   </div>
 
@@ -538,7 +538,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                     className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Printer className="w-4 h-4" />
-                    <span>Print Certificate</span>
+                    <span>Print summary</span>
                   </button>
                 </div>
 
@@ -554,7 +554,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                       </h4>
                     </div>
                     <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Permanently wipe all locally cached documents, recent tool memories, custom preferences, and consent tokens.
+                      Request cleanup of supported local browser records. Downloaded files and remote records are not deleted.
                     </p>
                   </div>
 
@@ -582,14 +582,14 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Section 8(6) Personal Data Breach Transparency Register</span>
+                    <span>Security information</span>
                   </h4>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                    Status: All Systems Secure (0 Incidents)
+                    No independent security audit claimed
                   </span>
                 </div>
                 <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                  Under Section 8(6) of the Act, in the event of any personal data breach, prompt intimation must be provided to the Data Protection Board of India and affected principals. Since TridentPDF processes all documents 100% in transient browser RAM with zero remote database persistence, zero personal data breaches have occurred.
+                  If you suspect a security or privacy issue, contact support. Local processing alone cannot establish that no incidents have occurred.
                 </p>
               </div>
             </div>
@@ -618,7 +618,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                       </span>
                     </div>
                     <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Enables in-browser WebAssembly, HTML5 canvas rendering, and PDF-Lib vector compilation. Required for any PDF feature to work. Zero remote servers are contacted.
+                      Enables browser processing and storage. Some tools and supporting services require network requests.
                     </p>
                   </div>
                   <input
@@ -654,7 +654,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                       Webpage &rarr; PDF Remote Rendering Permission
                     </h4>
                     <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Allows sending a public URL to our isolated headless Chromium snapshot engine when using the Webpage &rarr; PDF tool.
+                      Webpage rendering sends a public URL and settings to the server and configured rendering service.
                     </p>
                   </div>
                   <input
@@ -669,10 +669,10 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                 <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 flex items-start justify-between gap-4">
                   <div className="space-y-1">
                     <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
-                      Local Error Diagnostics (Opt-In)
+                      Error diagnostics
                     </h4>
                     <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Keeps a transient log of rendering exceptions in local console memory to help troubleshoot corrupted PDFs. Disabled by default.
+                      Error reports may be sent to the server for troubleshooting. This preference does not establish that every remote diagnostic is disabled.
                     </p>
                   </div>
                   <input
@@ -687,7 +687,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               {/* Ease of Withdrawal Guarantee */}
               <div className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-zinc-900/50 border border-[#E2E6EA] dark:border-zinc-800 text-xs text-[#4B5563] dark:text-zinc-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <span className="leading-relaxed">
-                  <strong>Section 6(4) Statutory Guarantee:</strong> Withdrawing consent is as straightforward as giving consent. Withdrawing consent will erase all stored local preferences immediately.
+                  <strong>Local controls:</strong> You can change preferences and request browser cleanup. Remote records and downloaded files are not erased.
                 </span>
                 <button
                   type="button"
@@ -706,7 +706,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               <div>
                 <h3 className="text-base font-bold text-[#111827] dark:text-white">Grievance Redressal & Data Protection Officer</h3>
                 <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
-                  In compliance with Section 8(9) and Section 13 of the DPDP Act 2023, you have a statutory right to immediate grievance redressal.
+                  Use this form or email support for privacy questions. The local record does not establish receipt by support.
                 </p>
               </div>
 
@@ -730,7 +730,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                   </p>
                   <p className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5" />
-                    <span>Statutory SLA: Resolution within {DPDP_CONSTANTS.SLA_HOURS} business hours</span>
+                    <span>No guaranteed response deadline</span>
                   </p>
                 </div>
               </div>
@@ -791,7 +791,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                     className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Lodge Statutory Grievance</span>
+                    <span>Submit privacy request</span>
                   </button>
                 </form>
 
@@ -799,10 +799,10 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                   <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 space-y-1 animate-in fade-in duration-200">
                     <div className="flex items-center gap-2 font-bold">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span>Grievance Logged Successfully: Ticket #{activeTicket.ticketId}</span>
+                      <span>Local request saved: #{activeTicket.ticketId}</span>
                     </div>
                     <p className="text-[11px] text-emerald-700 dark:text-emerald-200">
-                      Our Data Protection Officer will review and respond to {activeTicket.contactEmail} within {DPDP_CONSTANTS.SLA_HOURS} hours.
+                      Delivery is not confirmed by this local record. Contact support by email if needed.
                     </p>
                   </div>
                 )}
@@ -825,7 +825,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                             #{t.ticketId}
                           </span>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                            Status: Logged (SLA: 72h)
+                            Status: saved locally
                           </span>
                         </div>
                         <p className="text-[#111827] dark:text-zinc-200">{t.description}</p>
@@ -844,7 +844,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                   Escalation under Section 13(3) to Appellate Authority:
                 </span>
                 <p className="leading-relaxed">
-                  If the Data Fiduciary does not respond within the stipulated 72-hour period or you are unsatisfied with the resolution, you may formally file a complaint with the <strong>{DPDP_CONSTANTS.BOARD_NAME}</strong> under Section 13(3) via the official government portal:{' '}
+                  For information about applicable privacy complaint procedures, consult the <strong>{DPDP_CONSTANTS.BOARD_NAME}</strong> under Section 13(3) via the official government portal:{' '}
                   <a
                     href={DPDP_CONSTANTS.BOARD_URL}
                     target="_blank"
@@ -865,7 +865,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               <div>
                 <h3 className="text-base font-bold text-[#111827] dark:text-white">Right of Nomination (Section 14)</h3>
                 <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
-                  Section 14 of the DPDP Act 2023 grants you the legal right to nominate any individual to exercise your rights under this Act in the event of death or incapacity.
+                  You can record nominee details locally. This is not an official registration or proof of a valid legal nomination.
                 </p>
               </div>
 
@@ -874,7 +874,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span>Active Nominee Registered under Section 14</span>
+                      <span>Nominee details saved in this browser</span>
                     </span>
                     <button
                       type="button"
@@ -982,28 +982,28 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               <div className="space-y-3.5">
                 <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/70 border border-[#E2E6EA] dark:border-zinc-800 space-y-2">
                   <h4 className="font-bold text-blue-700 dark:text-cyan-300 text-xs sm:text-sm">
-                    1. Prohibition on Tracking & Behavioral Monitoring (Section 9(3))
+                    1. Analytics and advertising
                   </h4>
                   <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                    TridentPDF strictly complies with Section 9(3). We do not conduct any behavioral tracking, personality profiling, or targeted advertising directed at any user, including children. Zero analytics cookies or tracking beacons exist in this software.
+                    The site can use analytics, including optional Microsoft Clarity, and advertising services. The local declaration does not establish age verification, disable all tracking or demonstrate legal compliance.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/70 border border-[#E2E6EA] dark:border-zinc-800 space-y-2">
                   <h4 className="font-bold text-blue-700 dark:text-cyan-300 text-xs sm:text-sm">
-                    2. Verifiable Parental Consent Policy (Section 9(1))
+                    2. Parent or guardian review
                   </h4>
                   <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                    Individuals under the age of 18 must use this studio under the supervision and verifiable consent of a parent or lawful guardian.
+                    A parent or guardian should review the processing and privacy information before a child uses the service. This form is a local declaration, not verified consent.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/70 border border-[#E2E6EA] dark:border-zinc-800 space-y-2">
                   <h4 className="font-bold text-blue-700 dark:text-cyan-300 text-xs sm:text-sm">
-                    3. No Harmful Effects on Wellbeing (Section 9(2))
+                    3. Remote processing
                   </h4>
                   <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                    As an in-browser utility for document editing and vector compilation, this software strictly processes documents in transient memory without automated decision-making that could adversely affect any child.
+                    AI, remote OCR and webpage services may process information remotely. Avoid sharing children's personal information with those tools.
                   </p>
                 </div>
 
@@ -1011,7 +1011,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                 <form onSubmit={handleSaveChildProtection} className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-800 space-y-3">
                   <h4 className="text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
                     <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Verifiable Parent / Lawful Guardian Declaration Mode</span>
+                    <span>Local parent / guardian declaration</span>
                   </h4>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1074,8 +1074,8 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
         <div className="p-4 bg-[#F8F9FA] dark:bg-[#09090f] border-t border-[#E2E6EA] dark:border-zinc-800 flex items-center justify-between text-xs shrink-0">
           <div className="flex items-center gap-2 text-[#4B5563] dark:text-zinc-400">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="hidden sm:inline">DPDP Act 2023 Statutory Compliance &bull; 100% In-Browser Privacy</span>
-            <span className="sm:hidden">DPDP 2023 Compliant</span>
+            <span className="hidden sm:inline">Privacy information &bull; Local and remote processing</span>
+            <span className="sm:hidden">Privacy information</span>
           </div>
 
           <button
