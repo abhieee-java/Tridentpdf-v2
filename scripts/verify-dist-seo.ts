@@ -1,13 +1,15 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SEO_PAGES_REGISTRY } from '../src/config/seoRegistry';
+import { getIndexableSeoPages, SEO_ROUTE_REDIRECTS, getAdditionalSeoLinks } from '../src/config/seoRegistry';
 import { TOOL_REGISTRY } from '../src/config/toolRegistry';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const distDir = path.resolve(__dirname, '../dist');
 const authoritativeDomain = 'https://tridentpdf.vercel.app';
+const routes = getIndexableSeoPages();
+const expectedUrls = new Set(routes.map(page => `${authoritativeDomain}${page.path}`));
 
 console.log('🔍 [SEO & Sitemap Post-Build Verifier] Starting comprehensive forensic verification...');
 
@@ -31,8 +33,8 @@ for (const sitemapPath of [distSitemap, publicSitemap]) {
     process.exit(1);
   }
   const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-  if (locMatches.length !== Object.keys(SEO_PAGES_REGISTRY).length) {
-    console.error(`❌ [Fatal] Sitemap count mismatch in ${sitemapPath}: expected ${Object.keys(SEO_PAGES_REGISTRY).length}, got ${locMatches.length}`);
+  if (locMatches.length !== expectedUrls.size || new Set(locMatches).size !== expectedUrls.size || locMatches.some(url => !expectedUrls.has(url))) {
+    console.error(`❌ [Fatal] Sitemap count mismatch in ${sitemapPath}: expected ${expectedUrls.size}, got ${locMatches.length}`);
     process.exit(1);
   }
   console.log(`✅ [Sitemap Verified] ${path.basename(sitemapPath)} contains ${locMatches.length} valid URLs.`);
@@ -57,7 +59,6 @@ if (fs.existsSync(robotsPath)) {
 }
 
 // 3. Verify all 57 pre-rendered HTML routes
-const routes = Object.values(SEO_PAGES_REGISTRY);
 let passedRoutes = 0;
 const errors: string[] = [];
 
@@ -66,7 +67,7 @@ for (const page of routes) {
   const isRoot = cleanPath === '/';
   const filePath = isRoot
     ? path.join(distDir, 'index.html')
-    : path.join(distDir, cleanPath.replace(/^\/+/, '').replace(/\/+$/, ''), 'index.html');
+    : path.join(distDir, `${cleanPath.slice(1)}.html`);
 
   if (!fs.existsSync(filePath)) {
     errors.push(`Missing pre-rendered file for route "${cleanPath}" at ${filePath}`);
@@ -120,10 +121,14 @@ for (const page of routes) {
   // Check Homepage Specifics (All Tools Directory semantic links)
   if (isRoot) {
     for (const tool of TOOL_REGISTRY) {
-      if (!content.includes(`/${tool.id}`) && !content.includes(tool.name)) {
+      if (!content.includes(`>${tool.name}</a>`) && !content.includes(tool.name)) {
         errors.push(`Homepage missing crawlable link/reference for tool: ${tool.name} (${tool.id})`);
       }
     }
+  }
+
+  for (const linkedPage of getAdditionalSeoLinks(page)) {
+    if (!content.includes(`href="${linkedPage.path}"`)) errors.push(`Route "${cleanPath}": missing internal link to ${linkedPage.path}`);
   }
 
   // Check forbidden domains and noindex
@@ -139,6 +144,15 @@ for (const page of routes) {
 
   passedRoutes++;
 }
+
+for (const alias of Object.keys(SEO_ROUTE_REDIRECTS)) {
+  if (fs.existsSync(path.join(distDir, `${alias.slice(1)}.html`))) errors.push(`Redirect alias emitted as static page: ${alias}`);
+}
+const vercelConfig = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../vercel.json'), 'utf8'));
+for (const [source, destination] of Object.entries(SEO_ROUTE_REDIRECTS)) {
+  if (!vercelConfig.redirects?.some((rule: { source: string; destination: string; permanent: boolean }) => rule.source === source && rule.destination === destination && rule.permanent)) errors.push(`Missing permanent redirect: ${source}`);
+}
+if (vercelConfig.rewrites?.some((rule: { source: string; destination: string }) => rule.source === '/(.*)' && rule.destination === '/index.html')) errors.push('Catchall homepage rewrite creates soft 404s');
 
 if (errors.length > 0) {
   console.error(`\n❌ [Fatal] Dist SEO verification failed with ${errors.length} error(s):`);
