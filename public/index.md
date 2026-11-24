@@ -1,20 +1,25 @@
-# TridentPDF — Private, Client-Side PDF Tools
+# TridentPDF
 
-TridentPDF is a modern, 100% browser-based PDF suite designed with complete privacy. Every document operation runs locally in your device's web browser using WebAssembly and PDF.js. Your sensitive documents never leave your computer.
+TridentPDF provides browser-based PDF tools, with optional remote AI, OCR and webpage rendering.
 
-## Key Features
-- **Zero Server Uploads**: Processing happens exclusively in your browser memory.
-- **DPDP Act 2023 Compliant**: Follows strict data privacy requirements.
-- **Fast WebAssembly Engine**: High-performance multi-page manipulation.
-- **25+ Free Document Tools**:
-  - Merge PDF, Split PDF, Compress PDF
-  - PDF to Word, Excel, PowerPoint, JPG
-  - Client-Side OCR and Searchable PDF generation
-  - Batch Sign, Form Fill, Password Protect, and Redact
+## Processing and limitations
 
-## Official URLs
-- Website: https://tridentpdf.vercel.app
-- Documentation & Agents: https://tridentpdf.vercel.app/llms.txt
-- Agent Guidelines: https://tridentpdf.vercel.app/AGENTS.md
-- Privacy Policy: https://tridentpdf.vercel.app/privacy
-- Terms of Service: https://tridentpdf.vercel.app/terms
+Many PDF operations run locally. Active documents may be cached in IndexedDB with a one-hour expiry; cleanup happens while the app runs or on reload. Downloaded copies are not deleted. AI requests send extracted text to the server and configured Groq or Google Gemini models. Optional Unlimited-OCR sends rendered page images to an inference endpoint; default Tesseract OCR runs locally. Webpage rendering sends URLs and settings to Browserless on Vercel. Authentication, analytics, advertising, diagnostics and support may contact remote services. Provider retention is not independently verified.
+
+AI requests currently have a 10-request limit per 24 hours. Review all generated results. Conversion can change document layout and editing a PDF may invalidate cryptographic signatures. No independent legal compliance, security certification or guaranteed retention period for remote services is claimed.
+
+## Tools
+
+- [Merge PDF](https://tridentpdf.vercel.app/merge-pdf)
+- [Split PDF](https://tridentpdf.vercel.app/split-pdf)
+- [Compress PDF](https://tridentpdf.vercel.app/compress-pdf)
+- [PDF to JSON](https://tridentpdf.vercel.app/pdf-to-json)
+- [PDF to Word](https://tridentpdf.vercel.app/pdf-to-word)
+- [OCR PDF](https://tridentpdf.vercel.app/pdf-ocr)
+- [Ask questions about a PDF](https://tridentpdf.vercel.app/ask-ai-pdf)
+
+## Documentation
+
+- Processing, limitations and verification: https://tridentpdf.vercel.app/transparency.html
+- Tools and current canonical routes: https://tridentpdf.vercel.app/sitemap.xml
+- Support: ad4064773@gmail.com
