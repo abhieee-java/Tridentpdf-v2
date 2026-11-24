@@ -621,7 +621,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 Make a PDF smaller
               </h2>
               <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
-                100% Client-Side
+                Browser-based processing
               </span>
               <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
                 Anti-Bloat Guaranteed
@@ -807,7 +807,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             <div className="mt-6 pt-6 border-t border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-zinc-500 flex-wrap">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                100% Private (Never leaves device)
+                Browser-based compression
               </span>
               <span>•</span>
               <span className="flex items-center gap-1.5">
@@ -1191,7 +1191,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                     Recommended Preset (Standard 40%–75% reduction)
                   </div>
                   <p className="text-zinc-400">
-                    Preserves crisp text readability, typography, and embedded signatures with balanced JPEG re-encoding. Ideal for invoices, contracts, and presentations.
+                    Uses balanced JPEG re-encoding. Review readability and note that modifying a signed PDF may invalidate its cryptographic signature. Ideal for invoices, contracts, and presentations.
                   </p>
                 </div>
               )}
@@ -1214,7 +1214,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 <div className="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-800/60 text-xs text-zinc-300 leading-relaxed space-y-1.5">
                   <div className="font-bold text-indigo-300 flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4" />
-                    100% Lossless Vector Stream Compression (0% Visual Degradation)
+                    Lossless vector stream compression
                   </div>
                   <p className="text-zinc-400">
                     Keeps text and graphics sharp. The file size may stay the same.
