@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "tsx server.ts",
     "generate:sitemap": "tsx scripts/generate-sitemap.ts",
-    "build": "tsx scripts/generate-sitemap.ts && vite build && tsx scripts/prerender-routes.ts && tsx scripts/verify-dist-seo.ts",
+    "build": "tsx scripts/test-pdf-json-export.ts && tsx scripts/generate-sitemap.ts && vite build && tsx scripts/prerender-routes.ts && tsx scripts/verify-dist-seo.ts",
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:pdf-json": "tsx scripts/test-pdf-json-export.ts"
   },
   "dependencies": {
     "@firebase/app": "0.16.2",
