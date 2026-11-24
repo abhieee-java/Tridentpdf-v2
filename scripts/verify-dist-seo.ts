@@ -131,6 +131,15 @@ for (const page of routes) {
     if (!content.includes(`href="${linkedPage.path}"`)) errors.push(`Route "${cleanPath}": missing internal link to ${linkedPage.path}`);
   }
 
+  // Reject known false or unsupported claims from published SEO output.
+  const bannedClaims = /lead software architect|systems security specialist|verified_compliant|IN-DL-DPDP-2024-8849|DPDP Act 2023 Compliant|zero server retention|zero server uploads|100% private|zero hourly or daily task quotas/i;
+  if (bannedClaims.test(content)) errors.push(`Route "${cleanPath}": unsupported trust or processing claim`);
+  if (!content.includes(page.geoAnswer.whatHappensToFiles)) errors.push(`Route "${cleanPath}": processing disclosure missing`);
+  if (page.toolId.startsWith('ai-') && (!content.includes('Groq or Google Gemini') || !content.includes('10 requests per 24 hours'))) errors.push(`Route "${cleanPath}": AI provider or quota disclosure missing`);
+  if (page.toolId === 'ocr' && !content.includes('rendered page images')) errors.push(`Route "${cleanPath}": remote OCR disclosure missing`);
+  if (page.toolId === 'webpage-pdf' && !content.includes('Browserless')) errors.push(`Route "${cleanPath}": remote rendering disclosure missing`);
+  if (!content.includes('href="/transparency.html"')) errors.push(`Route "${cleanPath}": documentation link missing`);
+
   // Check forbidden domains and noindex
   if (content.includes('tridentpdf.com')) {
     errors.push(`Route "${cleanPath}": Contains forbidden domain "tridentpdf.com".`);
@@ -154,6 +163,8 @@ for (const [source, destination] of Object.entries(SEO_ROUTE_REDIRECTS)) {
 }
 if (vercelConfig.rewrites?.some((rule: { source: string; destination: string }) => rule.source === '/(.*)' && rule.destination === '/index.html')) errors.push('Catchall homepage rewrite creates soft 404s');
 
+if (!fs.existsSync(path.join(distDir, 'transparency.html'))) errors.push('Processing documentation missing from build');
+
 if (errors.length > 0) {
   console.error(`\n❌ [Fatal] Dist SEO verification failed with ${errors.length} error(s):`);
   errors.forEach(err => console.error(`  - ${err}`));
@@ -166,3 +177,13 @@ console.log(`   - 100% Valid JSON-LD Schema Graphs`);
 console.log(`   - 100% Semantic Crawler Bodies with H1, Title & Descriptions`);
 console.log(`   - 100% Clean (Zero forbidden domains, Zero legacy references, Zero noindex)`);
 console.log(`   - Homepage contains crawlable directory for all ${TOOL_REGISTRY.length} tools.`);
+
+fs.writeFileSync(path.join(distDir, 'verification.json'), JSON.stringify({
+  scope: 'Generated HTML and SEO configuration only; not a security, legal or PDF accuracy audit.',
+  generatedAt: new Date().toISOString(),
+  commit: process.env.VERCEL_GIT_COMMIT_SHA || null,
+  canonicalRoutesChecked: passedRoutes,
+  permanentRedirectsChecked: Object.keys(SEO_ROUTE_REDIRECTS).length,
+  checks: ['sitemap equality', 'robots configuration', 'canonical links', 'metadata', 'JSON-LD parsing', 'internal links', 'redirect configuration', 'processing disclosures', 'known unsupported claims', 'documentation present'],
+  result: 'passed'
+}, null, 2) + '\n', 'utf8');
