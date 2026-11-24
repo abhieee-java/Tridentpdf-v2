@@ -5,6 +5,7 @@ import {
   SeoPageConfig,
   getAdditionalSeoLinks,
 } from './seoRegistry';
+import { PDF_JSON_EXAMPLE, PDF_JSON_GUIDE } from './pdfJsonGuide';
 import { TOOL_REGISTRY, TOOL_CATEGORIES } from './toolRegistry';
 
 /**
@@ -38,6 +39,17 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
     .join('');
 
   const additionalPages = getAdditionalSeoLinks(config);
+  const escapeText = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const jsonGuide = config.path === '/pdf-to-json' ? `
+    <section aria-labelledby="pdf-json-guide" style="margin-bottom:36px">
+      <h2 id="pdf-json-guide">${escapeText(PDF_JSON_GUIDE.heading)}</h2>
+      <p>${escapeText(PDF_JSON_GUIDE.intro)}</p>
+      <pre style="overflow:auto;background:#f1f5f9;padding:16px;border-radius:8px"><code>${escapeText(JSON.stringify(PDF_JSON_EXAMPLE, null, 2))}</code></pre>
+      ${PDF_JSON_GUIDE.sections.map(item => `<h3>${escapeText(item.heading)}</h3><p>${escapeText(item.text)}</p>`).join('')}
+      <h3>Read JSON using Python</h3><pre style="overflow:auto"><code>${escapeText(PDF_JSON_GUIDE.python)}</code></pre>
+      <h3>Read JSON using C# and .NET</h3><pre style="overflow:auto"><code>${escapeText(PDF_JSON_GUIDE.csharp)}</code></pre>
+      <ul>${PDF_JSON_GUIDE.links.map(link => `<li><a href="${link.href}">${escapeText(link.label)}</a></li>`).join('')}</ul>
+    </section>` : '';
 
   return `
     <main id="seo-pre-rendered-view" role="main" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; color: #0f172a;">
@@ -95,6 +107,8 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
           ${stepsList}
         </ol>
       </section>
+
+      ${jsonGuide}
 
       ${
         faqsList
