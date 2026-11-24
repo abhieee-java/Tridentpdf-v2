@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SEO_PAGES_REGISTRY, BRAND_ENTITY } from '../src/config/seoRegistry';
+import { getIndexableSeoPages, BRAND_ENTITY } from '../src/config/seoRegistry';
 import { injectSeoIntoHtml, generate404Html } from '../src/config/seoHtmlGenerator';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -20,7 +20,7 @@ if (!fs.existsSync(templatePath)) {
 }
 
 const templateHtml = fs.readFileSync(templatePath, 'utf-8');
-const routes = Object.keys(SEO_PAGES_REGISTRY);
+const routes = getIndexableSeoPages().map(page => page.path);
 
 console.log(`[SSG Pre-renderer] Pre-rendering ${routes.length} static SEO route pages...`);
 
@@ -36,14 +36,7 @@ for (const routePath of routes) {
       generatedCount++;
     } else {
       const cleanSlug = routePath.replace(/^\/+/, '').replace(/\/+$/, '');
-      const routeDir = path.join(distDir, cleanSlug);
-
-      if (!fs.existsSync(routeDir)) {
-        fs.mkdirSync(routeDir, { recursive: true });
-      }
-
-      // Write both clean slug html and nested index.html to guarantee 100% resolution
-      fs.writeFileSync(path.join(routeDir, 'index.html'), seoHtml, 'utf-8');
+      // Vercel cleanUrls resolves /slug to /slug.html. Emit a single artifact.
       fs.writeFileSync(path.join(distDir, `${cleanSlug}.html`), seoHtml, 'utf-8');
       generatedCount++;
     }
@@ -62,3 +55,5 @@ try {
 }
 
 console.log(`🎉 [SSG Pre-renderer] Successfully generated ${generatedCount}/${routes.length} pre-rendered routes!`);
+
+if (generatedCount !== routes.length || !fs.existsSync(path.join(distDir, '404.html'))) process.exit(1);
