@@ -647,7 +647,7 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
             <div className="mt-8 pt-6 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-                100% Private (Processed in browser)
+                Conversion in browser
               </span>
               <span>•</span>
               <span>Accepts {currentAcceptedExts.split(',').slice(0, 3).join(', ')}</span>
