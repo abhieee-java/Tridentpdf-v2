@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How TridentPDF works: processing, limitations and verification</title>
+<meta name="description" content="Learn which TridentPDF tools process files locally, which services receive data, what conversions can change and how the site is tested.">
+<link rel="canonical" href="https://tridentpdf.vercel.app/transparency">
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.65}body{margin:0}main{max-width:760px;margin:auto;padding:32px 24px 64px}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2}h2{font-size:1.25rem;margin-top:2rem}a{color:#2169c3} @media(prefers-color-scheme:dark){a{color:#8dc1ff}}code{overflow-wrap:anywhere}section{border-top:1px solid #8885;margin-top:24px}li{margin-bottom:.6rem}
+</style>
+</head>
+<body><main>
+<nav><a href="/">TridentPDF tools</a></nav>
+<h1>How TridentPDF works</h1>
+<p>TridentPDF is an application for working with PDF documents. This page explains the processing model, known limitations and verification methods. TridentPDF maintains the service; questions can be sent to <a href="mailto:ad4064773@gmail.com">support</a>. No professional accreditation, government registration or independent security certification is claimed.</p>
+<section><h2>Where your data goes</h2>
+<ul>
+<li><strong>Browser tools:</strong> merging, splitting, organizing, ordinary conversion and local Tesseract OCR process document contents on your device. Libraries and language data may be loaded over the network.</li>
+<li><strong>Active document storage:</strong> an active document may be cached in IndexedDB with a one-hour expiry. Cleanup is attempted while the app is running and when stored data is reopened. Closing a tab does not guarantee immediate deletion; downloaded files are not deleted.</li>
+<li><strong>AI tools:</strong> the browser extracts PDF text. Text, relevant questions or instructions and sometimes the document title are sent to TridentPDF's API, which uses configured Groq or Google Gemini models. The current client allows 10 AI requests per 24 hours; server or provider limits can also apply.</li>
+<li><strong>Optional remote OCR:</strong> Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Choose the local Tesseract engine for sensitive documents.</li>
+<li><strong>Webpage rendering:</strong> the submitted URL and rendering options go to a server and, on Vercel, Browserless. Do not submit private URLs or access tokens.</li>
+<li><strong>Supporting services:</strong> Firebase authentication, visit analytics, optional Microsoft Clarity analytics, advertising, error reporting and support can involve network requests. Support requests may be forwarded using an email delivery provider. Browser cleanup does not remove remote records.</li>
+</ul><p>Provider retention and account settings have not been independently verified. Review the applicable provider policies before submitting sensitive information.</p></section>
+<section><h2>What to verify in your output</h2><ul>
+<li><a href="/pdf-to-json">PDF to JSON</a> exports <code>documentTitle</code>, <code>totalPages</code>, <code>extractedAt</code> and a <code>pages</code> array containing page numbers, line counts, extracted lines and detected tables when available. It is not a complete PDF object tree.</li>
+<li><a href="/pdf-to-word">PDF to Word</a> and other conversions can change reading order, fonts, formatting or table structure. Review the result against the original.</li>
+<li><a href="/compress-pdf">Compression</a> may reduce image quality; a specific target size is not guaranteed. Editing or recompressing signed PDFs may invalidate cryptographic signatures.</li>
+<li><a href="/redact-pdf">Redaction</a> rasterizes affected pages and burns selected boxes into pixels. Review the exported document and extracted text before sharing; keep original files separate.</li>
+<li><a href="/ask-ai-pdf">AI answers</a> and OCR can be incomplete or inaccurate. Check citations, numbers and text against the source.</li>
+<li>Visible signature marks are not necessarily certificate-based signatures. Archival and accessibility compliance require separate validation of the exact output.</li>
+</ul></section>
+<section><h2>Implementation references</h2>
+<p>The following project source files are the basis of these descriptions. They are internal implementation references, not public attestations or third-party audits.</p>
+<ul>
+<li><code>src/utils/converterHelper.ts</code>: conversion and JSON/XML export structure.</li>
+<li><code>src/utils/activeDocumentStore.ts</code>: local cache and expiry.</li>
+<li><code>src/services/aiService.ts</code>, <code>api/ai/[action].ts</code>, <code>server.ts</code>: request limits and model calls.</li>
+<li><code>src/utils/ocrEngine.ts</code>: local OCR and remote image submission.</li>
+<li><code>api/webpage-to-pdf.ts</code>: remote webpage rendering.</li>
+<li><code>src/utils/redactEngine.ts</code>: affected-page rasterization and redaction checks.</li>
+<li><code>index.html</code>, <code>src/utils/internalErrorTracker.ts</code>, <code>api/dpdp/[action].ts</code>: analytics, diagnostics and support delivery.</li>
+</ul>
+<h2>Verification</h2><p>The production build checks generated canonical URLs, sitemap coverage, redirects, HTML metadata, internal links and processing disclosures. <a href="/verification.json">Read the machine-generated build verification report.</a> This report is limited to the checks actually executed; it does not establish conversion accuracy, legal compliance or security certification.</p>
+<p>For a functional check, use a non-sensitive sample PDF. Compare page count and extracted text after merging or splitting; validate the JSON fields after conversion; verify redaction visually and with text extraction. Use a separate validator for PDF/A requirements. No unexecuted test is presented as passed.</p></section>
+<section><h2>External references</h2><ul>
+<li><a href="https://console.groq.com/docs/your-data">Groq data controls</a></li>
+<li><a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a></li>
+<li><a href="https://www.browserless.io/">Browserless rendering service</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content">Google Search: helpful and reliable content</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/structured-data/sd-policies">Google Search: structured data guidelines</a></li>
+</ul></section>
+<p><a href="/">Return to tools</a></p></main></body></html>
