@@ -39,14 +39,15 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
     const baseDomain = getAuthoritativeDomain();
     const rawPath = typeof window !== 'undefined' && window.location ? window.location.pathname : (config.path || '/');
     const normalizedPath = rawPath.toLowerCase().replace(/\/+$/, '') || '/';
-    const fullCanonicalUrl = normalizedPath === '/' ? `${baseDomain}/` : `${baseDomain}${normalizedPath}`;
+    const fullCanonicalUrl = `${baseDomain}${config.path}`;
+    const robots = normalizedPath === '/demo' ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
     // 2. Standard Search Engine Meta Tags
     setMetaTag('meta[name="description"]', 'name', 'description', config.metaDescription);
     setMetaTag('meta[name="keywords"]', 'name', 'keywords', config.keywords.join(', '));
-    setMetaTag('meta[name="robots"]', 'name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
-    setMetaTag('meta[name="googlebot"]', 'name', 'googlebot', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
-    setMetaTag('meta[name="bingbot"]', 'name', 'bingbot', 'index, follow, max-snippet:-1, max-image-preview:large');
+    setMetaTag('meta[name="robots"]', 'name', 'robots', robots);
+    setMetaTag('meta[name="googlebot"]', 'name', 'googlebot', robots);
+    setMetaTag('meta[name="bingbot"]', 'name', 'bingbot', robots);
     setMetaTag('meta[name="author"]', 'name', 'author', BRAND_ENTITY.publisher);
     setLinkTag('canonical', fullCanonicalUrl);
 
