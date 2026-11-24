@@ -504,7 +504,7 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
               )}
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-              Summarize, query, translate, and extract insights from your PDF documents.
+              Summarize, query, translate, and extract PDF text. Requests send extracted text to our server and a configured AI provider (Groq or Google Gemini). Avoid submitting sensitive content; verify AI results.
             </p>
           </div>
         </div>
@@ -672,10 +672,10 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
             <div className="mt-8 pt-6 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-                100% Privacy Protected
+                PDF text sent to AI services
               </span>
               <span>•</span>
-              <span>Zero Public Data Sharing</span>
+              <span>Remote processing</span>
             </div>
           </div>
         ) : (
