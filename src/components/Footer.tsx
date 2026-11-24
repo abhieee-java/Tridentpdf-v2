@@ -49,6 +49,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCompliance, isFullWidth = 
                   Split PDF (Extract Pages)
                 </a>
               </li>
+              <li><a href="/pdf-to-json" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">PDF to JSON Converter</a></li>
               <li>
                 <a href="/pdf-converter" className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline transition-colors inline-block py-0.5">
                   Convert PDF to Word &amp; JPG
