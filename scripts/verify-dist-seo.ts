@@ -131,6 +131,12 @@ for (const page of routes) {
     if (!content.includes(`href="${linkedPage.path}"`)) errors.push(`Route "${cleanPath}": missing internal link to ${linkedPage.path}`);
   }
 
+  if (cleanPath === '/pdf-to-json') {
+    for (const marker of ['id="pdf-json-guide"', 'JSONL', 'documentTitle', 'Read JSON using Python', 'Read JSON using C# and .NET', 'href="/pdf-ocr"']) {
+      if (!content.includes(marker)) errors.push(`PDF to JSON landing page missing: ${marker}`);
+    }
+  }
+
   // Reject known false or unsupported claims from published SEO output.
   const bannedClaims = /lead software architect|systems security specialist|verified_compliant|IN-DL-DPDP-2024-8849|DPDP Act 2023 Compliant|zero server retention|zero server uploads|100% private|zero hourly or daily task quotas/i;
   if (bannedClaims.test(content)) errors.push(`Route "${cleanPath}": unsupported trust or processing claim`);
@@ -184,6 +190,6 @@ fs.writeFileSync(path.join(distDir, 'verification.json'), JSON.stringify({
   commit: process.env.VERCEL_GIT_COMMIT_SHA || null,
   canonicalRoutesChecked: passedRoutes,
   permanentRedirectsChecked: Object.keys(SEO_ROUTE_REDIRECTS).length,
-  checks: ['sitemap equality', 'robots configuration', 'canonical links', 'metadata', 'JSON-LD parsing', 'internal links', 'redirect configuration', 'processing disclosures', 'known unsupported claims', 'documentation present'],
+  checks: ['sitemap equality', 'robots configuration', 'canonical links', 'metadata', 'JSON-LD parsing', 'internal links', 'redirect configuration', 'processing disclosures', 'known unsupported claims', 'documentation present', 'PDF JSON landing content'],
   result: 'passed'
 }, null, 2) + '\n', 'utf8');
