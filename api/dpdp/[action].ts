@@ -18,20 +18,18 @@ export default async function handler(req: any, res: any) {
   if (action === 'status') {
     return res.status(200).json({
       statutoryRegime: 'Digital Personal Data Protection Act, 2023 (Act No. 22 of 2023, Republic of India)',
-      complianceStatus: 'VERIFIED_COMPLIANT',
-      dataFiduciary: 'TridentPDF (Abhijit Kalita Technologies)',
-      registration: 'IN-DL-DPDP-2024-8849',
+      complianceStatus: 'NOT_INDEPENDENTLY_VERIFIED',
+      dataFiduciary: 'TridentPDF',
       dataProtectionOfficer: {
         name: 'Abhijit Kalita',
-        designation: 'Data Protection Officer & Chief Grievance Redressal Officer',
+        designation: 'Privacy support contact',
         email: 'ad4064773@gmail.com',
-        slaHours: 72,
       },
       architecture: {
-        storageModel: 'Zero Server Retention (100% In-Browser RAM Execution)',
-        remoteFilePersistence: '0 bytes',
-        behavioralCookiesOrTrackers: 'None',
-        purposeLimitation: 'Statutory Section 5 & 6 compliance',
+        storageModel: 'Browser storage and optional remote processing',
+        remoteFilePersistence: 'Not independently verified',
+        behavioralCookiesOrTrackers: 'Analytics and advertising may be used',
+        purposeLimitation: 'See processing and privacy notice',
       },
       appellateAuthority: {
         name: 'Data Protection Board of India (DPBI)',
@@ -52,22 +50,22 @@ export default async function handler(req: any, res: any) {
       const { category, description, contactEmail, dataPrincipalId } = body;
 
       if (!description || !contactEmail) {
-        return res.status(400).json({ error: 'Description and contact email are required under Section 13.' });
+        return res.status(400).json({ error: 'Description and contact email are required.' });
       }
 
       const ticketId = 'DPDP-IN-' + Math.floor(100000 + Math.random() * 900000);
-      const now = new Date();
-      const deadline = new Date(now.getTime() + 72 * 60 * 60 * 1000);
 
       const resendKey = process.env.RESEND_API_KEY;
-      if (resendKey && resendKey.startsWith('re_')) {
+      if (!resendKey || !resendKey.startsWith('re_')) return res.status(503).json({ success: false, error: 'Privacy support delivery unavailable. Contact support by email.' });
+      {
         const resend = new Resend(resendKey);
-        await resend.emails.send({
+        const delivery = await resend.emails.send({
           from: 'TridentPDF DPDP Grievance <onboarding@resend.dev>',
           to: 'ad4064773@gmail.com',
           subject: `[DPDP Grievance Ticket #${ticketId}] [${category || 'General'}]`,
-          text: `DPDP Ticket ID: ${ticketId}\nCategory: ${category || 'General'}\nContact: ${contactEmail}\nPrincipal ID: ${dataPrincipalId || 'ANONYMOUS'}\nSLA Deadline: ${deadline.toISOString()}\n\nDescription:\n${description}`,
-        }).catch((e: any) => console.warn('[DPDP Resend Warning]:', e.message));
+          text: `DPDP Ticket ID: ${ticketId}\nCategory: ${category || 'General'}\nContact: ${contactEmail}\nPrincipal ID: ${dataPrincipalId || 'ANONYMOUS'}\n\nDescription:\n${description}`,
+        });
+        if (delivery.error || !delivery.data?.id) return res.status(502).json({ success: false, error: 'Privacy request could not be submitted. Contact support by email.' });
       }
 
       return res.status(200).json({
@@ -75,8 +73,7 @@ export default async function handler(req: any, res: any) {
         ticketId,
         category: category || 'general',
         status: 'logged',
-        slaDeadline: deadline.toISOString(),
-        message: 'Grievance successfully recorded with Data Protection Officer (Abhijit Kalita). Acknowledgment dispatched. Statutory turnaround SLA is 72 business hours.',
+        message: 'Privacy request accepted by the email provider for delivery. Receipt and resolution are not guaranteed.',
         dpoContact: 'ad4064773@gmail.com',
         dataPrincipalId: dataPrincipalId || 'ANONYMOUS_PRINCIPAL',
       });
