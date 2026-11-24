@@ -44,7 +44,6 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
 
     // 2. Standard Search Engine Meta Tags
     setMetaTag('meta[name="description"]', 'name', 'description', config.metaDescription);
-    setMetaTag('meta[name="keywords"]', 'name', 'keywords', config.keywords.join(', '));
     setMetaTag('meta[name="robots"]', 'name', 'robots', robots);
     setMetaTag('meta[name="googlebot"]', 'name', 'googlebot', robots);
     setMetaTag('meta[name="bingbot"]', 'name', 'bingbot', robots);
@@ -52,11 +51,6 @@ export const SeoHeadManager: React.FC<SeoHeadManagerProps> = ({ config }) => {
     setLinkTag('canonical', fullCanonicalUrl);
 
     // 3. Generative Engine Optimization (GEO) & AI Search Tags
-    setMetaTag('meta[name="chatgpt:description"]', 'name', 'chatgpt:description', `${config.geoAnswer.whatIsIt} ${config.geoAnswer.whatItDoes} 100% private in browser memory.`);
-    setMetaTag('meta[name="perplexity:topics"]', 'name', 'perplexity:topics', config.keywords.slice(0, 5).join(', '));
-    setMetaTag('meta[name="searchgpt:type"]', 'name', 'searchgpt:type', 'utility_tool');
-    setMetaTag('meta[name="ai:privacy"]', 'name', 'ai:privacy', 'Zero Server Uploads - Client-Side Browser Memory Only');
-    setMetaTag('meta[name="ai:compliance"]', 'name', 'ai:compliance', 'DPDP Act 2023 Compliant');
 
     // 4. OpenGraph Social Tags
     setMetaTag('meta[property="og:title"]', 'property', 'og:title', fullTitle);
