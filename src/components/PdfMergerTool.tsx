@@ -836,7 +836,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Merging PDF Files"
-          className="fixed inset-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-backdrop-in"
+          className="fixed inset-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-backdrop-in"
           style={{
             position: 'fixed',
             top: 0,
@@ -906,7 +906,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
           onCancel={() => setPreviewItem(null)}
           aria-modal="true"
           aria-label="PDF Page Preview"
-          className="fixed inset-0 max-w-none max-h-none border-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-backdrop-in"
+          className="fixed inset-0 max-w-none max-h-none border-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-backdrop-in"
           style={{
             position: 'fixed',
             top: 0,

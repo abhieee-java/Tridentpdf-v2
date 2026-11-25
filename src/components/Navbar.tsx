@@ -502,7 +502,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Desktop Sidebar Drawer (Slides smoothly from the right) */}
           <div
             ref={sidebarRef}
-            className={`hidden lg:block fixed top-0 right-0 h-screen w-80 bg-white dark:bg-[#09090e] border-l border-[#D4CFE8] dark:border-zinc-800 shadow-2xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
+            className={`hidden lg:block fixed top-0 right-0 h-dvh overflow-y-auto w-80 bg-white dark:bg-[#09090e] border-l border-[#D4CFE8] dark:border-zinc-800 shadow-2xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
               toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
             }`}
             aria-hidden={!toolMenuOpen}
@@ -514,7 +514,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Sidebar Drawer (Slides smoothly from the right with mobile dimensions) */}
           <div
             ref={mobileSidebarRef}
-            className={`lg:hidden fixed top-0 right-0 h-screen w-[280px] max-w-[85vw] bg-white dark:bg-[#09090e] border-l border-[#D4CFE8] dark:border-zinc-800 shadow-2xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
+            className={`lg:hidden fixed top-0 right-0 h-dvh overflow-y-auto w-[280px] max-w-[85vw] bg-white dark:bg-[#09090e] border-l border-[#D4CFE8] dark:border-zinc-800 shadow-2xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
               toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
             }`}
             aria-hidden={!toolMenuOpen}
@@ -537,7 +537,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     {/* Keyboard Shortcuts Modal */}
     {isShortcutsOpen && createPortal(
       <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in"
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
         onClick={() => setIsShortcutsOpen(false)}
         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
       >
@@ -580,7 +580,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     {/* Help / FAQ Modal */}
     {isHelpOpen && createPortal(
       <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in"
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
         onClick={() => setIsHelpOpen(false)}
         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
       >
@@ -619,7 +619,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     {/* Feedback Modal */}
     {isFeedbackOpen && createPortal(
       <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-backdrop-in"
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
         onClick={() => { setIsFeedbackOpen(false); setFeedbackSubmitted(false); }}
         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
       >

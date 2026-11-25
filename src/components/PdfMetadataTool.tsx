@@ -357,7 +357,7 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Remove All Metadata Confirmation"
-          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4 animate-backdrop-in"
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4 overflow-y-auto animate-backdrop-in"
           style={{
             position: 'fixed',
             top: 0,

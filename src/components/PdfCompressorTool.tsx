@@ -1847,7 +1847,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Compressed Document Preview"
-          className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-backdrop-in"
+          className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-backdrop-in"
           style={{
             position: 'fixed',
             top: 0,

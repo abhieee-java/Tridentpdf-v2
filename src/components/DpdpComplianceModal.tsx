@@ -241,7 +241,7 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Privacy and data controls"
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-backdrop-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm overflow-y-auto animate-backdrop-in"
       style={{
         position: 'fixed',
         top: 0,

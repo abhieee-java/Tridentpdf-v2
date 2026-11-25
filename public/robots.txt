@@ -9,4 +9,23 @@ Disallow: /user-files/
 Disallow: /dashboard/
 Disallow: /internal/
 
+# AI Search & Generative Answer Engine Crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://tridentpdf.vercel.app/sitemap.xml

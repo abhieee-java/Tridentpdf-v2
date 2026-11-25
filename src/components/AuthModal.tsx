@@ -139,7 +139,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 xs:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-backdrop-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 xs:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm overflow-y-auto animate-backdrop-in"
       onClick={handleClose}
       style={{
         position: 'fixed',

@@ -40,14 +40,19 @@ if (missingTools.length > 0) {
 console.log(`✅ [Sitemap Generator] All ${TOOL_REGISTRY.length} tools validated with primary canonical sitemap routes.`);
 
 // 3. Construct URL entries and validate each URL
+const todayIso = new Date().toISOString().split('T')[0];
+const primaryPaths = new Set(Object.values(TOOL_PRIMARY_PATH_MAP));
 const sitemapUrls: string[] = [];
 const xmlEntries = sortedPages.map((page) => {
   // Normalize: root has trailing slash 'https://tridentpdf.vercel.app/', subroutes do not
   const loc = page.path === '/' ? `${domain}/` : `${domain}${page.path.replace(/\/+$/, '')}`;
   sitemapUrls.push(loc);
+  const priority = page.path === '/' ? '1.0' : primaryPaths.has(page.path) ? '0.9' : '0.8';
 
   return `  <url>
     <loc>${loc}</loc>
+    <lastmod>${todayIso}</lastmod>
+    <priority>${priority}</priority>
   </url>`;
 }).join('\n');
 

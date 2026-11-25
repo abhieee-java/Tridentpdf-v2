@@ -44,8 +44,8 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   "/": {
     "path": "/",
     "toolId": "home",
-    "title": "PDF tools online",
-    "metaDescription": "Merge, split, compress, convert, sign, edit and extract PDF content using a collection of browser tools and optional remote AI services. Browser PDF tools and optional AI services.",
+    "title": "Free Private PDF Tools Online in Browser",
+    "metaDescription": "Merge, split, compress, convert, sign, edit, and extract PDFs in your browser with local processing and optional AI document tools.",
     "h1Title": "PDF tools online",
     "subtitle": "Merge, split, compress, convert, sign, edit and extract PDF content using a collection of browser tools and optional remote AI services.",
     "categoryName": "Core PDF Suite",
@@ -349,8 +349,8 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   "/split-pdf": {
     "path": "/split-pdf",
     "toolId": "split",
-    "title": "Split PDF Online",
-    "metaDescription": "Save selected PDF pages or divide a PDF into separate files. Process in your browser.",
+    "title": "Split PDF Online Free — Extract & Cut Pages",
+    "metaDescription": "Split PDF files online for free. Save selected pages, extract ranges, or divide multi-page PDFs directly inside your browser.",
     "h1Title": "Split PDF",
     "subtitle": "Save selected PDF pages or divide a PDF into separate files.",
     "categoryName": "Core & Split",
@@ -499,7 +499,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   "/pdf-ocr": {
     "path": "/pdf-ocr",
     "toolId": "ocr",
-    "title": "OCR PDF Online",
+    "title": "OCR PDF Online Free — Extract Text from Scans",
     "metaDescription": "Recognize text in scanned PDFs using local Tesseract OCR or an optional remote inference engine. Review recognition accuracy.",
     "h1Title": "OCR PDF",
     "subtitle": "Recognize text in scanned PDF pages using local or optional remote OCR.",
@@ -2795,8 +2795,8 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
   "/sign-pdf": {
     "path": "/sign-pdf",
     "toolId": "sign",
-    "title": "Sign PDF Online",
-    "metaDescription": "Create and place a visible electronic signature on PDF pages. Process in your browser.",
+    "title": "Sign PDF Online Free - Sign Documents | TridentPDF",
+    "metaDescription": "Sign PDF documents online for free. Draw, type, or upload visible electronic signatures and place them on PDF pages in your browser.",
     "h1Title": "Sign PDF",
     "subtitle": "Create and place a visible electronic signature on PDF pages.",
     "categoryName": "Sign & Security",

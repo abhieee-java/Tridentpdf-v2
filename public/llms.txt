@@ -20,6 +20,6 @@ AI requests currently have a 10-request limit per 24 hours. Review all generated
 
 ## Documentation
 
-- Processing, limitations and verification: https://tridentpdf.vercel.app/transparency.html
-- Tools and current canonical routes: https://tridentpdf.vercel.app/sitemap.xml
+- [Processing, limitations and verification](https://tridentpdf.vercel.app/transparency.html): Full technical disclosure of local vs remote processing.
+- [Tools and current canonical routes](https://tridentpdf.vercel.app/sitemap.xml): XML sitemap of all 54 canonical routes.
 - Support: ad4064773@gmail.com

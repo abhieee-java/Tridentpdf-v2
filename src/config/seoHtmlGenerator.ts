@@ -95,8 +95,8 @@ export function generateSemanticCrawlerBody(config: SeoPageConfig, baseDomain: s
       </section>
 
       <section aria-labelledby="sec-privacy-arch" style="margin-bottom: 36px;">
-        <h2 id="sec-privacy-arch">File privacy</h2>
-        <p>${config.geoAnswer.whatHappensToFiles}</p>
+        <h2 id="sec-privacy-arch" style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">File privacy &amp; Zero-Server Architecture (DPDP Act 2023)</h2>
+        <p style="font-size: 16px; color: #334155; line-height: 1.6;">${config.geoAnswer.whatHappensToFiles} Core browser utilities run locally inside your device RAM using a Zero-Server Architecture in alignment with the Digital Personal Data Protection Act, 2023 (DPDP Act 2023).</p>
       </section>
 
       <section aria-labelledby="sec-how-to" style="margin-bottom: 36px;">
@@ -283,6 +283,22 @@ export function buildSchemaGraph(config: SeoPageConfig, baseDomain: string): obj
             : []),
         ],
       },
+      ...(config.faqs && config.faqs.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${fullCanonicalUrl}/#faqs`,
+              'mainEntity': config.faqs.map((faq) => ({
+                '@type': 'Question',
+                'name': faq.question,
+                'acceptedAnswer': {
+                  '@type': 'Answer',
+                  'text': faq.answer,
+                },
+              })),
+            },
+          ]
+        : []),
 
     ],
   };
