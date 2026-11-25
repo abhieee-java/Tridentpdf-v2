@@ -528,14 +528,6 @@ export const PdfConverterTool: React.FC<PdfConverterToolProps> = ({
             </p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => onSwitchTool('home')}
-          className="self-end sm:self-auto shrink-0 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 rounded-xl transition-colors cursor-pointer"
-        >
-          ← Back to Tools
-        </button>
       </div>
 
       {/* Error Banner */}

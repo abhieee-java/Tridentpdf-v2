@@ -341,14 +341,6 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
             </p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => onSwitchTool('home')}
-          className="self-end sm:self-auto px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl transition-colors cursor-pointer"
-        >
-          ← Back to Tools
-        </button>
       </div>
 
       {/* Error Notice */}

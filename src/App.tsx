@@ -779,21 +779,13 @@ export default function App() {
             : 'max-w-7xl px-3 xs:px-4 sm:px-6 lg:px-8'
         }`}
       >
-        {/* Global Back Navigation Bar for active tools */}
+        {/* Global Breadcrumb Bar for active tools (Navbar provides the single sticky Back to Home button) */}
         {currentTool !== 'home' && (
           <div className="mb-4 sm:mb-6 flex items-center justify-between gap-3 pb-3 sm:pb-3.5 border-b border-[#E6E6EA] dark:border-zinc-800/80 animate-in fade-in slide-in-from-left-2 duration-300">
-            <button
-              type="button"
-              onClick={() => setCurrentTool('home')}
-              className="inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-blue-600 dark:text-zinc-400 dark:hover:text-cyan-400 font-medium transition-colors cursor-pointer group"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 transition-transform group-hover:-translate-x-0.5" />
-              <span className="font-semibold">All Tools</span>
-            </button>
             <div className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 font-medium truncate">
-              <span className="hidden sm:inline font-semibold">TridentPDF</span>
-              <ChevronRight className="w-3.5 h-3.5 text-[#8A8A95] dark:text-zinc-600 hidden sm:inline shrink-0" />
-              <span className="font-extrabold text-blue-600 dark:text-cyan-400 capitalize truncate max-w-[180px] sm:max-w-none">
+              <span className="font-semibold">TridentPDF</span>
+              <ChevronRight className="w-3.5 h-3.5 text-[#8A8A95] dark:text-zinc-600 shrink-0" />
+              <span className="font-extrabold text-blue-600 dark:text-cyan-400 capitalize truncate max-w-[220px] sm:max-w-none">
                 {currentSeoConfig.title.split(' - ')[0] || currentTool.replace('-', ' ')}
               </span>
             </div>

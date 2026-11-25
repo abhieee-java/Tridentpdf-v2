@@ -645,13 +645,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             <Minimize2 className="w-3.5 h-3.5" />
             <span>Compress JPG</span>
           </button>
-          <button
-            type="button"
-            onClick={() => onSwitchTool('home')}
-            className="px-3.5 py-2 text-xs font-semibold text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl transition-colors cursor-pointer"
-          >
-            ← Back to Tools
-          </button>
         </div>
       </div>
 

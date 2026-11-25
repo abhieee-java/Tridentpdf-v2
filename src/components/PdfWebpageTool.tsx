@@ -280,14 +280,6 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
               Convert any public webpage or single-page web app into a high-resolution, multi-page PDF. Executes dynamic JavaScript, hydrates React and Next.js applications, loads web fonts, and preserves styling.
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => onSwitchTool('home')}
-            className="self-start md:self-center px-4 py-2 text-xs font-bold text-zinc-300 hover:text-white bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/80 rounded-xl transition-all cursor-pointer shadow-xs shrink-0"
-          >
-            ← Back to Tools
-          </button>
         </div>
       </div>
 

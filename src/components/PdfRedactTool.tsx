@@ -674,14 +674,6 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               </button>
             </>
           )}
-
-          <button
-            type="button"
-            onClick={() => onSwitchTool('home')}
-            className="px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl transition-colors cursor-pointer"
-          >
-            ← Back to Tools
-          </button>
         </div>
       </div>
 

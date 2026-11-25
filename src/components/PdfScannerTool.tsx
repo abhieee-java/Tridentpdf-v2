@@ -706,14 +706,6 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
             <p className="text-xs text-zinc-400">Scan documents and turn them into clean PDFs.</p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => onSwitchTool('home')}
-          className="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-750 text-xs font-semibold transition-colors flex items-center gap-1.5 self-start sm:self-auto"
-        >
-          ← All Tools
-        </button>
       </div>
 
       {/* ERROR BANNER */}

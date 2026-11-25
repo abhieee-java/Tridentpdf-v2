@@ -818,17 +818,6 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
             </div>
           </div>
         </div>
-
-        {/* Back / Navigation */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onSwitchTool('home')}
-            className="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-750 text-xs font-semibold transition-colors flex items-center gap-1.5"
-          >
-            ← All Tools
-          </button>
-        </div>
       </div>
 
       {/* ERROR BANNER */}
