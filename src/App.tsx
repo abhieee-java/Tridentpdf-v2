@@ -235,10 +235,12 @@ export default function App() {
         }
       }
     };
-    const handleDrop = async (e: DragEvent) => {
-      e.preventDefault();
+    const clearDragOverlay = () => {
       setIsDraggingOverWindow(false);
       dragCounter = 0;
+    };
+    const handleDrop = async (e: DragEvent) => {
+      e.preventDefault();
       
       const files = e.dataTransfer?.files;
       if (files && files.length > 0) {
@@ -266,12 +268,14 @@ export default function App() {
     window.addEventListener('dragenter', handleDragEnter);
     window.addEventListener('dragover', handleDragOver);
     window.addEventListener('dragleave', handleDragLeave);
+    window.addEventListener('drop', clearDragOverlay, true);
     window.addEventListener('drop', handleDrop);
 
     return () => {
       window.removeEventListener('dragenter', handleDragEnter);
       window.removeEventListener('dragover', handleDragOver);
       window.removeEventListener('dragleave', handleDragLeave);
+      window.removeEventListener('drop', clearDragOverlay, true);
       window.removeEventListener('drop', handleDrop);
     };
   }, [pages]);
@@ -735,7 +739,7 @@ export default function App() {
       />
       {/* Global Fluid Drag-and-Drop Ingestion Backdrop Overlay */}
       {isDraggingOverWindow && (
-        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-6 animate-fadeIn pointer-events-none">
+        <div className="global-pdf-drop-overlay fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-6 animate-fadeIn pointer-events-none">
           <div className="bg-[#12121c]/95 border border-cyan-500/40 rounded-3xl p-8 max-w-sm w-full text-center space-y-4 shadow-2xl animate-scaleIn">
             <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center mx-auto animate-bounce">
               <Upload className="w-7 h-7" />
@@ -914,12 +918,10 @@ export default function App() {
             <HomeScreen
               onSelectTool={setCurrentTool}
               onLoadDocument={handleLoadDocumentBuffer}
-              onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
               onOpenComplianceCenter={handleOpenCompliance}
               isLoading={isLoading}
               documentInfo={documentInfo}
               onReset={handleReset}
-              onSwitchDocument={handleSwitchDocument}
             />
           )}
 

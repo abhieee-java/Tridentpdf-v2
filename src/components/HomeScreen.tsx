@@ -1,26 +1,6 @@
 import React, { useRef, useState, useMemo, useEffect } from 'react';
 import {
-  Upload,
-  ShieldCheck,
-  Sparkles,
-  ArrowRight,
-  Lock,
-  FolderOpen,
-  CheckCircle2,
-  FileText,
-  Search,
-  X,
-  Star,
-  RefreshCw,
-  Command,
-  Trash2,
-  LayoutGrid,
-  Scissors,
-  RotateCw,
-  ArrowLeftRight,
-  PenTool,
-  ScanText,
-  ChevronRight
+  ArrowDown, ArrowRight, ChevronRight, FileText, FolderOpen, Search, ShieldCheck, Upload, X,
 } from 'lucide-react';
 import { AppTool, DocumentInfo } from '../types';
 import {
@@ -28,15 +8,16 @@ import {
   ToolDefinition,
   TOOL_CATEGORIES,
   ToolCategory,
-  searchTools,
-  getCategoryMatchCounts
+  searchTools
 } from '../config/toolRegistry';
 import { getPrimaryPathForTool } from '../config/seoRegistry';
 import { PdfLoadingSkeleton } from './PdfLoadingSkeleton';
-import { EmptySearchIllustration } from './EmptySearchIllustration';
-import { formatFileSize, getPerformanceAssessment } from '../utils/byteHelper';
+import { formatFileSize } from '../utils/byteHelper';
 import { revealElement } from '../utils/scrollHelper';
 import { createSamplePdf, isValidPdfBytes } from '../utils/pdfHelper';
+import './home-workspace.css';
+
+const DIRECT_TOOLS: AppTool[] = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg'];
 
 /**
  * Highlights matching search query tokens safely without regex crashes
@@ -57,10 +38,10 @@ function highlightMatch(text: string, query?: string): React.ReactNode {
   return (
     <>
       {parts.map((part, i) =>
-        regex.test(part) ? (
+        i % 2 === 1 ? (
           <mark
             key={i}
-            className="bg-blue-500/12 dark:bg-cyan-400/20 text-blue-700 dark:text-cyan-300 font-semibold rounded-[3px] px-1 py-0.2 not-italic"
+            className="workspace-match"
           >
             {part}
           </mark>
@@ -125,101 +106,62 @@ const ToolCard: React.FC<ToolCardProps> = React.memo(({
   );
 });
 
-const CategoryIcon = ({ id, className }: { id: string; className?: string }) => {
-  switch (id) {
-    case 'core':
-      return <Scissors className={className} />;
-    case 'organize':
-      return <RotateCw className={className} />;
-    case 'convert':
-      return <ArrowLeftRight className={className} />;
-    case 'sign_forms':
-      return <PenTool className={className} />;
-    case 'security':
-      return <Lock className={className} />;
-    case 'extract_ocr':
-      return <ScanText className={className} />;
-    case 'ai_smart':
-      return <Sparkles className={className} />;
-    default:
-      return <LayoutGrid className={className} />;
-  }
-};
-
 interface HomeScreenProps {
   onSelectTool: (tool: AppTool) => void;
   onLoadDocument: (info: DocumentInfo, arrayBuffer: ArrayBuffer) => Promise<boolean>;
-  onOpenCommandPalette?: () => void;
   onOpenComplianceCenter?: (tab?: 'notice' | 'rights' | 'consent' | 'grievance' | 'nomination' | 'children') => void;
   isLoading?: boolean;
   documentInfo?: DocumentInfo | null;
   onReset?: () => void;
-  onSwitchDocument?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onSelectTool,
   onLoadDocument,
-  onOpenCommandPalette,
   onOpenComplianceCenter,
   isLoading = false,
   documentInfo,
   onReset,
-  onSwitchDocument,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const mobileSearchInputRef = useRef<HTMLInputElement | null>(null);
   
-  const [selectedToolForUpload, setSelectedToolForUpload] = useState<AppTool | null>(null);
+  const selectedToolForUpload = useRef<AppTool | null>(null);
   const [uploadingFileName, setUploadingFileName] = useState<string>('');
   const [uploadingFileSize, setUploadingFileSize] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory>('all');
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
-  // Set keyboard shortcuts '/' and 'Cmd+K' to focus search
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const isFocused =
-        document.activeElement === searchInputRef.current ||
-        document.activeElement === mobileSearchInputRef.current;
-      const target = e.target as HTMLElement;
-      const isEditingText =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable);
-
-      if (isEditingText && !isFocused) return;
-
-      if (e.key === '/' && !isFocused) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-        searchInputRef.current?.select();
-        mobileSearchInputRef.current?.focus();
-        mobileSearchInputRef.current?.select();
-      } else if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-        searchInputRef.current?.select();
-      }
+    const focusSearch = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (
+        event.defaultPrevented || event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey ||
+        !(target instanceof HTMLElement) ||
+        target.closest('input, textarea, select, [contenteditable], [role="dialog"]')
+      ) return;
+      event.preventDefault();
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
     };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
   }, []);
 
-  const scrollToToolsSection = () => {
-    const mobile = window.matchMedia('(max-width: 63.999rem)').matches;
-    revealElement(mobile ? '#mobile-tools-section' : '#studio-tools-section', { offset: 80, onlyIfNotVisible: false, focus: true });
+  const revealWorkspaceSection = (selector: string) => {
+    revealElement(selector, {
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      onlyIfNotVisible: false,
+      focus: true,
+    });
   };
 
   const [fileError, setFileError] = useState('');
   const [loadingSample, setLoadingSample] = useState<boolean>(false);
 
   const handleGenericSelectPdf = () => {
-    setSelectedToolForUpload(null);
+    selectedToolForUpload.current = null;
     fileInputRef.current?.click();
   };
 
@@ -241,7 +183,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         },
         sampleBytes.buffer.slice(0) as ArrayBuffer
       );
-      if (loaded) scrollToToolsSection();
+      if (loaded) revealWorkspaceSection('#workspace-title');
     } catch {
       setFileError('The sample could not be opened. Try again or choose your own PDF.');
     } finally {
@@ -255,7 +197,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
     const file = files[0];
     e.target.value = '';
-    await processSelectedFile(file, selectedToolForUpload);
+    await processSelectedFile(file, selectedToolForUpload.current);
   };
 
   const processSelectedFile = async (file: File, tool: AppTool | null = null) => {
@@ -292,12 +234,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     if (tool) {
       onSelectTool(tool);
     } else {
-      scrollToToolsSection();
+      revealWorkspaceSection('#workspace-title');
     }
   };
 
   const openUploaderWithTool = (tool: AppTool) => {
-    setSelectedToolForUpload(tool);
+    selectedToolForUpload.current = tool;
     fileInputRef.current?.click();
   };
 
@@ -326,580 +268,188 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     }
   };
 
-  // Dynamic filter query + selected category count
-  const filteredTools = useMemo(() => {
-    if (searchQuery.trim()) {
-      return searchTools(searchQuery, 'all');
-    }
-    if (selectedCategory === 'all') {
-      return TOOL_REGISTRY;
-    }
-    return TOOL_REGISTRY.filter((t) => t.category === selectedCategory);
-  }, [searchQuery, selectedCategory]);
+  const query = searchQuery.trim();
+  const matches = useMemo(() => searchTools(query), [query]);
+  const groups = TOOL_CATEGORIES.slice(1).map(category => ({
+    ...category,
+    tools: matches.filter(tool => tool.category === category.id),
+  }));
+  const visibleGroups = groups.filter(group => selectedCategory === 'all' || group.id === selectedCategory);
+  const filteredTools = selectedCategory === 'all' ? matches : visibleGroups.flatMap(group => group.tools);
 
-  // Dynamic search categories match count
-  const categoryMatchCounts = useMemo(() => {
-    return getCategoryMatchCounts(searchQuery);
-  }, [searchQuery]);
+  const renderTool = (tool: ToolDefinition) => (
+    <ToolCard
+      key={tool.id}
+      tool={tool}
+      isDirectTool={DIRECT_TOOLS.includes(tool.id)}
+      hasDocument={Boolean(documentInfo)}
+      searchQuery={query}
+      onSelectTool={onSelectTool}
+      openUploaderWithTool={openUploaderWithTool}
+    />
+  );
 
-  // Highlight frequently used / recommended tools
-  const recommendedTools = useMemo(() => {
-    return TOOL_REGISTRY.filter((t) => ['merge', 'compress', 'split', 'convert', 'edit', 'sign-fill'].includes(t.id));
-  }, []);
-
-  // Grouped sections for Desktop when "All Tools" is active and no search query is entered
-  const desktopToolGroups = useMemo(() =>
-    TOOL_CATEGORIES.filter(category => category.id !== 'all').map(category => ({
-      ...category,
-      tools: TOOL_REGISTRY.filter(tool => tool.category === category.id),
-    })), []);
-
-  const performanceRating = useMemo(() => {
-    if (!documentInfo) return null;
-    return getPerformanceAssessment(documentInfo.fileSize, documentInfo.totalPages);
-  }, [documentInfo]);
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedCategory('all');
+    searchInputRef.current?.focus();
+  };
 
   if (isLoading) {
     return (
-      <div className="py-6 sm:py-8 space-y-6 animate-fadeIn">
-        <PdfLoadingSkeleton
-          fileName={uploadingFileName || 'Processing PDF Document...'}
-          fileSize={uploadingFileSize || undefined}
-          stepMessage="Opening your PDF and preparing the page previews…"
-          pageCountEstimate={3}
-        />
-      </div>
+      <PdfLoadingSkeleton
+        fileName={uploadingFileName || 'Opening your PDF…'}
+        fileSize={uploadingFileSize || undefined}
+        stepMessage="Preparing your page previews…"
+        pageCountEstimate={3}
+      />
     );
   }
 
   return (
-    <div className="home-screen-container w-full pb-12 animate-in fade-in duration-300">
+    <div className="pdf-workspace">
       <input
         id="home-pdf-file-input"
-        name="homePdfFileInput"
-        aria-label="Select PDF file"
         ref={fileInputRef}
         type="file"
         accept=".pdf,application/pdf"
         onChange={handleFileUpload}
-        className="hidden"
+        hidden
       />
+      {fileError && <p role="alert" className="workspace-error">{fileError}</p>}
 
-      {fileError && <p role="alert" className="mb-3 rounded-xl border border-red-300 p-3 text-sm text-red-800 dark:text-red-300">{fileError}</p>}
-      {/* ========================================================================= */}
-      {/* 1. MOBILE-ONLY HOME SCREEN (Clean, perfectly aligned, thumb-friendly)     */}
-      {/* ========================================================================= */}
-      <div className="lg:hidden space-y-5 w-full max-w-full">
-        
-        {/* Mobile Header & Action */}
-        {!documentInfo ? (
-          <section className="mobile-pdf-intro" aria-labelledby="mobile-tools-title">
-            <h1 id="mobile-tools-title">PDF tools</h1>
-            <p>Merge files, split pages, or sign a document. Choose a PDF to start or explore the tools below.</p>
-            <button type="button" className="app-primary" onClick={handleGenericSelectPdf}>
-              <FolderOpen aria-hidden="true" size={18} /> Choose a PDF
-            </button>
-            <button type="button" className="sample-link" disabled={loadingSample} onClick={handleLoadSamplePdf}>
-              {loadingSample ? 'Opening sample…' : 'Try a sample PDF'}
-            </button>
-          </section>
-        ) : (
-          /* Mobile Active Document Card with gorgeous high-contrast backdrop and vibrant typography */
-          <div className="p-4 rounded-2xl bg-[#f4f1ff] dark:bg-[#10101c] border-2 border-blue-600/70 dark:border-cyan-400/70 text-[#1F1F24] dark:text-white shadow-md space-y-3 w-full animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-600/10 dark:bg-cyan-500/10 border border-blue-600/20 dark:border-cyan-400/20 flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5 text-blue-700 dark:text-cyan-400" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1 drop-shadow-2xs" style={{ background: 'transparent', backgroundColor: 'transparent', boxShadow: 'none', border: 'none', textShadow: 'none' }}>
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Active PDF Loaded
-                </span>
-                <p className="text-xs font-black truncate text-blue-950 dark:text-white leading-normal mt-0.5 drop-shadow-2xs" style={{ background: 'transparent', backgroundColor: 'transparent', boxShadow: 'none', border: 'none', textShadow: 'none' }}>
-                  {documentInfo.name}
-                </p>
-                <p className="text-[10px] text-blue-800 dark:text-cyan-300 font-extrabold font-mono mt-0.5" style={{ background: 'transparent', backgroundColor: 'transparent', boxShadow: 'none', border: 'none', textShadow: 'none' }}>
-                  {formatFileSize(documentInfo.fileSize)} · {documentInfo.totalPages > 0 ? `${documentInfo.totalPages} pages` : 'Scanning...'}
-                </p>
-              </div>
+      {documentInfo ? (
+        <section className="workspace-document" aria-labelledby="workspace-title">
+          <span className="directory-icon"><FileText aria-hidden="true" size={20} /></span>
+          <div className="workspace-document-name">
+            <p>Active PDF</p>
+            <h1 id="workspace-title" tabIndex={-1}>{documentInfo.name}</h1>
+            <p>{formatFileSize(documentInfo.fileSize)} · {documentInfo.totalPages > 0
+              ? `${documentInfo.totalPages} ${documentInfo.totalPages === 1 ? 'page' : 'pages'}`
+              : 'Reading pages…'}</p>
+          </div>
+          <div className="workspace-actions">
+            <button type="button" className="workspace-secondary" onClick={handleGenericSelectPdf}>Replace PDF</button>
+            {onReset && <button type="button" className="workspace-secondary" onClick={onReset}>Close PDF</button>}
+          </div>
+        </section>
+      ) : (
+        <section className="workspace-hero" aria-labelledby="workspace-title">
+          <div className="workspace-intro">
+            <h1 id="workspace-title">PDF tools for<br className="workspace-title-break" /> everyday work.</h1>
+            <p>Merge, split, compress, convert, or sign your PDFs right from your browser.</p>
+            <div className="workspace-actions">
+              <button type="button" className="workspace-primary" onClick={handleGenericSelectPdf}>
+                <FolderOpen aria-hidden="true" size={18} /> Choose a PDF
+              </button>
+              <button type="button" className="workspace-secondary" disabled={loadingSample} onClick={handleLoadSamplePdf}>
+                {loadingSample ? 'Opening sample…' : 'Try a sample PDF'}
+                <ArrowRight aria-hidden="true" size={16} />
+              </button>
             </div>
-
-            <div className="flex items-center gap-2 pt-2.5 border-t border-blue-200/60 dark:border-zinc-800/80">
-              {onSwitchDocument && (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex-1 py-2 text-center text-xs font-black bg-blue-600 hover:bg-blue-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 text-white dark:text-zinc-950 rounded-xl active:scale-95 transition-all cursor-pointer"
-                >
-                  Switch File
-                </button>
-              )}
-              {onReset && (
-                <button
-                  type="button"
-                  onClick={onReset}
-                  className="px-3.5 py-2 text-center text-xs font-black bg-rose-600 hover:bg-rose-700 text-white rounded-xl active:scale-95 transition-all cursor-pointer"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Mobile Search Input */}
-        <div id="mobile-tools-section" tabIndex={-1} className="relative w-full group/mobsearch scroll-mt-20">
-          <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-200 group-focus-within/mobsearch:scale-110" />
-          <input
-            id="mobile-tool-search-input"
-            name="mobileToolSearch"
-            aria-label="Search PDF tools"
-            ref={mobileSearchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search tools by name or task"
-            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white/90 dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs font-medium transition-all duration-200"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label="Clear tool search"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:scale-110 active:scale-95 transition-all duration-150 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
+            <button className="workspace-browse" type="button" onClick={() => revealWorkspaceSection('#studio-tools-section')}>
+              Browse tools first <ArrowDown aria-hidden="true" size={15} />
             </button>
-          )}
-        </div>
-
-        {/* Mobile Category Chips */}
-        {!searchQuery && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar w-full">
-            {TOOL_CATEGORIES.map((cat) => {
-              const isActive = selectedCategory === cat.id;
-              return (
-                <button
-                  key={`mob-cat-${cat.id}`}
-                  aria-pressed={isActive}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer border ${
-                    isActive
-                      ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-700 dark:border-blue-600 shadow-xs'
-                      : 'bg-white dark:bg-[#11111b] hover:bg-slate-50 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-[#EBE7F7] dark:border-zinc-800 shadow-2xs'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
           </div>
-        )}
-
-        {/* Mobile Search Match Counter Helper */}
-        {searchQuery && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-[11px] text-zinc-500 font-semibold">
-            <span>Found {filteredTools.length} {filteredTools.length === 1 ? 'tool' : 'tools'}</span>
-          </div>
-        )}
-
-        {/* Mobile 2-Column / 1-Column Tool Grid */}
-        {filteredTools.length === 0 ? (
-          <div className="bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800/90 rounded-2xl p-6 text-center shadow-2xs">
-            <EmptySearchIllustration
-              query={searchQuery}
-              title="No Matching PDF Tools"
-              description={`No tools found for "${searchQuery}". Try searching for split, compress, sign, or ocr.`}
-              onSelectSuggestion={(sug) => setSearchQuery(sug)}
-              onClear={() => setSearchQuery('')}
-            />
-          </div>
-        ) : (
-          <div key={`mob-grid-${selectedCategory}-${Boolean(searchQuery)}`} className="tool-list">
-            {filteredTools.map((tool) => {
-              const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
-              return (
-                <ToolCard
-                  key={`mob-tool-${tool.id}`}
-                  tool={tool}
-                  isDirectTool={isDirectTool}
-                  hasDocument={tool.id === 'compress-jpg' || tool.id === 'merge' ? false : Boolean(documentInfo)}
-                  searchQuery={searchQuery}
-                  onSelectTool={onSelectTool}
-                  openUploaderWithTool={openUploaderWithTool}
-                />
-              );
-            })}
-          </div>
-        )}
-
-        {/* Mobile Compliance Footer Link */}
-        <div className="pt-3 pb-1 text-center flex justify-center">
-          <button
-            type="button"
-            onClick={() => onOpenComplianceCenter?.('notice')}
-            className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 inline-flex items-center gap-1 cursor-pointer"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Privacy and data settings</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 2. DESKTOP / LAPTOP HOME SCREEN (Spacious, rich, drag & drop, HUD cards)  */}
-      {/* ========================================================================= */}
-      <div className="hidden lg:block space-y-10 w-full">
-        
-        {/* Desktop Hero Banner with Drag-and-Drop Dropzone UI */}
-        {!documentInfo && (
           <div
-            className="home-screen-hero-banner relative rounded-3xl bg-white dark:bg-[#08090E] p-8 lg:p-10 overflow-hidden border border-[#E2E8F0] dark:border-zinc-800 shadow-xl dark:shadow-2xl"
+            className="workspace-stage"
+            data-dragging={isDragging}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
           >
-            <div className="relative z-10 grid grid-cols-12 gap-8 lg:gap-12 items-center w-full">
-              
-              {/* Hero Left: Product Copy & Trust Flags */}
-              <div className="col-span-12 lg:col-span-7 2xl:col-span-8 space-y-5 text-left">
-                <div className="space-y-2.5">
-                  <h1 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight text-[#111827] dark:text-white">
-                    PDF tools
-                  </h1>
-                  <p className="text-sm lg:text-base xl:text-lg font-medium leading-relaxed max-w-3xl text-[#4B5563] dark:text-zinc-300">
-                    Combine files, make a PDF smaller, convert it to Word or JPG, or add your signature.
-                  </p>
-                </div>
-
-                {/* Hero Action Buttons */}
-                <div className="pt-1 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleGenericSelectPdf}
-                    className="app-primary"
-                  >
-                    <FolderOpen className="w-4 h-4" />
-                    <span>Choose a PDF</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleLoadSamplePdf}
-                    disabled={loadingSample}
-                    className="app-secondary"
-                  >
-                    {loadingSample ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-4 h-4" />
-                    )}
-                    <span>{loadingSample ? 'Loading Sample...' : 'Try a sample'}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Hero Right: Modern Drag & Drop Zone Container */}
-              <div className="col-span-12 lg:col-span-5 2xl:col-span-4 w-full">
-                <button type="button" id="hero-drag-drop-zone" className="file-drop" data-dragging={isDragging}
-                  onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={handleGenericSelectPdf}>
-                  <Upload aria-hidden="true" size={24} />
-                  <strong>{isDragging ? 'Release to open your PDF' : 'Drop a PDF here'}</strong>
-                  <span>Or browse files on your device</span>
-                </button>
-              </div>
-
+            <div className="workspace-paper-stack" aria-hidden="true">
+              <span className="workspace-paper workspace-paper-back" />
+              <span className="workspace-paper workspace-paper-middle" />
+              <span className="workspace-paper workspace-paper-front">
+                <FileText size={24} />
+                <span className="workspace-paper-lines" />
+                <span className="workspace-file-type">PDF</span>
+              </span>
+            </div>
+            <div className="workspace-drop-label">
+              <Upload aria-hidden="true" size={17} />
+              <span>{isDragging ? 'Release to open your PDF' : 'Drag and drop a PDF here'}</span>
             </div>
           </div>
-        )}
+        </section>
+      )}
 
-        {/* Desktop Active Document Workspace Hub */}
-        {documentInfo && (
-          <div className="active-document-hub bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-6 text-white shadow-xl flex items-center justify-between gap-6 animate-in fade-in duration-300">
-            <div className="flex items-center gap-4 min-w-0 flex-1">
-              <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20">
-                <FileText className="w-7 h-7 text-white" />
-              </div>
-              
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1 shadow-inner">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400" /> PDF Ready — Click Any Tool Below
-                  </span>
-                  
-                  {performanceRating && (
-                    <span 
-                      className={`px-2.5 py-0.5 rounded-full border font-extrabold text-[10px] uppercase tracking-wider shadow-inner ${performanceRating.colorClass}`}
-                    >
-                      {performanceRating.label}
-                    </span>
-                  )}
-                </div>
-
-                <h2 
-                  className="text-xl font-extrabold truncate w-full text-white" 
-                  title={documentInfo.name}
-                >
-                  {documentInfo.name}
-                </h2>
-
-                <p 
-                  className="text-xs text-blue-100 font-semibold flex items-center gap-1 text-white"
-                >
-                  <span className="font-mono tabular-nums">{formatFileSize(documentInfo.fileSize)}</span>
-                  <span>·</span>
-                  <span className="font-mono">{documentInfo.totalPages > 0 ? `${documentInfo.totalPages} pages` : 'Reading pages...'}</span>
-                </p>
-              </div>
-            </div>
-
-            {/* Quick interactive workspace utilities */}
-            <div className="flex items-center gap-2 shrink-0">
-              {onSwitchDocument && (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Choose Another PDF</span>
-                </button>
-              )}
-
-              {onReset && (
-                <button
-                  type="button"
-                  onClick={onReset}
-                  className="px-4 py-2 text-xs font-bold bg-rose-600/30 hover:bg-rose-600/50 border border-rose-500/20 text-rose-100 rounded-xl transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
-                >
-                  <Trash2 className="w-3.5 h-3.5 text-rose-300" />
-                  <span>Close PDF</span>
-                </button>
-              )}
-            </div>
+      <section id="studio-tools-section" className="workspace-directory" aria-labelledby="directory-title">
+        <div className="workspace-directory-heading">
+          <div>
+            <h2 id="directory-title">{documentInfo ? 'Choose a tool for this PDF' : 'Explore PDF tools'}</h2>
+            <p role="status">{filteredTools.length} {filteredTools.length === 1 ? 'tool' : 'tools'}</p>
           </div>
-        )}
-
-        {/* Recommended Actions Section (If document is loaded) */}
-        {documentInfo && (
-          <div className="space-y-4 animate-in fade-in duration-300">
-            <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              What would you like to do with this PDF?
-            </h3>
-            <div className="grid grid-cols-3 gap-4">
-              {recommendedTools.map((tool) => {
-                const targetPath = getPrimaryPathForTool(tool.id);
-                return (
-                  <a
-                    key={`rec-${tool.id}`}
-                    href={targetPath}
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                      e.preventDefault();
-                      onSelectTool(tool.id);
-                    }}
-                    className="p-4 bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 hover:border-blue-500 dark:hover:border-blue-400/80 rounded-xl cursor-pointer transition-all hover:shadow-xs active:scale-98 flex items-center justify-between group no-underline text-inherit"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="directory-icon">
-                        {React.createElement(tool.icon, { className: 'w-4.5 h-4.5' })}
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-extrabold text-[#111827] dark:text-white truncate group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                          {tool.name}
-                        </h4>
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                          {tool.description}
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Desktop Studio Tools Directory */}
-        <div id="studio-tools-section" tabIndex={-1} className="space-y-6 focus:outline-none scroll-mt-20">
-          
-          {/* Dynamic Navigation Toolbar & Search HUD */}
-          <div className="flex items-center justify-between gap-4 border-b border-[#F1F3F5] dark:border-zinc-800/80 pb-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-extrabold text-[#111827] dark:text-white tracking-tight">
-                  {documentInfo ? 'Choose a tool for this PDF' : 'All PDF tools'}
-                </h2>
-                <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/60 tabular-nums">
-                  {filteredTools.length} {filteredTools.length === 1 ? 'Tool' : 'Tools'}
-                </span>
-              </div>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                {documentInfo
-                  ? 'Choose a tool to continue with your open file.'
-                  : 'Search for a task or browse by category.'}
-              </p>
-            </div>
-
-            {/* Desktop Search HUD */}
-            <div className="relative w-80 lg:w-96 xl:w-[440px] group/search">
-              <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-200 group-focus-within/search:scale-110" />
-              <input
-                id="desktop-tool-search-input"
-                name="desktopToolSearch"
-                aria-label="Search PDF tools"
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    setSearchQuery('');
-                  }
+          <div className="workspace-search">
+            <Search aria-hidden="true" size={19} />
+            <input
+              ref={searchInputRef}
+              aria-label="Search PDF tools"
+              type="text"
+              value={searchQuery}
+              placeholder="Search by tool or task"
+              onChange={event => setSearchQuery(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Escape' && searchQuery) {
+                  event.stopPropagation();
+                  setSearchQuery('');
+                }
+              }}
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                aria-label="Clear tool search"
+                onClick={() => {
+                  setSearchQuery('');
+                  searchInputRef.current?.focus();
                 }}
-                placeholder="Try “combine files” or “sign a PDF”"
-                className="w-full pl-9 pr-14 py-2.5 rounded-xl bg-white dark:bg-[#11111b] border border-[#E2E6EA] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15 shadow-3xs font-semibold transition-all duration-200"
-              />
-              <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                {searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:scale-110 active:scale-95 cursor-pointer transition-all duration-150"
-                    title="Clear search (ESC)"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold text-zinc-400 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded">
-                    <Command className="w-2.5 h-2.5" />
-                    <span>/</span>
-                  </kbd>
-                )}
-              </div>
-            </div>
+              ><X aria-hidden="true" size={17} /></button>
+            ) : <kbd aria-hidden="true">/</kbd>}
           </div>
-
-          {/* Desktop Categories Tab Selector */}
-          {!searchQuery && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar border-b border-[#F1F3F5] dark:border-zinc-800/40">
-              {TOOL_CATEGORIES.map((cat) => {
-                const isActive = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={`desk-cat-${cat.id}`}
-                    aria-pressed={isActive}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer border ${
-                      isActive
-                        ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                        : 'bg-white dark:bg-[#11111b] hover:bg-slate-50 dark:hover:bg-zinc-850 text-[#4B5563] dark:text-zinc-400 border-[#E2E6EA] dark:border-zinc-850 hover:border-zinc-300'
-                    }`}
-                  >
-                    <CategoryIcon id={cat.id} className="w-3.5 h-3.5 shrink-0" />
-                    <span>{cat.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Desktop Search Helper Filter HUD */}
-          {searchQuery && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Match counts:</span>
-              {TOOL_CATEGORIES.map((cat) => {
-                const count = categoryMatchCounts[cat.id];
-                if (count === 0) return null;
-                return (
-                  <div
-                    key={`match-${cat.id}`}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/10 dark:bg-blue-400/10 text-blue-700 dark:text-blue-300 rounded-lg text-[11px] font-bold border border-blue-500/15"
-                  >
-                    <CategoryIcon id={cat.id} className="w-3 h-3" />
-                    <span>{cat.label}</span>
-                    <span className="px-1 py-0.2 bg-blue-600/10 dark:bg-blue-400/20 rounded-md font-mono text-[10px]">{count}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Dynamic Grid of Responsive Columns: Grouped Sections when viewing All Tools, or Filtered Grid */}
-          {filteredTools.length === 0 ? (
-            <div className="bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 rounded-3xl p-12 text-center shadow-xs animate-fadeIn">
-              <EmptySearchIllustration
-                query={searchQuery}
-                title="No Matching PDF Tools Found"
-                description={`We couldn't find any tools matching "${searchQuery}". Try typing simple words like "combine", "100kb", "sign", "word", or "password".`}
-                onSelectSuggestion={(sug) => setSearchQuery(sug)}
-                onClear={() => setSearchQuery('')}
-              />
-            </div>
-          ) : selectedCategory === 'all' && !searchQuery ? (
-            <div className="space-y-8 w-full">
-              {desktopToolGroups.map((group) => (
-                <div
-                  key={group.id}
-                  className="space-y-4"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 dark:border-zinc-800/70 pb-3.5">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2.5">
-                        <h3 className="text-base lg:text-lg font-extrabold text-[#111827] dark:text-white">
-                          {group.label}
-                        </h3>
-                      </div>
-                    </div>
-                    <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400 shrink-0">
-                      {group.tools.length} {group.tools.length === 1 ? 'Tool' : 'Tools'}
-                    </span>
-                  </div>
-
-                  <div className="directory-grid">
-                    {group.tools.map((tool) => {
-                      const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
-                      return (
-                        <ToolCard
-                          key={tool.id}
-                          tool={tool}
-                          isDirectTool={isDirectTool}
-                          hasDocument={tool.id === 'compress-jpg' || tool.id === 'merge' ? false : Boolean(documentInfo)}
-                          searchQuery={searchQuery}
-                          onSelectTool={onSelectTool}
-                          openUploaderWithTool={openUploaderWithTool}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div key={`desk-grid-${selectedCategory}-${Boolean(searchQuery)}`} className="directory-grid">
-              {filteredTools.map((tool) => {
-                const isDirectTool = ['merge', 'scanner', 'webpage-pdf', 'sign-fill', 'compress-jpg', 'image-to-pdf', 'pdf-compare'].includes(tool.id);
-                return (
-                  <ToolCard
-                    key={tool.id}
-                    tool={tool}
-                    isDirectTool={isDirectTool}
-                    hasDocument={tool.id === 'compress-jpg' || tool.id === 'merge' ? false : Boolean(documentInfo)}
-                    searchQuery={searchQuery}
-                    onSelectTool={onSelectTool}
-                    openUploaderWithTool={openUploaderWithTool}
-                  />
-                );
-              })}
-            </div>
-          )}
-
         </div>
 
-        <button type="button" className="privacy-link" onClick={() => onOpenComplianceCenter?.('notice')}>
+        <div className="workspace-filters" role="group" aria-label="Filter by tool category">
+          {TOOL_CATEGORIES.map(category => {
+            const count = category.id === 'all' ? matches.length : groups.find(group => group.id === category.id)?.tools.length ?? 0;
+            return (
+              <button
+                type="button"
+                key={category.id}
+                aria-pressed={selectedCategory === category.id}
+                onClick={() => setSelectedCategory(category.id)}
+              >
+                {category.label}{query && <span>{count}</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        {filteredTools.length === 0 ? (
+          <div className="workspace-empty">
+            <Search aria-hidden="true" size={24} />
+            <h3>No matching tools</h3>
+            <p>Try another search or choose a different category.</p>
+            <button className="workspace-secondary" type="button" onClick={resetFilters}>Reset filters</button>
+          </div>
+        ) : selectedCategory === 'all' && !query ? (
+          <div className="workspace-groups">
+            {visibleGroups.map(group => (
+              <section key={group.id} aria-labelledby={`tool-group-${group.id}`}>
+                <h3 id={`tool-group-${group.id}`}>{group.label}</h3>
+                <div className="directory-grid">{group.tools.map(renderTool)}</div>
+              </section>
+            ))}
+          </div>
+        ) : <div className="directory-grid">{filteredTools.map(renderTool)}</div>}
+      </section>
+
+      {onOpenComplianceCenter && (
+        <button type="button" className="privacy-link" onClick={() => onOpenComplianceCenter('notice')}>
           <ShieldCheck aria-hidden="true" size={16} /> Privacy and data settings
         </button>
-      </div>
+      )}
     </div>
   );
 };
