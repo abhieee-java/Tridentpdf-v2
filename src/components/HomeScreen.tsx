@@ -183,7 +183,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         },
         sampleBytes.buffer.slice(0) as ArrayBuffer
       );
-      if (loaded) revealWorkspaceSection('#workspace-title');
+      if (loaded) revealWorkspaceSection('#active-pdf-workspace');
     } catch {
       setFileError('The sample could not be opened. Try again or choose your own PDF.');
     } finally {
@@ -234,7 +234,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     if (tool) {
       onSelectTool(tool);
     } else {
-      revealWorkspaceSection('#workspace-title');
+      revealWorkspaceSection('#active-pdf-workspace');
     }
   };
 
@@ -319,7 +319,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {fileError && <p role="alert" className="workspace-error">{fileError}</p>}
 
       {documentInfo ? (
-        <section className="workspace-document" aria-labelledby="workspace-title">
+        <section id="active-pdf-workspace" className="workspace-document" aria-labelledby="workspace-title">
           <span className="directory-icon"><FileText aria-hidden="true" size={20} /></span>
           <div className="workspace-document-name">
             <p>Active PDF</p>
