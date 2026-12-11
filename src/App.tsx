@@ -773,6 +773,8 @@ export default function App() {
 
       {/* Main Container (Utilizes full screen width on PC for home page) */}
       <main
+        data-glass-skip=""
+        data-workspace={currentTool === 'home' ? undefined : currentTool}
         className={`flex-1 w-full mx-auto py-4 sm:py-8 transition-all duration-200 ${
           currentTool === 'home'
             ? 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 w-full'

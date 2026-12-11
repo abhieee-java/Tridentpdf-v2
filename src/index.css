@@ -1372,3 +1372,57 @@ html:is(.dark, :not(.dark)) {
 .mobile-pdf-intro .app-primary { width: min(100%, 22rem); }
 .sample-link { min-height: 44px; padding-inline: 12px; color: var(--app-blue); font-size: .875rem; font-weight: 600; cursor: pointer; }
 .sample-link:hover { text-decoration: underline; }
+
+/* Liquid Glass UI by Bilal Abdullah Gürşen, MIT. The shared navigation and
+   landing cards use its renderer. Repeated controls use a lighter CSS surface. */
+:root {
+  --glass-panel: rgb(255 255 255 / 79%);
+  --glass-solid: #f5f9ff;
+  --glass-line: rgb(90 133 176 / 34%);
+  --glass-glint: rgb(255 255 255 / 95%);
+  --glass-depth: rgb(33 68 105 / 10%);
+  --glass-wash: #e3f0ff;
+  --glass-halo: #e3f7f6;
+}
+html.dark {
+  --glass-panel: rgb(20 29 40 / 86%);
+  --glass-solid: #141d28;
+  --glass-line: rgb(167 201 231 / 28%);
+  --glass-glint: rgb(220 240 255 / 19%);
+  --glass-depth: rgb(0 0 0 / 24%);
+  --glass-wash: #10253d;
+  --glass-halo: #0d2529;
+}
+@media screen {
+  .app-shell {
+    background: radial-gradient(ellipse 75% 42rem at 4% 0, var(--glass-wash), transparent),
+      radial-gradient(ellipse 60% 40rem at 100% 10rem, var(--glass-halo), transparent), var(--bg-page);
+  }
+  .app-navbar { background: var(--glass-panel); border-color: var(--glass-line); }
+  .app-navbar .glass-nav-layer { position: absolute; inset: 0; pointer-events: none; }
+  .app-shell .mobile-pdf-intro, .app-shell .home-screen-hero-banner { position: relative; isolation: isolate; border: 1px solid var(--glass-line); }
+  .app-shell .mobile-pdf-intro { padding-bottom: 8px; }
+  .app-shell :is(.tool-list, .directory-grid .tool-list-row, .nav-search, .appearance-button, .app-secondary, .file-drop, [data-upload-area="true"], footer),
+  main[data-workspace] > div > :is(section, div).rounded-2xl.bg-white.border,
+  #pdf-tool-picker, #download-signed-documents-section, [role="dialog"][aria-label="Quick Search PDF Tools"] {
+    background-color: var(--glass-panel) !important;
+    border-color: var(--glass-line) !important;
+    box-shadow: inset 0 1px 0 var(--glass-glint), 0 6px 22px -12px var(--glass-depth) !important;
+  }
+  .app-shell :is(.tool-list, .file-drop), #pdf-tool-picker, #download-signed-documents-section,
+  [role="dialog"][aria-label="Quick Search PDF Tools"] {
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+    backdrop-filter: blur(12px) saturate(125%);
+  }
+  .app-shell .app-primary {
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 50%), 0 4px 12px var(--glass-depth);
+  }
+  .home-screen-container button[aria-pressed=false] { background: var(--glass-panel); border-color: var(--glass-line); }
+  .app-shell .directory-grid .tool-list-row:hover { background-color: var(--glass-solid) !important; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root, html.dark { --glass-panel: var(--glass-solid); }
+  .glass-nav-layer, [data-glass-host] > canvas { display: none !important; }
+  .app-shell [data-glass-host][data-glass-ready] { background: var(--glass-solid) !important; }
+  .app-shell button.app-primary[data-glass-host] { background: #006aa8 !important; color: white; }
+}

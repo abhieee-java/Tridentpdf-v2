@@ -1,3 +1,4 @@
+import { GlassButton } from './liquid-glass/glass-button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Scissors,
@@ -699,11 +700,11 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                 <option value="zip">ZIP folder</option>
               </select>
             </label>
-            <button type="button" disabled={!validation.isValid || !activePlans.length || isProcessing}
+            <GlassButton material="tinted" pull={false} type="button" disabled={!validation.isValid || !activePlans.length || isProcessing}
               onClick={downloadFormat === 'zip' ? handleExportAllZip : handleDownloadAllPdfs}
               className="app-primary w-full">
               {isProcessing ? processingStatus : 'Split & download'}
-            </button>
+            </GlassButton>
 
             <p className="text-[11px] text-center text-slate-500 dark:text-zinc-500 flex items-center justify-center gap-1 pt-0.5">
               <Info className="w-3 h-3 text-slate-400 dark:text-zinc-400" />

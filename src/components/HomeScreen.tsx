@@ -1,3 +1,5 @@
+import { GlassButton } from './liquid-glass/glass-button';
+import { GlassCard } from './liquid-glass/glass-card';
 import React, { useRef, useState, useMemo, useEffect } from 'react';
 import {
   Upload,
@@ -393,16 +395,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         
         {/* Mobile Header & Action */}
         {!documentInfo ? (
-          <section className="mobile-pdf-intro" aria-labelledby="mobile-tools-title">
+          <GlassCard role="region" className="mobile-pdf-intro rounded-3xl" aria-labelledby="mobile-tools-title">
             <h1 id="mobile-tools-title">PDF tools</h1>
             <p>Merge files, split pages, or sign a document. Choose a PDF to start or explore the tools below.</p>
-            <button type="button" className="app-primary" onClick={handleGenericSelectPdf}>
+            <GlassButton material="tinted" pull={false} type="button" className="app-primary" onClick={handleGenericSelectPdf}>
               <FolderOpen aria-hidden="true" size={18} /> Choose a PDF
-            </button>
+            </GlassButton>
             <button type="button" className="sample-link" disabled={loadingSample} onClick={handleLoadSamplePdf}>
               {loadingSample ? 'Opening sample…' : 'Try a sample PDF'}
             </button>
-          </section>
+          </GlassCard>
         ) : (
           /* Mobile Active Document Card with gorgeous high-contrast backdrop and vibrant typography */
           <div className="p-4 rounded-2xl bg-[#f4f1ff] dark:bg-[#10101c] border-2 border-blue-600/70 dark:border-cyan-400/70 text-[#1F1F24] dark:text-white shadow-md space-y-3 w-full animate-in fade-in duration-200">
@@ -553,7 +555,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         
         {/* Desktop Hero Banner with Drag-and-Drop Dropzone UI */}
         {!documentInfo && (
-          <div
+          <GlassCard
             className="home-screen-hero-banner relative rounded-3xl bg-white dark:bg-[#08090E] p-8 lg:p-10 overflow-hidden border border-[#E2E8F0] dark:border-zinc-800 shadow-xl dark:shadow-2xl"
           >
             <div className="relative z-10 grid grid-cols-12 gap-8 lg:gap-12 items-center w-full">
@@ -571,14 +573,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
                 {/* Hero Action Buttons */}
                 <div className="pt-1 flex flex-wrap items-center gap-3">
-                  <button
+                  <GlassButton material="tinted" pull={false}
                     type="button"
                     onClick={handleGenericSelectPdf}
                     className="app-primary"
                   >
                     <FolderOpen className="w-4 h-4" />
                     <span>Choose a PDF</span>
-                  </button>
+                  </GlassButton>
 
                   <button
                     type="button"
@@ -607,7 +609,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </div>
 
             </div>
-          </div>
+          </GlassCard>
         )}
 
         {/* Desktop Active Document Workspace Hub */}

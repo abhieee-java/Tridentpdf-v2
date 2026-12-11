@@ -1,3 +1,4 @@
+import { GlassCard } from './liquid-glass/glass-card';
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -330,7 +331,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="app-navbar sticky top-0 z-40 backdrop-blur-xl overflow-x-clip">
+      <header className="app-navbar sticky top-0 z-40">
+      <GlassCard aria-hidden="true" className="glass-nav-layer rounded-none" blur={8} />
       <div className={`w-full mx-auto h-16 flex items-center justify-between gap-1 sm:gap-2.5 min-w-0 relative ${
         currentTool === 'home'
           ? 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16'

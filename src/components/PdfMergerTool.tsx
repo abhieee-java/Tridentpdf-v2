@@ -1,3 +1,4 @@
+import { GlassButton } from './liquid-glass/glass-button';
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -798,7 +799,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                   />
                 </div>
 
-                <button
+                <GlassButton material="tinted" pull={false}
                   type="button"
                   disabled={fileList.length < 2 || isMerging || isIngesting}
                   onClick={handleMergeAndDownload}
@@ -815,7 +816,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                       <span>Merge & Download ({totalCombinedPages} Pages)</span>
                     </>
                   )}
-                </button>
+                </GlassButton>
               </div>
 
               {fileList.length < 2 && (
