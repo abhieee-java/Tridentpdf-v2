@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sun, Moon, Laptop } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme, type ThemeMode } from '../context/ThemeContext';
+import { GlassButton, GlassTabs, type GlassTabOption } from '@/components/liquid-glass';
 
 interface ThemeToggleProps {
   variant?: 'icon' | 'segmented';
@@ -8,80 +9,44 @@ interface ThemeToggleProps {
   size?: number;
 }
 
+const THEME_OPTIONS: readonly GlassTabOption<ThemeMode>[] = [
+  { value: 'light', label: 'Light', icon: <Sun className="w-3.5 h-3.5" />, 'aria-label': 'Light Mode' },
+  { value: 'dark', label: 'Dark', icon: <Moon className="w-3.5 h-3.5" />, 'aria-label': 'Dark Mode' },
+  { value: 'system', label: 'Auto', icon: <Laptop className="w-3.5 h-3.5" />, 'aria-label': 'System Sync' },
+];
+
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   variant = 'icon',
   className = '',
-  size = 36,
 }) => {
   const { theme, isDark, setTheme } = useTheme();
 
-
   if (variant === 'segmented') {
     return (
-      <div
-        className={`inline-flex items-center p-0.5 rounded-xl bg-[#FAFAFB] dark:bg-[#12121c] border border-[#E6E6EA] dark:border-zinc-800 ${className}`}
-        role="group"
+      <GlassTabs<ThemeMode>
         aria-label="Theme selector"
-      >
-        <button
-          type="button"
-          aria-pressed={theme === 'light'}
-          onClick={(e) => setTheme('light', e)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
-            theme === 'light'
-              ? 'bg-white text-blue-600 shadow-xs border border-[#E6E6EA] dark:bg-zinc-800 dark:text-blue-400 dark:border-zinc-700'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
-          }`}
-          title="Light Mode"
-        >
-          <Sun className="w-3.5 h-3.5" />
-          <span>Light</span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={theme === 'dark'}
-          onClick={(e) => setTheme('dark', e)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
-            theme === 'dark'
-              ? 'bg-[#1F1F24] text-white shadow-xs dark:bg-zinc-800 dark:text-blue-400 dark:border dark:border-zinc-700'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
-          }`}
-          title="Dark Mode"
-        >
-          <Moon className="w-3.5 h-3.5" />
-          <span>Dark</span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={theme === 'system'}
-          onClick={(e) => setTheme('system', e)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer active:scale-95 ${
-            theme === 'system'
-              ? 'bg-white text-blue-600 shadow-xs border border-[#E6E6EA] dark:bg-zinc-800 dark:text-blue-400 dark:border-zinc-700'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200'
-          }`}
-          title="System Sync"
-        >
-          <Laptop className="w-3.5 h-3.5" />
-          <span>Auto</span>
-        </button>
-      </div>
+        size="sm"
+        options={THEME_OPTIONS}
+        value={theme}
+        onValueChange={(nextTheme) => setTheme(nextTheme)}
+        highlightClassName="bg-white dark:bg-zinc-800 shadow-xs"
+        className={className}
+      />
     );
   }
 
   return (
-    <button
+    <GlassButton
       id="theme-toggle-btn"
-      type="button"
+      material="tinted"
+      size="md"
+      pull={false}
       aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-      onClick={event => setTheme(isDark ? 'light' : 'dark', event)}
-      className={`appearance-button ${className}`}
-      style={{ minWidth: size, minHeight: size }}
+      onClick={(event) => setTheme(isDark ? 'light' : 'dark', event)}
+      className={`appearance-button w-10 !px-0 bg-[var(--app-fill)] text-[var(--app-ink)] ${className}`}
     >
       {isDark ? <Sun size={19} /> : <Moon size={19} />}
-    </button>
+    </GlassButton>
   );
 };

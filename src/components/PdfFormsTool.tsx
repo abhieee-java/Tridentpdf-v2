@@ -45,6 +45,16 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+import {
+  GlassButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupText,
+  GlassTabs,
+} from '@/components/liquid-glass';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 
 interface PdfFormsToolProps {
   initialPdfBytes?: Uint8Array;
@@ -555,7 +565,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
   const currentPageFields = fields.filter((f) => f.pageIndex === currentPageIndex);
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div className="dark space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
@@ -573,14 +583,14 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-[#111118] rounded-2xl border border-zinc-800 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-cyan-950/80 border border-cyan-800/80 text-cyan-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center shrink-0">
             <CheckSquare className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
                 PDF Forms
               </h2>
             </div>
@@ -593,50 +603,45 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
         {/* Mode Selector & Back Button */}
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto w-full sm:w-auto justify-between sm:justify-end">
           {pdfBytes && !exportSuccess && (
-            <div className="inline-flex p-1 bg-zinc-900 rounded-xl border border-zinc-800">
-              <button
-                type="button"
-                onClick={() => setToolMode('fill')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  toolMode === 'fill'
-                    ? 'bg-cyan-600 text-white shadow-xs'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <Edit className="w-3.5 h-3.5" />
-                <span>Fill Form</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setToolMode('create')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  toolMode === 'create'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Create Form</span>
-              </button>
-            </div>
+            <GlassTabs<FormToolMode>
+              aria-label="PDF form mode"
+              size="sm"
+              value={toolMode}
+              onValueChange={setToolMode}
+              highlightClassName="bg-[#0A84FF] text-white"
+              options={[
+                {
+                  value: 'fill',
+                  label: 'Fill Form',
+                  icon: <Edit className="w-3.5 h-3.5" />,
+                },
+                {
+                  value: 'create',
+                  label: 'Create Form',
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                },
+              ]}
+            />
           )}
 
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={() => onSwitchTool('home')}
-            className="px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl transition-colors cursor-pointer"
+            className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
           >
             ← Back<span className="hidden xs:inline"> to Tools</span>
-          </button>
+          </GlassButton>
         </div>
       </div>
 
       {/* Error & Validation Notices */}
       {errorMessage && (
-        <div className="p-4 bg-rose-950/60 border border-rose-800 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <span className="font-bold block">Notice</span>
+            <span className="font-semibold block">Notice</span>
             <p>{errorMessage}</p>
             {validationErrors.length > 0 && (
               <ul className="list-disc pl-4 space-y-0.5 text-rose-300 font-mono text-[11px] mt-1">
@@ -646,16 +651,19 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
               </ul>
             )}
           </div>
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
+            aria-label="Dismiss notice"
             onClick={() => {
               setErrorMessage(null);
               setValidationErrors([]);
             }}
-            className="text-rose-400 hover:text-rose-200 cursor-pointer p-1"
+            className="bg-rose-500/15 hover:bg-rose-500/25 text-rose-200"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       )}
 
@@ -664,71 +672,75 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
         <div
           id="forms-result-card"
           data-result-area="true"
-          className="bg-[#111118] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl text-center space-y-6 animate-in zoom-in-95"
+          className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 sm:p-8 text-center space-y-6 animate-in zoom-in-95"
         >
-          <div className="w-16 h-16 rounded-3xl bg-emerald-950/80 border border-emerald-700 text-emerald-300 flex items-center justify-center mx-auto shadow-lg shadow-emerald-900/30">
-            <CheckCircle2 className="w-8 h-8 text-emerald-400" />
+          <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-8 h-8" />
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xl font-bold text-white">✓ PDF Form Ready</h3>
+            <h3 className="text-xl font-semibold text-white">✓ PDF Form Ready</h3>
             <p className="text-xs text-zinc-400">
               Your document has been compiled with {exportSuccess.fieldCount} interactive form field(s).
             </p>
           </div>
 
-          <div className="max-w-md mx-auto p-4 rounded-xl bg-[#0a0a10] border border-zinc-800 text-xs space-y-2 text-left">
+          <div className="max-w-md mx-auto p-4 rounded-xl bg-[#141416] border border-white/[0.08] text-xs space-y-2 text-left">
             <div className="flex justify-between">
               <span className="text-zinc-400">Filename:</span>
-              <span className="font-bold text-white font-mono truncate max-w-[240px]">
+              <span className="font-semibold text-white font-mono truncate max-w-[240px]">
                 {exportSuccess.fileName}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Pages:</span>
-              <span className="font-bold text-white font-mono">{exportSuccess.pageCount}</span>
+              <span className="font-semibold text-white font-mono tabular-nums">{exportSuccess.pageCount}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Interactive Fields:</span>
-              <span className="font-bold text-cyan-400 font-mono">
+              <span className="font-semibold text-[#0A84FF] font-mono tabular-nums">
                 {exportSuccess.fieldCount}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Flattened Static:</span>
-              <span className="font-bold text-zinc-300 font-mono">
+              <span className="font-semibold text-zinc-300 font-mono">
                 {flattenOnExport ? 'Yes (Non-editable)' : 'No (Interactive AcroForm)'}
               </span>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <button
+            <GlassButton
               type="button"
+              size="lg"
+              material="tinted"
               onClick={handleDownloadExported}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
             >
               <Download className="w-4 h-4" />
               <span>Download PDF</span>
-            </button>
+            </GlassButton>
 
-            <button
+            <GlassButton
               type="button"
+              size="lg"
+              material="tinted"
               onClick={() => {
                 setExportSuccess(null);
                 setErrorMessage(null);
               }}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors cursor-pointer"
+              className="w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
             >
               Edit Another
-            </button>
+            </GlassButton>
           </div>
         </div>
       )}
 
       {/* INITIAL UPLOAD AREA */}
       {!pdfBytes && !exportSuccess && (
-        <div data-upload-area="true" className="bg-[#111118] border border-zinc-800 rounded-2xl p-4 xs:p-6 sm:p-8 shadow-xl space-y-6">
+        <div data-upload-area="true" className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -749,16 +761,16 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
               }
             }}
             onClick={() => fileInputRef.current?.click()}
-            className={`cursor-pointer border-2 border-dashed rounded-2xl p-6 xs:p-8 sm:p-10 text-center transition-all group min-h-[200px] xs:min-h-[220px] flex flex-col items-center justify-center ${
+            className={`cursor-pointer border border-dashed rounded-2xl p-6 xs:p-8 sm:p-10 text-center transition-all group min-h-[200px] xs:min-h-[220px] flex flex-col items-center justify-center ${
               isDraggingFile
-                ? 'border-cyan-400 bg-cyan-950/30'
-                : 'border-zinc-700/80 hover:border-cyan-500/80 bg-[#0d0d14] hover:bg-[#10101c]'
+                ? 'border-[#0A84FF] bg-[#0A84FF]/10'
+                : 'border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#141416] hover:bg-white/[0.04]'
             }`}
           >
-            <div className="w-12 h-12 mb-3 rounded-2xl bg-cyan-950/80 border border-cyan-800/80 text-cyan-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="w-12 h-12 mb-3 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
               <FileText className="w-6 h-6" />
             </div>
-            <span className="text-sm font-bold text-white mb-1">
+            <span className="text-sm font-semibold text-white mb-1">
               Select or Drop PDF Document
             </span>
             <span className="text-xs text-zinc-400 max-w-sm">
@@ -767,34 +779,36 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
           </div>
 
           {/* Blank Form Option */}
-          <div className="pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
             <span className="text-zinc-400 font-medium">Don't have an existing PDF form?</span>
-            <button
+            <GlassButton
               type="button"
+              size="sm"
+              material="tinted"
               onClick={handleCreateBlankForm}
-              className="px-3.5 py-1.5 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-800 text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5"
+              className="bg-white/[0.08] hover:bg-white/[0.14] text-[#0A84FF] font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
-              Start with Blank PDF Canvas
-            </button>
+              <span>Start with Blank PDF Canvas</span>
+            </GlassButton>
           </div>
         </div>
       )}
 
       {/* FORM WORKSPACE (WHEN DOCUMENT IS LOADED) */}
       {pdfBytes && !exportSuccess && (
-        <div className="bg-[#111118] border border-zinc-800 rounded-2xl p-3.5 xs:p-4 sm:p-6 shadow-xl space-y-4">
+        <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-3.5 xs:p-4 sm:p-6 space-y-4">
           {/* Top Document Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-800 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20 flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-bold text-white truncate block max-w-[130px] xs:max-w-[200px]" title={docName}>
+                <span className="text-xs font-semibold text-white truncate block max-w-[130px] xs:max-w-[200px]" title={docName}>
                   {docName}
                 </span>
-                <span className="text-[10px] text-zinc-500 font-mono block">
+                <span className="text-[10px] text-zinc-500 font-mono block tabular-nums">
                   {fields.length} Field(s) Detected • Page {currentPageIndex + 1} of {totalPages}
                 </span>
               </div>
@@ -802,117 +816,104 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
 
             {/* CREATE FORM TOOLBAR */}
             {toolMode === 'create' && (
-              <div className="flex items-center gap-1.5 bg-[#0a0a10] p-1 rounded-xl border border-zinc-800 overflow-x-auto no-scrollbar max-w-full">
-                <button
-                  type="button"
-                  onClick={() => handleAddField('text')}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer flex items-center gap-1 shrink-0"
-                >
-                  <Type className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>+ Text Field</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAddField('checkbox')}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer flex items-center gap-1 shrink-0"
-                >
-                  <CheckSquare className="w-3.5 h-3.5 text-blue-400" />
-                  <span>+ Checkbox</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAddField('radio')}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer flex items-center gap-1 shrink-0"
-                >
-                  <CircleDot className="w-3.5 h-3.5 text-purple-400" />
-                  <span>+ Radio</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAddField('dropdown')}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer flex items-center gap-1 shrink-0"
-                >
-                  <ListFilter className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>+ Dropdown</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAddField('date')}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer flex items-center gap-1 shrink-0"
-                >
-                  <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                  <span>+ Date</span>
-                </button>
+              <div className="max-w-full overflow-x-auto no-scrollbar">
+                <GlassButtonGroup size="sm" aria-label="Add form field">
+                  <GlassButtonGroupItem onClick={() => handleAddField('text')}>
+                    <Type className="w-3.5 h-3.5 text-[#0A84FF]" />
+                    <span>+ Text Field</span>
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem onClick={() => handleAddField('checkbox')}>
+                    <CheckSquare className="w-3.5 h-3.5 text-[#0A84FF]" />
+                    <span>+ Checkbox</span>
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem onClick={() => handleAddField('radio')}>
+                    <CircleDot className="w-3.5 h-3.5 text-[#0A84FF]" />
+                    <span>+ Radio</span>
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem onClick={() => handleAddField('dropdown')}>
+                    <ListFilter className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>+ Dropdown</span>
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem onClick={() => handleAddField('date')}>
+                    <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                    <span>+ Date</span>
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
               </div>
             )}
 
             {/* Actions: Undo / Redo / Clear / Export */}
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
               {toolMode === 'create' && (
-                <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
-                  <button
-                    type="button"
+                <GlassButtonGroup size="sm" aria-label="Form history">
+                  <GlassButtonGroupItem
+                    aria-label="Undo"
                     disabled={historyIndex <= 0}
                     onClick={handleUndo}
-                    className="p-1.5 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                     title="Undo"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem
+                    aria-label="Redo"
                     disabled={historyIndex >= history.length - 1}
                     onClick={handleRedo}
-                    className="p-1.5 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                     title="Redo"
                   >
                     <Redo2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
               )}
 
               {toolMode === 'fill' && fields.length > 0 && (
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={handleClearAllValues}
-                  className="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                  className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
                 >
                   <Eraser className="w-3.5 h-3.5" />
                   <span>Clear All</span>
-                </button>
+                </GlassButton>
               )}
 
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 onClick={onOpenUploader || (() => {
                   setPdfBytes(null);
                   setFields([]);
                   setExportSuccess(null);
                 })}
-                className="px-2.5 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/80 text-xs font-semibold text-rose-300 flex items-center gap-1 cursor-pointer active:scale-95"
+                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 font-semibold"
                 title="Switch document or select another file"
               >
                 <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                 <span>Change<span className="hidden xs:inline"> File</span></span>
-              </button>
+              </GlassButton>
 
               {/* Flatten Option Toggle */}
-              <label className="flex items-center gap-1.5 text-xs text-zinc-300 select-none cursor-pointer px-2 py-1 bg-zinc-900/60 rounded-xl border border-zinc-800">
-                <input
-                  type="checkbox"
+              <div className="px-2.5 py-1 bg-white/[0.04] rounded-xl border border-white/[0.08] flex items-center">
+                <Checkbox
+                  size="sm"
+                  theme="dark"
+                  color="#0A84FF"
                   checked={flattenOnExport}
-                  onChange={(e) => setFlattenOnExport(e.target.checked)}
-                  className="rounded bg-zinc-800 border-zinc-700 text-cyan-500 focus:ring-0"
+                  onChange={setFlattenOnExport}
+                  label="Flatten"
                 />
-                <span>Flatten</span>
-              </label>
+              </div>
 
               {/* Download / Export Button */}
-              <button
+              <GlassButton
                 type="button"
+                size="md"
+                material="tinted"
                 disabled={isExporting}
                 onClick={handleExportForm}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-cyan-600/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
               >
                 {isExporting ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -920,7 +921,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                   <Download className="w-3.5 h-3.5" />
                 )}
                 <span>Download<span className="hidden xs:inline"> PDF</span></span>
-              </button>
+              </GlassButton>
             </div>
           </div>
 
@@ -929,74 +930,69 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
             {/* CANVAS INTERACTIVE AREA (8 COLS) */}
             <div className="lg:col-span-8 flex flex-col space-y-3">
               {/* Canvas Header Controls */}
-              <div className="flex items-center justify-between text-xs px-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-1">
                 {/* Page Stepper */}
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
+                <GlassButtonGroup size="sm" aria-label="Page navigation">
+                  <GlassButtonGroupItem
+                    aria-label="Previous page"
                     disabled={currentPageIndex === 0}
                     onClick={() => {
                       setCurrentPageIndex((p) => Math.max(0, p - 1));
                       setSelectedFieldId(null);
                     }}
-                    className="p-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="font-mono text-zinc-300 font-bold">
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupText className="font-mono font-semibold text-zinc-200 tabular-nums">
                     Page {currentPageIndex + 1} of {totalPages}
-                  </span>
-                  <button
-                    type="button"
+                  </GlassButtonGroupText>
+                  <GlassButtonGroupItem
+                    aria-label="Next page"
                     disabled={currentPageIndex >= totalPages - 1}
                     onClick={() => {
                       setCurrentPageIndex((p) => Math.min(totalPages - 1, p + 1));
                       setSelectedFieldId(null);
                     }}
-                    className="p-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
 
                 {/* Zoom Controls */}
-                <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 text-xs">
-                  <button
-                    type="button"
+                <GlassButtonGroup size="sm" aria-label="Zoom controls">
+                  <GlassButtonGroupItem
+                    aria-label="Zoom out"
                     onClick={() => setZoomLevel((z) => Math.max(0.7, z - 0.15))}
-                    className="p-1 text-zinc-400 hover:text-white cursor-pointer"
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="text-[10px] font-mono text-zinc-400 px-1">
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupText className="font-mono text-zinc-300 tabular-nums">
                     {Math.round(zoomLevel * 100)}%
-                  </span>
-                  <button
-                    type="button"
+                  </GlassButtonGroupText>
+                  <GlassButtonGroupItem
+                    aria-label="Zoom in"
                     onClick={() => setZoomLevel((z) => Math.min(1.8, z + 0.15))}
-                    className="p-1 text-zinc-400 hover:text-white cursor-pointer"
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem
+                    aria-label="Reset zoom"
                     onClick={() => setZoomLevel(1.0)}
-                    className="p-1 text-zinc-400 hover:text-white cursor-pointer ml-1"
                     title="Reset Zoom"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
               </div>
 
               {/* Scrollable Container with PDF Canvas + Field Overlays */}
               <div
-                className="bg-[#07070b] border border-zinc-800/90 rounded-2xl p-4 overflow-auto flex justify-center min-h-[500px] max-h-[640px] relative select-none"
+                className="bg-[#0D0D0F] border border-white/[0.08] rounded-2xl p-4 overflow-auto flex justify-center min-h-[500px] max-h-[640px] relative select-none"
                 onClick={() => setSelectedFieldId(null)}
               >
                 <div
                   ref={canvasContainerRef}
-                  className="relative inline-block shadow-2xl rounded"
+                  className="relative inline-block shadow-lg rounded"
                   style={{ transformOrigin: 'top center' }}
                 >
                   {/* Base PDF Canvas */}
@@ -1037,16 +1033,16 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                         }}
                         className={`absolute rounded transition-shadow ${
                           isSelected
-                            ? 'ring-2 ring-cyan-400 ring-offset-1 ring-offset-black z-30 shadow-lg'
-                            : 'hover:ring-1 hover:ring-indigo-400/80 z-20'
+                            ? 'ring-2 ring-[#0A84FF] ring-offset-1 ring-offset-black z-30'
+                            : 'hover:ring-1 hover:ring-[#0A84FF]/70 z-20'
                         } ${
                           toolMode === 'create'
-                            ? 'cursor-move bg-indigo-500/20 border border-indigo-400'
-                            : 'bg-cyan-500/10 border border-cyan-400/70'
+                            ? 'cursor-move bg-[#0A84FF]/15 border border-[#0A84FF]/70'
+                            : 'bg-[#0A84FF]/10 border border-[#0A84FF]/60'
                         }`}
                       >
                         {/* Field Badge / Title */}
-                        <span className="absolute -top-3.5 left-0 text-[9px] font-bold font-mono px-1 py-0.2 rounded bg-black/90 text-cyan-300 border border-cyan-800/60 pointer-events-none truncate max-w-[120px]">
+                        <span className="absolute -top-3.5 left-0 text-[9px] font-semibold font-mono px-1 py-0.2 rounded bg-black/90 text-[#0A84FF] border border-white/15 pointer-events-none truncate max-w-[120px]">
                           {field.name}
                         </span>
 
@@ -1075,7 +1071,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                                   value: e.target.checked ? 'Yes' : 'No',
                                 })
                               }
-                              className="w-4 h-4 rounded text-cyan-600 focus:ring-0 cursor-pointer"
+                              className="w-4 h-4 rounded text-[#0A84FF] focus:ring-0 cursor-pointer"
                             />
                           </div>
                         ) : field.type === 'radio' ? (
@@ -1091,7 +1087,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                                   value: field.radioValue || 'Option',
                                 })
                               }
-                              className="w-4 h-4 text-purple-600 focus:ring-0 cursor-pointer"
+                              className="w-4 h-4 text-[#0A84FF] focus:ring-0 cursor-pointer"
                             />
                           </div>
                         ) : field.type === 'dropdown' ? (
@@ -1122,7 +1118,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                               }
                             }}
                             style={{ touchAction: 'none' }}
-                            className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-cyan-400 border border-black rounded-xs cursor-nwse-resize z-40"
+                            className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-[#0A84FF] border border-white rounded-xs cursor-nwse-resize z-40"
                             title="Drag to resize field"
                           />
                         )}
@@ -1137,154 +1133,186 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
             <div className="lg:col-span-4 space-y-4">
               {/* Selected Field Editor */}
               {selectedField ? (
-                <div className="p-4 rounded-2xl bg-[#0a0a10] border border-cyan-800/80 space-y-4 animate-in fade-in">
-                  <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+                <div className="p-4 rounded-2xl bg-[#141416] border border-[#0A84FF]/30 space-y-4 animate-in fade-in">
+                  <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2">
-                      <Settings2 className="w-4 h-4 text-cyan-400" />
-                      <span className="text-xs font-bold text-white uppercase tracking-wider">
+                      <Settings2 className="w-4 h-4 text-[#0A84FF]" />
+                      <span className="text-xs font-semibold text-white uppercase tracking-wider">
                         Field Properties
                       </span>
                     </div>
                     {toolMode === 'create' && (
-                      <button
+                      <GlassButton
                         type="button"
+                        size="sm"
+                        material="tinted"
+                        aria-label="Delete field"
                         onClick={() => handleDeleteField(selectedField.id)}
-                        className="p-1 rounded text-rose-400 hover:text-rose-200 hover:bg-rose-950/60 cursor-pointer"
+                        className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-300"
                         title="Delete Field"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </GlassButton>
                     )}
                   </div>
 
                   {/* Field Name Input */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-zinc-400 block">Field Name</label>
-                    <input
+                    <label className="text-[11px] font-semibold text-zinc-400 block">Field Name</label>
+                    <GlassInput
                       type="text"
+                      size="sm"
+                      material="tinted"
+                      clearable={false}
                       value={selectedField.name}
                       readOnly={toolMode === 'fill'}
-                      onChange={(e) =>
-                        handleUpdateFieldProperty(selectedField.id, { name: e.target.value })
+                      onValueChange={(val) =>
+                        handleUpdateFieldProperty(selectedField.id, { name: val })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"
+                      className="w-full"
+                      inputClassName="font-mono text-xs"
                     />
                   </div>
 
                   {/* Value / Input Controller */}
                   {selectedField.type === 'text' && (
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-zinc-400 block">Text Value</label>
-                      <input
+                      <label className="text-[11px] font-semibold text-zinc-400 block">Text Value</label>
+                      <GlassInput
                         type="text"
+                        size="sm"
+                        material="tinted"
+                        clearable={false}
                         value={selectedField.value || ''}
-                        onChange={(e) =>
-                          handleUpdateFieldProperty(selectedField.id, { value: e.target.value })
+                        onValueChange={(val) =>
+                          handleUpdateFieldProperty(selectedField.id, { value: val })
                         }
                         placeholder="Enter text..."
-                        className="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-white focus:outline-none focus:border-cyan-500"
+                        className="w-full"
+                        inputClassName="text-xs"
                       />
                     </div>
                   )}
 
                   {selectedField.type === 'date' && (
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-zinc-400 block">Date Value</label>
-                      <input
+                      <label className="text-[11px] font-semibold text-zinc-400 block">Date Value</label>
+                      <GlassInput
                         type="date"
+                        size="sm"
+                        material="tinted"
+                        clearable={false}
                         value={selectedField.value || ''}
-                        onChange={(e) =>
-                          handleUpdateFieldProperty(selectedField.id, { value: e.target.value })
+                        onValueChange={(val) =>
+                          handleUpdateFieldProperty(selectedField.id, { value: val })
                         }
-                        className="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-white focus:outline-none focus:border-cyan-500"
+                        className="w-full"
+                        inputClassName="text-xs"
                       />
                     </div>
                   )}
 
                   {selectedField.type === 'checkbox' && (
-                    <label className="flex items-center gap-2 text-xs text-zinc-300 font-semibold cursor-pointer p-2 rounded-lg bg-zinc-900 border border-zinc-800">
-                      <input
-                        type="checkbox"
-                        checked={!!selectedField.checked}
-                        onChange={(e) =>
+                    <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                      <Checkbox
+                        size="sm"
+                        theme="dark"
+                        color="#0A84FF"
+                        checked={Boolean(selectedField.checked)}
+                        onChange={(checked) =>
                           handleUpdateFieldProperty(selectedField.id, {
-                            checked: e.target.checked,
-                            value: e.target.checked ? 'Yes' : 'No',
+                            checked,
+                            value: checked ? 'Yes' : 'No',
                           })
                         }
-                        className="rounded text-cyan-500"
+                        label="Checked State"
                       />
-                      <span>Checked State</span>
-                    </label>
+                    </div>
                   )}
 
                   {selectedField.type === 'radio' && (
                     <div className="space-y-3">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-zinc-400 block">Radio Group Name</label>
-                        <input
+                        <label className="text-[11px] font-semibold text-zinc-400 block">Radio Group Name</label>
+                        <GlassInput
                           type="text"
+                          size="sm"
+                          material="tinted"
+                          clearable={false}
                           value={selectedField.radioGroup || ''}
-                          onChange={(e) =>
+                          onValueChange={(val) =>
                             handleUpdateFieldProperty(selectedField.id, {
-                              radioGroup: e.target.value,
+                              radioGroup: val,
                             })
                           }
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono text-white"
+                          className="w-full"
+                          inputClassName="font-mono text-xs"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-zinc-400 block">Option Value</label>
-                        <input
+                        <label className="text-[11px] font-semibold text-zinc-400 block">Option Value</label>
+                        <GlassInput
                           type="text"
+                          size="sm"
+                          material="tinted"
+                          clearable={false}
                           value={selectedField.radioValue || ''}
-                          onChange={(e) =>
+                          onValueChange={(val) =>
                             handleUpdateFieldProperty(selectedField.id, {
-                              radioValue: e.target.value,
+                              radioValue: val,
                             })
                           }
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-white"
+                          className="w-full"
+                          inputClassName="text-xs"
                         />
                       </div>
-                      <label className="flex items-center gap-2 text-xs text-zinc-300 font-semibold cursor-pointer p-2 rounded-lg bg-zinc-900 border border-zinc-800">
-                        <input
-                          type="checkbox"
-                          checked={!!selectedField.checked}
-                          onChange={(e) =>
+                      <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                        <Checkbox
+                          size="sm"
+                          theme="dark"
+                          color="#0A84FF"
+                          checked={Boolean(selectedField.checked)}
+                          onChange={(checked) =>
                             handleUpdateFieldProperty(selectedField.id, {
-                              checked: e.target.checked,
+                              checked,
                             })
                           }
-                          className="rounded text-purple-500"
+                          label="Selected Option"
                         />
-                        <span>Selected Option</span>
-                      </label>
+                      </div>
                     </div>
                   )}
 
                   {selectedField.type === 'dropdown' && (
                     <div className="space-y-2">
-                      <label className="text-[11px] font-bold text-zinc-400 block">
+                      <label className="text-[11px] font-semibold text-zinc-400 block">
                         Dropdown Options
                       </label>
-                      <div className="space-y-1 max-h-32 overflow-y-auto">
+                      <div className="space-y-1.5 max-h-36 overflow-y-auto">
                         {(selectedField.options || []).map((opt, optIdx) => (
                           <div key={optIdx} className="flex items-center gap-1.5">
-                            <input
+                            <GlassInput
                               type="text"
+                              size="sm"
+                              material="tinted"
+                              clearable={false}
                               value={opt}
-                              onChange={(e) => {
+                              onValueChange={(val) => {
                                 const newOpts = [...(selectedField.options || [])];
-                                newOpts[optIdx] = e.target.value;
+                                newOpts[optIdx] = val;
                                 handleUpdateFieldProperty(selectedField.id, {
                                   options: newOpts,
                                 });
                               }}
-                              className="flex-1 px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 text-xs text-white"
+                              className="flex-1"
+                              inputClassName="text-xs"
                             />
                             {toolMode === 'create' && (
-                              <button
+                              <GlassButton
                                 type="button"
+                                size="sm"
+                                material="tinted"
+                                aria-label={`Remove option ${optIdx + 1}`}
                                 onClick={() => {
                                   const newOpts = (selectedField.options || []).filter(
                                     (_, i) => i !== optIdx
@@ -1293,18 +1321,20 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                                     options: newOpts,
                                   });
                                 }}
-                                className="p-1 text-rose-400 hover:text-rose-200 cursor-pointer"
+                                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-300"
                               >
                                 <X className="w-3.5 h-3.5" />
-                              </button>
+                              </GlassButton>
                             )}
                           </div>
                         ))}
                       </div>
 
                       {toolMode === 'create' && (
-                        <button
+                        <GlassButton
                           type="button"
+                          size="sm"
+                          material="tinted"
                           onClick={() => {
                             const newOpts = [
                               ...(selectedField.options || []),
@@ -1312,57 +1342,56 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                             ];
                             handleUpdateFieldProperty(selectedField.id, { options: newOpts });
                           }}
-                          className="w-full py-1 text-xs font-bold text-cyan-400 hover:bg-zinc-900 rounded border border-dashed border-cyan-800 cursor-pointer"
+                          className="w-full bg-white/[0.08] hover:bg-white/[0.14] text-[#0A84FF] font-semibold"
                         >
                           + Add Option
-                        </button>
+                        </GlassButton>
                       )}
                     </div>
                   )}
 
                   {/* Required & Typography */}
-                  <div className="pt-2 border-t border-zinc-800 space-y-2">
-                    <label className="flex items-center justify-between text-xs text-zinc-300 font-semibold cursor-pointer">
-                      <span>Required Field *</span>
-                      <input
-                        type="checkbox"
-                        checked={!!selectedField.required}
-                        onChange={(e) =>
-                          handleUpdateFieldProperty(selectedField.id, {
-                            required: e.target.checked,
-                          })
-                        }
-                        className="rounded text-cyan-500"
-                      />
-                    </label>
+                  <div className="pt-2 border-t border-white/[0.08] space-y-2.5">
+                    <Checkbox
+                      size="sm"
+                      theme="dark"
+                      color="#0A84FF"
+                      checked={Boolean(selectedField.required)}
+                      onChange={(checked) =>
+                        handleUpdateFieldProperty(selectedField.id, {
+                          required: checked,
+                        })
+                      }
+                      label="Required Field *"
+                    />
 
                     {(selectedField.type === 'text' || selectedField.type === 'date') && (
                       <div className="flex items-center justify-between text-xs text-zinc-400 pt-1">
                         <span>Font Size</span>
-                        <select
-                          value={selectedField.fontSize || 11}
-                          onChange={(e) =>
+                        <GlassSelect
+                          label={<span className="sr-only">Font Size</span>}
+                          value={String(selectedField.fontSize || 11)}
+                          onValueChange={(val) =>
+                            val &&
                             handleUpdateFieldProperty(selectedField.id, {
-                              fontSize: Number(e.target.value),
+                              fontSize: Number(val),
                             })
                           }
-                          className="px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-xs text-white"
-                        >
-                          {[9, 10, 11, 12, 14, 16, 18, 20].map((s) => (
-                            <option key={s} value={s}>
-                              {s} pt
-                            </option>
-                          ))}
-                        </select>
+                          className="w-28"
+                          options={[9, 10, 11, 12, 14, 16, 18, 20].map((s) => ({
+                            value: String(s),
+                            label: `${s} pt`,
+                          }))}
+                        />
                       </div>
                     )}
                   </div>
                 </div>
               ) : (
                 /* No Field Selected State */
-                <div className="p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 text-center space-y-2 text-zinc-500 py-8">
+                <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-center space-y-2 text-zinc-500 py-8">
                   <Sliders className="w-8 h-8 mx-auto opacity-30 text-zinc-400" />
-                  <span className="text-xs font-bold block text-zinc-400">
+                  <span className="text-xs font-semibold block text-zinc-400">
                     No Field Selected
                   </span>
                   <p className="text-[11px] leading-relaxed">
@@ -1372,10 +1401,10 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
               )}
 
               {/* All Document Fields List */}
-              <div className="p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-white">Document Fields ({fields.length})</span>
-                  <span className="text-[10px] text-zinc-500 font-mono">
+                  <span className="font-semibold text-white">Document Fields ({fields.length})</span>
+                  <span className="text-[10px] text-zinc-500 font-mono tabular-nums">
                     Page {currentPageIndex + 1} ({currentPageFields.length})
                   </span>
                 </div>
@@ -1400,14 +1429,14 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                           }}
                           className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold flex items-center justify-between gap-2 border transition-all cursor-pointer ${
                             isSelected
-                              ? 'bg-cyan-950/80 border-cyan-500 text-white shadow-xs'
-                              : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-900'
+                              ? 'bg-[#0A84FF]/15 border-[#0A84FF]/60 text-white'
+                              : 'bg-white/[0.04] border-white/[0.08] text-zinc-400 hover:text-white hover:bg-white/[0.08]'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 truncate">
-                            {f.type === 'text' && <Type className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
-                            {f.type === 'checkbox' && <CheckSquare className="w-3.5 h-3.5 text-blue-400 shrink-0" />}
-                            {f.type === 'radio' && <CircleDot className="w-3.5 h-3.5 text-purple-400 shrink-0" />}
+                            {f.type === 'text' && <Type className="w-3.5 h-3.5 text-[#0A84FF] shrink-0" />}
+                            {f.type === 'checkbox' && <CheckSquare className="w-3.5 h-3.5 text-[#0A84FF] shrink-0" />}
+                            {f.type === 'radio' && <CircleDot className="w-3.5 h-3.5 text-[#0A84FF] shrink-0" />}
                             {f.type === 'dropdown' && <ListFilter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
                             {f.type === 'date' && <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
                             <span className="truncate">{f.name}</span>
@@ -1415,11 +1444,11 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
 
                           <div className="flex items-center gap-1 shrink-0">
                             {f.required && (
-                              <span className="text-rose-400 font-bold" title="Required Field">
+                              <span className="text-rose-400 font-semibold" title="Required Field">
                                 *
                               </span>
                             )}
-                            <span className="text-[10px] text-zinc-500 font-mono">
+                            <span className="text-[10px] text-zinc-500 font-mono tabular-nums">
                               P{f.pageIndex + 1}
                             </span>
                           </div>
@@ -1435,11 +1464,11 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
       )}
 
       {/* Trust Banner */}
-      <div className="p-4 rounded-2xl bg-[#0c0c14] border border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
+      <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
-            <strong className="text-zinc-200">100% Client-Side Privacy:</strong> Form data and PDF structures are processed locally in your browser memory.
+            <strong className="text-zinc-200 font-semibold">100% Client-Side Privacy:</strong> Form data and PDF structures are processed locally in your browser memory.
           </span>
         </div>
       </div>

@@ -1,4 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import {
   Sparkles,
   Upload,
@@ -461,17 +464,17 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-[#111118] rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xs dark:shadow-xl relative overflow-hidden transition-colors">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10] relative overflow-hidden transition-colors">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800/80 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 shadow-xs">
-            <Sparkles className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
+            <Sparkles className="w-5 h-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
                 TridentPDF AI Document Assistant
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-800">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-slate-700 dark:text-zinc-300 border border-black/[0.08] dark:border-white/[0.10]">
                 TridentPDF AI Engine
               </span>
               {apiHealth && (
@@ -480,25 +483,25 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                   onClick={() => checkAiHealth().then((res) => setApiHealth(res))}
                   className={`text-[10px] font-mono px-2 py-0.5 rounded-full border transition-all flex items-center gap-1 cursor-pointer ${
                     apiHealth.status === 'active'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
-                      : 'bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800'
+                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                      : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'
                   }`}
                   title="Click to re-ping API Health metric"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${apiHealth.status === 'active' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${apiHealth.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                   <span>API: {apiHealth.status === 'active' ? `Active (${apiHealth.latencyMs}ms)` : 'Connecting'}</span>
                 </button>
               )}
               {usageStatus && (
                 <span
-                  className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border transition-all flex items-center gap-1 ${
+                  className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full border transition-all flex items-center gap-1 ${
                     usageStatus.isLimitReached
-                      ? 'bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800'
-                      : 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+                      ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25'
+                      : 'bg-black/[0.04] dark:bg-white/[0.06] text-slate-700 dark:text-zinc-300 border-black/[0.08] dark:border-white/[0.10]'
                   }`}
                   title="Daily AI Request Limit"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${usageStatus.isLimitReached ? 'bg-rose-500' : 'bg-indigo-500'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${usageStatus.isLimitReached ? 'bg-rose-500' : 'bg-[#0071E3] dark:bg-[#0A84FF]'}`} />
                   <span>Quota: {usageStatus.usedCount}/{usageStatus.limit} (24h)</span>
                 </span>
               )}
@@ -512,96 +515,44 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
 
       {/* Limit Reached Warning Banner */}
       {usageStatus?.isLimitReached && (
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs rounded-2xl flex items-start gap-3 shadow-sm animate-in fade-in">
+        <div className="p-4 bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <span className="font-extrabold text-amber-950 dark:text-amber-100 block">Daily AI Usage Limit Reached</span>
+            <span className="font-semibold text-amber-950 dark:text-amber-100 block">Daily AI Usage Limit Reached</span>
             <p>Daily AI usage limit reached. Please try again after 24 hours.</p>
           </div>
         </div>
       )}
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-[#0e0e16] border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-x-auto transition-colors">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('summarize');
-            onSwitchTool('ai-summarize');
+      <div className="overflow-x-auto pb-1">
+        <GlassTabs<'summarize' | 'chat' | 'extract' | 'translate' | 'redact'>
+          aria-label="AI assistant tools"
+          size="md"
+          value={activeTab}
+          onValueChange={(tab) => {
+            setActiveTab(tab);
+            onSwitchTool(
+              tab === 'chat'
+                ? 'ai-chat'
+                : tab === 'extract'
+                ? 'ai-extract'
+                : tab === 'translate'
+                ? 'ai-translate'
+                : tab === 'redact'
+                ? 'ai-redact'
+                : 'ai-summarize'
+            );
           }}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-            activeTab === 'summarize'
-              ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>AI Summarizer</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('chat');
-            onSwitchTool('ai-chat');
-          }}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-            activeTab === 'chat'
-              ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-          }`}
-        >
-          <Bot className="w-3.5 h-3.5" />
-          <span>Ask AI (Q&A)</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('extract');
-            onSwitchTool('ai-extract');
-          }}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-            activeTab === 'extract'
-              ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-          }`}
-        >
-          <Table className="w-3.5 h-3.5" />
-          <span>Table & Invoice Extractor</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('translate');
-            onSwitchTool('ai-translate');
-          }}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-            activeTab === 'translate'
-              ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-          }`}
-        >
-          <Languages className="w-3.5 h-3.5" />
-          <span>AI Translator</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('redact');
-            onSwitchTool('ai-redact');
-          }}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-            activeTab === 'redact'
-              ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-          }`}
-        >
-          <EyeOff className="w-3.5 h-3.5" />
-          <span>Smart PII Detection</span>
-        </button>
+          highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
+          options={[
+            { value: 'summarize', label: 'AI Summarizer', icon: <Sparkles className="w-3.5 h-3.5" /> },
+            { value: 'chat', label: 'Ask AI (Q&A)', icon: <Bot className="w-3.5 h-3.5" /> },
+            { value: 'extract', label: 'Table & Invoice Extractor', icon: <Table className="w-3.5 h-3.5" /> },
+            { value: 'translate', label: 'AI Translator', icon: <Languages className="w-3.5 h-3.5" /> },
+            { value: 'redact', label: 'Smart PII Detection', icon: <EyeOff className="w-3.5 h-3.5" /> },
+          ]}
+        />
       </div>
 
       {/* Error Alert */}
@@ -612,18 +563,21 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
             <span className="font-bold block">Processing Notice</span>
             <p>{errorMessage}</p>
           </div>
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
+            aria-label="Dismiss notice"
             onClick={() => setErrorMessage(null)}
-            className="text-rose-500 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-200 cursor-pointer p-1"
+            className="bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/60 dark:hover:bg-rose-800 text-rose-600 dark:text-rose-200"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {/* Main Workspace Card */}
-      <div className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs dark:shadow-xl space-y-6 transition-colors">
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 sm:p-8 space-y-6 transition-colors">
         {/* STEP 1: UPLOAD AREA OR COMPACT FILE PREVIEW */}
         {!pdfBytes ? (
           <div
@@ -639,29 +593,29 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
             }}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`cursor-pointer border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
+            className={`cursor-pointer border border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
               isDragging
-                ? 'border-purple-400 bg-purple-50 dark:bg-purple-950/30 scale-[1.01]'
-                : 'border-slate-300 dark:border-zinc-700/80 hover:border-purple-500/80 bg-slate-50 dark:bg-[#0d0d14] hover:bg-purple-50/20 dark:hover:bg-[#10101c]'
+                ? 'border-[#0071E3] dark:border-[#0A84FF] bg-[#0071E3]/5 dark:bg-[#0A84FF]/10 scale-[1.01]'
+                : 'border-black/[0.16] dark:border-white/[0.16] hover:border-[#0071E3]/60 dark:hover:border-[#0A84FF]/50 bg-[#F5F5F7] dark:bg-[#141416] hover:bg-[#EFEFF2] dark:hover:bg-[#1A1A1D]'
             }`}
           >
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800/80 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
               <Upload className="w-8 h-8" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1.5">
+            <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-1.5">
               Drop your PDF document here
             </h3>
 
             <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-              or <span className="text-purple-600 dark:text-purple-400 font-bold underline">Browse Files</span> to analyze with TridentPDF AI
+              or <span className="text-[#0071E3] dark:text-[#0A84FF] font-semibold underline">Browse Files</span> to analyze with TridentPDF AI
             </p>
 
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md shadow-purple-600/30 transition-all">
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs transition-all">
               <span>Select PDF Document</span>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-zinc-500">
+            <div className="mt-8 pt-6 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
                 PDF text sent to AI services
@@ -672,13 +626,13 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
           </div>
         ) : (
           /* COMPACT FILE PREVIEW */
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-[#0e0e16] border border-slate-200 dark:border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800 flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/25 flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate" title={fileName}>
+                <h4 className="text-sm font-semibold text-slate-900 dark:text-white truncate" title={fileName}>
                   {fileName}
                 </h4>
                 <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
@@ -690,15 +644,17 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 onClick={onOpenUploader || handleReset}
-                className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/80 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
+                className="bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-semibold"
                 title="Switch document or select another file"
               >
                 <Trash2 className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
                 <span>Change File</span>
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
@@ -707,24 +663,26 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
         {pdfBytes && activeTab === 'summarize' && (
           <div className="space-y-6 pt-2">
             {!summaryResult && !isSummarizing && (
-              <div className="text-center py-6">
-                <button
+              <div className="flex justify-center py-6">
+                <GlassButton
                   type="button"
+                  size="lg"
+                  material="tinted"
                   onClick={() => handleSummarize()}
-                  className="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-xl shadow-purple-600/30 transition-all flex items-center gap-2 mx-auto cursor-pointer"
+                  className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-sm"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Generate Document Summary</span>
-                </button>
+                </GlassButton>
               </div>
             )}
 
             {isSummarizing && (
-              <div className="p-6 rounded-2xl bg-purple-50/50 dark:bg-[#090912] border border-purple-200 dark:border-purple-800/40 space-y-5 animate-pulse transition-colors">
+              <div className="p-6 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-5 animate-pulse transition-colors">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <RefreshCw className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin shrink-0" />
-                    <span className="text-xs font-bold text-purple-700 dark:text-purple-300">Generating Executive Summary...</span>
+                    <RefreshCw className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] animate-spin shrink-0" />
+                    <span className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF]">Generating Executive Summary...</span>
                   </div>
                   <div className="flex gap-2">
                     <div className="h-7 bg-slate-200 dark:bg-zinc-800/80 rounded-xl w-16" />
@@ -737,9 +695,9 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                   <div className="h-4 bg-slate-200 dark:bg-zinc-800/70 rounded-md w-4/5" />
                 </div>
                 <div className="space-y-3 pt-2">
-                  <div className="h-3.5 bg-purple-200 dark:bg-purple-950/60 rounded-md w-40" />
-                  <div className="h-9 bg-slate-100 dark:bg-zinc-900/80 rounded-xl w-full border border-slate-200 dark:border-zinc-800/50" />
-                  <div className="h-9 bg-slate-100 dark:bg-zinc-900/80 rounded-xl w-full border border-slate-200 dark:border-zinc-800/50" />
+                  <div className="h-3.5 bg-slate-200 dark:bg-zinc-800 rounded-md w-40" />
+                  <div className="h-9 bg-slate-100 dark:bg-zinc-900/80 rounded-xl w-full border border-black/[0.06] dark:border-white/[0.06]" />
+                  <div className="h-9 bg-slate-100 dark:bg-zinc-900/80 rounded-xl w-full border border-black/[0.06] dark:border-white/[0.06]" />
                 </div>
               </div>
             )}
@@ -750,16 +708,18 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                 data-result-area="true"
                 className="space-y-6 animate-in fade-in"
               >
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-4">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-[#0071E3] dark:text-[#0A84FF]" />
                     <span>Executive Summary</span>
                   </h3>
                   <div className="flex items-center gap-2">
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={() => handleCopyText(summaryResult.summary)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-xs font-semibold text-slate-700 dark:text-zinc-200"
                     >
                       {isCopied ? (
                         <>
@@ -772,25 +732,27 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                           <span>Copy</span>
                         </>
                       )}
-                    </button>
-                    <button
+                    </GlassButton>
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={handleDownloadSummary}
-                      className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950 dark:hover:bg-purple-900 border border-purple-200 dark:border-purple-800 text-xs font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="bg-[#0071E3]/10 hover:bg-[#0071E3]/20 dark:bg-[#0A84FF]/15 dark:hover:bg-[#0A84FF]/25 text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF]"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download MD</span>
-                    </button>
+                    </GlassButton>
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 text-sm text-slate-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap transition-colors">
+                <div className="p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-sm text-slate-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap transition-colors">
                   {summaryResult.summary}
                 </div>
 
                 {summaryResult.keyPoints && summaryResult.keyPoints.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <h4 className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF] uppercase tracking-wider flex items-center gap-1.5">
                       <ListFilter className="w-4 h-4" />
                       <span>Key Findings & Takeaways</span>
                     </h4>
@@ -798,9 +760,9 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                       {summaryResult.keyPoints.map((point, idx) => (
                         <li
                           key={idx}
-                          className="p-3 rounded-xl bg-slate-50 dark:bg-[#0a0a12] border border-slate-200 dark:border-zinc-800/80 text-xs text-slate-700 dark:text-zinc-300 flex items-start gap-2.5 transition-colors"
+                          className="p-3 rounded-xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs text-slate-700 dark:text-zinc-300 flex items-start gap-2.5 transition-colors"
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-purple-500 dark:bg-purple-400 mt-1.5 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#0071E3] dark:bg-[#0A84FF] mt-1.5 shrink-0" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -815,41 +777,47 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
         {/* TAB 2: ASK AI (CHAT WITH PDF) */}
         {pdfBytes && activeTab === 'chat' && (
           <div className="space-y-4 pt-2">
-            <div ref={chatContainerRef} className="h-96 rounded-2xl bg-slate-50 dark:bg-[#090912] border border-slate-200 dark:border-zinc-800 p-4 overflow-y-auto space-y-4 transition-colors">
+            <div ref={chatContainerRef} className="h-96 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] p-4 overflow-y-auto space-y-4 transition-colors">
               {chatMessages.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 border border-purple-200 dark:border-purple-800 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-xs">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center">
                     <Bot className="w-6 h-6" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">Ask questions about this PDF</h4>
+                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Ask questions about this PDF</h4>
                     <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm">
                       Get direct answers, citation references, and context analysis for your document.
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-center gap-2 pt-2 max-w-md">
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={() => handleSendMessage('What are the main key points of this document?')}
-                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer text-left shadow-xs transition-colors"
+                      className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-xs text-slate-700 dark:text-zinc-200"
                     >
                       💡 Key points overview
-                    </button>
-                    <button
+                    </GlassButton>
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={() => handleSendMessage('Are there any critical dates or deadlines mentioned?')}
-                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer text-left shadow-xs transition-colors"
+                      className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-xs text-slate-700 dark:text-zinc-200"
                     >
                       📅 Critical dates & deadlines
-                    </button>
-                    <button
+                    </GlassButton>
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={() => handleSendMessage('Summarize the main financial or contractual terms.')}
-                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer text-left shadow-xs transition-colors"
+                      className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-xs text-slate-700 dark:text-zinc-200"
                     >
                       📄 Contractual terms summary
-                    </button>
+                    </GlassButton>
                   </div>
                 </div>
               ) : (
@@ -861,7 +829,7 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                     }`}
                   >
                     {msg.role === 'assistant' && (
-                      <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 border border-purple-200 dark:border-purple-800 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="w-8 h-8 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0 mt-0.5">
                         <Bot className="w-4 h-4" />
                       </div>
                     )}
@@ -869,8 +837,8 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                     <div
                       className={`max-w-xl p-3.5 rounded-2xl text-xs leading-relaxed ${
                         msg.role === 'user'
-                          ? 'bg-purple-600 text-white font-medium rounded-tr-xs shadow-xs'
-                          : 'bg-white dark:bg-[#11111c] border border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-zinc-200 rounded-tl-xs whitespace-pre-wrap shadow-xs'
+                          ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white font-medium rounded-tr-xs'
+                          : 'bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] text-slate-800 dark:text-zinc-200 rounded-tl-xs whitespace-pre-wrap'
                       }`}
                     >
                       {msg.content}
@@ -880,7 +848,7 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                     </div>
 
                     {msg.role === 'user' && (
-                      <div className="w-8 h-8 rounded-xl bg-slate-200 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="w-8 h-8 rounded-xl bg-slate-200 dark:bg-zinc-800 border border-black/[0.08] dark:border-white/[0.10] text-slate-700 dark:text-zinc-300 flex items-center justify-center shrink-0 mt-0.5">
                         <User className="w-4 h-4" />
                       </div>
                     )}
@@ -890,13 +858,13 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
 
               {isAsking && (
                 <div className="flex items-start gap-3 justify-start animate-pulse">
-                  <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800/60 flex items-center justify-center shrink-0 mt-0.5">
-                    <Bot className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                  <div className="w-8 h-8 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 flex items-center justify-center shrink-0 mt-0.5">
+                    <Bot className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                   </div>
-                  <div className="w-full max-w-md p-4 rounded-2xl bg-white dark:bg-[#11111c] border border-slate-200 dark:border-zinc-800 space-y-2.5 shadow-xs">
+                  <div className="w-full max-w-md p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-2.5">
                     <div className="flex items-center gap-2">
-                      <RefreshCw className="w-3 h-3 text-purple-600 dark:text-purple-400 animate-spin" />
-                      <span className="text-[11px] font-bold text-purple-700 dark:text-purple-300">Thinking & analyzing context...</span>
+                      <RefreshCw className="w-3 h-3 text-[#0071E3] dark:text-[#0A84FF] animate-spin" />
+                      <span className="text-[11px] font-semibold text-[#0071E3] dark:text-[#0A84FF]">Thinking & analyzing context...</span>
                     </div>
                     <div className="h-3.5 bg-slate-200 dark:bg-zinc-800/80 rounded-md w-full" />
                     <div className="h-3.5 bg-slate-200 dark:bg-zinc-800/60 rounded-md w-4/5" />
@@ -908,24 +876,29 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
 
             {/* Chat Input Box */}
             <div className="flex items-center gap-2">
-              <input
-                type="text"
+              <GlassInput
+                size="lg"
+                material="tinted"
+                clearable={false}
                 disabled={isAsking}
                 value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
+                onValueChange={setChatInput}
                 onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                 placeholder="Ask anything about this document..."
-                className="flex-1 bg-slate-50 dark:bg-[#090910] text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 border border-slate-200 dark:border-zinc-800 rounded-2xl px-4 py-3 text-xs font-medium focus:outline-none focus:border-purple-500 disabled:opacity-50 transition-colors"
+                className="flex-1 bg-black/[0.04] dark:bg-white/[0.06] text-slate-900 dark:text-zinc-100"
+                inputClassName="text-xs font-medium text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500"
               />
-              <button
+              <GlassButton
                 type="button"
+                size="lg"
+                material="tinted"
                 disabled={isAsking || !chatInput.trim()}
                 onClick={() => handleSendMessage()}
-                className="py-3 px-5 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-lg shadow-purple-600/30 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs"
               >
                 <span>Send</span>
                 <Send className="w-3.5 h-3.5" />
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
@@ -934,39 +907,41 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
         {pdfBytes && activeTab === 'extract' && (
           <div className="space-y-6 pt-2">
             {!extractResult && !isExtracting && (
-              <div className="text-center py-6">
-                <button
+              <div className="flex justify-center py-6">
+                <GlassButton
                   type="button"
+                  size="lg"
+                  material="tinted"
                   onClick={() => handleExtract()}
-                  className="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-xl shadow-purple-600/30 transition-all flex items-center gap-2 mx-auto cursor-pointer"
+                  className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-sm"
                 >
                   <Table className="w-4 h-4" />
                   <span>Extract Structured Data & CSV</span>
-                </button>
+                </GlassButton>
               </div>
             )}
 
             {isExtracting && (
-              <div className="p-6 rounded-2xl bg-purple-50/50 dark:bg-[#090912] border border-purple-200 dark:border-purple-800/40 space-y-4 animate-pulse transition-colors">
+              <div className="p-6 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-4 animate-pulse transition-colors">
                 <div className="flex items-center gap-2">
-                  <RefreshCw className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin shrink-0" />
-                  <span className="text-xs font-bold text-purple-700 dark:text-purple-300">Extracting Tables & Financial Data...</span>
+                  <RefreshCw className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] animate-spin shrink-0" />
+                  <span className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF]">Extracting Tables & Financial Data...</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="p-3 bg-slate-100 dark:bg-zinc-900/80 rounded-xl border border-slate-200 dark:border-zinc-800/60 space-y-1.5">
+                  <div className="p-3 bg-slate-100 dark:bg-zinc-900/80 rounded-xl border border-black/[0.06] dark:border-white/[0.06] space-y-1.5">
                     <div className="h-2.5 bg-slate-200 dark:bg-zinc-800 rounded w-16" />
                     <div className="h-4 bg-slate-300 dark:bg-zinc-700/80 rounded w-24" />
                   </div>
-                  <div className="p-3 bg-slate-100 dark:bg-zinc-900/80 rounded-xl border border-slate-200 dark:border-zinc-800/60 space-y-1.5">
+                  <div className="p-3 bg-slate-100 dark:bg-zinc-900/80 rounded-xl border border-black/[0.06] dark:border-white/[0.06] space-y-1.5">
                     <div className="h-2.5 bg-slate-200 dark:bg-zinc-800 rounded w-16" />
                     <div className="h-4 bg-slate-300 dark:bg-zinc-700/80 rounded w-20" />
                   </div>
-                  <div className="p-3 bg-slate-100 dark:bg-zinc-900/80 rounded-xl border border-slate-200 dark:border-zinc-800/60 space-y-1.5">
+                  <div className="p-3 bg-slate-100 dark:bg-zinc-900/80 rounded-xl border border-black/[0.06] dark:border-white/[0.06] space-y-1.5">
                     <div className="h-2.5 bg-slate-200 dark:bg-zinc-800 rounded w-16" />
                     <div className="h-4 bg-slate-300 dark:bg-zinc-700/80 rounded w-28" />
                   </div>
                 </div>
-                <div className="h-24 bg-slate-100 dark:bg-zinc-900/60 rounded-xl border border-slate-200 dark:border-zinc-800/50 w-full" />
+                <div className="h-24 bg-slate-100 dark:bg-zinc-900/60 rounded-xl border border-black/[0.06] dark:border-white/[0.06] w-full" />
               </div>
             )}
 
@@ -976,32 +951,34 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                 data-result-area="true"
                 className="space-y-6 animate-in fade-in"
               >
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-4">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Table className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Table className="w-5 h-5 text-[#0071E3] dark:text-[#0A84FF]" />
                     <span>Extracted Financial & Table Data</span>
                   </h3>
 
                   {extractResult.csv && (
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={handleDownloadCsv}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs shadow-md shadow-emerald-500/20 flex items-center gap-1.5 cursor-pointer"
+                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download CSV</span>
-                    </button>
+                    </GlassButton>
                   )}
                 </div>
 
                 {extractResult.data?.extractedFields && (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {Object.entries(extractResult.data.extractedFields).map(([key, value]) => (
-                      <div key={key} className="p-3 bg-slate-50 dark:bg-[#080810] rounded-xl border border-slate-200 dark:border-zinc-800 transition-colors">
+                      <div key={key} className="p-3 bg-[#F5F5F7] dark:bg-[#141416] rounded-xl border border-black/[0.08] dark:border-white/[0.08] transition-colors">
                         <span className="text-[10px] font-semibold text-slate-500 dark:text-zinc-500 uppercase block">
                           {key}
                         </span>
-                        <span className="text-xs font-bold text-slate-900 dark:text-white block mt-0.5">
+                        <span className="text-xs font-semibold text-slate-900 dark:text-white block mt-0.5">
                           {String(value)}
                         </span>
                       </div>
@@ -1010,9 +987,9 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                 )}
 
                 {extractResult.csv && (
-                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 space-y-2 transition-colors">
-                    <span className="text-xs font-bold text-slate-600 dark:text-zinc-400 block">CSV Preview</span>
-                    <pre className="text-xs font-mono text-slate-800 dark:text-zinc-300 p-3 bg-white dark:bg-[#040408] border border-slate-200 dark:border-zinc-800 rounded-xl overflow-x-auto leading-relaxed">
+                  <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-2 transition-colors">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-zinc-400 block">CSV Preview</span>
+                    <pre className="text-xs font-mono text-slate-800 dark:text-zinc-300 p-3 bg-white dark:bg-[#0D0D0F] border border-black/[0.08] dark:border-white/[0.08] rounded-xl overflow-x-auto leading-relaxed">
                       {extractResult.csv}
                     </pre>
                   </div>
@@ -1025,44 +1002,48 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
         {/* TAB 4: AI TRANSLATOR */}
         {pdfBytes && activeTab === 'translate' && (
           <div className="space-y-6 pt-2">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0a0a10] border border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+            <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
               <div>
-                <label className="text-xs font-bold text-slate-900 dark:text-white block mb-0.5">Target Language</label>
+                <label className="text-xs font-semibold text-slate-900 dark:text-white block mb-0.5">Target Language</label>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400">Select target translation language</p>
               </div>
 
               <div className="flex items-center gap-2">
-                <select
+                <GlassSelect
+                  label={<span className="sr-only">Target Language</span>}
                   value={selectedLanguage}
-                  onChange={(e) => setSelectedLanguage(e.target.value)}
-                  className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500"
-                >
-                  <option value="Spanish" className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">Spanish (Español)</option>
-                  <option value="French" className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">French (Français)</option>
-                  <option value="German" className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">German (Deutsch)</option>
-                  <option value="Japanese" className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">Japanese (日本語)</option>
-                  <option value="Hindi" className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">Hindi (हिन्दी)</option>
-                  <option value="Portuguese" className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">Portuguese (Português)</option>
-                  <option value="Italian" className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">Italian (Italiano)</option>
-                  <option value="Chinese" className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">Chinese (中文)</option>
-                </select>
+                  onValueChange={(val) => val && setSelectedLanguage(val)}
+                  className="w-56"
+                  options={[
+                    { value: 'Spanish', label: 'Spanish (Español)' },
+                    { value: 'French', label: 'French (Français)' },
+                    { value: 'German', label: 'German (Deutsch)' },
+                    { value: 'Japanese', label: 'Japanese (日本語)' },
+                    { value: 'Hindi', label: 'Hindi (हिन्दी)' },
+                    { value: 'Portuguese', label: 'Portuguese (Português)' },
+                    { value: 'Italian', label: 'Italian (Italiano)' },
+                    { value: 'Chinese', label: 'Chinese (中文)' },
+                  ]}
+                />
 
-                <button
+                <GlassButton
                   type="button"
+                  size="lg"
+                  material="tinted"
                   disabled={isTranslating}
                   onClick={handleTranslate}
-                  className="py-2 px-5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md cursor-pointer disabled:opacity-50"
+                  className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs"
                 >
                   {isTranslating ? 'Translating...' : 'Translate'}
-                </button>
+                </GlassButton>
               </div>
             </div>
 
             {isTranslating && (
-              <div className="p-6 rounded-2xl bg-purple-50/50 dark:bg-[#090912] border border-purple-200 dark:border-purple-800/40 space-y-3.5 animate-pulse transition-colors">
+              <div className="p-6 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-3.5 animate-pulse transition-colors">
                 <div className="flex items-center gap-2">
-                  <RefreshCw className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin shrink-0" />
-                  <span className="text-xs font-bold text-purple-700 dark:text-purple-300">Translating text to {selectedLanguage}...</span>
+                  <RefreshCw className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] animate-spin shrink-0" />
+                  <span className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF]">Translating text to {selectedLanguage}...</span>
                 </div>
                 <div className="space-y-2 pt-1">
                   <div className="h-3.5 bg-slate-200 dark:bg-zinc-800/90 rounded w-full" />
@@ -1078,22 +1059,24 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                 data-result-area="true"
                 className="space-y-4 animate-in fade-in"
               >
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Languages className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
+                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Languages className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                     <span>Translated Output ({selectedLanguage})</span>
                   </h4>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => handleCopyText(translatedText)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-xs font-semibold text-slate-700 dark:text-zinc-200"
                   >
                     {isCopied ? 'Copied!' : 'Copy Translation'}
-                  </button>
+                  </GlassButton>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 text-sm text-slate-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap max-h-96 overflow-y-auto transition-colors">
+                <div className="p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-sm text-slate-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap max-h-96 overflow-y-auto transition-colors">
                   {translatedText}
                 </div>
               </div>
@@ -1105,28 +1088,30 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
         {pdfBytes && activeTab === 'redact' && (
           <div className="space-y-6 pt-2">
             {!isDetectingRedact && detectedPiiTerms.length === 0 && (
-              <div className="text-center py-6">
-                <button
+              <div className="flex justify-center py-6">
+                <GlassButton
                   type="button"
+                  size="lg"
+                  material="tinted"
                   onClick={() => handleDetectRedact()}
-                  className="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-xl shadow-purple-600/30 transition-all flex items-center gap-2 mx-auto cursor-pointer"
+                  className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-sm"
                 >
                   <EyeOff className="w-4 h-4" />
                   <span>Detect Sensitive PII Terms</span>
-                </button>
+                </GlassButton>
               </div>
             )}
 
             {isDetectingRedact && (
-              <div className="p-6 rounded-2xl bg-purple-50/50 dark:bg-[#090912] border border-purple-200 dark:border-purple-800/40 space-y-3.5 animate-pulse transition-colors">
+              <div className="p-6 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-3.5 animate-pulse transition-colors">
                 <div className="flex items-center gap-2">
-                  <RefreshCw className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin shrink-0" />
-                  <span className="text-xs font-bold text-purple-700 dark:text-purple-300">Scanning document for sensitive PII & terms...</span>
+                  <RefreshCw className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] animate-spin shrink-0" />
+                  <span className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF]">Scanning document for sensitive PII & terms...</span>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <div className="h-8 bg-purple-100 dark:bg-purple-950/60 rounded-xl w-24 border border-purple-200 dark:border-purple-800/40" />
-                  <div className="h-8 bg-purple-100 dark:bg-purple-950/60 rounded-xl w-32 border border-purple-200 dark:border-purple-800/40" />
-                  <div className="h-8 bg-purple-100 dark:bg-purple-950/60 rounded-xl w-28 border border-purple-200 dark:border-purple-800/40" />
+                  <div className="h-8 bg-slate-200 dark:bg-zinc-800 rounded-xl w-24 border border-black/[0.06] dark:border-white/[0.06]" />
+                  <div className="h-8 bg-slate-200 dark:bg-zinc-800 rounded-xl w-32 border border-black/[0.06] dark:border-white/[0.06]" />
+                  <div className="h-8 bg-slate-200 dark:bg-zinc-800 rounded-xl w-28 border border-black/[0.06] dark:border-white/[0.06]" />
                 </div>
               </div>
             )}
@@ -1137,27 +1122,29 @@ ${summaryResult.actionItems.map((ai) => `- ${ai}`).join('\n')}
                 data-result-area="true"
                 className="space-y-4 animate-in fade-in"
               >
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <EyeOff className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
+                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <EyeOff className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                     <span>Detected Sensitive Terms ({detectedPiiTerms.length})</span>
                   </h4>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => onSwitchTool('redact')}
-                    className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs"
                   >
                     <span>Proceed to Redact Tool</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </GlassButton>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 flex flex-wrap gap-2 transition-colors">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] flex flex-wrap gap-2 transition-colors">
                   {detectedPiiTerms.map((term, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-200 text-xs font-mono font-medium"
+                      className="px-3 py-1.5 rounded-xl bg-black/[0.05] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.10] text-slate-800 dark:text-zinc-200 text-xs font-mono font-medium"
                     >
                       {term}
                     </span>

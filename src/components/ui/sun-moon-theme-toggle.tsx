@@ -584,7 +584,7 @@ export function SunMoonThemeToggle({
 
         data-body="moon"
 
-        className={cx(BODY_CLASS, classNames?.moon ?? "text-amber-200 drop-shadow-[0_0_8px_rgba(252,211,77,0.6)]")}
+        className={cx(BODY_CLASS, classNames?.moon ?? "text-amber-200")}
 
         style={restingStyle(MOON, theme === "dark")}
 
@@ -602,7 +602,7 @@ export function SunMoonThemeToggle({
 
         data-body="sun"
 
-        className={cx(BODY_CLASS, classNames?.sun ?? "text-orange-400 drop-shadow-[0_0_10px_rgba(251,146,60,0.7)]")}
+        className={cx(BODY_CLASS, classNames?.sun ?? "text-orange-400")}
 
         style={restingStyle(SUN, theme === "light")}
 

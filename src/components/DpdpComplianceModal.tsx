@@ -1,5 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import {
+  GlassButton,
+  GlassTabs,
+} from '@/components/liquid-glass';
+import {
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogTitle,
+  GlassDialogFooter,
+  GlassDialogClose,
+} from '@/components/liquid-glass/glass-dialog';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { Switch } from '@/components/liquid-glass/controls/Switch';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
 import {
   ShieldCheck,
   Lock,
@@ -118,25 +132,40 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
         setStorageItemsCount(0);
       }
       setPurgeSuccess(null);
-
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') onClose();
-      };
-      window.addEventListener('keydown', handleKeyDown);
-      return () => {
-        document.body.style.overflow = prevOverflow;
-        window.removeEventListener('keydown', handleKeyDown);
-      };
     }
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   useEffect(() => {
     setActiveTab(defaultTab);
   }, [defaultTab]);
 
-  if (!isOpen) return null;
+  const tabOptions = [
+    { value: 'notice' as const, label: 'Notice (Sec. 5)', icon: <FileText className="w-3.5 h-3.5" /> },
+    { value: 'rights' as const, label: 'Principal Rights (Sec. 11-12)', icon: <UserCheck className="w-3.5 h-3.5" /> },
+    { value: 'consent' as const, label: 'Consent Manager (Sec. 6)', icon: <Lock className="w-3.5 h-3.5" /> },
+    { value: 'grievance' as const, label: 'Privacy support', icon: <Mail className="w-3.5 h-3.5" /> },
+    { value: 'nomination' as const, label: 'Nomination (Sec. 14)', icon: <Building className="w-3.5 h-3.5" /> },
+    { value: 'children' as const, label: 'Child Protection (Sec. 9)', icon: <HelpCircle className="w-3.5 h-3.5" /> },
+  ];
+
+  const grievanceOptions = [
+    { value: 'access', label: 'Access Request (Section 11)' },
+    { value: 'erasure', label: 'Erasure / Deletion (Section 12)' },
+    { value: 'correction', label: 'Correction / Updating (Section 12)' },
+    { value: 'nomination', label: 'Nominee Inquiries (Section 14)' },
+    { value: 'child_data', label: 'Child Privacy Inquiries (Section 9)' },
+    { value: 'breach_inquiry', label: 'Security Safeguard Inquiry (Section 8)' },
+    { value: 'general', label: 'General DPDP Compliance Inquiry' },
+  ];
+
+  const relationshipOptions = [
+    { value: 'Spouse', label: 'Spouse' },
+    { value: 'Child', label: 'Child' },
+    { value: 'Parent', label: 'Parent' },
+    { value: 'Sibling', label: 'Sibling' },
+    { value: 'Legal Heir / Authorized Agent', label: 'Legal Heir / Authorized Agent' },
+    { value: 'Other', label: 'Other' },
+  ];
 
   const handleTogglePref = (key: keyof DpdpConsentPreferences) => {
     if (key === 'essentialLocalProcessing') return; // Cannot disable essential WASM
@@ -236,196 +265,112 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
 
   const notice = DPDP_NOTICE_TEXT[language] || DPDP_NOTICE_TEXT.en;
 
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Privacy and data controls"
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm overflow-y-auto animate-backdrop-in"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        width: '100vw',
-        height: '100vh',
-        zIndex: 9999,
-        margin: 0,
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="bg-white dark:bg-[#0c0c14] border border-[#E2E6EA] dark:border-zinc-800 rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden text-[#111827] dark:text-zinc-200 animate-modal-in"
-        onClick={(e) => e.stopPropagation()}
+  return (
+    <GlassDialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <GlassDialogContent
+        aria-label="Privacy and data controls"
+        className="w-[min(56rem,calc(100%-2rem))] max-h-[92vh] text-[#111827] dark:text-zinc-200 p-0! gap-0!"
       >
-        
         {/* MODAL HEADER */}
-        <div className="p-4 sm:p-6 bg-[#F8F9FA] dark:bg-gradient-to-r dark:from-emerald-950/40 dark:via-zinc-900 dark:to-[#0c0c14] border-b border-[#E2E6EA] dark:border-zinc-800 flex items-start justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-6 bg-[#F5F5F7]/80 dark:bg-[#1C1C1E]/80 border-b border-black/[0.08] dark:border-white/[0.10] flex items-start justify-between gap-3 shrink-0 rounded-t-[38px]">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-600/20 shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-600 flex items-center justify-center text-white shrink-0">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-black text-[#111827] dark:text-white tracking-tight">
+                <GlassDialogTitle className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
                   Privacy and data controls
-                </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                </GlassDialogTitle>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                   Act No. 22 of 2023
                 </span>
               </div>
-              <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
+              <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
                 Privacy information and browser records &bull; No legal certification
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={onClose}
-              className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-[#111827] dark:hover:text-white rounded-xl hover:bg-[#E5E7EB] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="bg-black/[0.05] dark:bg-white/[0.09] text-[#1D1D1F] dark:text-[#F5F5F7] px-2.5"
               aria-label="Close privacy controls"
             >
-              <X className="w-5 h-5" />
-            </button>
+              <X className="w-4 h-4" />
+            </GlassButton>
           </div>
         </div>
 
         {/* NAVIGATION TABS */}
-        <div className="flex items-center gap-1 overflow-x-auto px-4 sm:px-6 py-2 bg-[#F8F9FA] dark:bg-[#09090f] border-b border-[#E2E6EA] dark:border-zinc-800 shrink-0 text-xs font-bold no-scrollbar">
-          <button
-            type="button"
-            onClick={() => setActiveTab('notice')}
-            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'notice'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-[#4B5563] dark:text-zinc-400 hover:text-[#111827] dark:hover:text-zinc-200 hover:bg-[#E5E7EB] dark:hover:bg-zinc-800/60'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Notice (Sec. 5)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('rights')}
-            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'rights'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-[#4B5563] dark:text-zinc-400 hover:text-[#111827] dark:hover:text-zinc-200 hover:bg-[#E5E7EB] dark:hover:bg-zinc-800/60'
-            }`}
-          >
-            <UserCheck className="w-3.5 h-3.5" />
-            <span>Principal Rights (Sec. 11-12)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('consent')}
-            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'consent'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-[#4B5563] dark:text-zinc-400 hover:text-[#111827] dark:hover:text-zinc-200 hover:bg-[#E5E7EB] dark:hover:bg-zinc-800/60'
-            }`}
-          >
-            <Lock className="w-3.5 h-3.5" />
-            <span>Consent Manager (Sec. 6)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('grievance')}
-            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'grievance'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-[#4B5563] dark:text-zinc-400 hover:text-[#111827] dark:hover:text-zinc-200 hover:bg-[#E5E7EB] dark:hover:bg-zinc-800/60'
-            }`}
-          >
-            <Mail className="w-3.5 h-3.5" />
-            <span>Privacy support</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('nomination')}
-            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'nomination'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-[#4B5563] dark:text-zinc-400 hover:text-[#111827] dark:hover:text-zinc-200 hover:bg-[#E5E7EB] dark:hover:bg-zinc-800/60'
-            }`}
-          >
-            <Building className="w-3.5 h-3.5" />
-            <span>Nomination (Sec. 14)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('children')}
-            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'children'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-[#4B5563] dark:text-zinc-400 hover:text-[#111827] dark:hover:text-zinc-200 hover:bg-[#E5E7EB] dark:hover:bg-zinc-800/60'
-            }`}
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Child Protection (Sec. 9)</span>
-          </button>
+        <div className="overflow-x-auto px-4 sm:px-6 py-2 bg-[#F5F5F7]/50 dark:bg-[#141416]/70 border-b border-black/[0.08] dark:border-white/[0.10] shrink-0 no-scrollbar">
+          <GlassTabs<'notice' | 'rights' | 'consent' | 'grievance' | 'nomination' | 'children'>
+            aria-label="Privacy and data control sections"
+            size="sm"
+            options={tabOptions}
+            value={activeTab}
+            onValueChange={setActiveTab}
+          />
         </div>
 
         {/* TAB CONTENTS (SCROLLABLE BODY) */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1 text-xs sm:text-sm">
+        <div className="p-4 sm:p-6 min-h-0 flex-1 overflow-y-auto space-y-6 text-xs sm:text-sm">
           
           {/* TAB 1: SECTION 5 STATUTORY NOTICE */}
           {activeTab === 'notice' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               {/* Language Selection Header (8th Schedule of Indian Constitution) */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#111827] dark:text-white">
-                  <Globe className="w-4 h-4 text-blue-600 dark:text-cyan-400 shrink-0" />
+              <div className="p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <Globe className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] shrink-0" />
                   <span>Section 5(3) Multilingual Notice Access:</span>
                 </div>
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap">
                   {DPDP_SUPPORTED_LANGUAGES.map((lang) => (
-                    <button
+                    <GlassButton
                       key={lang.code}
                       type="button"
+                      material="tinted"
+                      size="sm"
+                      pull={false}
                       onClick={() => setLanguage(lang.code)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      className={`text-xs font-semibold ${
                         language === lang.code
-                          ? 'bg-blue-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-zinc-800 text-[#4B5563] dark:text-zinc-300 border border-[#E2E6EA] dark:border-zinc-700 hover:text-[#111827]'
+                          ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white'
+                          : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#48484A] dark:text-[#AEAEB2]'
                       }`}
                     >
                       {lang.nativeLabel}
-                    </button>
+                    </GlassButton>
                   ))}
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 space-y-1">
-                <h3 className="text-sm sm:text-base font-bold text-[#111827] dark:text-white flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-[#0071E3]/[0.06] dark:bg-[#0A84FF]/[0.10] border border-[#0071E3]/15 dark:border-[#0A84FF]/20 space-y-1">
+                <h3 className="text-sm sm:text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>{notice.title}</span>
                 </h3>
-                <p className="text-xs text-[#4B5563] dark:text-blue-200/80">
+                <p className="text-xs text-[#6E6E73] dark:text-[#AEAEB2]">
                   {notice.subtitle}
                 </p>
               </div>
 
               {/* Technical Privacy-by-Design Callout */}
-              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="p-4 rounded-2xl bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08] border border-emerald-500/20 flex items-start gap-3">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
+                  <h4 className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                     Local and remote processing
                   </h4>
-                  <p className="text-xs text-[#111827] dark:text-zinc-300 leading-relaxed">
+                  <p className="text-xs text-[#1D1D1F] dark:text-[#AEAEB2] leading-relaxed">
                     Many PDF tools run in your browser. AI requests send extracted text to a server and AI provider; optional remote OCR sends page images, and webpage rendering sends URLs to a remote service. Active documents may be cached locally in IndexedDB. Provider retention is not independently verified.
                   </p>
                 </div>
@@ -436,12 +381,12 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                 {notice.items.map((item, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-zinc-900/60 border border-[#E2E6EA] dark:border-zinc-800 hover:border-blue-300 dark:hover:border-zinc-700 transition-colors space-y-1.5"
+                    className="p-4 rounded-xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] hover:border-[#0071E3]/40 dark:hover:border-white/[0.16] transition-colors space-y-1.5"
                   >
-                    <h5 className="font-bold text-blue-700 dark:text-cyan-300 text-xs sm:text-sm">
+                    <h5 className="font-semibold text-[#0071E3] dark:text-[#0A84FF] text-xs sm:text-sm">
                       {item.title}
                     </h5>
-                    <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
@@ -449,9 +394,9 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               </div>
 
               {/* Statutory Fiduciary Metadata Footer */}
-              <div className="p-3.5 rounded-xl bg-[#F8F9FA] dark:bg-[#090910] border border-[#E2E6EA] dark:border-zinc-800 text-[11px] text-[#4B5563] dark:text-zinc-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span>Service: <strong>{DPDP_CONSTANTS.DATA_FIDUCIARY}</strong></span>
-                <span>Jurisdiction: <strong>{DPDP_CONSTANTS.JURISDICTION}</strong></span>
+              <div className="p-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-[11px] text-[#6E6E73] dark:text-[#98989D] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span>Service: <strong className="text-[#1D1D1F] dark:text-[#F5F5F7]">{DPDP_CONSTANTS.DATA_FIDUCIARY}</strong></span>
+                <span>Jurisdiction: <strong className="text-[#1D1D1F] dark:text-[#F5F5F7]">{DPDP_CONSTANTS.JURISDICTION}</strong></span>
               </div>
             </div>
           )}
@@ -460,29 +405,29 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
           {activeTab === 'rights' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-white">Data Principal Rights Portal</h3>
-                <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
+                <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Data Principal Rights Portal</h3>
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
                   Exercise your statutory rights under Section 11 (Access & Information) and Section 12 (Correction & Erasure) of the DPDP Act, 2023.
                 </p>
               </div>
 
               {/* Status & Storage Audit Card */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 space-y-1">
-                  <span className="text-[11px] text-[#4B5563] dark:text-zinc-400 font-bold uppercase tracking-wider">Your Principal ID</span>
-                  <p className="text-xs sm:text-sm font-mono font-bold text-blue-600 dark:text-cyan-300 truncate">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-1">
+                  <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-semibold uppercase tracking-wider">Your Principal ID</span>
+                  <p className="text-xs sm:text-sm font-mono font-semibold text-[#0071E3] dark:text-[#0A84FF] truncate">
                     {prefs.dataPrincipalId}
                   </p>
                 </div>
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 space-y-1">
-                  <span className="text-[11px] text-[#4B5563] dark:text-zinc-400 font-bold uppercase tracking-wider">Local Storage Items</span>
-                  <p className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-1">
+                  <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-semibold uppercase tracking-wider">Local Storage Items</span>
+                  <p className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
                     {storageItemsCount} records stored
                   </p>
                 </div>
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 space-y-1">
-                  <span className="text-[11px] text-[#4B5563] dark:text-zinc-400 font-bold uppercase tracking-wider">Cloud Server Storage</span>
-                  <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-1">
+                  <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-semibold uppercase tracking-wider">Cloud Server Storage</span>
+                  <p className="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                     Remote retention not verified
                   </p>
                 </div>
@@ -491,104 +436,113 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               {/* Action Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Right to Access (JSON Export) */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/50 border border-[#E2E6EA] dark:border-zinc-800 flex flex-col justify-between space-y-4">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
                         <Download className="w-4 h-4" />
                       </div>
-                      <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
+                      <h4 className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                         Right to Access (Sec. 11)
                       </h4>
                     </div>
-                    <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                       Download a machine-readable JSON digest summarizing all active local preferences, consent tokens, and identifiers.
                     </p>
                   </div>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="md"
+                    pull={false}
                     onClick={handleDownloadAudit}
-                    className="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    icon={<Download className="w-4 h-4" />}
+                    className="w-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs"
                   >
-                    <Download className="w-4 h-4" />
-                    <span>Download JSON Summary</span>
-                  </button>
+                    Download JSON Summary
+                  </GlassButton>
                 </div>
 
                 {/* Printable Certificate */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/50 border border-[#E2E6EA] dark:border-zinc-800 flex flex-col justify-between space-y-4">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                         <Printer className="w-4 h-4" />
                       </div>
-                      <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
+                      <h4 className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                         Local privacy summary
                       </h4>
                     </div>
-                    <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                       Print a self-generated summary of browser preferences. It is not an official certificate or evidence of legal compliance.
                     </p>
                   </div>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="md"
+                    pull={false}
                     onClick={openPrintableDataPrincipalCertificate}
-                    className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    icon={<Printer className="w-4 h-4" />}
+                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
                   >
-                    <Printer className="w-4 h-4" />
-                    <span>Print summary</span>
-                  </button>
+                    Print summary
+                  </GlassButton>
                 </div>
 
                 {/* Right to Erasure / Revocation */}
-                <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 flex flex-col justify-between space-y-4">
+                <div className="p-4 rounded-2xl bg-rose-500/[0.06] dark:bg-rose-500/[0.08] border border-rose-500/20 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-rose-500/12 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                         <Trash2 className="w-4 h-4" />
                       </div>
-                      <h4 className="text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300">
+                      <h4 className="text-xs sm:text-sm font-semibold text-rose-700 dark:text-rose-300">
                         Right to Erasure (Sec. 12)
                       </h4>
                     </div>
-                    <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                       Request cleanup of supported local browser records. Downloaded files and remote records are not deleted.
                     </p>
                   </div>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="md"
+                    pull={false}
                     disabled={isPurging}
                     onClick={handleExecuteErasure}
-                    className="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    icon={<Trash2 className="w-4 h-4" />}
+                    className="w-full bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs"
                   >
-                    <Trash2 className="w-4 h-4" />
-                    <span>{isPurging ? 'Purging Records...' : 'Execute Full Erasure'}</span>
-                  </button>
+                    {isPurging ? 'Purging Records...' : 'Execute Full Erasure'}
+                  </GlassButton>
                 </div>
               </div>
 
               {purgeSuccess && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2 animate-in fade-in duration-200">
+                <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2 animate-in fade-in duration-200">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span>{purgeSuccess}</span>
                 </div>
               )}
 
               {/* Personal Data Breach Safeguard Log (Section 8(6)) */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-800 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] uppercase tracking-wider flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>Security information</span>
                   </h4>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                     No independent security audit claimed
                   </span>
                 </div>
-                <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                   If you suspect a security or privacy issue, contact support. Local processing alone cannot establish that no incidents have occurred.
                 </p>
               </div>
@@ -599,103 +553,86 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
           {activeTab === 'consent' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-white">Consent Management & Withdrawal</h3>
-                <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
+                <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Consent Management & Withdrawal</h3>
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
                   Under Section 6 of the DPDP Act 2023, consent must be free, specific, informed, unconditional, and unambiguous. You retain the absolute right to modify or withdraw consent at any time.
                 </p>
               </div>
 
               <div className="space-y-3">
                 {/* Essential Processing */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 flex items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
-                        Essential Client-Side Execution (Non-Negotiable)
-                      </h4>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
-                        Strictly Required
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Enables browser processing and storage. Some tools and supporting services require network requests.
-                    </p>
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/25">
+                      Strictly Required
+                    </span>
                   </div>
-                  <input
-                    type="checkbox"
+                  <Switch
                     checked={true}
                     disabled={true}
-                    className="w-5 h-5 accent-blue-600 rounded cursor-not-allowed mt-1 shrink-0"
+                    size="sm"
+                    color="#0A84FF"
+                    labelSide="left"
+                    label="Essential Client-Side Execution (Non-Negotiable)"
+                    description="Enables browser processing and storage. Some tools and supporting services require network requests."
                   />
                 </div>
 
                 {/* Session Preferences */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 flex items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
-                      Local Session & Tool Preferences
-                    </h4>
-                    <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Remembers your preferred color theme (Dark/Light), active tool category filter, and recent tool selections within your current browser.
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08]">
+                  <Switch
                     checked={prefs.localSessionPreferences}
                     onChange={() => handleTogglePref('localSessionPreferences')}
-                    className="w-5 h-5 accent-blue-600 rounded cursor-pointer mt-1 shrink-0"
+                    size="sm"
+                    color="#0A84FF"
+                    labelSide="left"
+                    label="Local Session & Tool Preferences"
+                    description="Remembers your preferred color theme (Dark/Light), active tool category filter, and recent tool selections within your current browser."
                   />
                 </div>
 
                 {/* Webpage PDF Conversion Permission */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 flex items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
-                      Webpage &rarr; PDF Remote Rendering Permission
-                    </h4>
-                    <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Webpage rendering sends a public URL and settings to the server and configured rendering service.
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08]">
+                  <Switch
                     checked={prefs.webpageRemoteRendering}
                     onChange={() => handleTogglePref('webpageRemoteRendering')}
-                    className="w-5 h-5 accent-blue-600 rounded cursor-pointer mt-1 shrink-0"
+                    size="sm"
+                    color="#0A84FF"
+                    labelSide="left"
+                    label="Webpage → PDF Remote Rendering Permission"
+                    description="Webpage rendering sends a public URL and settings to the server and configured rendering service."
                   />
                 </div>
 
                 {/* Local Crash Telemetry */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 flex items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white">
-                      Error diagnostics
-                    </h4>
-                    <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
-                      Error reports may be sent to the server for troubleshooting. This preference does not establish that every remote diagnostic is disabled.
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08]">
+                  <Switch
                     checked={prefs.clientCrashTelemetry}
                     onChange={() => handleTogglePref('clientCrashTelemetry')}
-                    className="w-5 h-5 accent-blue-600 rounded cursor-pointer mt-1 shrink-0"
+                    size="sm"
+                    color="#0A84FF"
+                    labelSide="left"
+                    label="Error diagnostics"
+                    description="Error reports may be sent to the server for troubleshooting. This preference does not establish that every remote diagnostic is disabled."
                   />
                 </div>
               </div>
 
               {/* Ease of Withdrawal Guarantee */}
-              <div className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-zinc-900/50 border border-[#E2E6EA] dark:border-zinc-800 text-xs text-[#4B5563] dark:text-zinc-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#6E6E73] dark:text-[#98989D] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <span className="leading-relaxed">
-                  <strong>Local controls:</strong> You can change preferences and request browser cleanup. Remote records and downloaded files are not erased.
+                  <strong className="text-[#1D1D1F] dark:text-[#F5F5F7]">Local controls:</strong> You can change preferences and request browser cleanup. Remote records and downloaded files are not erased.
                 </span>
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={handleExecuteErasure}
-                  className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-rose-50 dark:hover:bg-zinc-700 text-rose-700 dark:text-rose-300 font-bold text-xs border border-rose-200 dark:border-rose-900/50 transition-colors cursor-pointer shrink-0"
+                  className="bg-rose-500/12 text-rose-700 dark:text-rose-300 font-semibold text-xs shrink-0"
                 >
                   Withdraw All Consent
-                </button>
+                </GlassButton>
               </div>
             </div>
           )}
@@ -704,31 +641,31 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
           {activeTab === 'grievance' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-white">Grievance Redressal & Data Protection Officer</h3>
-                <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
+                <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Grievance Redressal & Data Protection Officer</h3>
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
                   Use this form or email support for privacy questions. The local record does not establish receipt by support.
                 </p>
               </div>
 
               {/* DPO Official Contact Card */}
-              <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/80 border border-[#E2E6EA] dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <UserCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    <span className="font-bold text-[#111827] dark:text-white">{DPDP_CONSTANTS.DPO_NAME}</span>
+                    <UserCheck className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
+                    <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{DPDP_CONSTANTS.DPO_NAME}</span>
                   </div>
-                  <p className="text-[#4B5563] dark:text-zinc-400">{DPDP_CONSTANTS.DPO_DESIGNATION}</p>
-                  <p className="text-blue-600 dark:text-cyan-400 font-mono flex items-center gap-1.5">
+                  <p className="text-[#6E6E73] dark:text-[#98989D]">{DPDP_CONSTANTS.DPO_DESIGNATION}</p>
+                  <p className="text-[#0071E3] dark:text-[#0A84FF] font-mono flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5" />
                     <span>{DPDP_CONSTANTS.DPO_EMAIL}</span>
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-[#4B5563] dark:text-zinc-400 flex items-start gap-1.5">
-                    <Building className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400 shrink-0 mt-0.5" />
+                  <p className="text-[#6E6E73] dark:text-[#98989D] flex items-start gap-1.5">
+                    <Building className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D] shrink-0 mt-0.5" />
                     <span>{DPDP_CONSTANTS.DPO_ADDRESS}</span>
                   </p>
-                  <p className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
+                  <p className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5" />
                     <span>No guaranteed response deadline</span>
                   </p>
@@ -736,68 +673,67 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               </div>
 
               {/* Interactive Grievance Filing Form */}
-              <div className="p-5 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/60 border border-[#E2E6EA] dark:border-zinc-800 space-y-4">
-                <h4 className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white flex items-center gap-2">
-                  <Send className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <div className="p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-4">
+                <h4 className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-2">
+                  <Send className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                   <span>Submit a Formal Data Privacy Grievance</span>
                 </h4>
 
                 <form onSubmit={handleFileGrievance} className="space-y-3.5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Category</label>
-                      <select
-                        value={grievanceCategory}
-                        onChange={(e) => setGrievanceCategory(e.target.value as any)}
-                        className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white focus:outline-none focus:border-blue-500"
-                      >
-                        <option value="access">Access Request (Section 11)</option>
-                        <option value="erasure">Erasure / Deletion (Section 12)</option>
-                        <option value="correction">Correction / Updating (Section 12)</option>
-                        <option value="nomination">Nominee Inquiries (Section 14)</option>
-                        <option value="child_data">Child Privacy Inquiries (Section 9)</option>
-                        <option value="breach_inquiry">Security Safeguard Inquiry (Section 8)</option>
-                        <option value="general">General DPDP Compliance Inquiry</option>
-                      </select>
-                    </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                    <GlassSelect
+                      label={<span className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider">Category</span>}
+                      value={grievanceCategory}
+                      onValueChange={(val) => { if (val) setGrievanceCategory(val as any); }}
+                      options={grievanceOptions}
+                      className="w-full"
+                    />
 
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Your Contact Email</label>
-                      <input
+                    <div className="space-y-2">
+                      <label htmlFor="dpdp-grievance-email" className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider block">
+                        Your Contact Email
+                      </label>
+                      <GlassInput
+                        id="dpdp-grievance-email"
                         type="email"
                         required
+                        size="lg"
+                        material="tinted"
                         value={grievanceEmail}
-                        onChange={(e) => setGrievanceEmail(e.target.value)}
+                        onValueChange={setGrievanceEmail}
                         placeholder="you@domain.com"
-                        className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                        className="w-full bg-white dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7]"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Description of Grievance</label>
+                    <label className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider">Description of Grievance</label>
                     <textarea
                       required
                       rows={3}
                       value={grievanceDesc}
                       onChange={(e) => setGrievanceDesc(e.target.value)}
                       placeholder="Please specify your query or grievance in detail..."
-                      className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.10] rounded-xl text-xs text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] dark:placeholder-[#6E6E73] focus:outline-none focus:border-[#0071E3] dark:focus:border-[#0A84FF]"
                     />
                   </div>
 
-                  <button
+                  <GlassButton
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    material="tinted"
+                    size="md"
+                    pull={false}
+                    icon={<Send className="w-4 h-4" />}
+                    className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs px-5"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>Submit privacy request</span>
-                  </button>
+                    Submit privacy request
+                  </GlassButton>
                 </form>
 
                 {activeTicket && (
-                  <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 space-y-1 animate-in fade-in duration-200">
-                    <div className="flex items-center gap-2 font-bold">
+                  <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-300 space-y-1 animate-in fade-in duration-200">
+                    <div className="flex items-center gap-2 font-semibold">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>Local request saved: #{activeTicket.ticketId}</span>
                     </div>
@@ -811,25 +747,25 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               {/* Filed Tickets List */}
               {ticketsList.length > 0 && (
                 <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider">
+                  <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] uppercase tracking-wider">
                     Your Lodged Grievance Tickets ({ticketsList.length})
                   </h4>
                   <div className="space-y-2">
                     {ticketsList.map((t) => (
                       <div
                         key={t.ticketId}
-                        className="p-3.5 rounded-xl bg-[#F8F9FA] dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-800 text-xs space-y-1"
+                        className="p-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] text-xs space-y-1"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-mono font-bold text-blue-600 dark:text-cyan-400">
+                          <span className="font-mono font-semibold text-[#0071E3] dark:text-[#0A84FF]">
                             #{t.ticketId}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/20">
                             Status: saved locally
                           </span>
                         </div>
-                        <p className="text-[#111827] dark:text-zinc-200">{t.description}</p>
-                        <p className="text-[11px] text-[#4B5563] dark:text-zinc-400">
+                        <p className="text-[#1D1D1F] dark:text-[#F5F5F7]">{t.description}</p>
+                        <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D]">
                           Contact: {t.contactEmail} &bull; Filed: {new Date(t.timestamp).toLocaleString()}
                         </p>
                       </div>
@@ -839,17 +775,17 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               )}
 
               {/* Data Protection Board of India Escalation Note */}
-              <div className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-[#0b0b12] border border-[#E2E6EA] dark:border-zinc-800 text-xs text-[#4B5563] dark:text-zinc-400 space-y-1">
-                <span className="font-bold text-[#111827] dark:text-zinc-300">
+              <div className="p-4 rounded-xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#6E6E73] dark:text-[#98989D] space-y-1">
+                <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                   Escalation under Section 13(3) to Appellate Authority:
                 </span>
                 <p className="leading-relaxed">
-                  For information about applicable privacy complaint procedures, consult the <strong>{DPDP_CONSTANTS.BOARD_NAME}</strong> under Section 13(3) via the official government portal:{' '}
+                  For information about applicable privacy complaint procedures, consult the <strong className="text-[#1D1D1F] dark:text-[#F5F5F7]">{DPDP_CONSTANTS.BOARD_NAME}</strong> under Section 13(3) via the official government portal:{' '}
                   <a
                     href={DPDP_CONSTANTS.BOARD_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 dark:text-cyan-400 hover:underline font-semibold inline-flex items-center gap-0.5"
+                    className="text-[#0071E3] dark:text-[#0A84FF] hover:underline font-semibold inline-flex items-center gap-0.5"
                   >
                     <span>{DPDP_CONSTANTS.BOARD_URL}</span>
                     <ExternalLink className="w-3 h-3" />
@@ -863,28 +799,31 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
           {activeTab === 'nomination' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-white">Right of Nomination (Section 14)</h3>
-                <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
+                <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Right of Nomination (Section 14)</h3>
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
                   You can record nominee details locally. This is not an official registration or proof of a valid legal nomination.
                 </p>
               </div>
 
               {hasExistingNominee && (
-                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>Nominee details saved in this browser</span>
                     </span>
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="sm"
+                      pull={false}
                       onClick={handleRemoveNominee}
-                      className="text-rose-600 hover:text-rose-700 text-xs font-bold hover:underline cursor-pointer"
+                      className="bg-rose-500/12 text-rose-700 dark:text-rose-300 text-xs font-semibold"
                     >
                       Revoke Nomination
-                    </button>
+                    </GlassButton>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[#111827] dark:text-zinc-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[#1D1D1F] dark:text-[#F5F5F7]">
                     <div><strong>Name:</strong> {nominee.nomineeName}</div>
                     <div><strong>Relationship:</strong> {nominee.relationship}</div>
                     <div><strong>Email:</strong> {nominee.contactEmail}</div>
@@ -892,74 +831,84 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                 </div>
               )}
 
-              <form onSubmit={handleSaveNominee} className="p-5 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/60 border border-[#E2E6EA] dark:border-zinc-800 space-y-4">
-                <h4 className="text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider">
+              <form onSubmit={handleSaveNominee} className="p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-4">
+                <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] uppercase tracking-wider">
                   {hasExistingNominee ? 'Update Nominee Details' : 'Designate a New Nominee'}
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Nominee Full Name</label>
-                    <input
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                  <div className="space-y-2">
+                    <label htmlFor="dpdp-nominee-name" className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider block">
+                      Nominee Full Name
+                    </label>
+                    <GlassInput
+                      id="dpdp-nominee-name"
                       type="text"
                       required
+                      size="lg"
+                      material="tinted"
                       value={nominee.nomineeName}
-                      onChange={(e) => setNominee({ ...nominee, nomineeName: e.target.value })}
+                      onValueChange={(val) => setNominee({ ...nominee, nomineeName: val })}
                       placeholder="e.g. Priya Sharma"
-                      className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                      className="w-full bg-white dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7]"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Relationship to Principal</label>
-                    <select
-                      value={nominee.relationship}
-                      onChange={(e) => setNominee({ ...nominee, relationship: e.target.value })}
-                      className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="Spouse">Spouse</option>
-                      <option value="Child">Child</option>
-                      <option value="Parent">Parent</option>
-                      <option value="Sibling">Sibling</option>
-                      <option value="Legal Heir / Authorized Agent">Legal Heir / Authorized Agent</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
+                  <GlassSelect
+                    label={<span className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider">Relationship to Principal</span>}
+                    value={nominee.relationship}
+                    onValueChange={(val) => { if (val) setNominee({ ...nominee, relationship: val }); }}
+                    options={relationshipOptions}
+                    className="w-full"
+                  />
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Nominee Official Email</label>
-                    <input
+                  <div className="space-y-2">
+                    <label htmlFor="dpdp-nominee-email" className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider block">
+                      Nominee Official Email
+                    </label>
+                    <GlassInput
+                      id="dpdp-nominee-email"
                       type="email"
                       required
+                      size="lg"
+                      material="tinted"
                       value={nominee.contactEmail}
-                      onChange={(e) => setNominee({ ...nominee, contactEmail: e.target.value })}
+                      onValueChange={(val) => setNominee({ ...nominee, contactEmail: val })}
                       placeholder="nominee@domain.com"
-                      className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                      className="w-full bg-white dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7]"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Nominee Phone Number (Optional)</label>
-                    <input
+                  <div className="space-y-2">
+                    <label htmlFor="dpdp-nominee-phone" className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider block">
+                      Nominee Phone Number (Optional)
+                    </label>
+                    <GlassInput
+                      id="dpdp-nominee-phone"
                       type="tel"
+                      size="lg"
+                      material="tinted"
                       value={nominee.contactPhone || ''}
-                      onChange={(e) => setNominee({ ...nominee, contactPhone: e.target.value })}
+                      onValueChange={(val) => setNominee({ ...nominee, contactPhone: val })}
                       placeholder="+91 98765 43210"
-                      className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                      className="w-full bg-white dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7]"
                     />
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3 pt-2">
-                  <button
+                  <GlassButton
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                    material="tinted"
+                    size="md"
+                    pull={false}
+                    className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs px-5"
                   >
                     {hasExistingNominee ? 'Update Nominee Record' : 'Record Nominee Designation'}
-                  </button>
+                  </GlassButton>
 
                   {nomineeSaved && (
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 animate-in fade-in duration-200">
+                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 animate-in fade-in duration-200">
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Nominee Saved under Section 14</span>
                     </span>
@@ -973,91 +922,102 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
           {activeTab === 'children' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div>
-                <h3 className="text-base font-bold text-[#111827] dark:text-white">Protection of Personal Data of Children (Section 9)</h3>
-                <p className="text-xs text-[#4B5563] dark:text-zinc-400 mt-0.5">
+                <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Protection of Personal Data of Children (Section 9)</h3>
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
                   Statutory obligations under Section 9 of the DPDP Act 2023 regarding minors and individuals under 18 years of age.
                 </p>
               </div>
 
               <div className="space-y-3.5">
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/70 border border-[#E2E6EA] dark:border-zinc-800 space-y-2">
-                  <h4 className="font-bold text-blue-700 dark:text-cyan-300 text-xs sm:text-sm">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-2">
+                  <h4 className="font-semibold text-[#0071E3] dark:text-[#0A84FF] text-xs sm:text-sm">
                     1. Analytics and advertising
                   </h4>
-                  <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
+                  <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                     The site can use analytics, including optional Microsoft Clarity, and advertising services. The local declaration does not establish age verification, disable all tracking or demonstrate legal compliance.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/70 border border-[#E2E6EA] dark:border-zinc-800 space-y-2">
-                  <h4 className="font-bold text-blue-700 dark:text-cyan-300 text-xs sm:text-sm">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-2">
+                  <h4 className="font-semibold text-[#0071E3] dark:text-[#0A84FF] text-xs sm:text-sm">
                     2. Parent or guardian review
                   </h4>
-                  <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
+                  <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                     A parent or guardian should review the processing and privacy information before a child uses the service. This form is a local declaration, not verified consent.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-zinc-900/70 border border-[#E2E6EA] dark:border-zinc-800 space-y-2">
-                  <h4 className="font-bold text-blue-700 dark:text-cyan-300 text-xs sm:text-sm">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-2">
+                  <h4 className="font-semibold text-[#0071E3] dark:text-[#0A84FF] text-xs sm:text-sm">
                     3. Remote processing
                   </h4>
-                  <p className="text-xs text-[#4B5563] dark:text-zinc-400 leading-relaxed">
+                  <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                     AI, remote OCR and webpage services may process information remotely. Avoid sharing children's personal information with those tools.
                   </p>
                 </div>
 
                 {/* Verifiable Parental Consent Mode Form */}
-                <form onSubmit={handleSaveChildProtection} className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-800 space-y-3">
-                  <h4 className="text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                <form onSubmit={handleSaveChildProtection} className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-3">
+                  <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] uppercase tracking-wider flex items-center gap-1.5">
                     <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>Local parent / guardian declaration</span>
                   </h4>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Parent/Guardian Name</label>
-                      <input
+                    <div className="space-y-1.5">
+                      <label htmlFor="dpdp-parent-name" className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider block">
+                        Parent/Guardian Name
+                      </label>
+                      <GlassInput
+                        id="dpdp-parent-name"
                         type="text"
+                        size="md"
+                        material="tinted"
                         value={parentName}
-                        onChange={(e) => setParentName(e.target.value)}
+                        onValueChange={setParentName}
                         placeholder="e.g. Ramesh Sharma"
-                        className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                        className="w-full bg-white dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7]"
                       />
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-[#4B5563] dark:text-zinc-400 uppercase tracking-wider">Parent/Guardian Email</label>
-                      <input
+                    <div className="space-y-1.5">
+                      <label htmlFor="dpdp-parent-email" className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider block">
+                        Parent/Guardian Email
+                      </label>
+                      <GlassInput
+                        id="dpdp-parent-email"
                         type="email"
+                        size="md"
+                        material="tinted"
                         value={parentEmail}
-                        onChange={(e) => setParentEmail(e.target.value)}
+                        onValueChange={setParentEmail}
                         placeholder="parent@domain.com"
-                        className="w-full px-3 py-2 bg-white dark:bg-zinc-900 border border-[#E2E6EA] dark:border-zinc-700 rounded-xl text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                        className="w-full bg-white dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7]"
                       />
                     </div>
                   </div>
 
-                  <label className="flex items-start gap-2.5 pt-1 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={parentalConsentAffirmed}
-                      onChange={(e) => setParentalConsentAffirmed(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600 rounded mt-0.5 shrink-0"
+                  <div className="pt-1">
+                    <Checkbox
+                      size="sm"
+                      color="#059669"
+                      checked={Boolean(parentalConsentAffirmed)}
+                      onChange={setParentalConsentAffirmed}
+                      label="I affirm as parent/lawful guardian that I consent to the client-side document processing for the minor in accordance with Section 9 of the DPDP Act 2023."
                     />
-                    <span className="text-xs text-[#4B5563] dark:text-zinc-300 leading-relaxed">
-                      I affirm as parent/lawful guardian that I consent to the client-side document processing for the minor in accordance with Section 9 of the DPDP Act 2023.
-                    </span>
-                  </label>
+                  </div>
 
                   <div className="flex items-center gap-3 pt-1">
-                    <button
+                    <GlassButton
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                      material="tinted"
+                      size="md"
+                      pull={false}
+                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-5"
                     >
                       Record Parental Consent
-                    </button>
+                    </GlassButton>
                     {childSavedSuccess && (
-                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 animate-in fade-in duration-200">
+                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 animate-in fade-in duration-200">
                         <CheckCircle2 className="w-4 h-4" />
                         <span>Section 9 Consent Registered</span>
                       </span>
@@ -1071,24 +1031,22 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
         </div>
 
         {/* MODAL FOOTER */}
-        <div className="p-4 bg-[#F8F9FA] dark:bg-[#09090f] border-t border-[#E2E6EA] dark:border-zinc-800 flex items-center justify-between text-xs shrink-0">
-          <div className="flex items-center gap-2 text-[#4B5563] dark:text-zinc-400">
+        <GlassDialogFooter className="mx-0! mt-0! px-4 sm:px-6 py-4 bg-[#F5F5F7]/80 dark:bg-[#141416]/80 border-t border-black/[0.08] dark:border-white/[0.10] flex items-center justify-between text-xs shrink-0 rounded-b-[38px]">
+          <div className="flex items-center gap-2 text-[#6E6E73] dark:text-[#98989D] grow-0! basis-auto!">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span className="hidden sm:inline">Privacy information &bull; Local and remote processing</span>
             <span className="sm:hidden">Privacy information</span>
           </div>
 
-          <button
-            type="button"
+          <GlassDialogClose
+            variant="solid"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-blue-600 dark:bg-zinc-800 hover:bg-blue-700 dark:hover:bg-zinc-700 text-white font-bold text-xs transition-colors cursor-pointer"
+            className="grow-0! basis-auto! h-10! px-6! text-xs! font-semibold!"
           >
             Done
-          </button>
-        </div>
-
-      </div>
-    </div>,
-    document.body
+          </GlassDialogClose>
+        </GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 };

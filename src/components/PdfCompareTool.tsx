@@ -1,5 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
+  GlassButton,
+  GlassTabs,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupText,
+} from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import {
   GitCompare,
   FileText,
   CheckCircle2,
@@ -296,7 +304,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
   };
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div className="dark space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Inputs */}
       <input
         ref={fileInputARef}
@@ -322,17 +330,17 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#111118] rounded-2xl border border-zinc-800 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-indigo-950/80 border border-indigo-800/80 text-indigo-400 flex items-center justify-center shrink-0 shadow-xs">
-            <GitCompare className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-2xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center shrink-0">
+            <GitCompare className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
                 PDF Compare
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-400 border border-indigo-800">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 border border-white/[0.08]">
                 Visual & Text Diff
               </span>
             </div>
@@ -345,24 +353,27 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
 
       {/* Error Notice */}
       {errorMessage && (
-        <div className="p-4 bg-rose-950/60 border border-rose-800 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
+        <div className="p-4 bg-rose-950/60 border border-rose-500/30 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <span className="font-bold block">Notice</span>
+            <span className="font-semibold block">Notice</span>
             <p>{errorMessage}</p>
           </div>
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
+            aria-label="Dismiss error"
             onClick={() => setErrorMessage(null)}
-            className="text-rose-400 hover:text-rose-200 cursor-pointer p-1"
+            className="bg-rose-500/15 hover:bg-rose-500/25 text-rose-200"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {/* WORKSPACE AREA */}
-      <div className="bg-[#111118] border border-zinc-800 rounded-2xl p-4 xs:p-6 sm:p-8 shadow-xl space-y-6">
+      <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
         {/* STEP 1: TWO UPLOAD SLOTS (BEFORE COMPARISON) */}
         {!summary && (
           <div data-upload-area="true" className="space-y-6">
@@ -370,8 +381,8 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
               {/* SLOT 1: ORIGINAL PDF */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-cyan-400" />
+                  <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#0A84FF]" />
                     Original PDF (Document A)
                   </span>
                   {docA && (
@@ -399,31 +410,31 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                       }
                     }}
                     onClick={() => fileInputARef.current?.click()}
-                    className={`cursor-pointer border-2 border-dashed rounded-2xl p-7 text-center transition-all group min-h-[170px] flex flex-col items-center justify-center ${
+                    className={`cursor-pointer border border-dashed rounded-2xl p-7 text-center transition-all group min-h-[170px] flex flex-col items-center justify-center ${
                       isDraggingA
-                        ? 'border-cyan-400 bg-cyan-950/30'
-                        : 'border-zinc-700/80 hover:border-cyan-500/80 bg-[#0d0d14] hover:bg-[#10101c]'
+                        ? 'border-[#0A84FF]/70 bg-[#0A84FF]/10'
+                        : 'border-white/[0.16] hover:border-[#0A84FF]/50 bg-[#141416] hover:bg-white/[0.04]'
                     }`}
                   >
-                    <div className="w-10 h-10 mb-2.5 rounded-xl bg-cyan-950/80 border border-cyan-800/80 text-cyan-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 mb-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
                       <FileText className="w-5 h-5" />
                     </div>
-                    <span className="text-xs font-bold text-white mb-1">
+                    <span className="text-xs font-semibold text-white mb-1">
                       Drop Original PDF
                     </span>
                     <span className="text-[11px] text-zinc-400">
-                      or <span className="text-cyan-400 underline font-semibold">Browse</span>
+                      or <span className="text-[#0A84FF] underline font-semibold">Browse</span>
                     </span>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-2xl bg-[#0e0e16] border border-zinc-800 space-y-3 min-h-[170px]">
+                  <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-3 min-h-[170px]">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-cyan-950 text-cyan-400 border border-cyan-800 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-10 h-10 rounded-xl bg-white/[0.06] text-[#0A84FF] border border-white/[0.08] flex items-center justify-center shrink-0 mt-0.5">
                           <FileText className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 space-y-1">
-                          <div className="text-xs font-bold text-white truncate max-w-[130px] xs:max-w-[200px]" title={docA.name}>
+                          <div className="text-xs font-semibold text-white truncate max-w-[130px] xs:max-w-[200px]" title={docA.name}>
                             {docA.name}
                           </div>
                           <div className="text-[11px] text-zinc-400 font-mono">
@@ -436,40 +447,48 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                       </div>
 
                       <div className="flex flex-col gap-2 shrink-0">
-                        <button
+                        <GlassButton
                           type="button"
+                          size="sm"
+                          material="tinted"
                           onClick={() => fileInputARef.current?.click()}
-                          className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300 transition-colors cursor-pointer"
+                          className="bg-white/[0.08] hover:bg-white/[0.12] text-[11px] font-semibold text-zinc-200"
                         >
                           Replace
-                        </button>
-                        <button
+                        </GlassButton>
+                        <GlassButton
                           type="button"
+                          size="sm"
+                          material="tinted"
                           onClick={() => {
                             setDocA(null);
                             setPasswordA('');
                             setShowPasswordA(false);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/80 text-rose-300 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer active:scale-95"
+                          className="bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-[11px] font-semibold"
                           title="Remove Document A"
                         >
                           <Trash2 className="w-3 h-3 text-rose-400" />
                           <span>Remove</span>
-                        </button>
+                        </GlassButton>
                       </div>
                     </div>
 
                     {showPasswordA && (
-                      <div className="pt-2 border-t border-zinc-800/80 space-y-1.5 animate-in fade-in">
-                        <label className="text-[11px] font-bold text-amber-400 flex items-center gap-1.5">
+                      <div className="pt-2 border-t border-white/[0.08] space-y-1.5 animate-in fade-in">
+                        <label className="text-[11px] font-semibold text-amber-400 flex items-center gap-1.5">
                           <Lock className="w-3.5 h-3.5 text-amber-400" /> Document A Password:
                         </label>
-                        <input
+                        <GlassInput
+                          size="sm"
+                          material="tinted"
+                          clearable={false}
                           type="password"
                           value={passwordA}
-                          onChange={(e) => setPasswordA(e.target.value)}
+                          onValueChange={setPasswordA}
                           placeholder="Enter password to decrypt Original PDF"
-                          className="w-full px-3 py-1.5 text-xs bg-zinc-900/90 border border-amber-500/40 focus:border-amber-400 rounded-lg text-white focus:outline-none placeholder:text-zinc-500 font-mono"
+                          className="w-full bg-white/[0.06] text-white"
+                          inputClassName="text-xs text-white placeholder:text-zinc-500 font-mono"
                         />
                       </div>
                     )}
@@ -480,8 +499,8 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
               {/* SLOT 2: NEW PDF */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-indigo-400" />
+                  <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
                     New PDF (Document B)
                   </span>
                   {docB && (
@@ -509,31 +528,31 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                       }
                     }}
                     onClick={() => fileInputBRef.current?.click()}
-                    className={`cursor-pointer border-2 border-dashed rounded-2xl p-7 text-center transition-all group min-h-[170px] flex flex-col items-center justify-center ${
+                    className={`cursor-pointer border border-dashed rounded-2xl p-7 text-center transition-all group min-h-[170px] flex flex-col items-center justify-center ${
                       isDraggingB
-                        ? 'border-indigo-400 bg-indigo-950/30'
-                        : 'border-zinc-700/80 hover:border-indigo-500/80 bg-[#0d0d14] hover:bg-[#10101c]'
+                        ? 'border-emerald-400/70 bg-emerald-500/10'
+                        : 'border-white/[0.16] hover:border-emerald-400/50 bg-[#141416] hover:bg-white/[0.04]'
                     }`}
                   >
-                    <div className="w-10 h-10 mb-2.5 rounded-xl bg-indigo-950/80 border border-indigo-800/80 text-indigo-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 mb-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
                       <FileText className="w-5 h-5" />
                     </div>
-                    <span className="text-xs font-bold text-white mb-1">
+                    <span className="text-xs font-semibold text-white mb-1">
                       Drop New PDF
                     </span>
                     <span className="text-[11px] text-zinc-400">
-                      or <span className="text-indigo-400 underline font-semibold">Browse</span>
+                      or <span className="text-emerald-400 underline font-semibold">Browse</span>
                     </span>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-2xl bg-[#0e0e16] border border-zinc-800 space-y-3 min-h-[170px]">
+                  <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-3 min-h-[170px]">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-950 text-indigo-400 border border-indigo-800 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-10 h-10 rounded-xl bg-white/[0.06] text-emerald-400 border border-white/[0.08] flex items-center justify-center shrink-0 mt-0.5">
                           <FileText className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 space-y-1">
-                          <div className="text-xs font-bold text-white truncate max-w-[130px] xs:max-w-[200px]" title={docB.name}>
+                          <div className="text-xs font-semibold text-white truncate max-w-[130px] xs:max-w-[200px]" title={docB.name}>
                             {docB.name}
                           </div>
                           <div className="text-[11px] text-zinc-400 font-mono">
@@ -546,40 +565,48 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                       </div>
 
                       <div className="flex flex-col gap-2 shrink-0">
-                        <button
+                        <GlassButton
                           type="button"
+                          size="sm"
+                          material="tinted"
                           onClick={() => fileInputBRef.current?.click()}
-                          className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300 transition-colors cursor-pointer"
+                          className="bg-white/[0.08] hover:bg-white/[0.12] text-[11px] font-semibold text-zinc-200"
                         >
                           Replace
-                        </button>
-                        <button
+                        </GlassButton>
+                        <GlassButton
                           type="button"
+                          size="sm"
+                          material="tinted"
                           onClick={() => {
                             setDocB(null);
                             setPasswordB('');
                             setShowPasswordB(false);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/80 text-rose-300 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer active:scale-95"
+                          className="bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-[11px] font-semibold"
                           title="Remove Document B"
                         >
                           <Trash2 className="w-3 h-3 text-rose-400" />
                           <span>Remove</span>
-                        </button>
+                        </GlassButton>
                       </div>
                     </div>
 
                     {showPasswordB && (
-                      <div className="pt-2 border-t border-zinc-800/80 space-y-1.5 animate-in fade-in">
-                        <label className="text-[11px] font-bold text-amber-400 flex items-center gap-1.5">
+                      <div className="pt-2 border-t border-white/[0.08] space-y-1.5 animate-in fade-in">
+                        <label className="text-[11px] font-semibold text-amber-400 flex items-center gap-1.5">
                           <Lock className="w-3.5 h-3.5 text-amber-400" /> Document B Password:
                         </label>
-                        <input
+                        <GlassInput
+                          size="sm"
+                          material="tinted"
+                          clearable={false}
                           type="password"
                           value={passwordB}
-                          onChange={(e) => setPasswordB(e.target.value)}
+                          onValueChange={setPasswordB}
                           placeholder="Enter password to decrypt New PDF"
-                          className="w-full px-3 py-1.5 text-xs bg-zinc-900/90 border border-amber-500/40 focus:border-amber-400 rounded-lg text-white focus:outline-none placeholder:text-zinc-500 font-mono"
+                          className="w-full bg-white/[0.06] text-white"
+                          inputClassName="text-xs text-white placeholder:text-zinc-500 font-mono"
                         />
                       </div>
                     )}
@@ -589,44 +616,38 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
             </div>
 
             {/* COMPARISON MODE SELECTOR */}
-            <div className="p-4 bg-[#0a0a10] border border-zinc-800/90 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-4 bg-[#141416] border border-white/[0.08] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold text-white block">Comparison Mode</span>
+                <span className="text-xs font-semibold text-white block">Comparison Mode</span>
                 <span className="text-[11px] text-zinc-400">
                   Select whether to compare layout visuals, extracted text, or both.
                 </span>
               </div>
 
-              <div className="inline-flex p-1 bg-zinc-900 rounded-xl border border-zinc-800 self-start sm:self-auto">
-                {[
-                  { id: 'visual', label: 'Visual', icon: <Eye className="w-3.5 h-3.5" /> },
-                  { id: 'text', label: 'Text', icon: <Type className="w-3.5 h-3.5" /> },
-                  { id: 'both', label: 'Both', icon: <Layers className="w-3.5 h-3.5" /> },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setCompareMode(m.id as CompareMode)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                      compareMode === m.id
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    {m.icon}
-                    <span>{m.label}</span>
-                  </button>
-                ))}
-              </div>
+              <GlassTabs<CompareMode>
+                aria-label="Comparison mode"
+                size="sm"
+                value={compareMode}
+                onValueChange={setCompareMode}
+                highlightClassName="bg-[#0A84FF] text-white"
+                className="self-start sm:self-auto"
+                options={[
+                  { value: 'visual', label: 'Visual', icon: <Eye className="w-3.5 h-3.5" /> },
+                  { value: 'text', label: 'Text', icon: <Type className="w-3.5 h-3.5" /> },
+                  { value: 'both', label: 'Both', icon: <Layers className="w-3.5 h-3.5" /> },
+                ]}
+              />
             </div>
 
             {/* COMPARE ACTION BUTTON */}
             <div className="pt-2">
-              <button
+              <GlassButton
                 type="button"
+                size="xl"
+                material="tinted"
                 disabled={!docA || !docB || isProcessing}
                 onClick={handleStartCompare}
-                className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-extrabold text-sm shadow-xl shadow-indigo-600/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+                className="w-full bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold text-sm"
               >
                 {isProcessing ? (
                   <>
@@ -639,7 +660,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                     <span>Compare PDFs →</span>
                   </>
                 )}
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
@@ -652,16 +673,16 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
             className="space-y-6 animate-in fade-in"
           >
             {/* Top Summary Banner */}
-            <div className="p-4 xs:p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-indigo-950/40 to-[#0e0e16] border border-indigo-800/80 space-y-4">
+            <div className="p-4 xs:p-5 sm:p-6 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-950/80 border border-emerald-700 text-emerald-300 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <h3 className="text-base font-semibold text-white flex items-center gap-2">
                       <span>✓ Comparison Complete</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950 text-indigo-400 border border-indigo-800">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-zinc-300 border border-white/[0.08]">
                         {summary.mode.toUpperCase()} MODE
                       </span>
                     </h3>
@@ -671,12 +692,14 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
-                  <button
+                <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
+                  <GlassButton
                     type="button"
+                    size="md"
+                    material="tinted"
                     disabled={isGeneratingReport}
                     onClick={handleDownloadReport}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/30 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                    className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
                   >
                     {isGeneratingReport ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -684,59 +707,61 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                       <Download className="w-3.5 h-3.5" />
                     )}
                     <span>Download Report</span>
-                  </button>
+                  </GlassButton>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    size="md"
+                    material="tinted"
                     onClick={handleResetAll}
-                    className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors cursor-pointer"
+                    className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200"
                   >
                     Compare Another
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
 
               {/* Compact Summary Metrics (5 boxes) */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-2">
-                <div className="bg-[#0a0a10] p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-zinc-400 font-bold block">Pages Compared</span>
-                  <span className="text-sm font-bold text-white font-mono">
+                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
+                  <span className="text-[10px] text-zinc-400 font-semibold block">Pages Compared</span>
+                  <span className="text-sm font-semibold text-white font-mono tabular-nums">
                     {summary.totalPagesCompared}
                   </span>
                 </div>
 
-                <div className="bg-[#0a0a10] p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
+                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
+                  <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" /> Unchanged
                   </span>
-                  <span className="text-sm font-bold text-emerald-300 font-mono">
+                  <span className="text-sm font-semibold text-emerald-300 font-mono tabular-nums">
                     {summary.unchangedCount}
                   </span>
                 </div>
 
-                <div className="bg-[#0a0a10] p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-amber-400 font-bold flex items-center gap-1">
+                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
+                  <span className="text-[10px] text-amber-400 font-semibold flex items-center gap-1">
                     <AlertCircle className="w-3 h-3" /> Changed
                   </span>
-                  <span className="text-sm font-bold text-amber-300 font-mono">
+                  <span className="text-sm font-semibold text-amber-300 font-mono tabular-nums">
                     {summary.changedCount}
                   </span>
                 </div>
 
-                <div className="bg-[#0a0a10] p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-cyan-400 font-bold flex items-center gap-1">
+                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
+                  <span className="text-[10px] text-[#0A84FF] font-semibold flex items-center gap-1">
                     <FilePlus className="w-3 h-3" /> Added
                   </span>
-                  <span className="text-sm font-bold text-cyan-300 font-mono">
+                  <span className="text-sm font-semibold text-[#0A84FF] font-mono tabular-nums">
                     {summary.addedCount}
                   </span>
                 </div>
 
-                <div className="bg-[#0a0a10] p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-rose-400 font-bold flex items-center gap-1">
+                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
+                  <span className="text-[10px] text-rose-400 font-semibold flex items-center gap-1">
                     <FileMinus className="w-3 h-3" /> Removed
                   </span>
-                  <span className="text-sm font-bold text-rose-300 font-mono">
+                  <span className="text-sm font-semibold text-rose-300 font-mono tabular-nums">
                     {summary.removedCount}
                   </span>
                 </div>
@@ -748,8 +773,8 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
               {/* LEFT: PAGE-BY-PAGE RESULT LIST (4 cols) */}
               <div className="lg:col-span-4 space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-white">Pages Breakdown</span>
-                  <span className="text-zinc-500 font-mono text-[11px]">
+                  <span className="font-semibold text-white">Pages Breakdown</span>
+                  <span className="text-zinc-500 font-mono text-[11px] tabular-nums">
                     {summary.pageResults.length} {summary.pageResults.length === 1 ? 'Page' : 'Pages'}
                   </span>
                 </div>
@@ -757,20 +782,20 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                 <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
                   {summary.pageResults.map((pageRes, idx) => {
                     const isSelected = selectedPageIndex === idx;
-                    let badgeClass = 'bg-emerald-950 text-emerald-400 border-emerald-800';
+                    let badgeClass = 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25';
                     let icon = <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />;
                     let label = 'Unchanged';
 
                     if (pageRes.status === 'modified') {
-                      badgeClass = 'bg-amber-950 text-amber-400 border-amber-800';
+                      badgeClass = 'bg-amber-500/12 text-amber-300 border-amber-500/25';
                       icon = <AlertCircle className="w-3.5 h-3.5 text-amber-400" />;
                       label = 'Changed';
                     } else if (pageRes.status === 'added') {
-                      badgeClass = 'bg-cyan-950 text-cyan-400 border-cyan-800';
-                      icon = <Plus className="w-3.5 h-3.5 text-cyan-400" />;
+                      badgeClass = 'bg-[#0A84FF]/12 text-[#409CFF] border-[#0A84FF]/25';
+                      icon = <Plus className="w-3.5 h-3.5 text-[#0A84FF]" />;
                       label = 'Added';
                     } else if (pageRes.status === 'removed') {
-                      badgeClass = 'bg-rose-950 text-rose-400 border-rose-800';
+                      badgeClass = 'bg-rose-500/12 text-rose-300 border-rose-500/25';
                       icon = <Minus className="w-3.5 h-3.5 text-rose-400" />;
                       label = 'Removed';
                     }
@@ -782,14 +807,14 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                         onClick={() => setSelectedPageIndex(idx)}
                         className={`w-full p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
                           isSelected
-                            ? 'bg-indigo-950/60 border-indigo-600 shadow-md ring-1 ring-indigo-500/50'
-                            : 'bg-[#0a0a10] border-zinc-800 hover:border-zinc-700 hover:bg-[#0e0e16]'
+                            ? 'bg-[#0A84FF]/12 border-[#0A84FF]/45'
+                            : 'bg-[#141416] border-white/[0.08] hover:border-white/[0.14] hover:bg-white/[0.04]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           {icon}
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-white block">
+                            <span className="text-xs font-semibold text-white block">
                               Page {idx + 1}
                             </span>
                             <span className="text-[10px] text-zinc-400 font-mono block">
@@ -799,7 +824,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}`}>
+                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass}`}>
                             {label}
                           </span>
                         </div>
@@ -812,23 +837,23 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
               {/* RIGHT: COMPARISON VIEWER (8 cols) */}
               <div className="lg:col-span-8 space-y-4">
                 {selectedResult && (
-                  <div className="p-4 sm:p-5 rounded-2xl bg-[#0a0a10] border border-zinc-800 space-y-4">
+                  <div className="p-4 sm:p-5 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-4">
                     {/* Viewer Header & Controls */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-white">
+                          <h4 className="text-sm font-semibold text-white">
                             Page {selectedPageIndex + 1} Inspection
                           </h4>
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
                               selectedResult.status === 'unchanged'
-                                ? 'bg-emerald-950 text-emerald-400 border-emerald-800'
+                                ? 'bg-emerald-500/12 text-emerald-400 border-emerald-500/25'
                                 : selectedResult.status === 'modified'
-                                ? 'bg-amber-950 text-amber-400 border-amber-800'
+                                ? 'bg-amber-500/12 text-amber-400 border-amber-500/25'
                                 : selectedResult.status === 'added'
-                                ? 'bg-cyan-950 text-cyan-400 border-cyan-800'
-                                : 'bg-rose-950 text-rose-400 border-rose-800'
+                                ? 'bg-[#0A84FF]/12 text-[#0A84FF] border-[#0A84FF]/25'
+                                : 'bg-rose-500/12 text-rose-400 border-rose-500/25'
                             }`}
                           >
                             {selectedResult.status.toUpperCase()}
@@ -846,78 +871,64 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                       </div>
 
                       {/* View Mode & Difference Navigation */}
-                      <div className="flex items-center gap-2 self-end sm:self-auto">
+                      <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
                         {/* Difference Navigation buttons */}
-                        <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
-                          <button
+                        <GlassButtonGroup size="sm" material="tinted" aria-label="Difference navigation" className="bg-white/[0.08] text-zinc-200">
+                          <GlassButtonGroupItem
                             type="button"
                             onClick={() => navigateDifference('prev')}
-                            className="px-2 py-1 text-[11px] font-bold text-zinc-300 hover:text-white rounded hover:bg-zinc-800 cursor-pointer flex items-center gap-1"
                             title="Previous Difference"
+                            className="text-[11px] font-semibold"
                           >
                             <ChevronLeft className="w-3.5 h-3.5" />
                             <span className="hidden sm:inline">Prev Diff</span>
-                          </button>
-                          <span className="text-zinc-600">|</span>
-                          <button
+                          </GlassButtonGroupItem>
+                          <GlassButtonGroupItem
                             type="button"
                             onClick={() => navigateDifference('next')}
-                            className="px-2 py-1 text-[11px] font-bold text-zinc-300 hover:text-white rounded hover:bg-zinc-800 cursor-pointer flex items-center gap-1"
                             title="Next Difference"
+                            className="text-[11px] font-semibold"
                           >
                             <span className="hidden sm:inline">Next Diff</span>
                             <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                          </GlassButtonGroupItem>
+                        </GlassButtonGroup>
 
                         {/* Side by Side vs Overlay Toggle */}
-                        <div className="flex items-center bg-zinc-900 p-1 rounded-xl border border-zinc-800 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => setViewMode('side-by-side')}
-                            className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
-                              viewMode === 'side-by-side'
-                                ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'text-zinc-400 hover:text-white'
-                            }`}
-                          >
-                            Side-by-Side
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setViewMode('overlay')}
-                            className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
-                              viewMode === 'overlay'
-                                ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'text-zinc-400 hover:text-white'
-                            }`}
-                          >
-                            Overlay
-                          </button>
-                        </div>
+                        <GlassTabs<'side-by-side' | 'overlay'>
+                          aria-label="Diff view mode"
+                          size="sm"
+                          value={viewMode}
+                          onValueChange={setViewMode}
+                          highlightClassName="bg-[#0A84FF] text-white"
+                          options={[
+                            { value: 'side-by-side', label: 'Side-by-Side' },
+                            { value: 'overlay', label: 'Overlay' },
+                          ]}
+                        />
 
                         {/* Zoom Controls */}
-                        <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 text-xs">
-                          <button
+                        <GlassButtonGroup size="sm" material="tinted" aria-label="Zoom controls" className="bg-white/[0.08] text-zinc-300">
+                          <GlassButtonGroupItem
                             type="button"
                             onClick={() => setZoomLevel((z) => Math.max(0.6, z - 0.2))}
-                            className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                            aria-label="Zoom Out"
                             title="Zoom Out"
                           >
                             <ZoomOut className="w-3.5 h-3.5" />
-                          </button>
-                          <span className="text-[10px] font-mono text-zinc-400 px-1">
+                          </GlassButtonGroupItem>
+                          <GlassButtonGroupText className="text-[10px] font-mono text-zinc-300">
                             {Math.round(zoomLevel * 100)}%
-                          </span>
-                          <button
+                          </GlassButtonGroupText>
+                          <GlassButtonGroupItem
                             type="button"
                             onClick={() => setZoomLevel((z) => Math.min(2.0, z + 0.2))}
-                            className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                            aria-label="Zoom In"
                             title="Zoom In"
                           >
                             <ZoomIn className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                          </GlassButtonGroupItem>
+                        </GlassButtonGroup>
                       </div>
                     </div>
 
@@ -928,15 +939,15 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                         {/* Doc A Column */}
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-bold text-cyan-400 flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                            <span className="font-semibold text-[#0A84FF] flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#0A84FF]" />
                               Original (Doc A)
                             </span>
                             <span className="text-zinc-500 font-mono">
                               {selectedResult.pageNumberA ? `Page ${selectedResult.pageNumberA}` : 'Omitted'}
                             </span>
                           </div>
-                          <div className="bg-[#06060a] border border-zinc-800 rounded-xl p-3 flex items-center justify-center min-h-[300px] overflow-auto">
+                          <div className="bg-[#0D0D0F] border border-white/[0.08] rounded-xl p-3 flex items-center justify-center min-h-[300px] overflow-auto">
                             {selectedResult.previewUrlA ? (
                               <img
                                 src={selectedResult.previewUrlA}
@@ -956,15 +967,15 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                         {/* Doc B Column */}
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-bold text-indigo-400 flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                            <span className="font-semibold text-emerald-400 flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                               New (Doc B)
                             </span>
                             <span className="text-zinc-500 font-mono">
                               {selectedResult.pageNumberB ? `Page ${selectedResult.pageNumberB}` : 'Omitted'}
                             </span>
                           </div>
-                          <div className="bg-[#06060a] border border-zinc-800 rounded-xl p-3 flex items-center justify-center min-h-[300px] overflow-auto">
+                          <div className="bg-[#0D0D0F] border border-white/[0.08] rounded-xl p-3 flex items-center justify-center min-h-[300px] overflow-auto">
                             {selectedResult.previewUrlB ? (
                               <img
                                 src={selectedResult.previewUrlB}
@@ -985,8 +996,8 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                       /* OVERLAY / DIFFERENCE MASK VIEW */
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-bold text-rose-400 flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                          <span className="font-semibold text-rose-400 flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-rose-500" />
                             Visual Difference Heatmap (Red = Pixel Changes)
                           </span>
                           <span className="text-zinc-400 font-mono">
@@ -994,7 +1005,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                           </span>
                         </div>
 
-                        <div className="bg-[#06060a] border border-zinc-800 rounded-xl p-4 flex items-center justify-center min-h-[360px] overflow-auto">
+                        <div className="bg-[#0D0D0F] border border-white/[0.08] rounded-xl p-4 flex items-center justify-center min-h-[360px] overflow-auto">
                           {selectedResult.visualDiffDataUrl ? (
                             <img
                               src={selectedResult.visualDiffDataUrl}
@@ -1013,10 +1024,10 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
 
                     {/* TEXT DIFFERENCES INLINE INSPECTION */}
                     {selectedResult.textDiffChunks && selectedResult.textDiffChunks.length > 0 && (
-                      <div className="space-y-2 pt-3 border-t border-zinc-800">
+                      <div className="space-y-2 pt-3 border-t border-white/[0.08]">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-white flex items-center gap-1.5">
-                            <Type className="w-4 h-4 text-indigo-400" />
+                          <span className="font-semibold text-white flex items-center gap-1.5">
+                            <Type className="w-4 h-4 text-[#0A84FF]" />
                             <span>Granular Text Differences</span>
                           </span>
 
@@ -1032,13 +1043,13 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                           </div>
                         </div>
 
-                        <div className="p-4 rounded-xl bg-[#07070b] border border-zinc-800/90 font-mono text-xs leading-relaxed max-h-[220px] overflow-y-auto whitespace-pre-wrap select-text">
+                        <div className="p-4 rounded-xl bg-[#0D0D0F] border border-white/[0.08] font-mono text-xs leading-relaxed max-h-[220px] overflow-y-auto whitespace-pre-wrap select-text">
                           {selectedResult.textDiffChunks.map((chunk, cIdx) => {
                             if (chunk.type === 'added') {
                               return (
                                 <span
                                   key={cIdx}
-                                  className="bg-emerald-950/80 text-emerald-300 border-b-2 border-emerald-500 px-1 py-0.5 rounded mx-0.5 font-bold"
+                                  className="bg-emerald-950/80 text-emerald-300 border-b border-emerald-500 px-1 py-0.5 rounded mx-0.5 font-semibold"
                                   title="Added in New Document"
                                 >
                                   {chunk.value}
@@ -1049,7 +1060,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                               return (
                                 <span
                                   key={cIdx}
-                                  className="bg-rose-950/80 text-rose-300 line-through border-b-2 border-rose-500 px-1 py-0.5 rounded mx-0.5 opacity-80"
+                                  className="bg-rose-950/80 text-rose-300 line-through border-b border-rose-500 px-1 py-0.5 rounded mx-0.5 opacity-80"
                                   title="Removed from Original Document"
                                 >
                                   {chunk.value}
@@ -1074,11 +1085,11 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
       </div>
 
       {/* Trust Banner */}
-      <div className="p-4 rounded-2xl bg-[#0c0c14] border border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
+      <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
-            <strong className="text-zinc-200">100% Client-Side Privacy:</strong> Both documents are processed exclusively in your browser. Original PDFs are strictly read-only and never modified.
+            <strong className="text-zinc-200 font-semibold">100% Client-Side Privacy:</strong> Both documents are processed exclusively in your browser. Original PDFs are strictly read-only and never modified.
           </span>
         </div>
       </div>

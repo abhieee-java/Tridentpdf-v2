@@ -31,7 +31,7 @@ export const StudioLogo: React.FC<StudioLogoProps> = ({
       {showText && (
         <div className="flex flex-col text-left justify-center shrink-0 leading-tight">
           <span
-            className={`${textDimensions} font-black tracking-tight text-[#0F0E1A] dark:text-white group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors shrink-0 whitespace-nowrap`}
+            className={`${textDimensions} font-bold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors shrink-0 whitespace-nowrap`}
           >
             TridentPDF
           </span>

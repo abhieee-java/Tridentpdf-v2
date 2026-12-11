@@ -1,5 +1,22 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+import {
+  GlassButton,
+  GlassTabs,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupText,
+} from '@/components/liquid-glass';
+import {
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogIcon,
+  GlassDialogTitle,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogClose,
+} from '@/components/liquid-glass/glass-dialog';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import {
   FileText,
   CheckCircle2,
@@ -121,21 +138,6 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
       revealElement('#redact-result-card', { offset: 80, onlyIfNotVisible: false, focus: true });
     }
   }, [exportResult]);
-
-  // Lock body scroll and listen for Escape key when confirmation modal is active
-  useEffect(() => {
-    if (!showConfirmModal) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowConfirmModal(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showConfirmModal]);
 
   // UI State
   const [zoomLevel, setZoomLevel] = useState<number>(1.0);
@@ -615,7 +617,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
   const currentPageRedactions = redactions.filter((r) => r.pageIndex === currentPageIndex);
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div className="dark space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
@@ -633,17 +635,17 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-[#111118] rounded-2xl border border-zinc-800 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-rose-950/80 border border-rose-800/80 text-rose-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-rose-500/12 border border-rose-500/25 text-rose-400 flex items-center justify-center shrink-0">
             <Lock className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
                 PDF Redact
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/12 text-rose-300 border border-rose-500/25">
                 Permanent Removal
               </span>
             </div>
@@ -653,25 +655,29 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap w-full sm:w-auto justify-end">
+        <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap w-full sm:w-auto justify-end">
           {pdfBytes && !exportResult && (
             <>
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 onClick={handleRemoveFile}
-                className="px-3 py-1.5 text-xs font-semibold text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/80 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 active:scale-95"
+                className="bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 hover:text-white text-xs font-semibold"
                 title="Remove selected PDF file and select another"
               >
                 <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                 <span>Remove File</span>
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-xl transition-colors cursor-pointer"
+                className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 hover:text-white text-xs font-semibold"
               >
                 Replace PDF
-              </button>
+              </GlassButton>
             </>
           )}
         </div>
@@ -679,106 +685,82 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
       {/* Error Notice */}
       {errorMessage && (
-        <div className="p-4 bg-rose-950/70 border border-rose-800 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
+        <div className="p-4 bg-rose-500/12 border border-rose-500/25 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <span className="font-bold block">Security & Processing Alert</span>
+            <span className="font-semibold block">Security & Processing Alert</span>
             <p>{errorMessage}</p>
           </div>
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
+            aria-label="Dismiss error"
             onClick={() => setErrorMessage(null)}
-            className="text-rose-400 hover:text-rose-200 cursor-pointer p-1"
+            className="bg-rose-500/15 hover:bg-rose-500/25 text-rose-200"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {/* CONFIRMATION MODAL BEFORE PERMANENT REDACTION */}
-      {showConfirmModal && createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Confirm Redactions"
-          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 xs:p-4 overflow-y-auto animate-backdrop-in"
-          onClick={() => setShowConfirmModal(false)}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            width: '100vw',
-            height: '100vh',
-            zIndex: 9999,
-            margin: 0,
-          }}
-        >
-          <div
-            className="bg-[#111118] border border-zinc-800 rounded-2xl xs:rounded-3xl max-w-md w-full max-h-[min(90vh,680px)] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 xs:space-y-5 animate-in zoom-in-95 mx-auto shrink-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-rose-950/80 border border-rose-800 text-rose-400 flex items-center justify-center mx-auto">
-              <ShieldAlert className="w-6 h-6" />
-            </div>
+      <GlassDialog alert open={showConfirmModal} onOpenChange={setShowConfirmModal}>
+        <GlassDialogContent className="dark text-[#F5F5F7] w-[min(26rem,calc(100%-2rem))]">
+          <GlassDialogIcon className="bg-rose-500/12 border border-rose-500/25 text-rose-400 mx-auto">
+            <ShieldAlert className="w-6 h-6" />
+          </GlassDialogIcon>
 
-            <div className="text-center space-y-2">
-              <h3 className="text-base font-bold text-white">Apply Permanent Redactions?</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Redaction permanently removes the selected content and cannot be undone in the exported PDF.
-                Every page becomes an image, including pages without redactions. The export removes searchable text, form fields, attachments and original metadata.
-              </p>
-            </div>
+          <GlassDialogTitle className="text-center text-[#F5F5F7]">
+            Apply Permanent Redactions?
+          </GlassDialogTitle>
+          <GlassDialogDescription className="text-center text-[#98989D] text-xs leading-relaxed">
+            Redaction permanently removes the selected content and cannot be undone in the exported PDF.
+            Every page becomes an image, including pages without redactions. The export removes searchable text, form fields, attachments and original metadata.
+          </GlassDialogDescription>
 
-            <div className="p-3 bg-[#0a0a10] rounded-xl border border-zinc-800 text-xs space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Total Redactions Marked:</span>
-                <span className="font-bold text-rose-400 font-mono">{redactions.length}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Pages Affected:</span>
-                <span className="font-bold text-white font-mono">
-                  {new Set(redactions.map((r) => r.pageIndex)).size} page(s)
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Metadata Sanitization:</span>
-                <span className="font-bold text-emerald-400 font-mono">Enabled (Purged)</span>
-              </div>
+          <div className="p-3 bg-[#141416] rounded-xl border border-white/[0.08] text-xs space-y-1.5">
+            <div className="flex justify-between">
+              <span className="text-[#98989D]">Total Redactions Marked:</span>
+              <span className="font-semibold text-rose-400 font-mono tabular-nums">{redactions.length}</span>
             </div>
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowConfirmModal(false)}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyRedactions}
-                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-600/30 flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                <span>Apply Redactions</span>
-              </button>
+            <div className="flex justify-between">
+              <span className="text-[#98989D]">Pages Affected:</span>
+              <span className="font-semibold text-[#F5F5F7] font-mono tabular-nums">
+                {new Set(redactions.map((r) => r.pageIndex)).size} page(s)
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#98989D]">Metadata Sanitization:</span>
+              <span className="font-semibold text-emerald-400 font-mono">Enabled (Purged)</span>
             </div>
           </div>
-        </div>,
-        document.body
-      )}
+
+          <GlassDialogFooter>
+            <GlassDialogClose variant="quiet" onClick={() => setShowConfirmModal(false)}>
+              Cancel
+            </GlassDialogClose>
+            <GlassDialogClose
+              variant="solid"
+              className="bg-rose-600! hover:bg-rose-500! text-white!"
+              onClick={handleApplyRedactions}
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Apply Redactions</span>
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
 
       {/* RESULT & VERIFICATION SCREEN */}
       {exportResult && (
         <div
           id="redact-result-card"
           data-result-area="true"
-          className="bg-[#111118] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl text-center space-y-6 animate-in zoom-in-95"
+          className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 sm:p-8 text-center space-y-6 animate-in zoom-in-95"
         >
-          <div className="w-16 h-16 rounded-3xl bg-emerald-950/80 border border-emerald-700 text-emerald-300 flex items-center justify-center mx-auto shadow-lg shadow-emerald-900/30">
-            <CheckCircle2 className="w-8 h-8 text-emerald-400" />
+          <div className="w-14 h-14 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-7 h-7 text-emerald-400" />
           </div>
 
           <div className="space-y-1.5">
@@ -789,31 +771,31 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
           </div>
 
           {/* Verification Audit Badges */}
-          <div className="max-w-md mx-auto p-4 rounded-xl bg-[#0a0a10] border border-zinc-800 text-xs space-y-2.5 text-left">
+          <div className="max-w-md mx-auto p-4 rounded-xl bg-[#141416] border border-white/[0.08] text-xs space-y-2.5 text-left">
             <div className="flex items-center justify-between">
-              <span className="text-zinc-400">Filename:</span>
-              <span className="font-bold text-white font-mono truncate max-w-[220px]">
+              <span className="text-[#98989D]">Filename:</span>
+              <span className="font-semibold text-[#F5F5F7] font-mono truncate max-w-[220px]">
                 {exportResult.fileName}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-zinc-400">Content Irrecoverable:</span>
-              <span className="font-bold text-emerald-400 font-mono flex items-center gap-1">
+              <span className="text-[#98989D]">Content Irrecoverable:</span>
+              <span className="font-semibold text-emerald-400 font-mono flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 VERIFIED (0 Leaks)
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-zinc-400">Text Selection & Copy Proof:</span>
-              <span className="font-bold text-emerald-400 font-mono">Check exported redactions</span>
+              <span className="text-[#98989D]">Text Selection & Copy Proof:</span>
+              <span className="font-semibold text-emerald-400 font-mono">Check exported redactions</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-zinc-400">Document Metadata:</span>
-              <span className="font-bold text-emerald-400 font-mono">Sanitized</span>
+              <span className="text-[#98989D]">Document Metadata:</span>
+              <span className="font-semibold text-emerald-400 font-mono">Sanitized</span>
             </div>
 
             {exportResult.log && exportResult.log.length > 0 && (
-              <div className="pt-2 border-t border-zinc-800 text-[11px] text-zinc-500 font-mono space-y-1">
+              <div className="pt-2 border-t border-white/[0.08] text-[11px] text-[#98989D] font-mono space-y-1">
                 {exportResult.log.map((line, idx) => (
                   <div key={idx} className="truncate">
                     {line}
@@ -824,32 +806,36 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <button
+            <GlassButton
               type="button"
+              size="lg"
+              material="tinted"
               onClick={handleDownload}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
             >
               <Download className="w-4 h-4" />
               <span>Download Redacted PDF</span>
-            </button>
+            </GlassButton>
 
-            <button
+            <GlassButton
               type="button"
+              size="lg"
+              material="tinted"
               onClick={() => {
                 setExportResult(null);
                 setErrorMessage(null);
               }}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors cursor-pointer"
+              className="w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200"
             >
               Redact Another
-            </button>
+            </GlassButton>
           </div>
         </div>
       )}
 
       {/* UPLOAD VIEW (WHEN NO PDF LOADED) */}
       {!pdfBytes && !exportResult && (
-        <div data-upload-area="true" className="bg-[#111118] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+        <div data-upload-area="true" className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 sm:p-8 space-y-6">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -877,29 +863,29 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               }
             }}
             onClick={() => fileInputRef.current?.click()}
-            className={`cursor-pointer border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
+            className={`cursor-pointer border border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
               isDraggingFile
-                ? 'border-rose-400 bg-rose-950/30 scale-[1.01]'
-                : 'border-zinc-700/80 hover:border-rose-500/80 bg-[#0d0d14] hover:bg-[#10101c]'
+                ? 'border-rose-400/70 bg-rose-950/25 scale-[1.01]'
+                : 'border-white/[0.16] hover:border-rose-400/50 bg-white/[0.02] hover:bg-white/[0.04]'
             }`}
           >
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-950/80 border border-rose-800/80 text-rose-400 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500/12 border border-rose-500/25 text-rose-400 flex items-center justify-center group-hover:scale-105 transition-transform">
               <Lock className="w-8 h-8" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-white mb-1.5">
+            <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5">
               Drop your PDF here
             </h3>
 
             <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-              or <span className="text-rose-400 font-bold underline">Browse Files</span> to redact text, sensitive data, or custom areas
+              or <span className="text-rose-400 font-semibold underline">Browse Files</span> to redact text, sensitive data, or custom areas
             </p>
 
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shadow-rose-600/30 transition-all">
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition-all">
               <span>Select PDF Document</span>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-zinc-500">
+            <div className="mt-8 pt-6 border-t border-white/[0.08] flex items-center justify-center gap-4 text-[11px] text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                 Browser-based redaction
@@ -913,102 +899,80 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
       {/* REDACTION WORKSPACE (WHEN DOCUMENT LOADED) */}
       {pdfBytes && !exportResult && (
-        <div className="bg-[#111118] border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-4 sm:p-6 space-y-4">
           {/* Top Document Details & Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-rose-950 text-rose-400 border border-rose-800 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-rose-500/12 text-rose-400 border border-rose-500/25 flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-bold text-white truncate block max-w-[200px]" title={docName}>
+                <span className="text-xs font-semibold text-[#F5F5F7] truncate block max-w-[200px]" title={docName}>
                   {docName}
                 </span>
-                <span className="text-[10px] text-zinc-500 font-mono block">
+                <span className="text-[10px] text-[#98989D] font-mono block tabular-nums">
                   {formatFileSize(docFileSize)} • {totalPages} Page(s) • {redactions.length} Marked
                 </span>
               </div>
             </div>
 
             {/* REDACTION TOOLS TOOLBAR: Select Text | Redact Area | Search & Redact */}
-            <div className="inline-flex p-1 bg-zinc-900 rounded-xl border border-zinc-800">
-              <button
-                type="button"
-                onClick={() => setRedactMode('text')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  redactMode === 'text'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <Type className="w-3.5 h-3.5" />
-                <span>Select Text</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRedactMode('area')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  redactMode === 'area'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <Square className="w-3.5 h-3.5" />
-                <span>Redact Area</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRedactMode('search')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  redactMode === 'search'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>Search & Redact</span>
-              </button>
-            </div>
+            <GlassTabs<RedactMode>
+              aria-label="Redaction mode"
+              size="sm"
+              value={redactMode}
+              onValueChange={setRedactMode}
+              highlightClassName="bg-rose-600 text-white"
+              options={[
+                { value: 'text', label: 'Select Text', icon: <Type className="w-3.5 h-3.5" /> },
+                { value: 'area', label: 'Redact Area', icon: <Square className="w-3.5 h-3.5" /> },
+                { value: 'search', label: 'Search & Redact', icon: <Search className="w-3.5 h-3.5" /> },
+              ]}
+            />
 
             {/* Undo / Redo & Apply Button */}
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
-                <button
+              <GlassButtonGroup size="sm" material="tinted" aria-label="Redaction history" className="bg-white/[0.08] text-zinc-300">
+                <GlassButtonGroupItem
                   type="button"
                   disabled={historyIndex <= 0}
                   onClick={handleUndo}
-                  className="p-1.5 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
+                  aria-label="Undo"
                   title="Undo"
                 >
                   <Undo2 className="w-3.5 h-3.5" />
-                </button>
-                <button
+                </GlassButtonGroupItem>
+                <GlassButtonGroupItem
                   type="button"
                   disabled={historyIndex >= history.length - 1}
                   onClick={handleRedo}
-                  className="p-1.5 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
+                  aria-label="Redo"
                   title="Redo"
                 >
                   <Redo2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
 
               {redactions.length > 0 && (
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={handleClearAll}
-                  className="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                  className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-300 hover:text-white"
                 >
                   <Eraser className="w-3.5 h-3.5" />
                   <span>Clear All</span>
-                </button>
+                </GlassButton>
               )}
 
-              <button
+              <GlassButton
                 type="button"
+                size="md"
+                material="tinted"
                 disabled={redactions.length === 0 || isProcessing}
                 onClick={() => setShowConfirmModal(true)}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs shadow-md shadow-rose-600/25 flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-all active:scale-95"
+                className="bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs"
               >
                 {isProcessing ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1016,47 +980,52 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                   <Lock className="w-3.5 h-3.5" />
                 )}
                 <span>Apply Redactions →</span>
-              </button>
+              </GlassButton>
             </div>
           </div>
 
           {/* SEARCH & REDACT BAR (WHEN IN SEARCH MODE) */}
           {redactMode === 'search' && (
-            <div className="p-3 bg-[#0a0a10] border border-zinc-800 rounded-xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in">
+            <div className="p-3 bg-[#141416] border border-white/[0.08] rounded-xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in">
               <div className="flex items-center gap-2 flex-1 min-w-[240px]">
-                <span className="text-xs font-bold text-zinc-400">Search:</span>
-                <div className="relative flex-1">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleExecuteSearch();
-                    }}
-                    placeholder="Enter sensitive word, SSN, email, or account number..."
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/50 font-mono"
-                  />
-                  <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-2.5" />
-                </div>
-                <button
+                <span className="text-xs font-semibold text-zinc-400">Search:</span>
+                <GlassInput
+                  size="sm"
+                  material="tinted"
+                  clearable={false}
+                  value={searchQuery}
+                  onValueChange={setSearchQuery}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleExecuteSearch();
+                  }}
+                  start={<Search className="w-3.5 h-3.5 text-zinc-400" />}
+                  placeholder="Enter sensitive word, SSN, email, or account number..."
+                  className="flex-1 bg-white/[0.06] text-white"
+                  inputClassName="font-mono text-xs text-white placeholder-zinc-500"
+                />
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   disabled={isSearching || !searchQuery.trim()}
                   onClick={handleExecuteSearch}
-                  className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-750 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-40"
+                  className="bg-white/[0.08] hover:bg-white/[0.12] text-white text-xs font-semibold"
                 >
                   {isSearching ? 'Searching...' : 'Find Matches'}
-                </button>
+                </GlassButton>
               </div>
 
               {searchResults.length > 0 && (
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={handleRedactAllSearchMatches}
-                  className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-md shadow-rose-600/20 active:scale-95"
+                  className="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   <span>Redact All ({searchResults.length} Matches)</span>
-                </button>
+                </GlassButton>
               )}
 
               {searchNotice && (
@@ -1074,36 +1043,36 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               {/* Canvas Header Controls */}
               <div className="flex items-center justify-between text-xs px-1">
                 {/* Page Navigation */}
-                <div className="flex items-center gap-2">
-                  <button
+                <GlassButtonGroup size="sm" material="tinted" aria-label="Page navigation" className="bg-white/[0.08] text-[#F5F5F7]">
+                  <GlassButtonGroupItem
                     type="button"
                     disabled={currentPageIndex === 0}
                     onClick={() => {
                       setCurrentPageIndex((p) => Math.max(0, p - 1));
                       setSelectedRedactionId(null);
                     }}
-                    className="p-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
+                    aria-label="Previous page"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="font-mono text-zinc-300 font-bold">
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupText className="font-mono text-xs text-[#F5F5F7] font-semibold tabular-nums">
                     Page {currentPageIndex + 1} of {totalPages}
-                  </span>
-                  <button
+                  </GlassButtonGroupText>
+                  <GlassButtonGroupItem
                     type="button"
                     disabled={currentPageIndex >= totalPages - 1}
                     onClick={() => {
                       setCurrentPageIndex((p) => Math.min(totalPages - 1, p + 1));
                       setSelectedRedactionId(null);
                     }}
-                    className="p-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
+                    aria-label="Next page"
                   >
                     <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
 
                 {/* Mode Hint */}
-                <span className="text-[11px] text-zinc-400 hidden sm:inline-block">
+                <span className="text-[11px] text-[#98989D] hidden sm:inline-block">
                   {redactMode === 'area'
                     ? 'Click and drag on the page to mark a redaction box'
                     : redactMode === 'text'
@@ -1112,38 +1081,40 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                 </span>
 
                 {/* Zoom Controls */}
-                <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 text-xs">
-                  <button
+                <GlassButtonGroup size="sm" material="tinted" aria-label="Zoom controls" className="bg-white/[0.08] text-[#F5F5F7]">
+                  <GlassButtonGroupItem
                     type="button"
                     onClick={() => setZoomLevel((z) => Math.max(0.7, z - 0.15))}
-                    className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                    aria-label="Zoom out"
+                    title="Zoom Out"
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="text-[10px] font-mono text-zinc-400 px-1">
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupText className="text-[10px] font-mono text-[#F5F5F7] tabular-nums">
                     {Math.round(zoomLevel * 100)}%
-                  </span>
-                  <button
+                  </GlassButtonGroupText>
+                  <GlassButtonGroupItem
                     type="button"
                     onClick={() => setZoomLevel((z) => Math.min(1.8, z + 0.15))}
-                    className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                    aria-label="Zoom in"
+                    title="Zoom In"
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
-                  </button>
-                  <button
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem
                     type="button"
                     onClick={() => setZoomLevel(1.0)}
-                    className="p-1 text-zinc-400 hover:text-white cursor-pointer ml-1"
+                    aria-label="Reset zoom"
                     title="Reset Zoom"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
               </div>
 
               {/* Scrollable Canvas Viewport */}
               <div
-                className="bg-[#07070b] border border-zinc-800/90 rounded-2xl p-4 overflow-auto flex justify-center min-h-[500px] max-h-[640px] relative select-none"
+                className="bg-[#0D0D0F] border border-white/[0.08] rounded-2xl p-4 overflow-auto flex justify-center min-h-[500px] max-h-[640px] relative select-none"
                 onClick={() => setSelectedRedactionId(null)}
               >
                 <div
@@ -1163,7 +1134,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                   }}
                   onTouchEnd={handleCanvasMouseUp}
                   style={{ touchAction: isDrawingArea ? 'none' : 'auto' }}
-                  className="relative inline-block shadow-2xl rounded cursor-crosshair"
+                  className="relative inline-block shadow-md rounded cursor-crosshair"
                 >
                   {/* Base PDF Canvas */}
                   <canvas ref={pdfCanvasRef} className="block rounded max-w-full h-auto" />
@@ -1209,8 +1180,8 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                         }}
                         className={`absolute rounded-xs cursor-move flex items-center justify-center transition-all ${
                           isSelected
-                            ? 'ring-2 ring-rose-500 ring-offset-1 ring-offset-black z-30 shadow-[0_0_15px_rgba(244,63,94,0.45)]'
-                            : 'hover:ring-1 hover:ring-rose-400/80 z-20'
+                            ? 'ring-2 ring-rose-500 z-30'
+                            : 'hover:ring-1 hover:ring-rose-400/70 z-20'
                         }`}
                       >
                         {/* Redaction Label Text */}
@@ -1225,7 +1196,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                         )}
 
                         {/* Top Indicator Badge */}
-                        <span className="absolute -top-3.5 left-0 text-[8.5px] font-mono px-1 py-0.2 rounded bg-black/90 text-rose-300 border border-rose-800/80 pointer-events-none truncate max-w-[100px]">
+                        <span className="absolute -top-3.5 left-0 text-[8.5px] font-mono px-1 py-0.2 rounded bg-black/90 text-rose-300 border border-rose-500/30 pointer-events-none truncate max-w-[100px]">
                           {red.label !== 'None' ? red.label : 'Redaction'}
                         </span>
 
@@ -1258,7 +1229,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                         height: `${currentDrawingRect.h * 100}%`,
                         backgroundColor: selectedColor || '#000000',
                       }}
-                      className="absolute border-2 border-rose-500 bg-rose-500/20 opacity-90 rounded-xs pointer-events-none z-30 flex items-center justify-center"
+                      className="absolute border border-rose-500 bg-rose-500/20 opacity-90 rounded-xs pointer-events-none z-30 flex items-center justify-center"
                     >
                       {selectedLabel !== 'None' && (
                         <span className="text-[9px] font-bold font-mono text-white">
@@ -1274,9 +1245,9 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
             {/* RIGHT PANEL: REDACTION CONTROLS & REVIEW (4 COLS) */}
             <div className="lg:col-span-4 space-y-4">
               {/* Appearance Defaults */}
-              <div className="p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 space-y-3.5">
-                <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">
+              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-3.5">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
+                  <span className="text-xs font-semibold text-white uppercase tracking-wider">
                     Redaction Appearance
                   </span>
                   <span className="text-[10px] text-zinc-500">Default Style</span>
@@ -1284,76 +1255,84 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
                 {/* Color Selector */}
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-zinc-400 block">Box Color</label>
+                  <label className="text-[11px] font-semibold text-zinc-400 block">Box Color</label>
                   <div className="flex items-center gap-2">
                     {[
                       { hex: '#000000', label: 'Black' },
                       { hex: '#1e293b', label: 'Charcoal' },
                       { hex: '#ffffff', label: 'White' },
                     ].map((col) => (
-                      <button
+                      <GlassButton
                         key={col.hex}
                         type="button"
+                        size="sm"
+                        material="tinted"
                         onClick={() => {
                           setSelectedColor(col.hex);
                           if (selectedRedactionId) {
                             handleUpdateRedaction(selectedRedactionId, { color: col.hex });
                           }
                         }}
-                        className={`flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                        className={`flex-1 text-xs font-semibold ${
                           selectedColor === col.hex
-                            ? 'border-rose-500 bg-rose-950/40 text-rose-200 ring-1 ring-rose-500/50'
-                            : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white'
+                            ? 'bg-rose-500/20 text-rose-200'
+                            : 'bg-white/[0.06] text-zinc-400 hover:text-white'
                         }`}
                       >
                         <span
-                          className="w-3 h-3 rounded-full border border-zinc-600"
+                          className="w-3 h-3 rounded-full border border-white/[0.2]"
                           style={{ backgroundColor: col.hex }}
                         />
                         <span>{col.label}</span>
-                      </button>
+                      </GlassButton>
                     ))}
                   </div>
                 </div>
 
                 {/* Optional Redaction Label */}
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-zinc-400 block">
+                  <span className="text-[11px] font-bold text-zinc-400 block">
                     Overlay Label
-                  </label>
-                  <select
+                  </span>
+                  <GlassSelect
+                    label={<span className="sr-only">Overlay Label</span>}
                     value={selectedLabel}
-                    onChange={(e) => {
-                      const lbl = e.target.value as RedactLabel;
+                    onValueChange={(val) => {
+                      if (!val) return;
+                      const lbl = val as RedactLabel;
                       setSelectedLabel(lbl);
                       if (selectedRedactionId) {
                         handleUpdateRedaction(selectedRedactionId, { label: lbl });
                       }
                     }}
-                    className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-white cursor-pointer focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/50"
-                  >
-                    <option value="None">None (Solid Color)</option>
-                    <option value="REDACTED">REDACTED</option>
-                    <option value="CONFIDENTIAL">CONFIDENTIAL</option>
-                  </select>
+                    className="w-full"
+                    options={[
+                      { value: 'None', label: 'None (Solid Color)' },
+                      { value: 'REDACTED', label: 'REDACTED' },
+                      { value: 'CONFIDENTIAL', label: 'CONFIDENTIAL' },
+                    ]}
+                  />
                 </div>
               </div>
 
               {/* Selected Redaction Inspector */}
               {selectedRedaction && (
-                <div className="p-4 rounded-2xl bg-[#0a0a10] border border-rose-800/80 space-y-3 animate-in fade-in">
-                  <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-                    <span className="text-xs font-bold text-rose-400 uppercase tracking-wider">
+                <div className="p-4 rounded-2xl bg-[#141416] border border-rose-500/30 space-y-3 animate-in fade-in">
+                  <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
+                    <span className="text-xs font-semibold text-rose-400 uppercase tracking-wider">
                       Active Selection
                     </span>
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
+                      aria-label="Delete this redaction"
                       onClick={() => handleDeleteRedaction(selectedRedaction.id)}
-                      className="p-1 rounded text-rose-400 hover:text-rose-200 hover:bg-rose-950/60 cursor-pointer"
+                      className="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 hover:text-white"
                       title="Delete this redaction"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </GlassButton>
                   </div>
 
                   <div className="text-xs space-y-1.5 text-zinc-300 font-mono">
@@ -1368,7 +1347,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                     {selectedRedaction.associatedText && (
                       <div className="pt-1">
                         <span className="text-zinc-500 block text-[10px]">Target Text:</span>
-                        <span className="text-rose-300 truncate block text-[11px] bg-zinc-900 p-1 rounded">
+                        <span className="text-rose-300 truncate block text-[11px] bg-white/[0.04] p-1 rounded">
                           "{selectedRedaction.associatedText}"
                         </span>
                       </div>
@@ -1378,9 +1357,9 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               )}
 
               {/* Review Redactions List */}
-              <div className="p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">
+              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
+                  <span className="text-xs font-semibold text-white uppercase tracking-wider">
                     Review Redactions ({redactions.length})
                   </span>
                 </div>
@@ -1400,8 +1379,8 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                         }}
                         className={`p-2 rounded-lg text-xs flex items-center justify-between cursor-pointer transition-colors ${
                           selectedRedactionId === r.id
-                            ? 'bg-rose-950/60 border border-rose-800 text-white'
-                            : 'bg-zinc-900/60 hover:bg-zinc-900 text-zinc-400 hover:text-white border border-transparent'
+                            ? 'bg-rose-500/15 border border-rose-500/30 text-white'
+                            : 'bg-white/[0.04] hover:bg-white/[0.07] text-zinc-400 hover:text-white border border-transparent'
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">

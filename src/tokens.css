@@ -8,30 +8,30 @@
   /* ------------------------------------------------------------------------
      1. COLOR SYSTEM (WCAG 2.2 AA/AAA Compliant - Near Black / Near White)
      ------------------------------------------------------------------------ */
-  --color-bg: #F8F9FA;
+  --color-bg: #F5F5F7;
   --color-surface: #FFFFFF;
-  --color-surface-2: #F1F3F5;
-  --color-border: #E2E6EA;
+  --color-surface-2: #F2F2F7;
+  --color-border: rgba(0, 0, 0, 0.09);
 
-  --color-text-primary: #111827;     /* High contrast near-black (15.8:1 on #FFFFFF) */
-  --color-text-secondary: #374151;   /* WCAG AAA text (9.1:1 on #FFFFFF) */
-  --color-text-muted: #4B5563;       /* WCAG AAA text (7.5:1 on #FFFFFF) */
+  --color-text-primary: #1D1D1F;
+  --color-text-secondary: #424245;
+  --color-text-muted: #6E6E73;
 
-  --color-accent: #2563EB;           /* Trust Blue */
-  --color-accent-hover: #1D4ED8;
+  --color-accent: #0071E3;
+  --color-accent-hover: #0066CC;
   --color-accent-contrast: #FFFFFF;
 
-  --color-success: #059669;          /* Emerald Security Trust */
-  --color-warning: #D97706;          /* Amber */
-  --color-error: #DC2626;            /* Red */
-  --color-info: #0284C7;             /* Sky */
+  --color-success: #248A3D;
+  --color-warning: #B25000;
+  --color-error: #D70015;
+  --color-info: #0071E3;
 
   /* ------------------------------------------------------------------------
      2. TYPOGRAPHY SYSTEM (R3.1, R3.2, R3.4)
      ------------------------------------------------------------------------ */
-  --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.8125rem);      /* 12px - 13px */
   --text-sm: clamp(0.875rem, 0.825rem + 0.25vw, 0.9375rem);   /* 14px - 15px */
@@ -101,52 +101,52 @@
    -------------------------------------------------------------------------- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #09090F;
-    --color-surface: #11111B;
-    --color-surface-2: #181826;
-    --color-border: #26263A;
+    --color-bg: #000000;
+    --color-surface: #1C1C1E;
+    --color-surface-2: #2C2C2E;
+    --color-border: rgba(255, 255, 255, 0.10);
 
-    --color-text-primary: #F9FAFB;   /* 16.5:1 on #11111B */
-    --color-text-secondary: #D1D5DB; /* 10.2:1 on #11111B */
-    --color-text-muted: #9CA3AF;     /* 6.3:1 on #11111B */
+    --color-text-primary: #F5F5F7;
+    --color-text-secondary: #D1D1D6;
+    --color-text-muted: #98989D;
 
-    --color-accent: #3B82F6;
-    --color-accent-hover: #60A5FA;
+    --color-accent: #0A84FF;
+    --color-accent-hover: #409CFF;
     --color-accent-contrast: #FFFFFF;
 
-    --color-success: #10B981;
-    --color-warning: #F59E0B;
-    --color-error: #EF4444;
-    --color-info: #38BDF8;
+    --color-success: #30D158;
+    --color-warning: #FF9F0A;
+    --color-error: #FF453A;
+    --color-info: #0A84FF;
 
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
-    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 10px 24px -4px rgba(0, 0, 0, 0.45);
+    --shadow-xl: 0 18px 36px -6px rgba(0, 0, 0, 0.55);
   }
 }
 
 .dark {
-  --color-bg: #09090F;
-  --color-surface: #11111B;
-  --color-surface-2: #181826;
-  --color-border: #26263A;
+  --color-bg: #000000;
+  --color-surface: #1C1C1E;
+  --color-surface-2: #2C2C2E;
+  --color-border: rgba(255, 255, 255, 0.10);
 
-  --color-text-primary: #F9FAFB;
-  --color-text-secondary: #D1D5DB;
-  --color-text-muted: #9CA3AF;
+  --color-text-primary: #F5F5F7;
+  --color-text-secondary: #D1D1D6;
+  --color-text-muted: #98989D;
 
-  --color-accent: #3B82F6;
-  --color-accent-hover: #60A5FA;
+  --color-accent: #0A84FF;
+  --color-accent-hover: #409CFF;
   --color-accent-contrast: #FFFFFF;
 
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
-  --color-info: #38BDF8;
+  --color-success: #30D158;
+  --color-warning: #FF9F0A;
+  --color-error: #FF453A;
+  --color-info: #0A84FF;
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 24px -4px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 18px 36px -6px rgba(0, 0, 0, 0.55);
 }

@@ -12,6 +12,10 @@ import {
 import { SignatureData, SignatureSource } from '../types';
 import { SignatureCanvas } from './SignatureCanvas';
 import { removeImageBackground, createSignatureFromText } from '../utils/imageHelper';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { Switch } from '@/components/liquid-glass/controls/Switch';
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 
 interface SignatureCreatorProps {
   signature: SignatureData | null;
@@ -138,23 +142,23 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
   };
 
   return (
-    <div className="bg-[#111118] rounded-2xl border border-zinc-800 shadow-xl overflow-hidden">
+    <div className="bg-[#1C1C1E] rounded-2xl border border-white/[0.10] overflow-hidden">
       {/* Header & Tabs */}
-      <div className="p-4 sm:p-5 border-b border-zinc-800/80">
+      <div className="p-4 sm:p-5 border-b border-white/[0.08]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-              <PenTool className="w-4 h-4 text-blue-400" />
+            <h2 className="text-base font-bold text-[#F5F5F7] tracking-tight flex items-center gap-2">
+              <PenTool className="w-4 h-4 text-[#0A84FF]" />
               1. Desired Signature Image
             </h2>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#98989D] mt-0.5">
               Choose or create the signature to stamp onto all pages
             </p>
           </div>
 
           {/* Quick Active Badge */}
           {signature?.dataUrl && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 text-emerald-300 text-xs font-semibold border border-emerald-800/60 self-start sm:self-auto">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/12 text-emerald-300 text-xs font-semibold border border-emerald-500/25 self-start sm:self-auto">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
               Signature Ready
             </div>
@@ -162,52 +166,24 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
         </div>
 
         {/* Tab Buttons */}
-        <div className="grid grid-cols-3 gap-1 p-1 bg-zinc-900 rounded-xl border border-zinc-800">
-          <button
-            type="button"
-            onClick={() => setActiveTab('upload')}
-            className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-150 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-              activeTab === 'upload'
-                ? 'bg-zinc-800 text-blue-300 shadow-xs'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Upload Image</span>
-            <span className="sm:hidden">Upload</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('draw')}
-            className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-150 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-              activeTab === 'draw'
-                ? 'bg-zinc-800 text-blue-300 shadow-xs'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <PenTool className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Draw Pad</span>
-            <span className="sm:hidden">Draw</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('type');
+        <GlassTabs<SignatureSource>
+          aria-label="Signature creation method"
+          size="md"
+          className="dark w-full bg-white/[0.06]"
+          highlightClassName="bg-[#0A84FF]"
+          value={activeTab}
+          onValueChange={(tab) => {
+            setActiveTab(tab);
+            if (tab === 'type') {
               updateTypedSignature(typedName, typedFont, typedColor);
-            }}
-            className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-150 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-              activeTab === 'type'
-                ? 'bg-zinc-800 text-blue-300 shadow-xs'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <Type className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Type Name</span>
-            <span className="sm:hidden">Type</span>
-          </button>
-        </div>
+            }
+          }}
+          options={[
+            { value: 'upload', label: 'Upload', icon: <Upload className="w-3.5 h-3.5" /> },
+            { value: 'draw', label: 'Draw', icon: <PenTool className="w-3.5 h-3.5" /> },
+            { value: 'type', label: 'Type', icon: <Type className="w-3.5 h-3.5" /> },
+          ]}
+        />
       </div>
 
       {/* Tab Contents */}
@@ -237,70 +213,70 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                     handleFileUpload(e.dataTransfer.files[0]);
                   }
                 }}
-                className="cursor-pointer border-2 border-dashed border-zinc-700 hover:border-blue-500 bg-[#0c0c14] hover:bg-blue-950/20 rounded-xl p-6 sm:p-8 text-center transition-all group"
+                className="cursor-pointer border border-dashed border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#141416] hover:bg-[#0A84FF]/[0.06] rounded-xl p-6 sm:p-8 text-center transition-all group"
               >
-                <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-blue-950 text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[#0A84FF]/15 border border-[#0A84FF]/25 text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Upload className="w-6 h-6" />
                 </div>
-                <p className="text-sm font-semibold text-zinc-200">
+                <p className="text-sm font-semibold text-[#F5F5F7]">
                   Tap to upload signature photo or image
                 </p>
-                <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-[#98989D] mt-1 max-w-sm mx-auto">
                   Take a photo of your signature on paper with phone, or upload PNG/JPG. Automatic paper background removal will extract clean ink!
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="text-xs font-semibold text-[#F5F5F7] flex items-center gap-1.5">
+                    <Sliders className="w-3.5 h-3.5 text-[#0A84FF]" />
                     Automatic Paper Cleaner & Transparency
                   </span>
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
+                    pull={false}
                     onClick={() => fileInputRef.current?.click()}
-                    className="text-xs text-blue-400 font-medium hover:underline flex items-center gap-1 cursor-pointer"
+                    icon={<RefreshCw className="w-3 h-3" />}
+                    className="bg-white/[0.08] text-[#0A84FF] hover:bg-white/[0.12]"
                   >
-                    <RefreshCw className="w-3 h-3" /> Change image
-                  </button>
+                    Change image
+                  </GlassButton>
                 </div>
 
                 {/* Auto Paper Cleaner Controls */}
-                <div className="bg-[#0d0d12] rounded-xl p-3.5 border border-zinc-800 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-medium text-zinc-300 flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={cleanBg}
-                        onChange={(e) => setCleanBg(e.target.checked)}
-                        className="rounded border-zinc-700 bg-zinc-900 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
-                      />
-                      Make Paper Transparent (Remove Background)
-                    </label>
-                    <span className="text-[11px] text-zinc-500">
+                <div className="bg-[#141416] rounded-xl p-3.5 border border-white/[0.08] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Switch
+                      size="sm"
+                      theme="dark"
+                      color="#0A84FF"
+                      labelSide="right"
+                      checked={cleanBg}
+                      onChange={setCleanBg}
+                      label="Make Paper Transparent (Remove Background)"
+                    />
+                    <span className="text-[11px] text-[#98989D] shrink-0">
                       {cleanBg ? 'Enabled' : 'Disabled'}
                     </span>
                   </div>
 
                   {cleanBg && (
                     <>
-                      <div>
-                        <div className="flex justify-between text-xs text-zinc-400 mb-1">
-                          <span>Paper Brightness Cutoff</span>
-                          <span className="font-mono">{threshold}</span>
-                        </div>
-                        <input
-                          type="range"
-                          min={140}
-                          max={245}
-                          value={threshold}
-                          onChange={(e) => setThreshold(Number(e.target.value))}
-                          className="w-full accent-blue-500 h-1.5 bg-zinc-800 rounded-lg cursor-pointer"
-                        />
-                      </div>
+                      <RangeSlider
+                        size="sm"
+                        theme="dark"
+                        color="#0A84FF"
+                        min={140}
+                        max={245}
+                        value={threshold}
+                        onChange={setThreshold}
+                        label="Paper Brightness Cutoff"
+                      />
 
                       <div>
-                        <span className="text-xs font-medium text-zinc-400 block mb-1.5">
+                        <span className="text-xs font-medium text-[#98989D] block mb-1.5">
                           Ink Color Tint
                         </span>
                         <div className="flex flex-wrap gap-2">
@@ -311,8 +287,8 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                               onClick={() => setInkTint(ink.id as any)}
                               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
                                 inkTint === ink.id
-                                  ? 'border-blue-500 bg-zinc-800 shadow-xs text-white'
-                                  : 'border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'
+                                  ? 'border-[#0A84FF] bg-[#0A84FF]/15 text-[#F5F5F7]'
+                                  : 'border-white/[0.10] text-[#98989D] hover:bg-white/[0.06]'
                               }`}
                             >
                               <span
@@ -335,10 +311,10 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
         {/* TAB 2: DRAW ON PAD */}
         {activeTab === 'draw' && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-zinc-400 mb-1">
+            <div className="flex items-center justify-between text-xs text-[#98989D] mb-1">
               <span className="font-medium">Draw your signature with stylus, finger, or mouse</span>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-zinc-400">Pen Ink:</span>
+                <span className="text-[11px] text-[#98989D]">Pen Ink:</span>
                 {INK_COLORS.filter((c) => c.id !== 'original').map((ink) => (
                   <button
                     key={ink.id}
@@ -347,8 +323,8 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                       setInkTint(ink.id as any);
                     }}
                     title={ink.name}
-                    className={`w-5 h-5 rounded-full border-2 transition-transform cursor-pointer ${
-                      inkTint === ink.id ? 'scale-110 border-blue-500 ring-2 ring-blue-900' : 'border-zinc-700'
+                    className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
+                      inkTint === ink.id ? 'scale-110 border-[#0A84FF] ring-2 ring-[#0A84FF]/40' : 'border-white/20'
                     }`}
                     style={{ backgroundColor: ink.hex }}
                   />
@@ -382,25 +358,27 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
         {/* TAB 3: TYPE NAME */}
         {activeTab === 'type' && (
           <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+            <div className="dark">
+              <label className="block text-xs font-semibold text-[#F5F5F7] mb-1.5">
                 Signer Name / Text
               </label>
-              <input
-                type="text"
+              <GlassInput
+                size="md"
+                material="tinted"
+                aria-label="Signer Name / Text"
                 value={typedName}
-                onChange={(e) => {
-                  setTypedName(e.target.value);
-                  updateTypedSignature(e.target.value, typedFont, typedColor);
+                onValueChange={(val) => {
+                  setTypedName(val);
+                  updateTypedSignature(val, typedFont, typedColor);
                 }}
                 placeholder="e.g. Alex Mercer"
-                className="w-full px-3.5 py-2 text-sm bg-zinc-900 text-white border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-[border-color,box-shadow]"
+                className="w-full bg-white/[0.07] text-[#F5F5F7]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#F5F5F7] mb-1.5">
                   Handwriting Style
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -412,8 +390,8 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                     }}
                     className={`py-2 px-3 rounded-xl border text-sm text-center font-caveat text-lg transition-all active:scale-95 cursor-pointer ${
                       typedFont === 'Caveat'
-                        ? 'border-blue-500 bg-blue-950/60 text-blue-200 font-bold'
-                        : 'border-zinc-800 hover:border-zinc-700 text-zinc-300'
+                        ? 'border-[#0A84FF] bg-[#0A84FF]/15 text-[#F5F5F7] font-semibold'
+                        : 'border-white/[0.10] hover:border-white/[0.18] text-[#98989D]'
                     }`}
                   >
                     Casual Pen
@@ -427,8 +405,8 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                     }}
                     className={`py-2 px-3 rounded-xl border text-sm text-center font-dancing text-base transition-all active:scale-95 cursor-pointer ${
                       typedFont === 'Dancing Script'
-                        ? 'border-blue-500 bg-blue-950/60 text-blue-200 font-bold'
-                        : 'border-zinc-800 hover:border-zinc-700 text-zinc-300'
+                        ? 'border-[#0A84FF] bg-[#0A84FF]/15 text-[#F5F5F7] font-semibold'
+                        : 'border-white/[0.10] hover:border-white/[0.18] text-[#98989D]'
                     }`}
                   >
                     Calligraphy
@@ -437,7 +415,7 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#F5F5F7] mb-1.5">
                   Ink Color
                 </label>
                 <div className="flex gap-2 pt-1">
@@ -454,8 +432,8 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                         setTypedColor(c.hex);
                         updateTypedSignature(typedName, typedFont, c.hex);
                       }}
-                      className={`w-8 h-8 rounded-lg border-2 transition-all hover:scale-110 active:scale-95 cursor-pointer ${
-                        typedColor === c.hex ? 'border-blue-500 scale-105 shadow-xs' : 'border-zinc-700'
+                      className={`w-8 h-8 rounded-lg border transition-all hover:scale-105 active:scale-95 cursor-pointer ${
+                        typedColor === c.hex ? 'border-[#0A84FF] ring-2 ring-[#0A84FF]/40 scale-105' : 'border-white/20'
                       }`}
                       style={{ backgroundColor: c.hex }}
                       title={c.name}
@@ -469,14 +447,14 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
 
         {/* LIVE SIGNATURE PREVIEW DISPLAY */}
         {signature?.dataUrl && (
-          <div className="mt-4 pt-4 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="mt-4 pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-col xs:flex-row xs:items-center gap-2.5 xs:gap-3 min-w-0">
               {/* Preview Container: Pure White Paper by default for optimal ink preview and contrast */}
               <div
-                className={`w-full xs:w-32 sm:w-40 h-14 rounded-xl border flex items-center justify-center p-1.5 relative overflow-hidden transition-all shadow-xs shrink-0 ${
+                className={`w-full xs:w-32 sm:w-40 h-14 rounded-xl border flex items-center justify-center p-1.5 relative overflow-hidden transition-all shrink-0 ${
                   previewBg === 'white'
-                    ? 'bg-white border-zinc-600'
-                    : 'border-zinc-700 bg-zinc-900'
+                    ? 'bg-white border-white/20'
+                    : 'border-white/[0.14] bg-[#141416]'
                 }`}
                 style={
                   previewBg === 'transparent'
@@ -500,50 +478,40 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-semibold text-zinc-200">
+                  <span className="text-xs font-semibold text-[#F5F5F7]">
                     Active Signature
                   </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-950/80 text-blue-300 border border-blue-800">
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#0A84FF]/15 text-[#0A84FF] border border-[#0A84FF]/25">
                     {previewBg === 'white' ? 'White Paper BG' : 'No BG (Grid)'}
                   </span>
                 </div>
 
                 {/* Preview BG Switcher: White BG vs No BG */}
-                <div className="flex items-center gap-1 mt-1">
-                  <span className="text-[10px] text-zinc-400">Preview:</span>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewBg('white')}
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all cursor-pointer ${
-                      previewBg === 'white'
-                        ? 'bg-blue-600 text-white shadow-2xs'
-                        : 'bg-zinc-800 text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    White BG
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewBg('transparent')}
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all cursor-pointer ${
-                      previewBg === 'transparent'
-                        ? 'bg-blue-600 text-white shadow-2xs'
-                        : 'bg-zinc-800 text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    No BG
-                  </button>
+                <div className="flex items-center gap-2 mt-1.5">
+                  <span className="text-[10px] text-[#98989D]">Preview:</span>
+                  <GlassTabs<'white' | 'transparent'>
+                    aria-label="Signature preview background"
+                    size="sm"
+                    className="dark bg-white/[0.06]"
+                    highlightClassName="bg-[#0A84FF]"
+                    value={previewBg}
+                    onValueChange={setPreviewBg}
+                    options={[
+                      { value: 'white', label: 'White BG' },
+                      { value: 'transparent', label: 'No BG' },
+                    ]}
+                  />
                 </div>
               </div>
             </div>
 
-            <div className="text-xs text-zinc-400 flex items-center gap-1.5 self-start sm:self-auto">
+            <div className="text-xs text-[#98989D] flex items-center gap-1.5 self-start sm:self-auto">
               {isProcessing ? (
-                <span className="text-blue-400 font-medium flex items-center gap-1">
+                <span className="text-[#0A84FF] font-medium flex items-center gap-1">
                   <RefreshCw className="w-3 h-3 animate-spin" /> Processing ink...
                 </span>
               ) : (
-                <span className="text-emerald-300 bg-emerald-950/60 px-2.5 py-1 rounded-md font-medium border border-emerald-800/50">
+                <span className="text-emerald-300 bg-emerald-500/12 px-2.5 py-1 rounded-md font-medium border border-emerald-500/25">
                   Ready to stamp all pages
                 </span>
               )}

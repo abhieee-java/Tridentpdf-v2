@@ -1,6 +1,11 @@
-import { GlassButton } from './liquid-glass/glass-button';
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import {
+  GlassButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+} from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 import {
   FilePlus,
   ArrowUp,
@@ -421,7 +426,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
       className="space-y-6 animate-in fade-in duration-200"
     >
       {/* Header Banner */}
-      <div className="bg-white dark:bg-[#0e0e14] border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 xs:p-5 sm:p-6 shadow-xs dark:shadow-xl relative overflow-hidden transition-colors">
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-4 xs:p-5 sm:p-6 relative overflow-hidden transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3 xs:gap-3.5">
             <div className="directory-icon tool-heading-icon">
@@ -429,25 +434,27 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <h2 className="text-base xs:text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-base xs:text-lg sm:text-xl font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
                   Merge PDFs
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D] mt-0.5 leading-relaxed">
                 Combine two or more PDFs into one file.
               </p>
             </div>
           </div>
 
           {fileList.length > 0 && <div className="flex items-center gap-2 w-full sm:w-auto self-start sm:self-center">
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={() => fileInputRef.current?.click()}
-              className="app-secondary w-full sm:w-auto"
+              className="w-full sm:w-auto bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-semibold"
             >
               <FilePlus className="w-4 h-4" />
               <span>Add PDF Files</span>
-            </button>
+            </GlassButton>
           </div>}
         </div>
       </div>
@@ -463,28 +470,28 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
       {/* Real-time Ingestion Progress Bar (Active when dropping dozens/hundreds of files) */}
       {isIngesting && (
-        <div className="bg-white dark:bg-[#111118] border border-emerald-300 dark:border-emerald-800/80 rounded-2xl p-4 sm:p-5 shadow-sm dark:shadow-lg space-y-3 animate-in fade-in transition-colors">
+        <div className="bg-white dark:bg-[#1C1C1E] border border-emerald-500/25 rounded-2xl p-4 sm:p-5 space-y-3 animate-in fade-in transition-colors">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <RefreshCw className="w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-spin" />
-              <span className="text-xs font-bold text-slate-900 dark:text-white">
-                Importing & Inspecting Files... ({ingestProgress.current} / {ingestProgress.total})
+              <span className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
+                Importing &amp; Inspecting Files... ({ingestProgress.current} / {ingestProgress.total})
               </span>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {ingestProgress.percent}%
             </span>
           </div>
 
           {/* Progress track */}
-          <div className="w-full bg-slate-100 dark:bg-zinc-900 rounded-full h-2.5 overflow-hidden border border-slate-200 dark:border-zinc-800">
+          <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] rounded-full h-2 overflow-hidden">
             <div
-              className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-150 ease-out"
+              className="bg-emerald-600 dark:bg-emerald-500 h-full rounded-full transition-all duration-150 ease-out"
               style={{ width: `${ingestProgress.percent}%` }}
             />
           </div>
 
-          <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate font-mono">
+          <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] truncate font-mono">
             Loading: {ingestProgress.currentFileName || 'Processing batch...'}
           </p>
         </div>
@@ -492,18 +499,21 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
       {/* Warning Message */}
       {warningMessage && (
-        <div className="bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800/80 rounded-2xl p-4 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between gap-3 transition-colors">
+        <div className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between gap-3 transition-colors">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>{warningMessage}</span>
           </div>
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
+            aria-label="Dismiss warning"
             onClick={() => setWarningMessage(null)}
-            className="p-1 text-amber-500 hover:text-amber-800 dark:text-amber-400 dark:hover:text-white cursor-pointer"
+            className="bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-200"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       )}
 
@@ -512,44 +522,52 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
         <div
           id="merger-result-panel"
           data-result-area="true"
-          className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/80 dark:to-teal-950/80 border border-emerald-300 dark:border-emerald-600/80 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4 animate-in fade-in transition-colors"
+          className="bg-white dark:bg-[#1C1C1E] border border-emerald-500/25 rounded-2xl p-5 space-y-4 animate-in fade-in transition-colors"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0 shadow-sm">
-                <CheckCircle2 className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                   PDFs Successfully Merged!
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-emerald-200/80">
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                   Combined {mergeResult.fileCount} files into a single {mergeResult.totalPages}-page document ({mergeResult.fileSizeMb} MB).
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <GlassButton
                 type="button"
+                size="md"
+                material="tinted"
                 onClick={() => triggerFileDownload(mergeResult.bytes, outputFileName, 'application/pdf')}
-                className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-md cursor-pointer"
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
               >
                 <Download className="w-4 h-4" />
                 Download Again
-              </button>
+              </GlassButton>
 
               {mergeResult.blobUrl && (
-                <a
-                  href={mergeResult.blobUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-white border border-slate-200 dark:border-zinc-700 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
-                  title="Open in new browser tab"
+                <GlassButton
+                  asChild
+                  size="md"
+                  material="tinted"
+                  className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold text-xs"
                 >
-                  <ExternalLink className="w-4 h-4 text-slate-600 dark:text-zinc-300" />
-                  <span>Preview Tab</span>
-                </a>
+                  <a
+                    href={mergeResult.blobUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open in new browser tab"
+                  >
+                    <ExternalLink className="w-4 h-4 text-[#6E6E73] dark:text-[#98989D]" />
+                    <span>Preview Tab</span>
+                  </a>
+                </GlassButton>
               )}
             </div>
           </div>
@@ -572,86 +590,97 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
         ) : (
           <div className="space-y-3">
             {/* Toolbar: Stats & Bulk Actions */}
-            <div className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs dark:shadow-md transition-colors">
+            <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <span className="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold font-mono">
+                <span className="px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold font-mono tabular-nums">
                   {fileList.length} files
                 </span>
-                <span className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold font-mono">
+                <span className="px-3 py-1 rounded-xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.10] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-semibold font-mono tabular-nums">
                   {totalCombinedPages} total pages
                 </span>
-                <span className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-mono text-[11px] flex items-center gap-1.5">
-                  <HardDrive className="w-3.5 h-3.5 text-slate-400" />
+                <span className="px-3 py-1 rounded-xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.10] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-mono text-[11px] flex items-center gap-1.5 tabular-nums">
+                  <HardDrive className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D]" />
                   {formatFileSize(totalCombinedBytes)}
                 </span>
               </div>
 
               <details className="text-sm">
-                <summary className="cursor-pointer py-2 font-semibold">Sort & manage files</summary>
+                <summary className="cursor-pointer py-2 font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Sort &amp; manage files</summary>
               <div className="flex flex-wrap items-center gap-2">
                 {/* Search in queue */}
                 {fileList.length > 5 && (
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      aria-label="Find a file in the list" placeholder="Find a file…"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-8 pr-2.5 py-1.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-emerald-500 w-36 sm:w-44 font-mono"
-                    />
-                  </div>
+                  <GlassInput
+                    size="sm"
+                    material="tinted"
+                    aria-label="Find a file in the list"
+                    placeholder="Find a file…"
+                    value={searchQuery}
+                    onValueChange={setSearchQuery}
+                    start={<Search className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D]" />}
+                    className="w-44 sm:w-52 bg-black/[0.04] dark:bg-white/[0.07] text-[#1D1D1F] dark:text-[#F5F5F7]"
+                    inputClassName="font-mono text-xs text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] dark:placeholder-[#98989D]"
+                  />
                 )}
 
                 {/* Sort Actions */}
-                <button
-                  type="button"
-                  onClick={sortByNameAsc}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-medium transition-colors cursor-pointer"
-                  title="Sort by file name A to Z"
+                <GlassButtonGroup
+                  size="sm"
+                  material="tinted"
+                  aria-label="Sort PDF files"
+                  className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]"
                 >
-                  A → Z
-                </button>
-                <button
+                  <GlassButtonGroupItem
+                    type="button"
+                    onClick={sortByNameAsc}
+                    title="Sort by file name A to Z"
+                    className="text-xs font-medium"
+                  >
+                    A → Z
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem
+                    type="button"
+                    onClick={sortByNameDesc}
+                    title="Sort by file name Z to A"
+                    className="text-xs font-medium"
+                  >
+                    Z → A
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem
+                    type="button"
+                    onClick={sortByPageCount}
+                    title="Sort by page count (Largest first)"
+                    className="text-xs font-medium"
+                  >
+                    Pages ↓
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupItem
+                    type="button"
+                    onClick={reverseList}
+                    title="Reverse order"
+                    className="text-xs font-medium"
+                  >
+                    Reverse
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
+
+                <GlassButton
                   type="button"
-                  onClick={sortByNameDesc}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-medium transition-colors cursor-pointer"
-                  title="Sort by file name Z to A"
-                >
-                  Z → A
-                </button>
-                <button
-                  type="button"
-                  onClick={sortByPageCount}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-medium transition-colors cursor-pointer"
-                  title="Sort by page count (Largest first)"
-                >
-                  Pages ↓
-                </button>
-                <button
-                  type="button"
-                  onClick={reverseList}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-medium transition-colors cursor-pointer"
-                  title="Reverse order"
-                >
-                  Reverse
-                </button>
-                <button
-                  type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={clearAll}
-                  className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/80 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-300 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-semibold"
                   title="Remove all selected PDF files"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
                   <span>Remove All Files</span>
-                </button>
+                </GlassButton>
               </div>
               </details>
             </div>
 
             {/* Warning if any document has a cryptographic digital signature */}
             {fileList.some((f) => f.isDigitallySigned) && (
-              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 flex items-start gap-3">
+              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
                 <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed">
                   <strong className="text-amber-900 dark:text-amber-300 font-semibold block mb-0.5">
@@ -669,10 +698,10 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className="bg-white hover:bg-slate-50 dark:bg-[#111118] dark:hover:bg-[#151520] border border-slate-200 dark:border-zinc-800/90 hover:border-slate-300 dark:hover:border-zinc-700 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs dark:shadow-md transition-colors"
+                    className="bg-white hover:bg-[#F5F5F7] dark:bg-[#1C1C1E] dark:hover:bg-[#242426] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-mono font-bold flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.10] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-mono font-semibold flex items-center justify-center shrink-0 tabular-nums">
                         {actualIndex + 1}
                       </span>
 
@@ -682,13 +711,13 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                           type="button"
                           aria-label={`Preview ${item.name}`}
                           onClick={() => setPreviewItem(item)}
-                          className="w-10 h-12 rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 overflow-hidden shrink-0 cursor-pointer group relative"
+                          className="w-10 h-12 rounded-lg bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.10] overflow-hidden shrink-0 cursor-pointer group relative"
                           title="Click to preview"
                         >
                           <img
                             src={item.previewUris[0]}
                             alt={item.name}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                           />
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                             <Eye className="w-3.5 h-3.5 text-white" />
@@ -699,7 +728,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                           type="button"
                           aria-label={`Preview ${item.name}`}
                           onClick={() => setPreviewItem(item)}
-                          className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 cursor-pointer hover:scale-105 transition-transform"
+                          className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 cursor-pointer hover:scale-105 transition-transform"
                           title="Click to inspect"
                         >
                           <FileText className="w-5 h-5" />
@@ -710,17 +739,17 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                         <button
                           type="button"
                           onClick={() => setPreviewItem(item)}
-                          className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate max-w-xs sm:max-w-md lg:max-w-lg cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors"
+                          className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate max-w-xs sm:max-w-md lg:max-w-lg cursor-pointer hover:text-[#0071E3] dark:hover:text-[#0A84FF] transition-colors"
                           title={item.name}
                         >
                           {item.name}
                         </button>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+                          <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-mono tabular-nums">
                             {item.totalPages} {item.totalPages === 1 ? 'page' : 'pages'} • {formatFileSize(item.fileSize)}
                           </span>
                           {item.isDigitallySigned && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25">
                               <Lock className="w-2.5 h-2.5" />
                               DSC Signed
                             </span>
@@ -730,13 +759,13 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                     </div>
 
                     <details className="text-sm">
-                      <summary className="cursor-pointer py-2 font-semibold" aria-label={`Actions for ${item.name}`}>File actions</summary>
+                      <summary className="cursor-pointer py-2 font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]" aria-label={`Actions for ${item.name}`}>File actions</summary>
                     <div className="grid grid-cols-2 gap-1 mt-1 text-xs">
                       <button
                         type="button"
                         onClick={() => moveItem(actualIndex, 'top')}
                         disabled={actualIndex === 0}
-                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] disabled:opacity-25 text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer"
                         title="Move to top"
                       >
                         <ChevronsUp className="w-3.5 h-3.5" /> Move to top
@@ -745,7 +774,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                         type="button"
                         onClick={() => moveItem(actualIndex, 'up')}
                         disabled={actualIndex === 0}
-                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] disabled:opacity-25 text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer"
                         title="Move up"
                       >
                         <ArrowUp className="w-3.5 h-3.5" /> Move up
@@ -754,7 +783,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                         type="button"
                         onClick={() => moveItem(actualIndex, 'down')}
                         disabled={actualIndex === fileList.length - 1}
-                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] disabled:opacity-25 text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer"
                         title="Move down"
                       >
                         <ArrowDown className="w-3.5 h-3.5" /> Move down
@@ -763,7 +792,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                         type="button"
                         onClick={() => moveItem(actualIndex, 'bottom')}
                         disabled={actualIndex === fileList.length - 1}
-                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 disabled:opacity-20 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] disabled:opacity-25 text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer"
                         title="Move to bottom"
                       >
                         <ChevronsDown className="w-3.5 h-3.5" /> Move to bottom
@@ -771,7 +800,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                       <button
                         type="button"
                         onClick={() => removeItem(item.id)}
-                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/70 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 transition-colors cursor-pointer ml-1"
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-500/12 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 transition-colors cursor-pointer ml-1"
                         title="Remove file"
                       >
                         <Trash2 className="w-3.5 h-3.5" /> Remove file
@@ -784,26 +813,32 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
             </div>
 
             {/* Merge Action Panel */}
-            <div className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4 shadow-xs dark:shadow-xl transition-colors">
+            <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-5 space-y-4 transition-colors">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="merge-output-filename" className="text-xs font-bold text-slate-700 dark:text-zinc-300">
+                  <label htmlFor="merge-output-filename" className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] block">
                     Output File Name
                   </label>
-                  <input
-                    type="text"
+                  <GlassInput
+                    size="md"
+                    material="tinted"
+                    clearable={false}
                     id="merge-output-filename"
                     value={outputFileName}
-                    onChange={(e) => setOutputFileName(e.target.value)}
-                    className="py-2.5 px-3 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-emerald-500 w-full sm:w-80"
+                    onValueChange={setOutputFileName}
+                    className="w-full sm:w-80 bg-black/[0.04] dark:bg-white/[0.07] text-[#1D1D1F] dark:text-[#F5F5F7]"
+                    inputClassName="font-mono text-xs text-[#1D1D1F] dark:text-[#F5F5F7]"
                   />
                 </div>
 
-                <GlassButton material="tinted" pull={false}
+                <GlassButton
+                  size="lg"
+                  material="tinted"
+                  pull={false}
                   type="button"
                   disabled={fileList.length < 2 || isMerging || isIngesting}
                   onClick={handleMergeAndDownload}
-                  className="app-primary self-stretch sm:self-end"
+                  className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs self-stretch sm:self-end tabular-nums"
                 >
                   {isMerging ? (
                     <>
@@ -813,7 +848,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                   ) : (
                     <>
                       <Download className="w-4 h-4" />
-                      <span>Merge & Download ({totalCombinedPages} Pages)</span>
+                      <span>Merge &amp; Download ({totalCombinedPages} Pages)</span>
                     </>
                   )}
                 </GlassButton>
@@ -851,18 +886,18 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
           }}
         >
           <div
-            className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-700 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 animate-in zoom-in-95 transition-colors"
+            className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 animate-in zoom-in-95 transition-colors"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-200 dark:border-emerald-500/40">
+              <div className="w-12 h-12 rounded-2xl bg-[#0071E3]/12 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0 border border-[#0071E3]/20 dark:border-[#0A84FF]/25">
                 <RefreshCw className="w-6 h-6 animate-spin" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
                   Merging {fileList.length} PDF Files
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D]">
                   Parallel stream vector processing in progress...
                 </p>
               </div>
@@ -870,27 +905,27 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
 
             {/* Dynamic Progress Bar */}
             <div className="space-y-2">
-              <div className="flex justify-between text-xs font-mono">
-                <span className="text-slate-700 dark:text-zinc-300 font-bold">
+              <div className="flex justify-between text-xs font-mono tabular-nums">
+                <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">
                   {mergeProgress.currentFileIndex} of {mergeProgress.totalFiles} files
                 </span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                <span className="text-[#0071E3] dark:text-[#0A84FF] font-semibold">
                   {mergeProgress.percent}%
                 </span>
               </div>
-              <div className="w-full bg-slate-100 dark:bg-zinc-900 rounded-full h-3 overflow-hidden border border-slate-200 dark:border-zinc-800">
+              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] rounded-full h-2.5 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 h-full rounded-full transition-all duration-150 ease-out"
+                  className="bg-[#0071E3] dark:bg-[#0A84FF] h-full rounded-full transition-all duration-150 ease-out"
                   style={{ width: `${mergeProgress.percent}%` }}
                 />
               </div>
             </div>
 
-            <div className="bg-slate-50 dark:bg-zinc-900/90 border border-slate-200 dark:border-zinc-800 rounded-xl p-3 text-xs text-slate-700 dark:text-zinc-300 font-mono space-y-1">
-              <p className="truncate text-emerald-700 dark:text-emerald-300 font-bold">
+            <div className="bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.10] rounded-xl p-3 text-xs text-[#1D1D1F] dark:text-[#F5F5F7] font-mono space-y-1">
+              <p className="truncate text-[#0071E3] dark:text-[#0A84FF] font-semibold">
                 {mergeProgress.message}
               </p>
-              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-500 pt-1 border-t border-slate-200 dark:border-zinc-800">
+              <div className="flex items-center justify-between text-[11px] text-[#6E6E73] dark:text-[#98989D] pt-1 border-t border-black/[0.08] dark:border-white/[0.08] tabular-nums">
                 <span>{mergeProgress.copiedPages} pages assembled</span>
                 <span>{formatFileSize(totalCombinedBytes)} total</span>
               </div>
@@ -924,30 +959,32 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
           }}
         >
           <div
-            className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-700 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 animate-in zoom-in-95 transition-colors"
+            className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.12] rounded-3xl p-6 max-w-md w-full space-y-4 animate-in zoom-in-95 transition-colors"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[280px]">
+              <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate max-w-[280px]">
                 {previewItem.name}
               </h3>
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 aria-label="Close preview"
                 onClick={() => setPreviewItem(null)}
-                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors"
+                className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7]"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </GlassButton>
             </div>
 
             {isLoadingPreviewThumb ? (
-              <div className="h-64 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-900 flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-zinc-400 text-xs">
-                <RefreshCw className="w-5 h-5 animate-spin text-emerald-500" />
+              <div className="h-64 rounded-xl border border-black/[0.08] dark:border-white/[0.10] bg-[#F5F5F7] dark:bg-[#141416] flex flex-col items-center justify-center gap-2 text-[#6E6E73] dark:text-[#98989D] text-xs">
+                <RefreshCw className="w-5 h-5 animate-spin text-[#0071E3] dark:text-[#0A84FF]" />
                 <span>Generating page preview...</span>
               </div>
             ) : previewThumbUri ? (
-              <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-900 flex items-center justify-center max-h-72">
+              <div className="rounded-xl overflow-hidden border border-black/[0.08] dark:border-white/[0.10] bg-[#F5F5F7] dark:bg-[#141416] flex items-center justify-center max-h-72">
                 <img
                   src={previewThumbUri}
                   alt="Page 1 Preview"
@@ -955,29 +992,31 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                 />
               </div>
             ) : (
-              <div className="p-12 text-center text-slate-400 dark:text-zinc-500 text-xs border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
+              <div className="p-12 text-center text-[#6E6E73] dark:text-[#98989D] text-xs border border-dashed border-black/[0.14] dark:border-white/[0.14] rounded-xl">
                 No preview image available
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div className="p-2.5 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800">
-                <span className="text-slate-700 dark:text-zinc-300 block text-[10px]">TOTAL PAGES</span>
-                <span className="text-slate-900 dark:text-white font-bold">{previewItem.totalPages}</span>
+            <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums">
+              <div className="p-2.5 bg-[#F5F5F7] dark:bg-[#141416] rounded-xl border border-black/[0.08] dark:border-white/[0.10]">
+                <span className="text-[#6E6E73] dark:text-[#98989D] block text-[10px]">TOTAL PAGES</span>
+                <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">{previewItem.totalPages}</span>
               </div>
-              <div className="p-2.5 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800">
-                <span className="text-slate-700 dark:text-zinc-300 block text-[10px]">FILE SIZE</span>
-                <span className="text-slate-900 dark:text-white font-bold">{formatFileSize(previewItem.fileSize)}</span>
+              <div className="p-2.5 bg-[#F5F5F7] dark:bg-[#141416] rounded-xl border border-black/[0.08] dark:border-white/[0.10]">
+                <span className="text-[#6E6E73] dark:text-[#98989D] block text-[10px]">FILE SIZE</span>
+                <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">{formatFileSize(previewItem.fileSize)}</span>
               </div>
             </div>
 
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={() => setPreviewItem(null)}
-              className="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs cursor-pointer transition-colors"
+              className="w-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs"
             >
               Close
-            </button>
+            </GlassButton>
           </div>
         </dialog>,
         document.body

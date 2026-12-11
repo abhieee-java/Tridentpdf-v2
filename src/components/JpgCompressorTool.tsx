@@ -26,6 +26,8 @@ import { AppTool } from '../types';
 import { formatFileSize, triggerFileDownload } from '../utils/pdfHelper';
 import { reportProcessingProgress } from '../utils/processingProgress';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
 
 interface JpgCompressorToolProps {
   onSwitchTool: (tool: AppTool) => void;
@@ -750,17 +752,17 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-300 pb-12">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-[#0e0e14] rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xs dark:shadow-xl relative overflow-hidden transition-colors">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10] relative overflow-hidden transition-colors">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
-            <Minimize2 className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-2xl bg-amber-500/12 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <Minimize2 className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
                 Compress JPG & Images
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
                 100% Client-Side
               </span>
             </div>
@@ -771,22 +773,28 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 flex-wrap">
-          <button
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
             onClick={() => onSwitchTool('compress')}
-            className="px-3.5 py-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:text-cyan-900 dark:hover:text-white bg-cyan-50 dark:bg-cyan-950/60 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 border border-cyan-200 dark:border-cyan-800/80 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+            icon={<Minimize2 className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />}
+            className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF] bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12]"
           >
-            <Minimize2 className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span>Compress PDF</span>
-          </button>
-          <button
+            Compress PDF
+          </GlassButton>
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
             onClick={() => onSwitchTool('convert')}
-            className="px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700/80 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+            icon={<FileImage className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />}
+            className="text-xs font-semibold text-slate-700 dark:text-zinc-300 bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12]"
           >
-            <FileImage className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
-            <span>PDF Converter</span>
-          </button>
+            PDF Converter
+          </GlassButton>
         </div>
       </div>
 
@@ -817,16 +825,16 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
       {/* ERROR BANNER */}
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-950/70 border border-rose-800/80 text-rose-200 text-xs sm:text-sm flex items-start gap-3 shadow-lg animate-in fade-in">
+        <div className="p-4 rounded-2xl bg-rose-500/12 border border-rose-500/25 text-rose-200 text-xs sm:text-sm flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <h4 className="font-bold text-white">Notice</h4>
+            <h4 className="font-semibold text-[#F5F5F7]">Notice</h4>
             <p className="text-rose-300/90 leading-relaxed">{error}</p>
           </div>
           <button
             type="button"
             onClick={() => setError(null)}
-            className="text-rose-400 hover:text-white font-bold text-xs p-1"
+            className="text-rose-400 hover:text-[#F5F5F7] font-semibold text-xs p-1 cursor-pointer"
           >
             Dismiss
           </button>
@@ -835,11 +843,11 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
       {/* ANALYZING / LOADING STATE */}
       {isAnalyzing && (
-        <div className="p-8 sm:p-12 rounded-3xl bg-[#0e0e16] border border-zinc-800 text-center space-y-4 animate-in fade-in shadow-xl">
+        <div className="p-8 sm:p-12 rounded-3xl bg-[#1C1C1E] border border-white/[0.10] text-center space-y-4 animate-in fade-in">
           <RefreshCw className="w-8 h-8 text-amber-400 animate-spin mx-auto" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-white">Loading & Analyzing Image...</h3>
-            <p className="text-xs text-zinc-400">{progressStatus || 'Decoding dimensions and color tables...'}</p>
+            <h3 className="text-base font-semibold text-[#F5F5F7]">Loading & Analyzing Image...</h3>
+            <p className="text-xs text-[#98989D]">{progressStatus || 'Decoding dimensions and color tables...'}</p>
           </div>
         </div>
       )}
@@ -862,18 +870,18 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 fileInputRef.current?.click();
               }
             }}
-            className={`relative p-8 sm:p-12 lg:p-16 rounded-3xl border-2 border-dashed transition-all duration-300 cursor-pointer text-center flex flex-col items-center justify-center gap-4 bg-gradient-to-b from-slate-900/50 via-[#0d0d15] to-[#0a0a10] group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+            className={`relative p-8 sm:p-12 lg:p-16 rounded-3xl border border-dashed transition-all duration-300 cursor-pointer text-center flex flex-col items-center justify-center gap-4 bg-[#1C1C1E] group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
               isDragOver
-                ? 'border-amber-400 bg-amber-950/20 scale-[1.01] shadow-2xl shadow-amber-500/10'
-                : 'border-slate-700/80 hover:border-amber-500/60 shadow-lg hover:shadow-2xl'
+                ? 'border-amber-400/70 bg-amber-950/20 scale-[1.01]'
+                : 'border-white/[0.16] hover:border-amber-500/50'
             }`}
           >
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 shadow-xl">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
               <Upload className="w-8 h-8 sm:w-10 sm:h-10" />
             </div>
 
             <div className="space-y-1.5 max-w-md">
-              <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-amber-300 transition-colors">
+              <h3 className="text-lg sm:text-xl font-semibold text-white group-hover:text-amber-300 transition-colors">
                 Drop your JPG, PNG, or WebP images here
               </h3>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
@@ -882,38 +890,44 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
             </div>
 
             <div className="flex items-center gap-3 pt-2 flex-wrap justify-center">
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="md"
+                pull={false}
                 onClick={(e) => {
                   e.stopPropagation();
                   fileInputRef.current?.click();
                 }}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow-md transition-all cursor-pointer"
+                className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs"
               >
                 Select Single Image
-              </button>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="md"
+                pull={false}
                 onClick={(e) => {
                   e.stopPropagation();
                   multiFileInputRef.current?.click();
                 }}
-                className="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5"
+                icon={<Archive className="w-3.5 h-3.5 text-amber-400" />}
+                className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 font-semibold text-xs"
               >
-                <Archive className="w-3.5 h-3.5 text-amber-400" />
-                <span>Batch Multiple Images</span>
-              </button>
+                Batch Multiple Images
+              </GlassButton>
             </div>
 
-            <div className="flex items-center gap-2 pt-4 flex-wrap justify-center text-[11px] font-semibold text-zinc-500">
-              <span className="px-3 py-1 rounded-full bg-zinc-800/80 text-zinc-300 border border-zinc-700">
+            <div className="flex items-center gap-2 pt-4 flex-wrap justify-center text-[11px] font-medium text-zinc-400">
+              <span className="px-3 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
                 .JPG / .JPEG / .PNG / .WEBP
               </span>
-              <span className="px-3 py-1 rounded-full bg-zinc-800/80 text-zinc-300 border border-zinc-700">
+              <span className="px-3 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
                 Target KB Caps
               </span>
-              <span className="px-3 py-1 rounded-full bg-amber-950/60 text-amber-300 border border-amber-800">
+              <span className="px-3 py-1 rounded-full bg-amber-500/12 text-amber-300 border border-amber-500/25">
                 Live Before/After Slider
               </span>
             </div>
@@ -921,8 +935,8 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
           {/* Privacy & Engine Guarantees */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-[#0e0e16] border border-zinc-800/80 space-y-2">
-              <div className="flex items-center gap-2 text-amber-400 font-bold text-xs">
+            <div className="p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.08] space-y-2">
+              <div className="flex items-center gap-2 text-amber-400 font-semibold text-xs">
                 <Zap className="w-4 h-4" />
                 <span>True JPEG Encoding</span>
               </div>
@@ -931,8 +945,8 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#0e0e16] border border-zinc-800/80 space-y-2">
-              <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs">
+            <div className="p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.08] space-y-2">
+              <div className="flex items-center gap-2 text-emerald-400 font-semibold text-xs">
                 <ShieldCheck className="w-4 h-4" />
                 <span>100% Client-Side Privacy</span>
               </div>
@@ -941,8 +955,8 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#0e0e16] border border-zinc-800/80 space-y-2">
-              <div className="flex items-center gap-2 text-cyan-400 font-bold text-xs">
+            <div className="p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.08] space-y-2">
+              <div className="flex items-center gap-2 text-[#0A84FF] font-semibold text-xs">
                 <SlidersHorizontal className="w-4 h-4" />
                 <span>Target Size & Dimensions</span>
               </div>
@@ -957,15 +971,15 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
       {/* VIEW 2A: MULTIPLE IMAGES BATCH WORKSPACE */}
       {isBatchMode && batchQueue.length > 0 && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#101018] border border-zinc-800 shadow-md">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.10]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/12 border border-amber-500/25 text-amber-400 flex items-center justify-center">
                 <Archive className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                   <span>Batch Image Queue</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-zinc-950">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500 text-zinc-950">
                     {batchQueue.length} images
                   </span>
                 </h3>
@@ -979,30 +993,36 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 onClick={() => multiFileInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
+                icon={<Plus className="w-3.5 h-3.5" />}
+                className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add More Images</span>
-              </button>
-              <button
+                Add More Images
+              </GlassButton>
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 onClick={handleReset}
-                className="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800 text-xs font-semibold text-rose-300 transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
+                icon={<Trash2 className="w-3.5 h-3.5" />}
+                className="bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Clear All</span>
-              </button>
+                Clear All
+              </GlassButton>
             </div>
           </div>
 
           {/* Batch Settings Bar & Action */}
-          <div className="p-5 rounded-2xl bg-[#0e0e16] border border-zinc-800 space-y-4 shadow-xl">
+          <div className="p-5 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                <h4 className="text-sm font-semibold text-white flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-amber-400" />
                   <span>Compression Preset for All Images</span>
                 </h4>
@@ -1011,30 +1031,24 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'recommended', label: 'Recommended' },
-                  { id: 'high', label: 'High (Smallest)' },
-                  { id: 'max_quality', label: 'Max Quality' },
-                ].map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    disabled={isBatchCompressing}
-                    onClick={() => setCompressionMode(preset.id as any)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                      compressionMode === preset.id
-                        ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-sm'
-                        : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
+              <GlassTabs<'recommended' | 'high' | 'max_quality'>
+                aria-label="Batch image compression preset"
+                size="sm"
+                className="dark bg-white/[0.06]"
+                highlightClassName="bg-amber-600"
+                value={compressionMode === 'high' || compressionMode === 'max_quality' ? compressionMode : 'recommended'}
+                onValueChange={(mode) => {
+                  if (!isBatchCompressing) setCompressionMode(mode);
+                }}
+                options={[
+                  { value: 'recommended', label: 'Recommended' },
+                  { value: 'high', label: 'High (Smallest)' },
+                  { value: 'max_quality', label: 'Max Quality' },
+                ]}
+              />
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-zinc-800">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-white/[0.08]">
               <div className="text-xs text-zinc-400">
                 {isBatchCompressing ? (
                   <span className="flex items-center gap-2 text-amber-300">
@@ -1042,7 +1056,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                     <span>{batchProgressMsg}</span>
                   </span>
                 ) : batchCompletedCount === batchQueue.length && batchQueue.length > 0 ? (
-                  <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                  <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
                     <CheckCircle2 className="w-4 h-4" />
                     All {batchQueue.length} images compressed successfully!
                   </span>
@@ -1052,25 +1066,31 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
               </div>
 
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="md"
+                  pull={false}
                   disabled={isBatchCompressing || batchCompletedCount === batchQueue.length}
                   onClick={handleRunBatchCompression}
-                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-zinc-950 font-black text-xs shadow-md cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 active:scale-95"
+                  icon={<Minimize2 className="w-3.5 h-3.5" />}
+                  className="flex-1 sm:flex-none bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs"
                 >
-                  <Minimize2 className="w-3.5 h-3.5" />
-                  <span>Compress All Images</span>
-                </button>
+                  Compress All Images
+                </GlassButton>
 
                 {batchCompletedCount > 0 && (
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="md"
+                    pull={false}
                     onClick={handleDownloadAllZip}
-                    className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+                    icon={<Download className="w-3.5 h-3.5" />}
+                    className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download All (ZIP)</span>
-                  </button>
+                    Download All (ZIP)
+                  </GlassButton>
                 )}
               </div>
             </div>
@@ -1081,22 +1101,22 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
             {batchQueue.map((item, idx) => (
               <div
                 key={item.id}
-                className="p-3.5 rounded-xl bg-[#0e0e16] border border-zinc-800 flex items-center justify-between gap-3 shadow-xs"
+                className="p-3.5 rounded-xl bg-[#1C1C1E] border border-white/[0.08] flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg overflow-hidden border border-zinc-800 bg-black shrink-0">
+                  <div className="w-10 h-10 rounded-lg overflow-hidden border border-white/[0.10] bg-[#0D0D0F] shrink-0">
                     <img src={item.dataUrl} alt="Thumbnail" className="w-full h-full object-cover" />
                   </div>
                   <div className="min-w-0">
-                    <h5 className="text-xs font-bold text-white truncate max-w-xs sm:max-w-md">
+                    <h5 className="text-xs font-semibold text-[#F5F5F7] truncate max-w-xs sm:max-w-md">
                       {idx + 1}. {item.name}
                     </h5>
-                    <div className="flex items-center gap-2 text-[11px] text-zinc-400 mt-0.5">
+                    <div className="flex items-center gap-2 text-[11px] text-[#98989D] mt-0.5 tabular-nums">
                       <span>Original: {formatFileSize(item.size)}</span>
                       {item.result && (
                         <>
                           <span>•</span>
-                          <span className="text-emerald-400 font-bold">
+                          <span className="text-emerald-400 font-semibold">
                             Compressed: {formatFileSize(item.result.compressedSize)} (-{item.result.reductionPercent}%)
                           </span>
                         </>
@@ -1119,7 +1139,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                         const baseName = item.name.replace(/\.[^/.]+$/, '');
                         triggerFileDownload(item.result!.compressedBlob, `${baseName}-compressed.jpg`, 'image/jpeg');
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-800 text-emerald-300 text-xs font-bold hover:bg-emerald-900 flex items-center gap-1 cursor-pointer active:scale-95"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 flex items-center gap-1 cursor-pointer active:scale-95"
                     >
                       <Download className="w-3 h-3" />
                       <span>Download</span>
@@ -1128,7 +1148,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                   <button
                     type="button"
                     onClick={() => setBatchQueue((prev) => prev.filter((it) => it.id !== item.id))}
-                    className="p-1 text-zinc-500 hover:text-rose-400 transition-colors cursor-pointer"
+                    className="p-1 text-[#98989D] hover:text-rose-400 transition-colors cursor-pointer"
                     title="Remove from queue"
                   >
                     <X className="w-4 h-4" />
@@ -1144,18 +1164,18 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
       {!isBatchMode && file && originalDimensions && (
         <div className="space-y-6">
           {/* Top Bar: Selected File Info */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#101018] border border-zinc-800 shadow-md">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.10]">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/12 border border-amber-500/25 text-amber-400 flex items-center justify-center shrink-0">
                 <ImageIcon className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white truncate max-w-xs sm:max-w-md">
+                  <h3 className="text-sm font-semibold text-white truncate max-w-xs sm:max-w-md">
                     {file.name}
                   </h3>
                   {wasConvertedFromPng && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-800">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-zinc-200 border border-white/[0.10]">
                       Converting to JPG
                     </span>
                   )}
@@ -1169,35 +1189,41 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 flex-wrap">
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 onClick={() => multiFileInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-cyan-300 transition-colors cursor-pointer active:scale-95 flex items-center gap-1.5"
+                icon={<Plus className="w-3.5 h-3.5" />}
+                className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-[#0A84FF]"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Switch to Batch</span>
-              </button>
-              <button
+                Switch to Batch
+              </GlassButton>
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 onClick={handleReset}
-                className="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/80 text-xs font-semibold text-rose-300 transition-colors cursor-pointer active:scale-95 flex items-center gap-1.5"
+                icon={<Trash2 className="w-3.5 h-3.5" />}
+                className="bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Remove</span>
-              </button>
+                Remove
+              </GlassButton>
             </div>
           </div>
 
           {/* Compression Presets & Control Bar */}
-          <div className="p-5 sm:p-6 rounded-3xl bg-[#0e0e16] border border-zinc-800/90 shadow-xl space-y-5">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] space-y-5">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
               <div className="flex items-center gap-3">
-                <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-amber-400" />
                   <span>Quality and file size</span>
                 </h3>
                 {isRecompressing && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-bold flex items-center gap-1.5 animate-pulse">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/12 border border-amber-500/25 text-amber-400 text-[11px] font-semibold flex items-center gap-1.5">
                     <RefreshCw className="w-3 h-3 animate-spin" />
                     <span>Re-encoding...</span>
                   </span>
@@ -1205,28 +1231,21 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
               </div>
 
               {/* Output Format Selector */}
-              <div className="flex items-center gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 text-xs">
-                <span className="text-[11px] font-bold text-zinc-400 px-2">Format:</span>
-                {(
-                  [
-                    { id: 'auto', label: 'Auto Smallest' },
-                    { id: 'webp', label: 'WebP' },
-                    { id: 'jpeg', label: 'JPEG' },
-                  ] as const
-                ).map((fmt) => (
-                  <button
-                    key={fmt.id}
-                    type="button"
-                    onClick={() => setOutputFormat(fmt.id)}
-                    className={`px-2.5 py-1 rounded-lg font-bold text-xs transition-all cursor-pointer ${
-                      outputFormat === fmt.id
-                        ? 'bg-amber-500 text-zinc-950 shadow-xs'
-                        : 'text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    {fmt.label}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold text-zinc-400">Format:</span>
+                <GlassTabs<OutputImageFormat>
+                  aria-label="Output image format"
+                  size="sm"
+                  className="dark bg-white/[0.06]"
+                  highlightClassName="bg-amber-600"
+                  value={outputFormat}
+                  onValueChange={setOutputFormat}
+                  options={[
+                    { value: 'auto', label: 'Auto Smallest' },
+                    { value: 'webp', label: 'WebP' },
+                    { value: 'jpeg', label: 'JPEG' },
+                  ]}
+                />
               </div>
             </div>
 
@@ -1238,20 +1257,20 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 onClick={() => handleOptionChange('recommended')}
                 className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden active:scale-98 ${
                   compressionMode === 'recommended'
-                    ? 'bg-amber-950/40 border-amber-500 shadow-lg shadow-amber-500/10'
-                    : 'bg-zinc-900/60 hover:bg-zinc-800/80 border-zinc-800 hover:border-zinc-700'
+                    ? 'bg-amber-500/12 border-amber-500/40'
+                    : 'bg-white/[0.04] hover:bg-white/[0.07] border-white/[0.08] hover:border-white/[0.14]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-xs font-extrabold text-amber-400 flex items-center gap-1">
+                  <span className="text-xs font-semibold text-amber-400 flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5" />
                     Recommended
                   </span>
                   {compressionMode === 'recommended' && (
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-amber-400" />
                   )}
                 </div>
-                <h4 className="text-sm font-bold text-white">Smart Balance</h4>
+                <h4 className="text-sm font-semibold text-white">Smart Balance</h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
                   Auto-calculates optimal quality for 40%–75% reduction without visible artifacts.
                 </p>
@@ -1263,17 +1282,17 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 onClick={() => handleOptionChange('high')}
                 className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden active:scale-98 ${
                   compressionMode === 'high'
-                    ? 'bg-amber-950/40 border-amber-500 shadow-lg shadow-amber-500/10'
-                    : 'bg-zinc-900/60 hover:bg-zinc-800/80 border-zinc-800 hover:border-zinc-700'
+                    ? 'bg-amber-500/12 border-amber-500/40'
+                    : 'bg-white/[0.04] hover:bg-white/[0.07] border-white/[0.08] hover:border-white/[0.14]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-xs font-bold text-zinc-400">High Compression</span>
+                  <span className="text-xs font-semibold text-zinc-400">High Compression</span>
                   {compressionMode === 'high' && (
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-amber-400" />
                   )}
                 </div>
-                <h4 className="text-sm font-bold text-white">Smallest File</h4>
+                <h4 className="text-sm font-semibold text-white">Smallest File</h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
                   Aggressive quantization for maximum reduction, ideal for email & portal limits.
                 </p>
@@ -1285,20 +1304,20 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 onClick={() => handleOptionChange('target_size')}
                 className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden active:scale-98 ${
                   compressionMode === 'target_size'
-                    ? 'bg-emerald-950/40 border-emerald-500 shadow-lg shadow-emerald-500/10'
-                    : 'bg-zinc-900/60 hover:bg-zinc-800/80 border-zinc-800 hover:border-zinc-700'
+                    ? 'bg-emerald-500/12 border-emerald-500/40'
+                    : 'bg-white/[0.04] hover:bg-white/[0.07] border-white/[0.08] hover:border-white/[0.14]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                  <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
                     <Zap className="w-3.5 h-3.5" />
                     Target Size
                   </span>
                   {compressionMode === 'target_size' && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
                   )}
                 </div>
-                <h4 className="text-sm font-bold text-white">Cap Under Limit</h4>
+                <h4 className="text-sm font-semibold text-white">Cap Under Limit</h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
                   Strictly meet upload limits like &lt;50 KB, &lt;100 KB, or &lt;200 KB.
                 </p>
@@ -1310,17 +1329,17 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 onClick={() => handleOptionChange('advanced')}
                 className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden active:scale-98 ${
                   compressionMode === 'advanced'
-                    ? 'bg-purple-950/40 border-purple-500 shadow-lg shadow-purple-500/10'
-                    : 'bg-zinc-900/60 hover:bg-zinc-800/80 border-zinc-800 hover:border-zinc-700'
+                    ? 'bg-[#0A84FF]/15 border-[#0A84FF]/45'
+                    : 'bg-white/[0.04] hover:bg-white/[0.07] border-white/[0.08] hover:border-white/[0.14]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-xs font-bold text-purple-400">Custom Slider</span>
+                  <span className="text-xs font-semibold text-[#0A84FF]">Custom Slider</span>
                   {compressionMode === 'advanced' && (
-                    <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-[#0A84FF]" />
                   )}
                 </div>
-                <h4 className="text-sm font-bold text-white">Manual Sliders</h4>
+                <h4 className="text-sm font-semibold text-white">Manual Sliders</h4>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
                   Precision manual quality (10%–95%) and dimension scaling options.
                 </p>
@@ -1329,10 +1348,10 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
             {/* Target Size Controls */}
             {compressionMode === 'target_size' && (
-              <div className="pt-4 border-t border-zinc-800/80 p-4 rounded-2xl bg-emerald-950/20 border border-emerald-800/40 space-y-3 animate-in fade-in">
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-3 animate-in fade-in">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-emerald-300">Choose Maximum Target File Size</span>
-                  <span className="font-mono text-emerald-400 font-extrabold text-sm">
+                  <span className="font-semibold text-emerald-300">Choose Maximum Target File Size</span>
+                  <span className="font-mono text-emerald-400 font-semibold text-sm tabular-nums">
                     &lt; {targetSizeKb >= 1024 ? `${(targetSizeKb / 1024).toFixed(1)} MB` : `${targetSizeKb} KB`}
                   </span>
                 </div>
@@ -1342,10 +1361,10 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                       key={kb}
                       type="button"
                       onClick={() => setTargetSizeKb(kb)}
-                      className={`py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                      className={`py-2 rounded-xl text-xs font-semibold transition-all border cursor-pointer tabular-nums ${
                         targetSizeKb === kb
-                          ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm'
-                          : 'bg-zinc-900 text-zinc-300 border-zinc-700 hover:border-zinc-600'
+                          ? 'bg-emerald-600 text-white border-transparent'
+                          : 'bg-[#141416] text-[#F5F5F7] border-white/[0.10] hover:border-white/[0.18]'
                       }`}
                     >
                       {kb === 50
@@ -1363,17 +1382,17 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
                 {/* Custom Limit Input */}
                 <div className="flex items-center gap-2 pt-1 text-xs">
-                  <span className="text-zinc-400">Custom target limit:</span>
-                  <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1">
+                  <span className="text-[#98989D]">Custom target limit:</span>
+                  <div className="flex items-center gap-1 bg-[#141416] border border-white/[0.10] rounded-lg px-2.5 py-1">
                     <input
                       type="number"
                       min={10}
                       max={20000}
                       value={targetSizeKb}
                       onChange={(e) => setTargetSizeKb(Math.max(10, Number(e.target.value)))}
-                      className="w-16 bg-transparent text-white font-mono text-xs focus:outline-hidden text-right"
+                      className="w-16 bg-transparent text-[#F5F5F7] font-mono text-xs tabular-nums focus:outline-hidden text-right"
                     />
-                    <span className="text-zinc-400">KB</span>
+                    <span className="text-[#98989D]">KB</span>
                   </div>
                 </div>
               </div>
@@ -1381,21 +1400,18 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
             {/* Advanced Settings Controls */}
             {compressionMode === 'advanced' && (
-              <div className="pt-4 border-t border-zinc-800/80 grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in">
+              <div className="pt-4 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in">
                 {/* Quality Slider */}
-                <div className="space-y-3 p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-zinc-200">Quality Level</span>
-                    <span className="text-purple-400 font-mono text-sm">{customQuality}%</span>
-                  </div>
-                  <input
-                    type="range"
+                <div className="space-y-2 p-4 rounded-2xl bg-[#141416] border border-white/[0.08]">
+                  <RangeSlider
+                    size="sm"
+                    theme="dark"
+                    color="#0A84FF"
                     min={10}
                     max={95}
-                    step={1}
                     value={customQuality}
-                    onChange={(e) => setCustomQuality(Number(e.target.value))}
-                    className="w-full accent-purple-400 cursor-pointer h-2 bg-zinc-800 rounded-lg"
+                    onChange={setCustomQuality}
+                    label="Quality Level (%)"
                   />
                   <div className="flex items-center justify-between text-[10px] text-zinc-400 font-medium">
                     <span>Smaller File (10%)</span>
@@ -1405,8 +1421,8 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 </div>
 
                 {/* Resolution Scale Options */}
-                <div className="space-y-3 p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800">
-                  <div className="flex items-center justify-between text-xs font-bold">
+                <div className="space-y-3 p-4 rounded-2xl bg-[#141416] border border-white/[0.08]">
+                  <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="text-zinc-200">Dimension Scaling</span>
                     <span className="text-amber-400 font-mono text-xs">
                       {scalePercent === 100
@@ -1415,28 +1431,26 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-2">
-                    {[100, 85, 70, 50].map((pct) => (
-                      <button
-                        key={pct}
-                        type="button"
-                        onClick={() => setScalePercent(pct)}
-                        className={`py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                          scalePercent === pct
-                            ? 'bg-amber-500 text-zinc-950 border-amber-400'
-                            : 'bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border-zinc-700'
-                        }`}
-                      >
-                        {pct === 100 ? '100%' : `${pct}%`}
-                      </button>
-                    ))}
-                  </div>
+                  <GlassTabs<string>
+                    aria-label="Dimension scaling percentage"
+                    size="sm"
+                    className="dark w-full bg-white/[0.06]"
+                    highlightClassName="bg-amber-600"
+                    value={String(scalePercent)}
+                    onValueChange={(v) => setScalePercent(Number(v))}
+                    options={[
+                      { value: '100', label: '100%' },
+                      { value: '85', label: '85%' },
+                      { value: '70', label: '70%' },
+                      { value: '50', label: '50%' },
+                    ]}
+                  />
                 </div>
               </div>
             )}
 
             {/* Privacy & EXIF Strip Info Banner */}
-            <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-400 flex-wrap gap-2">
+            <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px] text-zinc-400 flex-wrap gap-2">
               <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 DPDP In-Browser Shield: EXIF GPS tags & camera serial numbers are automatically stripped.
@@ -1447,12 +1461,12 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
           {/* Loading Indicator (Initial pass only) */}
           {(isCompressing || isAnalyzing) && !result && (
-            <div className="p-8 rounded-3xl bg-[#0e0e16] border border-amber-500/30 text-center space-y-4 shadow-xl animate-in fade-in">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center animate-spin">
+            <div className="p-8 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] text-center space-y-4 animate-in fade-in">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center animate-spin">
                 <RefreshCw className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-bold text-white">{progressStatus || 'Processing Compression...'}</h4>
+                <h4 className="text-sm font-semibold text-white">{progressStatus || 'Processing Compression...'}</h4>
                 <p className="text-xs text-zinc-400">Running client-side canvas encoder in memory...</p>
               </div>
             </div>
@@ -1463,11 +1477,11 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
             <div className="space-y-6 animate-in fade-in duration-300">
               {/* Metrics Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e16] border border-zinc-800 space-y-1">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                     Original File
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-white font-mono">
+                  <div className="text-2xl sm:text-3xl font-semibold text-white font-mono">
                     {formatFileSize(file.size)}
                   </div>
                   <div className="text-xs text-zinc-400 pt-0.5">
@@ -1475,12 +1489,12 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-950/40 to-[#0e0e16] border border-amber-500/40 space-y-1 shadow-lg shadow-amber-500/5">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#1C1C1E] border border-amber-500/25 space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
                     Compressed Output
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-amber-300 font-mono">
+                  <div className="text-2xl sm:text-3xl font-semibold text-amber-300 font-mono">
                     {formatFileSize(result.compressedSize)}
                   </div>
                   <div className="text-xs text-zinc-300 pt-0.5">
@@ -1488,11 +1502,11 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-950/40 to-[#0e0e16] border border-emerald-500/40 space-y-1 shadow-lg shadow-emerald-500/5">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#1C1C1E] border border-emerald-500/25 space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
                     Size Saved
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-emerald-300 font-mono">
+                  <div className="text-2xl sm:text-3xl font-semibold text-emerald-300 font-mono">
                     {result.reductionPercent > 0 ? `-${result.reductionPercent}%` : '0%'}
                   </div>
                   <div className="text-xs text-emerald-400/90 font-medium pt-0.5">
@@ -1502,9 +1516,9 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
               </div>
 
               {/* Download Action Area */}
-              <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-amber-950/60 via-[#12121d] to-[#0a0a12] border border-amber-500/40 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
+              <div className="p-5 sm:p-6 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="space-y-1 text-center sm:text-left">
-                  <h3 className="text-base font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
+                  <h3 className="text-base font-semibold text-white flex items-center gap-2 justify-center sm:justify-start">
                     <CheckCircle2 className="w-5 h-5 text-amber-400" />
                     <span>Your Compressed Image is Ready</span>
                   </h3>
@@ -1515,69 +1529,59 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 </div>
 
                 <div className="flex items-center gap-3 w-full sm:w-auto">
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="lg"
+                    pull={false}
                     onClick={handleDownload}
-                    className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 text-zinc-950 font-black text-sm shadow-xl shadow-amber-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    icon={<Download className="w-4 h-4 stroke-[2.5]" />}
+                    className="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm"
                   >
-                    <Download className="w-4 h-4 stroke-[2.5]" />
-                    <span>Download {result.formatUsed === 'image/webp' ? 'WebP' : 'JPG'} ({formatFileSize(result.compressedSize)})</span>
-                  </button>
+                    Download {result.formatUsed === 'image/webp' ? 'WebP' : 'JPG'} ({formatFileSize(result.compressedSize)})
+                  </GlassButton>
                 </div>
               </div>
 
               {/* Before / After Interactive Visual Preview */}
-              <div className="p-5 sm:p-6 rounded-3xl bg-[#0e0e16] border border-zinc-800 space-y-4">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+              <div className="p-5 sm:p-6 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] space-y-4">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
                   <div className="flex items-center gap-2">
                     <ImageIcon className="w-4 h-4 text-amber-400" />
-                    <h3 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
+                    <h3 className="text-xs sm:text-sm font-semibold text-white uppercase tracking-wider">
                       Visual Comparison Preview
                     </h3>
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap self-end sm:self-auto">
                     {/* Zoom Selector */}
-                    <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 text-xs">
-                      {[100, 150, 200].map((z) => (
-                        <button
-                          key={z}
-                          type="button"
-                          onClick={() => setPreviewZoom(z)}
-                          className={`px-2 py-0.5 rounded-lg font-bold text-[11px] transition-all cursor-pointer ${
-                            previewZoom === z ? 'bg-zinc-700 text-white' : 'text-zinc-400 hover:text-white'
-                          }`}
-                        >
-                          {z}%
-                        </button>
-                      ))}
-                    </div>
+                    <GlassTabs<string>
+                      aria-label="Preview zoom level"
+                      size="sm"
+                      className="dark bg-white/[0.06]"
+                      highlightClassName="bg-zinc-700"
+                      value={String(previewZoom)}
+                      onValueChange={(v) => setPreviewZoom(Number(v))}
+                      options={[
+                        { value: '100', label: '100%' },
+                        { value: '150', label: '150%' },
+                        { value: '200', label: '200%' },
+                      ]}
+                    />
 
                     {/* Preview Tabs */}
-                    <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewTab('split')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          previewTab === 'split'
-                            ? 'bg-amber-500 text-zinc-950 shadow-xs'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        Split Slider
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPreviewTab('side')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          previewTab === 'side'
-                            ? 'bg-amber-500 text-zinc-950 shadow-xs'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        Side by Side
-                      </button>
-                    </div>
+                    <GlassTabs<'split' | 'side' | 'compressed'>
+                      aria-label="Visual comparison mode"
+                      size="sm"
+                      className="dark bg-white/[0.06]"
+                      highlightClassName="bg-amber-600"
+                      value={previewTab}
+                      onValueChange={setPreviewTab}
+                      options={[
+                        { value: 'split', label: 'Split Slider' },
+                        { value: 'side', label: 'Side by Side' },
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -1590,7 +1594,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                       onTouchStart={() => (isDraggingSplitRef.current = true)}
                       onTouchEnd={() => (isDraggingSplitRef.current = false)}
                       onTouchMove={handleSplitTouchMove}
-                      className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden bg-black/60 border border-zinc-800 select-none cursor-ew-resize group"
+                      className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden bg-black/60 border border-white/[0.10] select-none cursor-ew-resize group"
                     >
                       {/* Compressed Image (Background) */}
                       <div
@@ -1626,19 +1630,19 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
                       {/* Split Divider Line */}
                       <div
-                        className="absolute inset-y-0 w-1 bg-amber-400 shadow-2xl pointer-events-none z-10"
+                        className="absolute inset-y-0 w-0.5 bg-white/90 pointer-events-none z-10"
                         style={{ left: `${splitPos}%` }}
                       >
-                        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-amber-400 text-zinc-950 flex items-center justify-center font-bold text-xs shadow-xl border-2 border-white">
+                        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-white text-[#1D1D1F] flex items-center justify-center font-semibold text-xs shadow-md border border-black/15">
                           ↔
                         </div>
                       </div>
 
                       {/* Floating Labels */}
-                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/80 text-white text-[11px] font-bold border border-white/20 backdrop-blur-md">
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/80 text-white text-[11px] font-semibold border border-white/[0.14] backdrop-blur-md">
                         Original ({formatFileSize(file.size)})
                       </div>
-                      <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-amber-500/90 text-zinc-950 text-[11px] font-black border border-amber-300 backdrop-blur-md">
+                      <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-amber-500/90 text-zinc-950 text-[11px] font-semibold border border-amber-400/50 backdrop-blur-md">
                         Compressed ({formatFileSize(result.compressedSize)})
                       </div>
                     </div>
@@ -1651,12 +1655,12 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 {/* Tab 2: Side by Side */}
                 {previewTab === 'side' && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2 p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800">
-                      <div className="flex items-center justify-between text-xs font-bold">
-                        <span className="text-zinc-300">Original</span>
-                        <span className="text-zinc-400 font-mono">{formatFileSize(file.size)}</span>
+                    <div className="space-y-2 p-3 rounded-2xl bg-[#141416] border border-white/[0.08]">
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        <span className="text-[#F5F5F7]">Original</span>
+                        <span className="text-[#98989D] font-mono tabular-nums">{formatFileSize(file.size)}</span>
                       </div>
-                      <div className="h-64 sm:h-80 rounded-xl overflow-hidden bg-black/50 flex items-center justify-center">
+                      <div className="h-64 sm:h-80 rounded-xl overflow-hidden bg-[#0D0D0F] flex items-center justify-center">
                         <img
                           src={originalDataUrl!}
                           alt="Original"
@@ -1666,12 +1670,12 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                       </div>
                     </div>
 
-                    <div className="space-y-2 p-3 rounded-2xl bg-amber-950/20 border border-amber-500/30">
-                      <div className="flex items-center justify-between text-xs font-bold">
+                    <div className="space-y-2 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25">
+                      <div className="flex items-center justify-between text-xs font-semibold">
                         <span className="text-amber-400">Compressed ({result.formatUsed === 'image/webp' ? 'WebP' : 'JPG'})</span>
-                        <span className="text-amber-300 font-mono">{formatFileSize(result.compressedSize)}</span>
+                        <span className="text-amber-300 font-mono tabular-nums">{formatFileSize(result.compressedSize)}</span>
                       </div>
-                      <div className="h-64 sm:h-80 rounded-xl overflow-hidden bg-black/50 flex items-center justify-center">
+                      <div className="h-64 sm:h-80 rounded-xl overflow-hidden bg-[#0D0D0F] flex items-center justify-center">
                         <img
                           src={result.compressedDataUrl}
                           alt="Compressed Image"

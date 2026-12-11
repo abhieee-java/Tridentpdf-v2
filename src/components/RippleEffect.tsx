@@ -50,6 +50,8 @@ export const RippleEffect: React.FC = () => {
         target.classList.contains('bg-black') ||
         target.classList.contains('bg-blue-600') ||
         target.classList.contains('bg-[#2563EB]') ||
+        target.classList.contains('bg-[#0071E3]') ||
+        target.classList.contains('bg-[#0A84FF]') ||
         target.classList.contains('bg-purple-600') ||
         target.classList.contains('bg-[#7C3AED]') ||
         target.classList.contains('bg-emerald-600') ||
@@ -57,8 +59,8 @@ export const RippleEffect: React.FC = () => {
         target.classList.contains('bg-rose-600');
 
       const rippleColor = isDarkSurface
-        ? 'radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.12) 60%, transparent 100%)'
-        : 'radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0.08) 65%, transparent 100%)';
+        ? 'radial-gradient(circle, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.10) 60%, transparent 100%)'
+        : 'radial-gradient(circle, rgba(0, 113, 227, 0.22) 0%, rgba(0, 113, 227, 0.06) 65%, transparent 100%)';
 
       // Ensure target has positioned container for absolute children
       if (getComputedStyle(target).position === 'static') {

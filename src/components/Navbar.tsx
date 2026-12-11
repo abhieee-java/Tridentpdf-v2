@@ -1,6 +1,13 @@
-import { GlassCard } from './liquid-glass/glass-card';
+import { GlassButton } from '@/components/liquid-glass';
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from '@/components/liquid-glass/glass-dialog';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import React, { useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Home,
   LayoutGrid,
@@ -201,46 +208,27 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('open-feedback-modal', handleOpenFeedback);
   }, []);
 
-  // Lock body scroll and close on Escape for shortcuts/help/feedback modals
-  React.useEffect(() => {
-    const isAnyModalOpen = isShortcutsOpen || isHelpOpen || isFeedbackOpen;
-    if (!isAnyModalOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsShortcutsOpen(false);
-        setIsHelpOpen(false);
-        setIsFeedbackOpen(false);
-        setFeedbackSubmitted(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isShortcutsOpen, isHelpOpen, isFeedbackOpen]);
-
   const tools = TOOL_REGISTRY;
 
 
   const renderSidebarContent = () => {
     return (
-      <div className="p-6 flex flex-col justify-between h-full bg-white dark:bg-[#09090e]">
+      <div className="p-6 flex flex-col justify-between h-full bg-white dark:bg-[#1C1C1E]">
         <div className="space-y-6">
           {/* Header Row */}
-          <div className="flex items-center justify-between border-b border-[#F1F3F5] dark:border-zinc-800/80 pb-4">
-            <span className="text-xs font-black uppercase tracking-wider text-[#585766] dark:text-zinc-500">Menu Options</span>
-            <button
-              type="button"
+          <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">Menu Options</span>
+            <GlassButton
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={() => setToolMenuOpen(false)}
-              className="w-8 h-8 flex items-center justify-center rounded-xl bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800/80 text-[#1F1F24] dark:text-zinc-200 hover:bg-[#E8E4F7] dark:hover:bg-zinc-800 transition-all active:scale-95 cursor-pointer"
+              className="w-8 !px-0 rounded-xl bg-black/[0.05] dark:bg-white/[0.09] text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.08] dark:hover:bg-white/[0.14]"
               title="Close navigation"
               aria-label="Close navigation"
             >
               <X className="w-4 h-4" />
-            </button>
+            </GlassButton>
           </div>
 
           {/* User Account / Identity Section (hidden per request) */}
@@ -252,29 +240,31 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => setCacheConfirmOpen(true)}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-left hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] text-[#1F1F24] dark:text-zinc-200"
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7]"
               >
                 <Trash2 className="w-4 h-4 text-rose-500 shrink-0" />
                 <span>Clear Cache</span>
               </button>
             ) : (
-              <div className="p-3.5 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/60 rounded-xl space-y-2.5">
-                <p className="text-[10px] font-bold text-rose-700 dark:text-rose-300 leading-normal">Confirm clearing session cache? Your active document remains safe.</p>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
+              <div className="p-3.5 bg-rose-50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 rounded-xl space-y-2.5">
+                <p className="text-[10px] font-semibold text-rose-700 dark:text-rose-300 leading-normal">Confirm clearing session cache? Your active document remains safe.</p>
+                <div className="flex items-center gap-2">
+                  <GlassButton
+                    material="tinted"
+                    size="sm"
                     onClick={handleClearCache}
-                    className="flex-1 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] rounded-lg transition-all active:scale-95 cursor-pointer"
+                    className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] rounded-lg"
                   >
                     Confirm Clear
-                  </button>
-                  <button
-                    type="button"
+                  </GlassButton>
+                  <GlassButton
+                    material="tinted"
+                    size="sm"
                     onClick={() => setCacheConfirmOpen(false)}
-                    className="flex-1 py-1.5 bg-slate-200 dark:bg-zinc-800 text-[#1F1F24] dark:text-zinc-200 font-bold text-[10px] rounded-lg transition-all active:scale-95 cursor-pointer"
+                    className="flex-1 bg-black/[0.06] dark:bg-white/[0.10] text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold text-[11px] rounded-lg"
                   >
                     Cancel
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
             )}
@@ -285,9 +275,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setIsShortcutsOpen(true)}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-left hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] text-[#1F1F24] dark:text-zinc-200"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7]"
             >
-              <Keyboard className="w-4 h-4 text-blue-500 shrink-0" />
+              <Keyboard className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] shrink-0" />
               <span>Keyboard Shortcuts</span>
             </button>
 
@@ -295,9 +285,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setIsHelpOpen(true)}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-left hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] text-[#1F1F24] dark:text-zinc-200"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7]"
             >
-              <HelpCircle className="w-4 h-4 text-purple-500 shrink-0" />
+              <HelpCircle className="w-4 h-4 text-[#6E6E73] dark:text-[#98989D] shrink-0" />
               <span>Help / FAQ</span>
             </button>
 
@@ -305,25 +295,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setIsFeedbackOpen(true)}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-left hover:bg-[#F2EFFC] dark:hover:bg-[#1a1a2b] text-[#1F1F24] dark:text-zinc-200"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7]"
             >
-              <MessageSquare className="w-4 h-4 text-emerald-500 shrink-0" />
+              <MessageSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Feedback</span>
             </button>
           </div>
         </div>
 
         {/* Appearance Control */}
-        <div className="pt-3 pb-3 border-t border-[#F1F3F5] dark:border-zinc-800/80">
+        <div className="pt-3 pb-3 border-t border-black/[0.08] dark:border-white/[0.08]">
           <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-bold text-[#1F1F24] dark:text-zinc-200">Appearance</span>
+            <span className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Appearance</span>
             <ThemeToggle variant="segmented" />
           </div>
         </div>
 
         {/* Footer */}
-        <div className="pt-4 border-t border-[#F1F3F5] dark:border-zinc-800/40 text-center">
-          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">PDF tools</span>
+        <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08] text-center">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">PDF tools</span>
         </div>
       </div>
     );
@@ -332,7 +322,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header className="app-navbar sticky top-0 z-40">
-      <GlassCard aria-hidden="true" className="glass-nav-layer rounded-none" blur={8} />
       <div className={`w-full mx-auto h-16 flex items-center justify-between gap-1 sm:gap-2.5 min-w-0 relative ${
         currentTool === 'home'
           ? 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16'
@@ -353,12 +342,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   currentTool !== 'home' ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-90 pointer-events-none'
                 }`}
               >
-                <ArrowLeft className="w-5.5 h-5.5 text-blue-600 dark:text-cyan-400 stroke-[2.5]" />
+                <ArrowLeft className="w-5.5 h-5.5 text-[#0071E3] dark:text-[#0A84FF] stroke-[2.2]" />
               </div>
             </div>
 
             {/* Label text that updates context-adaptively */}
-            <span className="font-black tracking-tight text-xs sm:text-sm text-[#0F0E1A] dark:text-white group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors shrink-0 whitespace-nowrap">
+            <span className="font-bold tracking-tight text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors shrink-0 whitespace-nowrap">
               {currentTool === 'home' ? (
                 "TridentPDF"
               ) : (
@@ -380,7 +369,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="nav-search group"
           >
             <div className="flex items-center gap-1.5 min-w-0 truncate">
-              <Search className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform shrink-0" />
+              <Search className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors shrink-0" />
               <span className="hidden md:inline font-medium truncate">Search PDF tools, OCR, scan, sign...</span>
               <span className="hidden sm:inline md:hidden font-medium truncate">Search tools...</span>
               <span className="hidden xs:inline sm:hidden font-medium truncate">Search...</span>
@@ -388,7 +377,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <div className="hidden sm:flex items-center gap-1 shrink-0 ml-1.5">
-              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-white dark:bg-zinc-800/90 text-[#585766] dark:text-zinc-300 border border-[#D4CFE8] dark:border-zinc-700 rounded-md shadow-2xs">
+              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D] border border-black/[0.08] dark:border-white/[0.10] rounded-md">
                 ⌘K
               </kbd>
             </div>
@@ -396,13 +385,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
+        <div className="flex items-center gap-2 shrink-0 min-w-0">
           {/* Quick Tools Dropdown Button */}
           <div ref={toolMenuRef} className={`sm:relative shrink-0 ${currentTool === 'home' ? 'hidden sm:block' : ''}`}>
             <button
               type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="w-9 h-9 sm:w-auto sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 p-0 sm:px-3 bg-[#E7D8FF]/30 dark:bg-[#14141e] hover:bg-[#E7D8FF]/60 dark:hover:bg-[#1a1a26] border border-[#B8C0FF]/70 dark:border-zinc-700/80 rounded-full text-xs font-extrabold text-indigo-950 dark:text-white transition-all cursor-pointer shrink-0"
+              className="w-9 h-9 sm:w-auto sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 p-0 sm:px-3 bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] border border-black/[0.08] dark:border-white/[0.10] rounded-full text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer shrink-0"
               title="Choose a PDF tool"
               aria-label="Choose a PDF tool"
               aria-expanded={dropdownOpen}
@@ -410,20 +399,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <LayoutGrid className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Tools</span>
-              <ChevronDown className={`hidden sm:block w-3 h-3 text-[#585766] dark:text-zinc-400 shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`hidden sm:block w-3 h-3 text-[#6E6E73] dark:text-[#98989D] shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
-            {/* Dropdown Menu Popup (Fully Animated, Smooth, and Buttery) */}
+            {/* Dropdown Menu Popup */}
             {dropdownOpen && (
-              <nav id="pdf-tool-picker" aria-label="PDF tools by task" className="absolute right-0 top-12 mt-1 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white dark:bg-[#11111d] border border-[#D4CFE8] dark:border-zinc-800 rounded-2xl shadow-2xl z-50 p-3 max-h-[min(65vh,460px)] overflow-y-auto">
+              <nav id="pdf-tool-picker" aria-label="PDF tools by task" className="absolute right-0 top-12 mt-1 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl shadow-lg z-50 p-3 max-h-[min(65vh,460px)] overflow-y-auto">
                 {TOOL_CATEGORIES.filter(category => category.id !== 'all').map(category => (
                   <section key={category.id} className="mb-3 last:mb-0">
-                    <h3 className="px-2 py-1 text-xs font-bold text-zinc-600 dark:text-zinc-300">{category.label}</h3>
+                    <h3 className="px-2 py-1 text-xs font-semibold text-[#6E6E73] dark:text-[#98989D]">{category.label}</h3>
                     {tools.filter(tool => tool.category === category.id).map(tool => (
                       <button key={tool.id} type="button" aria-current={tool.id === currentTool ? 'page' : undefined}
                         onClick={() => { onSelectTool(tool.id); setDropdownOpen(false); }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-blue-50 dark:hover:bg-zinc-800 aria-[current=page]:font-bold">
-                        <tool.icon className="h-4 w-4 shrink-0" />{tool.name}
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] aria-[current=page]:font-semibold">
+                        <tool.icon className="h-4 w-4 shrink-0 text-[#6E6E73] dark:text-[#98989D]" />{tool.name}
                       </button>
                     ))}
                   </section>
@@ -438,27 +427,29 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Desktop Upload Button (hidden on mobile, visible on desktop) */}
           {onOpenUploader && currentTool !== 'home' && currentTool !== 'split' && currentTool !== 'merge' && (
-            <button
-              type="button"
+            <GlassButton
+              material="tinted"
+              size="sm"
               onClick={onOpenUploader}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 active:scale-95 rounded-full shadow-md shadow-blue-600/25 transition-all cursor-pointer shrink-0"
+              className="hidden lg:inline-flex font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF]"
               title="Upload PDF Document"
               aria-label="Upload PDF Document"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload</span>
-            </button>
+            </GlassButton>
           )}
 
           {documentInfo && currentTool === 'sign' && (
-            <button
-              type="button"
+            <GlassButton
+              material="tinted"
+              size="sm"
               onClick={onOpenExport}
-              className="h-9 flex items-center gap-1.5 px-3 sm:px-3.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 active:scale-95 rounded-xl shadow-md shadow-blue-600/30 transition-all cursor-pointer shrink-0"
+              className="font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] rounded-xl"
             >
               <Download className="w-4 h-4" />
               <span className="hidden xs:inline">Download Signed</span>
-            </button>
+            </GlassButton>
           )}
 
           {/* Animated Menu Tab Toggle Button */}
@@ -471,21 +462,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label={toolMenuOpen ? "Close menu" : "Open menu"}
             title={toolMenuOpen ? "Close menu" : "Open menu"}
             onClick={() => setToolMenuOpen(!toolMenuOpen)}
-            className="h-9 w-9 inline-flex items-center justify-center bg-white dark:bg-[#11111d] hover:bg-slate-50 dark:hover:bg-[#191929] border-2 border-white dark:border-zinc-800 rounded-xl transition-all duration-200 ease-in-out active:scale-[0.95] shadow-xs cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 relative z-50 overflow-hidden group"
+            className="h-9 w-9 inline-flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] border border-black/[0.08] dark:border-white/[0.10] rounded-xl transition-all duration-200 ease-in-out active:scale-[0.97] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]/40 relative z-50 overflow-hidden group"
           >
             <div className="relative w-5 h-5 flex flex-col justify-center items-center" style={{ willChange: 'transform, opacity' }}>
               <span
-                className={`absolute h-0.5 w-4 bg-blue-600 dark:bg-cyan-400 rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
+                className={`absolute h-0.5 w-4 bg-[#1D1D1F] dark:bg-[#F5F5F7] rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
                   toolMenuOpen ? 'rotate-45 translate-y-0' : '-translate-y-1.5'
                 }`}
               />
               <span
-                className={`absolute h-0.5 w-4 bg-blue-600 dark:bg-cyan-400 rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
+                className={`absolute h-0.5 w-4 bg-[#1D1D1F] dark:bg-[#F5F5F7] rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
                   toolMenuOpen ? 'opacity-0 scale-0' : 'opacity-100'
                 }`}
               />
               <span
-                className={`absolute h-0.5 w-4 bg-blue-600 dark:bg-cyan-400 rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
+                className={`absolute h-0.5 w-4 bg-[#1D1D1F] dark:bg-[#F5F5F7] rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
                   toolMenuOpen ? '-rotate-45 translate-y-0' : 'translate-y-1.5'
                 }`}
               />
@@ -494,7 +485,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Mobile & Desktop Backdrop Overlays */}
           <div
-            className={`fixed inset-0 bg-black/40 dark:bg-black/60 z-40 backdrop-blur-2xs transition-opacity duration-200 ${
+            className={`fixed inset-0 bg-black/35 dark:bg-black/60 z-40 backdrop-blur-2xs transition-opacity duration-200 ${
               toolMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
             }`}
             onClick={() => setToolMenuOpen(false)}
@@ -504,7 +495,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Desktop Sidebar Drawer (Slides smoothly from the right) */}
           <div
             ref={sidebarRef}
-            className={`hidden lg:block fixed top-0 right-0 h-dvh overflow-y-auto w-80 bg-white dark:bg-[#09090e] border-l border-[#D4CFE8] dark:border-zinc-800 shadow-2xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
+            className={`hidden lg:block fixed top-0 right-0 h-dvh overflow-y-auto w-80 bg-white dark:bg-[#1C1C1E] border-l border-black/[0.08] dark:border-white/[0.10] shadow-xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
               toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
             }`}
             aria-hidden={!toolMenuOpen}
@@ -516,7 +507,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Sidebar Drawer (Slides smoothly from the right with mobile dimensions) */}
           <div
             ref={mobileSidebarRef}
-            className={`lg:hidden fixed top-0 right-0 h-dvh overflow-y-auto w-[280px] max-w-[85vw] bg-white dark:bg-[#09090e] border-l border-[#D4CFE8] dark:border-zinc-800 shadow-2xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
+            className={`lg:hidden fixed top-0 right-0 h-dvh overflow-y-auto w-[280px] max-w-[85vw] bg-white dark:bg-[#1C1C1E] border-l border-black/[0.08] dark:border-white/[0.10] shadow-xl z-50 transition-transform duration-[220ms] ease-out transform transform-gpu ${
               toolMenuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
             }`}
             aria-hidden={!toolMenuOpen}
@@ -537,147 +528,166 @@ export const Navbar: React.FC<NavbarProps> = ({
     )}
 
     {/* Keyboard Shortcuts Modal */}
-    {isShortcutsOpen && createPortal(
-      <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
-        onClick={() => setIsShortcutsOpen(false)}
-        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
-      >
-        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-800 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 relative animate-sub-modal-in mx-auto shrink-0" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between pb-2 border-b border-[#E6E6EA] dark:border-zinc-800">
-            <h3 className="text-sm font-extrabold text-[#111827] dark:text-white flex items-center gap-1.5">
-              <Command className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
-              <span>Keyboard Shortcuts</span>
-            </h3>
-            <button type="button" onClick={() => setIsShortcutsOpen(false)} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="space-y-3 text-xs">
-            <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg">
-              <span className="text-zinc-500 dark:text-zinc-400 font-semibold">Focus Search Bar</span>
-              <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-750 rounded font-bold">/</kbd>
-            </div>
-            <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg">
-              <span className="text-zinc-500 dark:text-zinc-400 font-semibold">Search Palette Modal</span>
-              <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-750 rounded font-bold">Ctrl/Cmd + K</kbd>
-            </div>
-            <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg">
-              <span className="text-zinc-500 dark:text-zinc-400 font-semibold">Close Search, Palette</span>
-              <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-750 rounded font-bold">Esc</kbd>
-            </div>
-            <div className="flex items-center justify-between p-2 hover:bg-slate-50 dark:hover:bg-zinc-900 rounded-lg">
-              <span className="text-zinc-500 dark:text-zinc-400 font-semibold">Back to Home Page</span>
-              <kbd className="px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 bg-zinc-100 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-750 rounded font-bold">Alt + ←</kbd>
-            </div>
-          </div>
-          <button type="button" onClick={() => setIsShortcutsOpen(false)} className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer">
-            Done
+    <GlassDialog open={isShortcutsOpen} onOpenChange={setIsShortcutsOpen}>
+      <GlassDialogContent className="max-w-sm">
+        <div className="flex items-center justify-between pb-2 border-b border-black/10 dark:border-white/10">
+          <GlassDialogTitle className="flex items-center gap-1.5">
+            <Command className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
+            <span>Keyboard Shortcuts</span>
+          </GlassDialogTitle>
+          <button
+            type="button"
+            onClick={() => setIsShortcutsOpen(false)}
+            aria-label="Close shortcuts dialog"
+            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
-      </div>,
-      document.body
-    )}
+        <div className="space-y-2.5 text-xs">
+          <div className="flex items-center justify-between p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg">
+            <span className="font-semibold opacity-80">Focus Search Bar</span>
+            <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 rounded font-bold">/</kbd>
+          </div>
+          <div className="flex items-center justify-between p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg">
+            <span className="font-semibold opacity-80">Search Palette Modal</span>
+            <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 rounded font-bold">Ctrl/Cmd + K</kbd>
+          </div>
+          <div className="flex items-center justify-between p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg">
+            <span className="font-semibold opacity-80">Close Search, Palette</span>
+            <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 rounded font-bold">Esc</kbd>
+          </div>
+          <div className="flex items-center justify-between p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg">
+            <span className="font-semibold opacity-80">Back to Home Page</span>
+            <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 rounded font-bold">Alt + ←</kbd>
+          </div>
+        </div>
+        <GlassDialogFooter>
+          <GlassDialogClose variant="solid">Done</GlassDialogClose>
+        </GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
 
     {/* Help / FAQ Modal */}
-    {isHelpOpen && createPortal(
-      <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
-        onClick={() => setIsHelpOpen(false)}
-        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
-      >
-        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-850 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 relative animate-sub-modal-in mx-auto shrink-0" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between pb-2 border-b border-[#E6E6EA] dark:border-zinc-800">
-            <h3 className="text-sm font-extrabold text-[#111827] dark:text-white flex items-center gap-1.5">
-              <HelpCircle className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
-              <span>Help / FAQ</span>
-            </h3>
-            <button type="button" onClick={() => setIsHelpOpen(false)} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto text-xs leading-relaxed pr-1 custom-scrollbar">
-            <div className="space-y-1">
-              <h4 className="font-extrabold text-[#111827] dark:text-white">Is my document uploaded to a server?</h4>
-              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">Tools like Merge and Split work on your device. Some features, including AI tools, use online services.</p>
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-extrabold text-[#111827] dark:text-white">Why does local processing matter?</h4>
-              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">When a tool runs on your device, you can work on your file without sending it to a server.</p>
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-extrabold text-[#111827] dark:text-white">What is the maximum file size?</h4>
-              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">Large PDFs may take longer to open. The size your browser can handle depends on the memory available on your device.</p>
-            </div>
-          </div>
-          <button type="button" onClick={() => setIsHelpOpen(false)} className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer">
-            Back to Sidebar
+    <GlassDialog open={isHelpOpen} onOpenChange={setIsHelpOpen}>
+      <GlassDialogContent className="max-w-sm">
+        <div className="flex items-center justify-between pb-2 border-b border-black/10 dark:border-white/10">
+          <GlassDialogTitle className="flex items-center gap-1.5">
+            <HelpCircle className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
+            <span>Help / FAQ</span>
+          </GlassDialogTitle>
+          <button
+            type="button"
+            onClick={() => setIsHelpOpen(false)}
+            aria-label="Close help dialog"
+            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
-      </div>,
-      document.body
-    )}
+        <div className="min-h-0 space-y-4 max-h-[55vh] overflow-y-auto text-xs leading-relaxed pr-1 custom-scrollbar">
+          <div className="space-y-1">
+            <h4 className="font-bold">Is my document uploaded to a server?</h4>
+            <p className="opacity-75 text-[11px]">Tools like Merge and Split work on your device. Some features, including AI tools, use online services.</p>
+          </div>
+          <div className="space-y-1">
+            <h4 className="font-bold">Why does local processing matter?</h4>
+            <p className="opacity-75 text-[11px]">When a tool runs on your device, you can work on your file without sending it to a server.</p>
+          </div>
+          <div className="space-y-1">
+            <h4 className="font-bold">What is the maximum file size?</h4>
+            <p className="opacity-75 text-[11px]">Large PDFs may take longer to open. The size your browser can handle depends on the memory available on your device.</p>
+          </div>
+        </div>
+        <GlassDialogFooter>
+          <GlassDialogClose variant="solid">Back to Sidebar</GlassDialogClose>
+        </GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
 
     {/* Feedback Modal */}
-    {isFeedbackOpen && createPortal(
-      <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
-        onClick={() => { setIsFeedbackOpen(false); setFeedbackSubmitted(false); }}
-        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', zIndex: 9999, margin: 0 }}
-      >
-        <div className="bg-white dark:bg-[#111118] border border-[#E6E6EA] dark:border-zinc-850 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 relative animate-sub-modal-in mx-auto shrink-0" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between pb-2 border-b border-[#E6E6EA] dark:border-zinc-800">
-            <h3 className="text-sm font-extrabold text-[#111827] dark:text-white flex items-center gap-1.5">
-              <MessageSquare className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
-              <span>Share Feedback</span>
-            </h3>
-            <button type="button" onClick={() => { setIsFeedbackOpen(false); setFeedbackSubmitted(false); }} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          {!feedbackSubmitted ? (
-            <form onSubmit={handleFeedbackSubmit} className="space-y-3.5">
-              <div className="space-y-1">
-                <label htmlFor="feedback-category-select" className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Category</label>
-                <select id="feedback-category-select" name="feedbackCategory" value={feedbackType} onChange={(e) => setFeedbackType(e.target.value)} className="w-full p-2 bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800 rounded-xl text-xs text-[#1F1F24] dark:text-zinc-200 outline-none">
-                  <option value="suggestion">💡 Suggestion</option>
-                  <option value="bug">🐛 Bug Report</option>
-                  <option value="praise">❤️ Praise</option>
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label htmlFor="feedback-text-area" className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Your Feedback</label>
-                <textarea id="feedback-text-area" name="feedbackText" required value={feedbackText} onChange={(e) => setFeedbackText(e.target.value)} rows={3} placeholder="Tell us what you think..." className="w-full p-3 bg-[#F0EDFA] dark:bg-zinc-900 border border-[#D4CFE8] dark:border-zinc-800 rounded-xl text-xs text-[#1F1F24] dark:text-zinc-200 outline-none resize-none" />
-              </div>
-              <button
-                type="submit"
-                disabled={isSubmittingFeedback}
-                className="w-full py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                {isSubmittingFeedback ? (
-                  <>
-                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
-                    <span>Submitting...</span>
-                  </>
-                ) : (
-                  <span>Submit Feedback</span>
-                )}
-              </button>
-            </form>
-          ) : (
-            <div className="text-center py-4 space-y-2">
-              <div className="text-xl">🎉</div>
-              <h4 className="font-extrabold text-xs text-[#111827] dark:text-white">Thank you!</h4>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Your feedback has been received. We appreciate your support in improving TridentPDF.</p>
-              <button type="button" onClick={() => { setIsFeedbackOpen(false); setFeedbackSubmitted(false); }} className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all active:scale-[0.97] cursor-pointer">
-                Done
-              </button>
-            </div>
-          )}
+    <GlassDialog
+      open={isFeedbackOpen}
+      onOpenChange={(open) => {
+        setIsFeedbackOpen(open);
+        if (!open) setFeedbackSubmitted(false);
+      }}
+    >
+      <GlassDialogContent className="max-w-sm">
+        <div className="flex items-center justify-between pb-2 border-b border-black/10 dark:border-white/10">
+          <GlassDialogTitle className="flex items-center gap-1.5">
+            <MessageSquare className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
+            <span>Share Feedback</span>
+          </GlassDialogTitle>
+          <button
+            type="button"
+            onClick={() => { setIsFeedbackOpen(false); setFeedbackSubmitted(false); }}
+            aria-label="Close feedback dialog"
+            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-      </div>,
-      document.body
-    )}
+        {!feedbackSubmitted ? (
+          <form onSubmit={handleFeedbackSubmit} className="space-y-3.5">
+            <GlassSelect
+              label="Category"
+              name="feedbackCategory"
+              value={feedbackType}
+              onValueChange={(next) => next && setFeedbackType(next)}
+              className="w-full"
+              options={[
+                { value: 'suggestion', label: '💡 Suggestion' },
+                { value: 'bug', label: '🐛 Bug Report' },
+                { value: 'praise', label: '❤️ Praise' },
+              ]}
+            />
+            <div className="space-y-1">
+              <label htmlFor="feedback-text-area" className="text-[10px] font-semibold uppercase tracking-wider opacity-70">Your Feedback</label>
+              <textarea
+                id="feedback-text-area"
+                name="feedbackText"
+                required
+                value={feedbackText}
+                onChange={(e) => setFeedbackText(e.target.value)}
+                rows={3}
+                placeholder="Tell us what you think..."
+                className="w-full p-3 bg-white/80 dark:bg-[#2C2C2E]/80 border border-black/[0.08] dark:border-white/[0.10] rounded-2xl text-xs text-[#1D1D1F] dark:text-[#F5F5F7] outline-none resize-none"
+              />
+            </div>
+            <GlassButton
+              material="tinted"
+              type="submit"
+              disabled={isSubmittingFeedback}
+              className="w-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] text-white font-semibold"
+            >
+              {isSubmittingFeedback ? (
+                <>
+                  <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
+                  <span>Submitting...</span>
+                </>
+              ) : (
+                <span>Submit Feedback</span>
+              )}
+            </GlassButton>
+          </form>
+        ) : (
+          <div className="text-center py-2 space-y-2">
+            <div className="text-xl">🎉</div>
+            <h4 className="font-bold text-xs">Thank you!</h4>
+            <p className="text-[11px] opacity-75">Your feedback has been received. We appreciate your support in improving TridentPDF.</p>
+            <GlassDialogFooter>
+              <GlassDialogClose
+                variant="solid"
+                onClick={() => setFeedbackSubmitted(false)}
+              >
+                Done
+              </GlassDialogClose>
+            </GlassDialogFooter>
+          </div>
+        )}
+      </GlassDialogContent>
+    </GlassDialog>
 
     {/* Authentication Overlay dialog disabled per request */}
     {false && <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />}

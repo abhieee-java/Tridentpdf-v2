@@ -50,6 +50,8 @@ import { formatFileSize, inspectPdfQuickly, triggerFileDownload, safeCloneBytes,
 import { generateEditedPdf } from '../utils/editorPdfHelper';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText, GlassTabs } from '@/components/liquid-glass';
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
 
 interface PdfEditorToolProps {
   initialPdfBytes?: Uint8Array;
@@ -752,7 +754,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
   const currentActivePageNum = visiblePages.findIndex((p) => p.pageIndex === currentPageIndex) + 1;
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div className="dark space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Inputs */}
       <input
         ref={fileInputRef}
@@ -774,18 +776,18 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#111118] rounded-2xl border border-zinc-800 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-violet-950/80 border border-violet-800/80 text-violet-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center shrink-0">
             <Edit3 className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#F5F5F7] tracking-tight">
                 PDF Editor
               </h2>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#98989D] mt-0.5">
               Edit, annotate, draw and add content to PDF documents.
             </p>
           </div>
@@ -794,25 +796,29 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="p-4 bg-rose-950/60 border border-rose-800 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/25 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <span className="font-bold block">Editor Notice</span>
-            <p>{errorMessage}</p>
+            <span className="font-semibold block text-[#F5F5F7]">Editor Notice</span>
+            <p className="text-rose-200/90">{errorMessage}</p>
           </div>
-          <button
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
+            aria-label="Dismiss notice"
             onClick={() => setErrorMessage(null)}
-            className="text-rose-400 hover:text-rose-200 cursor-pointer p-1"
+            className="dark bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {/* CASE 1: No PDF Uploaded Yet -> Minimal Dropzone */}
       {!pdfBytes && (
-        <div className="bg-[#111118] border border-zinc-800 rounded-2xl p-6 sm:p-12 shadow-xl">
+        <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 sm:p-12">
           <div
             id="editor-upload-area"
             data-upload-area="true"
@@ -826,29 +832,29 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
             }}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`cursor-pointer border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
+            className={`cursor-pointer border border-dashed rounded-3xl p-8 sm:p-12 text-center transition-colors group ${
               isDragging
-                ? 'border-violet-400 bg-violet-950/30 scale-[1.01]'
-                : 'border-zinc-700/80 hover:border-violet-500/80 bg-[#0d0d14] hover:bg-[#12121e]'
+                ? 'border-[#0A84FF] bg-[#0A84FF]/10'
+                : 'border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#141416] hover:bg-white/[0.03]'
             }`}
           >
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-violet-950/80 border border-violet-800/80 text-violet-400 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
               <Upload className="w-8 h-8" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-white mb-1.5">
+            <h3 className="text-base sm:text-lg font-semibold text-[#F5F5F7] mb-1.5">
               Drop your PDF here to edit
             </h3>
 
-            <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-              or <span className="text-violet-400 font-bold underline">Browse Files</span> from your computer
+            <p className="text-xs sm:text-sm text-[#98989D] max-w-md mx-auto leading-relaxed mb-6">
+              or <span className="text-[#0A84FF] font-semibold underline">Browse Files</span> from your computer
             </p>
 
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow-md shadow-violet-600/30 transition-all">
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold text-xs transition-colors">
               <span>Select PDF Document</span>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-zinc-500">
+            <div className="mt-8 pt-6 border-t border-white/[0.08] flex items-center justify-center gap-4 text-[11px] text-[#98989D]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                 100% Client-Side Privacy
@@ -862,229 +868,240 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
       {/* CASE 2: PDF Uploaded -> Full Professional Editor Workspace */}
       {pdfBytes && (
-        <div className="bg-[#111118] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl overflow-hidden flex flex-col">
           {/* TOP MINIMAL TOOLBAR */}
-          <div className="p-3 bg-[#0c0c12] border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-3 bg-[#141416] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
             {/* Primary Tool Buttons */}
-            <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
-              <button
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 title="Select / Move"
                 onClick={() => {
                   setActiveTool('select');
                 }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`dark ${
                   activeTool === 'select'
-                    ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                    ? 'bg-[#0A84FF] text-white'
+                    : 'bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]'
                 }`}
               >
                 <MousePointer className="w-4 h-4" />
                 <span className="hidden md:inline">Select</span>
-              </button>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 title="Add Text"
                 onClick={() => {
                   setActiveTool('text');
                   setSelectedObjectId(null);
                 }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`dark ${
                   activeTool === 'text'
-                    ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                    ? 'bg-[#0A84FF] text-white'
+                    : 'bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]'
                 }`}
               >
                 <Type className="w-4 h-4" />
                 <span className="hidden md:inline">Text</span>
-              </button>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 title="Add Image"
                 onClick={() => imageInputRef.current?.click()}
-                className="p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 transition-all cursor-pointer"
+                className="dark bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]"
               >
                 <ImageIcon className="w-4 h-4" />
                 <span className="hidden md:inline">Image</span>
-              </button>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 title="Freehand Draw"
                 onClick={() => {
                   setActiveTool('draw');
                   setSelectedObjectId(null);
                 }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`dark ${
                   activeTool === 'draw'
-                    ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                    ? 'bg-[#0A84FF] text-white'
+                    : 'bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]'
                 }`}
               >
                 <PenTool className="w-4 h-4" />
                 <span className="hidden md:inline">Draw</span>
-              </button>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 title="Highlight"
                 onClick={() => {
                   setActiveTool('highlight');
                   setSelectedObjectId(null);
                 }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`dark ${
                   activeTool === 'highlight'
-                    ? 'bg-amber-500 text-black shadow-md shadow-amber-500/30'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                    ? 'bg-amber-500 text-black'
+                    : 'bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]'
                 }`}
               >
                 <Highlighter className="w-4 h-4" />
                 <span className="hidden md:inline">Highlight</span>
-              </button>
+              </GlassButton>
 
               {/* Shapes Dropdown / Quick Group */}
-              <button
-                type="button"
-                title="Rectangle Shape"
-                onClick={() => {
-                  setActiveTool('rectangle');
-                  setShapeType('rectangle');
-                  setSelectedObjectId(null);
-                }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer ${
-                  activeTool === 'rectangle'
-                    ? 'bg-violet-600 text-white'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                }`}
+              <GlassButtonGroup
+                size="sm"
+                material="tinted"
+                aria-label="Shape and markup tools"
+                className="dark bg-white/[0.08] text-[#AEAEB2]"
               >
-                <Square className="w-4 h-4" />
-              </button>
+                <GlassButtonGroupItem
+                  title="Rectangle Shape"
+                  aria-label="Rectangle Shape"
+                  onClick={() => {
+                    setActiveTool('rectangle');
+                    setShapeType('rectangle');
+                    setSelectedObjectId(null);
+                  }}
+                  className={activeTool === 'rectangle' ? 'bg-[#0A84FF] text-white' : ''}
+                >
+                  <Square className="w-4 h-4" />
+                </GlassButtonGroupItem>
 
-              <button
-                type="button"
-                title="Circle Shape"
-                onClick={() => {
-                  setActiveTool('circle');
-                  setShapeType('circle');
-                  setSelectedObjectId(null);
-                }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer ${
-                  activeTool === 'circle'
-                    ? 'bg-violet-600 text-white'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                }`}
-              >
-                <Circle className="w-4 h-4" />
-              </button>
+                <GlassButtonGroupItem
+                  title="Circle Shape"
+                  aria-label="Circle Shape"
+                  onClick={() => {
+                    setActiveTool('circle');
+                    setShapeType('circle');
+                    setSelectedObjectId(null);
+                  }}
+                  className={activeTool === 'circle' ? 'bg-[#0A84FF] text-white' : ''}
+                >
+                  <Circle className="w-4 h-4" />
+                </GlassButtonGroupItem>
 
-              <button
-                type="button"
-                title="Arrow"
-                onClick={() => {
-                  setActiveTool('arrow');
-                  setShapeType('arrow');
-                  setSelectedObjectId(null);
-                }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer ${
-                  activeTool === 'arrow'
-                    ? 'bg-violet-600 text-white'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                }`}
-              >
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                <GlassButtonGroupItem
+                  title="Arrow"
+                  aria-label="Arrow Shape"
+                  onClick={() => {
+                    setActiveTool('arrow');
+                    setShapeType('arrow');
+                    setSelectedObjectId(null);
+                  }}
+                  className={activeTool === 'arrow' ? 'bg-[#0A84FF] text-white' : ''}
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </GlassButtonGroupItem>
 
-              <button
-                type="button"
-                title="Underline"
-                onClick={() => {
-                  setActiveTool('underline');
-                  setSelectedObjectId(null);
-                }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer ${
-                  activeTool === 'underline'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                }`}
-              >
-                <UnderlineIcon className="w-4 h-4" />
-              </button>
+                <GlassButtonGroupItem
+                  title="Underline"
+                  aria-label="Underline"
+                  onClick={() => {
+                    setActiveTool('underline');
+                    setSelectedObjectId(null);
+                  }}
+                  className={activeTool === 'underline' ? 'bg-[#0A84FF] text-white' : ''}
+                >
+                  <UnderlineIcon className="w-4 h-4" />
+                </GlassButtonGroupItem>
 
-              <button
-                type="button"
-                title="Strikeout"
-                onClick={() => {
-                  setActiveTool('strikeout');
-                  setSelectedObjectId(null);
-                }}
-                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer ${
-                  activeTool === 'strikeout'
-                    ? 'bg-rose-600 text-white'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
-                }`}
-              >
-                <Strikethrough className="w-4 h-4" />
-              </button>
+                <GlassButtonGroupItem
+                  title="Strikeout"
+                  aria-label="Strikeout"
+                  onClick={() => {
+                    setActiveTool('strikeout');
+                    setSelectedObjectId(null);
+                  }}
+                  className={activeTool === 'strikeout' ? 'bg-rose-600 text-white' : ''}
+                >
+                  <Strikethrough className="w-4 h-4" />
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
             </div>
 
             {/* Middle: Undo / Redo & Zoom */}
             <div className="flex items-center gap-2">
-              <div className="flex items-center bg-zinc-900 rounded-xl p-0.5 border border-zinc-800">
-                <button
-                  type="button"
+              <GlassButtonGroup
+                size="sm"
+                material="tinted"
+                aria-label="History controls"
+                className="dark bg-white/[0.08] text-[#AEAEB2]"
+              >
+                <GlassButtonGroupItem
                   title="Undo (Ctrl+Z)"
+                  aria-label="Undo"
                   disabled={historyIndex <= 0}
                   onClick={handleUndo}
-                  className="p-1.5 text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 >
                   <Undo2 className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
+                </GlassButtonGroupItem>
+                <GlassButtonGroupItem
                   title="Redo (Ctrl+Y)"
+                  aria-label="Redo"
                   disabled={historyIndex >= history.length - 1}
                   onClick={handleRedo}
-                  className="p-1.5 text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 >
                   <Redo2 className="w-4 h-4" />
-                </button>
-              </div>
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
 
               {/* Zoom Controls */}
-              <div className="flex items-center bg-zinc-900 rounded-xl p-0.5 border border-zinc-800 text-xs">
-                <button
-                  type="button"
+              <GlassButtonGroup
+                size="sm"
+                material="tinted"
+                aria-label="Zoom controls"
+                className="dark bg-white/[0.08] text-[#AEAEB2]"
+              >
+                <GlassButtonGroupItem
                   title="Zoom Out"
+                  aria-label="Zoom Out"
                   disabled={zoomScale <= 0.6}
                   onClick={() => setZoomScale((z) => Math.max(0.6, z - 0.15))}
-                  className="p-1.5 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
-                </button>
-                <span className="px-2 font-mono font-bold text-zinc-300 select-none">
+                </GlassButtonGroupItem>
+                <GlassButtonGroupText className="font-mono tabular-nums font-semibold text-[#F5F5F7] px-2 min-w-12 justify-center">
                   {Math.round(zoomScale * 100)}%
-                </span>
-                <button
-                  type="button"
+                </GlassButtonGroupText>
+                <GlassButtonGroupItem
                   title="Zoom In"
+                  aria-label="Zoom In"
                   disabled={zoomScale >= 2.0}
                   onClick={() => setZoomScale((z) => Math.min(2.0, z + 0.15))}
-                  className="p-1.5 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
-                </button>
-              </div>
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
             </div>
 
             {/* Right: Actions (Download / Start Over) */}
             <div className="flex items-center gap-2">
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 disabled={isExporting}
                 onClick={handleExportPdf}
-                className="px-3 xs:px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs shadow-md shadow-emerald-500/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="dark bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
               >
                 {isExporting ? (
                   <>
@@ -1097,17 +1114,20 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     <span>Download<span className="hidden xs:inline"> PDF</span></span>
                   </>
                 )}
-              </button>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 onClick={onOpenUploader || handleReset}
                 title="Switch document or select another file"
-                className="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/80 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 active:scale-95"
+                className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Change File</span>
-              </button>
+              </GlassButton>
             </div>
           </div>
 
@@ -1117,19 +1137,22 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
             (activeTool === 'highlight') ||
             (activeTool === 'rectangle' || activeTool === 'circle' || activeTool === 'arrow' || selectedObject?.type === 'shape') ||
             (selectedObject?.type === 'image')) && (
-            <div className="p-2.5 px-4 bg-[#14141e] border-b border-zinc-800/80 flex flex-wrap items-center gap-3 text-xs animate-in fade-in">
+            <div className="p-2.5 px-4 bg-[#141416] border-b border-white/[0.08] flex flex-wrap items-center gap-3 text-xs animate-in fade-in">
               {/* Context: Text */}
               {(activeTool === 'text' || selectedObject?.type === 'text') && (
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-zinc-400 font-bold flex items-center gap-1">
-                    <Type className="w-3.5 h-3.5 text-violet-400" />
+                  <span className="text-[#98989D] font-semibold flex items-center gap-1">
+                    <Type className="w-3.5 h-3.5 text-[#0A84FF]" />
                     <span>Text:</span>
                   </span>
 
-                  <select
+                  <GlassTabs<'Helvetica' | 'TimesRoman' | 'Courier'>
+                    aria-label="Font family"
+                    size="sm"
+                    className="dark bg-[#1C1C1E]"
+                    highlightClassName="bg-[#0A84FF] text-white"
                     value={selectedObject?.textData?.fontFamily || fontFamily}
-                    onChange={(e) => {
-                      const val = e.target.value as any;
+                    onValueChange={(val) => {
                       setFontFamily(val);
                       if (selectedObject && selectedObject.textData) {
                         const updated = objects.map((o) =>
@@ -1141,14 +1164,15 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                         pushHistory(updated);
                       }
                     }}
-                    className="bg-zinc-900 text-zinc-200 border border-zinc-700 rounded-lg px-2 py-1 text-xs"
-                  >
-                    <option value="Helvetica">Helvetica</option>
-                    <option value="TimesRoman">Times Roman</option>
-                    <option value="Courier">Courier</option>
-                  </select>
+                    options={[
+                      { value: 'Helvetica', label: 'Helvetica' },
+                      { value: 'TimesRoman', label: 'Times' },
+                      { value: 'Courier', label: 'Courier' },
+                    ]}
+                  />
 
                   <select
+                    aria-label="Font size"
                     value={selectedObject?.textData?.fontSize || fontSize}
                     onChange={(e) => {
                       const val = parseInt(e.target.value, 10);
@@ -1163,7 +1187,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                         pushHistory(updated);
                       }
                     }}
-                    className="bg-zinc-900 text-zinc-200 border border-zinc-700 rounded-lg px-2 py-1 text-xs font-mono"
+                    className="bg-[#0D0D0F] text-[#F5F5F7] border border-white/[0.10] rounded-lg px-2 py-1 text-xs font-mono"
                   >
                     {[10, 12, 14, 16, 18, 20, 24, 28, 32, 40].map((s) => (
                       <option key={s} value={s}>
@@ -1172,10 +1196,15 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     ))}
                   </select>
 
-                  <div className="flex items-center bg-zinc-900 rounded-lg border border-zinc-700 p-0.5">
-                    <button
-                      type="button"
+                  <GlassButtonGroup
+                    size="sm"
+                    material="tinted"
+                    aria-label="Font style"
+                    className="dark bg-white/[0.08] text-[#AEAEB2]"
+                  >
+                    <GlassButtonGroupItem
                       title="Bold"
+                      aria-label="Bold"
                       onClick={() => {
                         const isB = !(selectedObject?.textData?.bold ?? fontBold);
                         setFontBold(isB);
@@ -1189,13 +1218,13 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                           pushHistory(updated);
                         }
                       }}
-                      className={`p-1 rounded text-xs ${(selectedObject?.textData?.bold ?? fontBold) ? 'bg-violet-600 text-white' : 'text-zinc-400'}`}
+                      className={(selectedObject?.textData?.bold ?? fontBold) ? 'bg-[#0A84FF] text-white' : ''}
                     >
                       <Bold className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupItem
                       title="Italic"
+                      aria-label="Italic"
                       onClick={() => {
                         const isI = !(selectedObject?.textData?.italic ?? fontItalic);
                         setFontItalic(isI);
@@ -1209,16 +1238,17 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                           pushHistory(updated);
                         }
                       }}
-                      className={`p-1 rounded text-xs ${(selectedObject?.textData?.italic ?? fontItalic) ? 'bg-violet-600 text-white' : 'text-zinc-400'}`}
+                      className={(selectedObject?.textData?.italic ?? fontItalic) ? 'bg-[#0A84FF] text-white' : ''}
                     >
                       <Italic className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
 
                   {/* Text Color Picker */}
-                  <div className="flex items-center gap-1 bg-zinc-900 px-2 py-1 rounded-lg border border-zinc-700">
+                  <div className="flex items-center gap-1 bg-[#0D0D0F] px-2 py-1 rounded-lg border border-white/[0.10]">
                     <input
                       type="color"
+                      aria-label="Text color"
                       value={selectedObject?.textData?.color || textColor}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -1235,29 +1265,32 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                       }}
                       className="w-4 h-4 rounded cursor-pointer bg-transparent border-0"
                     />
-                    <span className="font-mono text-[11px] text-zinc-300">
+                    <span className="font-mono text-[11px] text-[#AEAEB2]">
                       {selectedObject?.textData?.color || textColor}
                     </span>
                   </div>
 
                   {selectedObject && (
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="sm"
+                      pull={false}
                       onClick={handleDeleteSelected}
-                      className="px-2 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800 font-semibold flex items-center gap-1 ml-auto cursor-pointer"
+                      className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold ml-auto"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Delete</span>
-                    </button>
+                    </GlassButton>
                   )}
                 </div>
               )}
 
               {/* Context: Draw */}
               {activeTool === 'draw' && (
-                <div className="flex items-center gap-3 flex-wrap">
-                  <span className="text-zinc-400 font-bold flex items-center gap-1">
-                    <PenTool className="w-3.5 h-3.5 text-blue-400" />
+                <div className="flex items-center gap-4 flex-wrap">
+                  <span className="text-[#98989D] font-semibold flex items-center gap-1">
+                    <PenTool className="w-3.5 h-3.5 text-[#0A84FF]" />
                     <span>Pen Settings:</span>
                   </span>
 
@@ -1266,26 +1299,28 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                       <button
                         key={c}
                         type="button"
+                        aria-label={`Select color ${c}`}
                         onClick={() => setDrawColor(c)}
                         className={`w-5 h-5 rounded-full border transition-transform ${
-                          drawColor === c ? 'scale-125 border-white shadow-sm' : 'border-zinc-600'
+                          drawColor === c ? 'scale-125 border-white shadow-sm' : 'border-white/[0.25]'
                         }`}
                         style={{ backgroundColor: c }}
                       />
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <span>Width:</span>
-                    <input
-                      type="range"
-                      min="1"
-                      max="10"
+                  <div className="w-44">
+                    <RangeSlider
+                      label="Pen Width (px)"
+                      theme="dark"
+                      size="sm"
+                      color="#0A84FF"
+                      min={1}
+                      max={10}
+                      step={1}
                       value={drawWidth}
-                      onChange={(e) => setDrawWidth(parseInt(e.target.value, 10))}
-                      className="w-20 accent-violet-500"
+                      onChange={setDrawWidth}
                     />
-                    <span className="font-mono text-zinc-300 font-bold">{drawWidth}px</span>
                   </div>
                 </div>
               )}
@@ -1293,7 +1328,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
               {/* Context: Highlight */}
               {activeTool === 'highlight' && (
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span className="text-zinc-400 font-bold flex items-center gap-1">
+                  <span className="text-[#98989D] font-semibold flex items-center gap-1">
                     <Highlighter className="w-3.5 h-3.5 text-amber-400" />
                     <span>Highlight Color:</span>
                   </span>
@@ -1304,7 +1339,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                         key={hc.hex}
                         type="button"
                         onClick={() => setHighlightColor(hc.hex)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold text-black border transition-all ${
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold text-black border transition-all ${
                           highlightColor === hc.hex ? 'ring-2 ring-white scale-105' : 'opacity-80'
                         }`}
                         style={{ backgroundColor: hc.hex }}
@@ -1319,13 +1354,13 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
               {/* Context: Shapes */}
               {(activeTool === 'rectangle' || activeTool === 'circle' || activeTool === 'arrow' || selectedObject?.type === 'shape') && (
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span className="text-zinc-400 font-bold flex items-center gap-1">
-                    <Square className="w-3.5 h-3.5 text-violet-400" />
+                  <span className="text-[#98989D] font-semibold flex items-center gap-1">
+                    <Square className="w-3.5 h-3.5 text-[#0A84FF]" />
                     <span>Shape:</span>
                   </span>
 
                   <div className="flex items-center gap-1.5">
-                    <label htmlFor="shape-border-color-input" className="text-zinc-400">Border:</label>
+                    <label htmlFor="shape-border-color-input" className="text-[#98989D]">Border:</label>
                     <input
                       id="shape-border-color-input"
                       name="shapeBorderColor"
@@ -1350,7 +1385,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <label htmlFor="shape-fill-color-select" className="text-zinc-400">Fill:</label>
+                    <label htmlFor="shape-fill-color-select" className="text-[#98989D]">Fill:</label>
                     <select
                       id="shape-fill-color-select"
                       name="shapeFillColor"
@@ -1369,7 +1404,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                           pushHistory(updated);
                         }
                       }}
-                      className="bg-zinc-900 text-zinc-200 border border-zinc-700 rounded-lg px-2 py-1 text-xs"
+                      className="bg-[#0D0D0F] text-[#F5F5F7] border border-white/[0.10] rounded-lg px-2 py-1 text-xs"
                     >
                       <option value="transparent">None (Outline)</option>
                       <option value="#ffffff">White Fill</option>
@@ -1380,14 +1415,17 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   </div>
 
                   {selectedObject && (
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="sm"
+                      pull={false}
                       onClick={handleDeleteSelected}
-                      className="px-2 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800 font-semibold flex items-center gap-1 ml-auto cursor-pointer"
+                      className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold ml-auto"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Delete</span>
-                    </button>
+                    </GlassButton>
                   )}
                 </div>
               )}
@@ -1395,32 +1433,35 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
               {/* Context: Image Selected */}
               {selectedObject?.type === 'image' && (
                 <div className="flex items-center justify-between w-full">
-                  <span className="text-zinc-300 font-bold flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-violet-400" />
+                  <span className="text-[#AEAEB2] font-semibold flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-[#0A84FF]" />
                     <span>Image Object (Drag to reposition)</span>
                   </span>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
+                    pull={false}
                     onClick={handleDeleteSelected}
-                    className="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800 font-semibold flex items-center gap-1 cursor-pointer"
+                    className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Delete Image</span>
-                  </button>
+                  </GlassButton>
                 </div>
               )}
             </div>
           )}
 
           {/* MAIN EDITING WORKSPACE: SIDEBAR + CENTRAL CANVAS */}
-          <div className="flex flex-1 min-h-[560px] max-h-[780px] overflow-hidden bg-[#08080c]">
+          <div className="flex flex-1 min-h-[560px] max-h-[780px] overflow-hidden bg-[#0D0D0F]">
             {/* LEFT: Compact Page Thumbnail Sidebar */}
             {showThumbnails && (
-              <div className="w-48 sm:w-56 bg-[#0c0c12] border-r border-zinc-800 flex flex-col shrink-0">
-                <div className="p-3 border-b border-zinc-800/80 flex items-center justify-between text-xs">
-                  <span className="font-bold text-zinc-300 flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-violet-400" />
+              <div className="w-48 sm:w-56 bg-[#141416] border-r border-white/[0.08] flex flex-col shrink-0">
+                <div className="p-3 border-b border-white/[0.08] flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#AEAEB2] flex items-center gap-1.5 tabular-nums">
+                    <Layers className="w-3.5 h-3.5 text-[#0A84FF]" />
                     <span>Pages ({visiblePages.length})</span>
                   </span>
 
@@ -1428,7 +1469,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     type="button"
                     onClick={() => onSwitchTool('organize')}
                     title="Open in Page Organizer for batch drag & drop"
-                    className="text-[10px] text-violet-400 hover:text-violet-300 font-bold underline flex items-center gap-0.5 cursor-pointer"
+                    className="text-[10px] text-[#0A84FF] hover:text-[#409CFF] font-semibold underline flex items-center gap-0.5 cursor-pointer"
                   >
                     <span>Organizer</span>
                     <ExternalLink className="w-2.5 h-2.5" />
@@ -1449,24 +1490,24 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                           setCurrentPageIndex(pState.pageIndex);
                           setSelectedObjectId(null);
                         }}
-                        className={`group p-2 rounded-xl border transition-all cursor-pointer relative ${
+                        className={`group p-2 rounded-xl border transition-colors cursor-pointer relative ${
                           isActive
-                            ? 'bg-violet-950/40 border-violet-500 shadow-md ring-1 ring-violet-500'
-                            : 'bg-zinc-900/60 hover:bg-zinc-900 border-zinc-800'
+                            ? 'bg-[#0A84FF]/10 border-[#0A84FF]/60'
+                            : 'bg-[#1C1C1E] hover:bg-white/[0.06] border-white/[0.08]'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1.5 text-[11px]">
-                          <span className={`font-bold ${isActive ? 'text-violet-400' : 'text-zinc-400'}`}>
+                          <span className={`font-semibold tabular-nums ${isActive ? 'text-[#0A84FF]' : 'text-[#98989D]'}`}>
                             Page {idx + 1}
                           </span>
                           {pState.rotation > 0 && (
-                            <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-zinc-800 text-zinc-400">
+                            <span className="text-[9px] font-mono tabular-nums px-1 py-0.2 rounded bg-white/[0.08] text-[#AEAEB2]">
                               {pState.rotation}°
                             </span>
                           )}
                         </div>
 
-                        <div className="aspect-[1/1.4] bg-white rounded-lg overflow-hidden border border-zinc-700/80 flex items-center justify-center relative">
+                        <div className="aspect-[1/1.4] bg-white rounded-lg overflow-hidden border border-white/[0.10] flex items-center justify-center relative">
                           {thumb ? (
                             <img
                               src={thumb}
@@ -1486,23 +1527,32 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
             )}
 
             {/* CENTER: Large PDF Page Canvas Area */}
-            <div className="flex-1 flex flex-col min-w-0 bg-[#07070a] relative overflow-hidden">
+            <div className="flex-1 flex flex-col min-w-0 bg-[#0D0D0F] relative overflow-hidden">
               {/* Top Canvas Bar: Page Navigation & Page Actions */}
-              <div className="p-2.5 px-4 bg-[#0c0c12]/80 border-b border-zinc-800/80 flex items-center justify-between gap-3 text-xs">
+              <div className="p-2.5 px-4 bg-[#141416] border-b border-white/[0.08] flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
+                    pull={false}
+                    aria-label="Toggle Thumbnails Sidebar"
                     onClick={() => setShowThumbnails(!showThumbnails)}
                     title="Toggle Thumbnails Sidebar"
-                    className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 cursor-pointer"
+                    className="dark bg-white/[0.08] hover:bg-white/[0.14] text-[#AEAEB2]"
                   >
                     <Layers className="w-3.5 h-3.5" />
-                  </button>
+                  </GlassButton>
 
                   {/* Previous / Next Page */}
-                  <div className="flex items-center bg-zinc-900 rounded-lg border border-zinc-800 p-0.5">
-                    <button
-                      type="button"
+                  <GlassButtonGroup
+                    size="sm"
+                    material="tinted"
+                    aria-label="Page navigation"
+                    className="dark bg-white/[0.08] text-[#AEAEB2]"
+                  >
+                    <GlassButtonGroupItem
+                      aria-label="Previous page"
                       disabled={currentActivePageNum <= 1}
                       onClick={() => {
                         const curIdx = visiblePages.findIndex((p) => p.pageIndex === currentPageIndex);
@@ -1511,17 +1561,16 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                           setSelectedObjectId(null);
                         }
                       }}
-                      className="p-1 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
-                    </button>
+                    </GlassButtonGroupItem>
 
-                    <span className="px-2 font-mono font-bold text-zinc-200">
+                    <GlassButtonGroupText className="px-2 font-mono tabular-nums font-semibold text-[#F5F5F7]">
                       Page {currentActivePageNum} / {visiblePages.length}
-                    </span>
+                    </GlassButtonGroupText>
 
-                    <button
-                      type="button"
+                    <GlassButtonGroupItem
+                      aria-label="Next page"
                       disabled={currentActivePageNum >= visiblePages.length}
                       onClick={() => {
                         const curIdx = visiblePages.findIndex((p) => p.pageIndex === currentPageIndex);
@@ -1530,34 +1579,39 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                           setSelectedObjectId(null);
                         }
                       }}
-                      className="p-1 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
                 </div>
 
                 {/* Page Level Operations */}
                 <div className="flex items-center gap-2">
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
+                    pull={false}
                     onClick={handleRotateCurrentPage}
                     title="Rotate this page 90°"
-                    className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="dark bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-semibold"
                   >
-                    <RotateCw className="w-3.5 h-3.5 text-purple-400" />
+                    <RotateCw className="w-3.5 h-3.5 text-[#0A84FF]" />
                     <span className="hidden sm:inline">Rotate Page</span>
-                  </button>
+                  </GlassButton>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
+                    pull={false}
                     onClick={handleDeleteCurrentPage}
                     title="Delete this page"
-                    className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-rose-950/80 text-zinc-300 hover:text-rose-300 border border-zinc-800 hover:border-rose-800 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold"
                   >
                     <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                     <span className="hidden sm:inline">Delete Page</span>
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
 
@@ -1597,7 +1651,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     transition: 'transform 0.15s ease-out',
                     touchAction: 'none',
                   }}
-                  className="relative shadow-2xl rounded-lg overflow-hidden bg-white border border-zinc-700/80 cursor-crosshair shrink-0"
+                  className="relative shadow-md rounded-lg overflow-hidden bg-white border border-white/[0.10] cursor-crosshair shrink-0"
                 >
                   {/* Base PDF Canvas */}
                   <canvas ref={pdfCanvasRef} className="block pointer-events-none" />
@@ -1638,10 +1692,10 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                               textAlign: obj.textData.align,
                               touchAction: 'none',
                             }}
-                            className={`absolute select-none p-1 rounded transition-all cursor-move ${
+                            className={`absolute select-none p-1 rounded transition-colors cursor-move ${
                               isSelected
-                                ? 'ring-2 ring-violet-500 bg-violet-500/10 shadow-lg'
-                                : 'hover:ring-1 hover:ring-violet-400/50'
+                                ? 'ring-2 ring-[#0A84FF] bg-[#0A84FF]/10'
+                                : 'hover:ring-1 hover:ring-[#0A84FF]/50'
                             }`}
                           >
                             <div
@@ -1688,8 +1742,8 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                             }}
                             className={`absolute cursor-move select-none rounded ${
                               isSelected
-                                ? 'ring-2 ring-violet-500 shadow-xl'
-                                : 'hover:ring-1 hover:ring-violet-400/50'
+                                ? 'ring-2 ring-[#0A84FF]'
+                                : 'hover:ring-1 hover:ring-[#0A84FF]/50'
                             }`}
                           >
                             <img
@@ -1724,7 +1778,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                               touchAction: 'none',
                             }}
                             className={`absolute cursor-move select-none ${
-                              isSelected ? 'ring-2 ring-violet-500' : ''
+                              isSelected ? 'ring-2 ring-[#0A84FF]' : ''
                             }`}
                           >
                             {shapeType === 'rectangle' && (

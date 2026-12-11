@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import {
   RotateCw,
   Trash2,
@@ -126,17 +127,17 @@ export const PdfOrganizerTool: React.FC<PdfOrganizerToolProps> = ({
   return (
     <div className="space-y-6 pb-20 sm:pb-0 animate-in fade-in duration-200">
       {/* Header */}
-      <div className="bg-white dark:bg-[#0e0e14] border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xs dark:shadow-xl relative overflow-hidden transition-colors">
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/20">
+            <div className="w-12 h-12 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
               <RotateCw className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-lg sm:text-xl font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
                 Page Organizer & Rotator
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
+              <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D]">
                 Rotate orientation, reorder sequence, or delete unwanted pages.
               </p>
             </div>
@@ -144,53 +145,61 @@ export const PdfOrganizerTool: React.FC<PdfOrganizerToolProps> = ({
 
           {/* Quick Actions */}
           <div className="flex items-center gap-2 flex-wrap">
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={onOpenUploader}
-              className="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-xs font-bold text-rose-300 border border-rose-800/80 transition-colors cursor-pointer flex items-center gap-1.5 active:scale-95"
+              className="bg-rose-500/10 hover:bg-rose-500/15 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-xs font-semibold text-rose-600 dark:text-rose-400"
               title="Remove or select another PDF file"
             >
-              <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+              <Trash2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
               <span>Change<span className="hidden xs:inline"> / Remove</span> File</span>
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={rotateAll}
-              className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-bold text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 transition-colors cursor-pointer flex items-center gap-1.5"
+              className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>Rotate All 90°</span>
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={resetAll}
-              className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-bold text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 transition-colors cursor-pointer"
+              className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-xs font-semibold text-[#6E6E73] dark:text-[#98989D]"
             >
               Reset
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               disabled={isProcessing}
               onClick={handleExport}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white text-xs font-semibold tabular-nums"
             >
               <Download className="w-4 h-4" />
               <span>Export<span className="hidden xs:inline"> PDF</span> ({pageOrder.length}<span className="hidden sm:inline"> Pages</span>)</span>
-            </button>
+            </GlassButton>
           </div>
         </div>
       </div>
 
       {successMsg && (
-        <div className="p-3.5 bg-emerald-950/70 border border-emerald-600 rounded-xl text-emerald-200 text-xs flex items-center gap-2 animate-in fade-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-3.5 bg-emerald-500/10 dark:bg-emerald-500/12 border border-emerald-500/25 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2 animate-in fade-in">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-3.5 bg-rose-950/70 border border-rose-600 rounded-xl text-rose-200 text-xs flex items-center gap-2 animate-in fade-in">
-          <Info className="w-4 h-4 text-rose-400 shrink-0" />
+        <div className="p-3.5 bg-rose-500/10 dark:bg-rose-500/12 border border-rose-500/25 rounded-xl text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2 animate-in fade-in">
+          <Info className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
@@ -204,17 +213,17 @@ export const PdfOrganizerTool: React.FC<PdfOrganizerToolProps> = ({
           return (
             <div
               key={`${pageNum}-${index}`}
-              className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 rounded-2xl p-3 shadow-xs dark:shadow-md space-y-2 flex flex-col justify-between group transition-colors"
+              className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] hover:border-black/[0.16] dark:hover:border-white/[0.18] rounded-2xl p-3 space-y-2 flex flex-col justify-between group transition-colors"
             >
               {/* Header inside card */}
               <div className="flex items-center justify-between">
-                <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-[11px] font-bold font-mono">
+                <span className="px-2 py-0.5 rounded-md bg-[#F5F5F7] dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7] text-[11px] font-semibold font-mono tabular-nums">
                   Pos #{index + 1} (Pg {pageNum})
                 </span>
                 <button
                   type="button"
                   onClick={() => deletePage(pageNum)}
-                  className="p-1 rounded-md text-slate-400 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-[#8E8E93] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                   title="Delete page"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -222,7 +231,7 @@ export const PdfOrganizerTool: React.FC<PdfOrganizerToolProps> = ({
               </div>
 
               {/* Preview Thumbnail with Rotation */}
-              <div className="relative aspect-[1/1.414] bg-slate-100 dark:bg-zinc-900 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 flex items-center justify-center">
+              <div className="relative aspect-[1/1.414] bg-[#F5F5F7] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.08] dark:border-white/[0.08] flex items-center justify-center">
                 {pageObj && (
                   <img
                     src={pageObj.imageUri}
@@ -232,20 +241,20 @@ export const PdfOrganizerTool: React.FC<PdfOrganizerToolProps> = ({
                   />
                 )}
                 {currentRotation > 0 && (
-                  <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-black/80 rounded text-[9px] font-mono text-cyan-300 font-bold">
+                  <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-black/75 rounded text-[9px] font-mono text-white font-semibold tabular-nums">
                     {currentRotation}°
                   </div>
                 )}
               </div>
 
               {/* Bottom Controls: Rotate & Move */}
-              <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-200 dark:border-zinc-800/80">
+              <div className="flex items-center justify-between gap-1 pt-1 border-t border-black/[0.06] dark:border-white/[0.08]">
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => movePage(index, 'left')}
                     disabled={index === 0}
-                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 disabled:opacity-20 text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[#F5F5F7] hover:bg-black/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] disabled:opacity-25 text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer"
                     title="Move earlier"
                   >
                     <ArrowLeft className="w-3 h-3" />
@@ -254,7 +263,7 @@ export const PdfOrganizerTool: React.FC<PdfOrganizerToolProps> = ({
                     type="button"
                     onClick={() => movePage(index, 'right')}
                     disabled={index === pageOrder.length - 1}
-                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 disabled:opacity-20 text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[#F5F5F7] hover:bg-black/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] disabled:opacity-25 text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer"
                     title="Move later"
                   >
                     <ArrowRight className="w-3 h-3" />
@@ -264,11 +273,11 @@ export const PdfOrganizerTool: React.FC<PdfOrganizerToolProps> = ({
                 <button
                   type="button"
                   onClick={() => rotatePage(pageNum)}
-                  className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs text-slate-700 dark:text-zinc-200 transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-2 py-1 rounded-lg bg-[#F5F5F7] hover:bg-black/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-xs text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer flex items-center gap-1"
                   title="Rotate 90 degrees"
                 >
-                  <RotateCw className="w-3 h-3 text-indigo-600 dark:text-cyan-400" />
-                  <span className="text-[11px] font-medium">+90°</span>
+                  <RotateCw className="w-3 h-3 text-[#0071E3] dark:text-[#0A84FF]" />
+                  <span className="text-[11px] font-medium tabular-nums">+90°</span>
                 </button>
               </div>
             </div>
@@ -277,34 +286,39 @@ export const PdfOrganizerTool: React.FC<PdfOrganizerToolProps> = ({
       </div>
 
       {/* Sticky Bottom Mobile Thumb-Zone Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/90 dark:bg-[#0e0e14]/90 backdrop-blur-xl border-t border-slate-200 dark:border-zinc-800 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.5)] px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] transition-transform duration-200">
+      <div className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.10] px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] transition-transform duration-200">
         <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-slate-800 dark:text-zinc-200 truncate">
+            <p className="text-[11px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
               {documentInfo.name}
             </p>
-            <p className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400">
+            <p className="text-[10px] font-medium text-[#6E6E73] dark:text-[#98989D] tabular-nums">
               {pageOrder.length} of {pages.length} pages
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
+              aria-label="Rotate All 90°"
               onClick={rotateAll}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-xs font-bold active:scale-95 transition-all cursor-pointer"
+              className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-semibold"
               title="Rotate All 90°"
             >
               <RotateCw className="w-4 h-4" />
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               disabled={isProcessing}
               onClick={handleExport}
-              className="px-4 py-2 text-xs font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 rounded-xl shadow-md shadow-blue-600/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] tabular-nums"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export ({pageOrder.length})</span>
-            </button>
+            </GlassButton>
           </div>
         </div>
       </div>

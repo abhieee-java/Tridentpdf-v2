@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { DocumentPage, SignatureData, SignaturePlacement, DocumentInfo } from '../types';
 import { formatFileSize, getPerformanceAssessment } from '../utils/pdfHelper';
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText, GlassTabs } from '@/components/liquid-glass';
 
 export type DocumentViewMode = 'single' | 'two-page' | 'grid';
 
@@ -329,18 +330,18 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         }}
         className={`group select-none touch-none z-20 ${
           isInteractive
-            ? 'cursor-grab active:cursor-grabbing cursor-move hover:ring-2 hover:ring-blue-500 rounded-lg p-1'
+            ? 'cursor-grab active:cursor-grabbing cursor-move hover:ring-1 hover:ring-[#0071E3] dark:hover:ring-[#0A84FF] rounded-lg p-1'
             : ''
         } ${
           isInteractive && (isDraggingSig || isResizingSig)
-            ? 'ring-2 ring-blue-600 shadow-xl bg-blue-500/10'
+            ? 'ring-2 ring-[#0071E3] dark:ring-[#0A84FF] shadow-md bg-[#0071E3]/10 dark:bg-[#0A84FF]/10'
             : ''
         }`}
       >
         <img
           src={signature.dataUrl}
           alt="Stamp"
-          className="w-full h-auto object-contain pointer-events-none drop-shadow-xs"
+          className="w-full h-auto object-contain pointer-events-none"
         />
 
         {includeDate && dateText && (
@@ -368,10 +369,10 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 }
                 if (isResizingSig) setIsResizingSig(false);
               }}
-              className="absolute -bottom-1.5 -right-1.5 w-4 h-4 bg-blue-600 text-white rounded-full flex items-center justify-center cursor-nwse-resize shadow-md hover:scale-125 transition-transform touch-none"
+              className="absolute -bottom-1.5 -right-1.5 w-4 h-4 bg-[#0A84FF] text-white rounded-full flex items-center justify-center cursor-nwse-resize shadow-sm hover:scale-110 transition-transform touch-none"
               title="Drag to resize signature"
             >
-              <span className="text-[9px] font-black leading-none">⤡</span>
+              <span className="text-[9px] font-bold leading-none">⤡</span>
             </div>
           </>
         )}
@@ -390,50 +391,50 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   const rightPage = pages[rightPageIndex];
 
   return (
-    <div className="bg-[#111118] rounded-2xl border border-zinc-800 shadow-xl overflow-hidden flex flex-col transition-all">
+    <div className="bg-[#1C1C1E] rounded-2xl border border-white/[0.10] overflow-hidden flex flex-col transition-all">
       {/* Live Synchronization Status Bar */}
-      <div className="bg-[#0c0c12] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border-b border-zinc-800">
+      <div className="bg-[#141416] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border-b border-white/[0.08]">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-semibold text-zinc-200">
+          <div className="w-2 h-2 rounded-full bg-emerald-400" />
+          <span className="font-semibold text-[#F5F5F7]">
             Coordinates:
           </span>
-          <span className="font-mono text-emerald-300 font-bold bg-zinc-900 px-2 py-0.5 rounded-md border border-zinc-800">
+          <span className="font-mono text-emerald-300 font-semibold bg-[#1C1C1E] px-2 py-0.5 rounded-md border border-white/[0.10] tabular-nums">
             X: {placement.xPercent}% · Y: {placement.yPercent}%
           </span>
-          <span className="text-zinc-400 hidden sm:inline">
+          <span className="text-[#98989D] hidden sm:inline tabular-nums">
             · {pages.filter((p) => p.isStamped).length} of {totalPages} pages stamped
           </span>
         </div>
-        <div className="flex items-center gap-2 text-[11px]">
-          <span className="font-mono text-zinc-300 bg-zinc-900 px-2 py-0.5 rounded-md border border-zinc-800 flex items-center gap-1">
-            <HardDrive className="w-3 h-3 text-blue-400" /> {formatFileSize(effectiveFileSize)}
+        <div className="flex items-center gap-2 text-[11px] tabular-nums">
+          <span className="font-mono text-[#F5F5F7] bg-[#1C1C1E] px-2 py-0.5 rounded-md border border-white/[0.10] flex items-center gap-1">
+            <HardDrive className="w-3 h-3 text-[#0A84FF]" /> {formatFileSize(effectiveFileSize)}
           </span>
-          <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${perfMetrics.colorClass}`}>
+          <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold border ${perfMetrics.colorClass}`}>
             {perfMetrics.label}
           </span>
         </div>
       </div>
 
       {/* Viewer Action Toolbar */}
-      <div className="p-3 sm:p-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3 bg-[#13131c]">
+      <div className="p-3 sm:p-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3 bg-[#1C1C1E]">
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-blue-400" />
-            <h3 className="text-sm font-bold text-white tracking-tight">
+            <FileText className="w-4 h-4 text-[#0A84FF]" />
+            <h3 className="text-sm font-semibold text-[#F5F5F7] tracking-tight">
               Document Canvas
             </h3>
           </div>
-          <span className="text-xs text-zinc-300 bg-zinc-900 px-2.5 py-0.5 rounded-lg border border-zinc-800 font-medium">
+          <span className="text-xs text-[#F5F5F7] bg-[#141416] px-2.5 py-0.5 rounded-lg border border-white/[0.10] font-medium tabular-nums">
             {totalPages} {totalPages === 1 ? 'Page' : 'Pages'} Total
           </span>
           {totalPages === 1 && (
-            <span className="text-[11px] text-amber-300/90 bg-amber-950/40 border border-amber-800/60 px-2 py-0.5 rounded-md font-medium">
+            <span className="text-[11px] text-amber-300 bg-amber-500/12 border border-amber-500/25 px-2 py-0.5 rounded-md font-medium">
               1-Page Loaded
             </span>
           )}
           {totalPages === 2 && (
-            <span className="text-[11px] text-emerald-300/90 bg-emerald-950/40 border border-emerald-800/60 px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
+            <span className="text-[11px] text-emerald-300 bg-emerald-500/12 border border-emerald-500/25 px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
               <Check className="w-3 h-3 text-emerald-400" /> 2 Pages Active (Spread Ready)
             </span>
           )}
@@ -442,187 +443,177 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         {/* View Mode & Zoom Controls */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Zoom controls */}
-          <div className="hidden sm:flex items-center bg-zinc-900 border border-zinc-800 rounded-xl p-0.5 shadow-2xs">
-            <button
+          <GlassButtonGroup
+            aria-label="Document zoom controls"
+            size="sm"
+            material="tinted"
+            className="dark hidden sm:inline-flex bg-white/[0.08] text-[#F5F5F7]"
+          >
+            <GlassButtonGroupItem
               type="button"
               onClick={() => setZoomLevel((z) => Math.max(50, z - 15))}
-              className="p-1 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800 cursor-pointer"
+              aria-label="Zoom Out"
               title="Zoom Out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
-            </button>
-            <button
+            </GlassButtonGroupItem>
+            <GlassButtonGroupItem
               type="button"
               onClick={() => setZoomLevel(100)}
-              className="text-[11px] font-semibold text-zinc-300 px-2 min-w-9 text-center hover:text-white"
+              aria-label="Reset Zoom to 100%"
               title="Reset to 100%"
+              className="font-mono text-[11px] min-w-9 tabular-nums"
             >
               {zoomLevel}%
-            </button>
-            <button
+            </GlassButtonGroupItem>
+            <GlassButtonGroupItem
               type="button"
               onClick={() => setZoomLevel((z) => Math.min(160, z + 15))}
-              className="p-1 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800 cursor-pointer"
+              aria-label="Zoom In"
               title="Zoom In"
             >
               <ZoomIn className="w-3.5 h-3.5" />
-            </button>
-          </div>
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
 
           {/* View Mode Segmented Controls */}
-          <div className="flex items-center bg-zinc-900 p-0.5 rounded-xl border border-zinc-800">
-            {/* 1-Page View */}
-            <button
-              type="button"
-              onClick={() => setViewMode('single')}
-              className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                viewMode === 'single'
-                  ? 'bg-zinc-800 text-blue-300 shadow-xs'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-              title="Single Page Focus"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>1-Page</span>
-            </button>
-
-            {/* 2-Page Spread View */}
-            <button
-              type="button"
-              onClick={() => {
-                setViewMode('two-page');
-                setSpreadIndex(0);
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                viewMode === 'two-page'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-              title="Two-Page Spread (Side-by-Side)"
-            >
-              <Columns className="w-3.5 h-3.5" />
-              <span>2-Page Spread</span>
-              {totalPages === 2 && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              )}
-            </button>
-
-            {/* All Pages Grid */}
-            <button
-              type="button"
-              onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-zinc-800 text-blue-300 shadow-xs'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-              title="All Pages Grid"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Grid ({totalPages})</span>
-            </button>
-          </div>
+          <GlassTabs<DocumentViewMode>
+            aria-label="Document view mode"
+            size="sm"
+            className="dark bg-white/[0.06]"
+            highlightClassName="bg-[#0A84FF]"
+            value={viewMode}
+            onValueChange={(mode) => {
+              setViewMode(mode);
+              if (mode === 'two-page') setSpreadIndex(0);
+            }}
+            options={[
+              { value: 'single', label: '1-Page', icon: <FileText className="w-3.5 h-3.5" /> },
+              { value: 'two-page', label: '2-Page Spread', icon: <Columns className="w-3.5 h-3.5" /> },
+              { value: 'grid', label: `Grid (${totalPages})`, icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+            ]}
+          />
 
           {/* Fullscreen / Theater Canvas Expand Toggle */}
           {onToggleExpand && (
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={onToggleExpand}
-              className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
-                isExpanded
-                  ? 'bg-blue-600 text-white border-blue-500'
-                  : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800 hover:text-white'
-              }`}
+              aria-label={isExpanded ? 'Collapse Canvas to Split View' : 'Expand Canvas to Full Width'}
               title={isExpanded ? 'Collapse Canvas to Split View' : 'Expand Canvas to Full Width'}
-            >
-              {isExpanded ? (
-                <Minimize2 className="w-3.5 h-3.5" />
-              ) : (
-                <Maximize2 className="w-3.5 h-3.5" />
-              )}
-            </button>
+              icon={isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+              className={
+                isExpanded
+                  ? 'bg-[#0A84FF] text-white'
+                  : 'bg-white/[0.07] text-zinc-300 hover:bg-white/[0.12] hover:text-white'
+              }
+            />
           )}
         </div>
       </div>
 
       {/* QUICK DOCUMENT OPERATIONS TOOLBAR */}
-      <div className="px-3.5 py-2 bg-zinc-900/60 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="px-3.5 py-2 bg-[#141416] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs">
         {/* Page Stamping Selectors */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mr-1">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[11px] font-semibold text-[#98989D] uppercase tracking-wider mr-1">
             Quick Stamp:
           </span>
-          <button
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
             onClick={() => onSelectAllPages && onSelectAllPages(true)}
-            className="px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 font-medium text-[11px] cursor-pointer"
+            className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-medium text-[11px]"
           >
             Stamp All
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
             onClick={() => onSelectAllPages && onSelectAllPages(false)}
-            className="px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 font-medium text-[11px] cursor-pointer"
+            className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-medium text-[11px]"
           >
             Clear All
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
             onClick={() => onSelectOddPages && onSelectOddPages()}
-            className="px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 font-medium text-[11px] cursor-pointer"
+            className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-medium text-[11px]"
           >
             Odd Pages
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
             onClick={() => onSelectEvenPages && onSelectEvenPages()}
-            className="px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 font-medium text-[11px] cursor-pointer"
+            className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-medium text-[11px]"
           >
             Even Pages
-          </button>
+          </GlassButton>
         </div>
 
         {/* Action: Add Blank Page or Append Pages */}
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           {totalPages === 1 && onAddBlankPage && (
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={() => {
                 onAddBlankPage();
                 setViewMode('two-page');
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-800 hover:bg-emerald-900/80 font-semibold text-[11px] cursor-pointer transition-all active:scale-95"
+              icon={<FilePlus2 className="w-3.5 h-3.5" />}
+              className="bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 font-semibold text-[11px]"
               title="Directly add a blank page as Page 2 so both pages show up"
             >
-              <FilePlus2 className="w-3.5 h-3.5" />
-              <span>+ Add Blank Page 2</span>
-            </button>
+              + Add Blank Page 2
+            </GlassButton>
           )}
 
           {totalPages === 1 && onDuplicatePage && (
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={() => {
                 onDuplicatePage(0);
                 setViewMode('two-page');
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-700 hover:bg-zinc-700 font-semibold text-[11px] cursor-pointer transition-all active:scale-95"
+              icon={<Copy className="w-3 h-3 text-[#98989D]" />}
+              className="bg-white/[0.08] text-[#F5F5F7] hover:bg-white/[0.14] font-semibold text-[11px]"
               title="Duplicate Page 1 into Page 2"
             >
-              <Copy className="w-3 h-3 text-zinc-400" />
-              <span>Duplicate as Page 2</span>
-            </button>
+              Duplicate as Page 2
+            </GlassButton>
           )}
 
           {onAddMorePagesClick && (
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={onAddMorePagesClick}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-950/60 text-blue-300 border border-blue-800 hover:bg-blue-900/60 font-semibold text-[11px] cursor-pointer"
+              icon={<PlusCircle className="w-3.5 h-3.5" />}
+              className="bg-[#0A84FF]/15 text-[#0A84FF] hover:bg-[#0A84FF]/25 font-semibold text-[11px]"
             >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Append Files</span>
-            </button>
+              Append Files
+            </GlassButton>
           )}
         </div>
       </div>
@@ -631,12 +622,12 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
       {/* VIEW MODE 1: SINGLE PAGE INSPECTOR                                       */}
       {/* ========================================================================= */}
       {viewMode === 'single' && activePage && (
-        <div className="p-4 sm:p-6 bg-[#0c0c14] flex flex-col items-center">
+        <div className="p-4 sm:p-6 bg-[#0D0D0F] flex flex-col items-center">
           {/* If there is only 1 page, show a friendly 1-click banner to add Page 2 */}
           {totalPages === 1 && (
-            <div className="w-full max-w-xl mb-4 bg-zinc-900/90 border border-zinc-800 rounded-xl p-2.5 px-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 text-zinc-300">
-                <span className="w-2 h-2 rounded-full bg-blue-400" />
+            <div className="w-full max-w-xl mb-4 bg-[#1C1C1E] border border-white/[0.10] rounded-xl p-2.5 px-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-[#F5F5F7]">
+                <span className="w-2 h-2 rounded-full bg-[#0A84FF]" />
                 <span className="font-medium">
                   Document has 1 page. Need 2 pages?
                 </span>
@@ -649,7 +640,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       onAddBlankPage();
                       setViewMode('two-page');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] transition-all cursor-pointer active:scale-95 flex items-center gap-1"
                   >
                     <Plus className="w-3 h-3" /> Add Page 2
                   </button>
@@ -657,7 +648,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 <button
                   type="button"
                   onClick={() => setViewMode('two-page')}
-                  className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] font-semibold border border-zinc-700 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-[11px] font-semibold border border-white/[0.10] cursor-pointer"
                 >
                   Open 2-Page View
                 </button>
@@ -666,114 +657,136 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           )}
 
           {/* Navigation & Page Operations Bar */}
-          <div className="w-full max-w-xl flex flex-wrap items-center justify-between gap-2 mb-4 bg-zinc-900 px-3 py-2 rounded-xl border border-zinc-800 shadow-xs">
-            <div className="flex items-center gap-1">
-              <button
+          <div className="w-full max-w-xl flex flex-wrap items-center justify-between gap-2 mb-4 bg-[#1C1C1E] px-3 py-2 rounded-xl border border-white/[0.10]">
+            <GlassButtonGroup
+              aria-label="Single page navigation"
+              size="sm"
+              material="tinted"
+              className="dark bg-white/[0.08] text-[#F5F5F7]"
+            >
+              <GlassButtonGroupItem
                 type="button"
+                aria-label="Previous page"
                 disabled={activePageIndex === 0}
                 onClick={() => setActivePageIndex(Math.max(0, activePageIndex - 1))}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-zinc-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-zinc-800 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" /> Prev
-              </button>
+              </GlassButtonGroupItem>
 
-              <span className="text-xs font-bold text-zinc-100 px-2 font-mono">
+              <GlassButtonGroupText className="text-xs font-semibold text-[#F5F5F7] font-mono tabular-nums">
                 Page {activePageIndex + 1} of {totalPages}
-              </span>
+              </GlassButtonGroupText>
 
-              <button
+              <GlassButtonGroupItem
                 type="button"
+                aria-label="Next page"
                 disabled={activePageIndex >= totalPages - 1}
                 onClick={() =>
                   setActivePageIndex(Math.min(totalPages - 1, activePageIndex + 1))
                 }
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-zinc-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-zinc-800 cursor-pointer"
               >
                 Next <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+              </GlassButtonGroupItem>
+            </GlassButtonGroup>
 
             {/* Page Actions: Stamp Toggle, Rotate, Reorder, Delete */}
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               {/* Stamp toggle */}
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 onClick={() => onTogglePageStamp(activePage.pageNumber)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                icon={
+                  activePage.isStamped ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <Circle className="w-3.5 h-3.5 text-zinc-400" />
+                  )
+                }
+                className={`text-xs font-semibold ${
                   activePage.isStamped
-                    ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800'
-                    : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                    ? 'bg-emerald-600/20 text-emerald-300'
+                    : 'bg-white/[0.08] text-zinc-300'
                 }`}
               >
-                {activePage.isStamped ? (
-                  <>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Stamped
-                  </>
-                ) : (
-                  <>
-                    <Circle className="w-3.5 h-3.5 text-zinc-400" /> Skip Stamp
-                  </>
-                )}
-              </button>
+                {activePage.isStamped ? 'Stamped' : 'Skip Stamp'}
+              </GlassButton>
 
               {/* Rotate active page */}
               {onRotatePage && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => onRotatePage(activePage.pageNumber, 90)}
-                  className="p-1.5 text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-lg border border-zinc-700 cursor-pointer"
+                  aria-label="Rotate Page 90°"
                   title="Rotate Page 90°"
-                >
-                  <RotateCw className="w-3.5 h-3.5" />
-                </button>
+                  icon={<RotateCw className="w-3.5 h-3.5" />}
+                  className="bg-white/[0.08] text-zinc-300 hover:text-white"
+                />
               )}
 
               {/* Duplicate page */}
               {onDuplicatePage && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => onDuplicatePage(activePageIndex)}
-                  className="p-1.5 text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-lg border border-zinc-700 cursor-pointer"
+                  aria-label="Duplicate Page"
                   title="Duplicate Page"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                </button>
+                  icon={<Copy className="w-3.5 h-3.5" />}
+                  className="bg-white/[0.08] text-zinc-300 hover:text-white"
+                />
               )}
 
               {/* Reorder Up */}
               {onReorderPage && activePageIndex > 0 && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => onReorderPage(activePageIndex, activePageIndex - 1)}
-                  className="p-1.5 text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-lg border border-zinc-700 cursor-pointer"
+                  aria-label="Move Page Up"
                   title="Move Page Up"
-                >
-                  <ArrowUp className="w-3.5 h-3.5" />
-                </button>
+                  icon={<ArrowUp className="w-3.5 h-3.5" />}
+                  className="bg-white/[0.08] text-zinc-300 hover:text-white"
+                />
               )}
 
               {/* Reorder Down */}
               {onReorderPage && activePageIndex < totalPages - 1 && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => onReorderPage(activePageIndex, activePageIndex + 1)}
-                  className="p-1.5 text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-lg border border-zinc-700 cursor-pointer"
+                  aria-label="Move Page Down"
                   title="Move Page Down"
-                >
-                  <ArrowDown className="w-3.5 h-3.5" />
-                </button>
+                  icon={<ArrowDown className="w-3.5 h-3.5" />}
+                  className="bg-white/[0.08] text-zinc-300 hover:text-white"
+                />
               )}
 
               {/* Delete Page */}
               {onDeletePage && totalPages > 1 && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => onDeletePage(activePageIndex)}
-                  className="p-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-950/50 rounded-lg border border-rose-900/60 cursor-pointer"
+                  aria-label="Delete Page"
                   title="Delete Page"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                  icon={<Trash2 className="w-3.5 h-3.5" />}
+                  className="bg-rose-600/20 text-rose-400 hover:text-rose-300"
+                />
               )}
             </div>
           </div>
@@ -784,120 +797,132 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             onPointerMove={(e) => handlePointerMovePage(e, pageContainerRef)}
             onPointerUp={handlePointerUpPage}
           >
-            <div
-              ref={pageContainerRef}
-              onClick={(e) => handlePageClickToPlace(e, activePageIndex, pageContainerRef)}
-              style={{
-                width: `${Math.min(100, Math.max(50, zoomLevel))}%`,
-                maxWidth: '780px',
-              }}
-              className="relative bg-white rounded-lg shadow-2xl border border-zinc-700 overflow-hidden select-none transition-all duration-75 cursor-crosshair group"
-            >
-              {/* Render Page Image with Background */}
-              <div className="relative w-full min-h-[360px] bg-zinc-900 flex items-center justify-center">
-                <img
-                  src={activePage.imageUri}
-                  alt={`Page ${activePage.pageNumber}`}
-                  className="w-full h-auto block select-none pointer-events-none transition-opacity duration-200"
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
-
-              {/* Outer Margin Boundary Guide */}
               <div
+                ref={pageContainerRef}
+                onClick={(e) => handlePageClickToPlace(e, activePageIndex, pageContainerRef)}
                 style={{
-                  inset: `${placement.marginPercent}%`,
+                  width: `${Math.min(100, Math.max(50, zoomLevel))}%`,
+                  maxWidth: '780px',
                 }}
-                className="absolute border border-dashed border-blue-400/40 pointer-events-none rounded-sm"
-              />
+                className="relative bg-white rounded-lg border border-white/[0.14] overflow-hidden select-none transition-all duration-75 cursor-crosshair group"
+              >
+                {/* Render Page Image with Background */}
+                <div className="relative w-full min-h-[360px] bg-[#141416] flex items-center justify-center">
+                  <img
+                    src={activePage.imageUri}
+                    alt={`Page ${activePage.pageNumber}`}
+                    className="w-full h-auto block select-none pointer-events-none transition-opacity duration-200"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
 
-              {/* Render Stamped Signature */}
-              {renderSignatureOverlay(activePage, true)}
+                {/* Outer Margin Boundary Guide */}
+                <div
+                  style={{
+                    inset: `${placement.marginPercent}%`,
+                  }}
+                  className="absolute border border-dashed border-[#0A84FF]/40 pointer-events-none rounded-sm"
+                />
+
+                {/* Render Stamped Signature */}
+                {renderSignatureOverlay(activePage, true)}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#98989D] mt-3 text-center">
+              <span className="flex items-center gap-1 font-medium text-[#F5F5F7]">
+                <Target className="w-3.5 h-3.5 text-[#0A84FF]" />
+                Tap or click anywhere on Page to place signature
+              </span>
+              <span className="flex items-center gap-1">
+                <Move className="w-3 h-3 text-[#98989D]" />
+                Drag signature box to fine-tune
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="font-semibold text-[#0A84FF]">⤡</span>
+                Drag bottom-right handle to resize
+              </span>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-zinc-400 mt-3 text-center">
-            <span className="flex items-center gap-1 font-medium text-zinc-300">
-              <Target className="w-3.5 h-3.5 text-blue-400" />
-              Tap or click anywhere on Page to place signature
-            </span>
-            <span className="flex items-center gap-1">
-              <Move className="w-3 h-3 text-zinc-400" />
-              Drag signature box to fine-tune
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="font-bold text-blue-400">⤡</span>
-              Drag bottom-right handle to resize
-            </span>
-          </div>
-        </div>
-      )}
+        )}
 
       {/* ========================================================================= */}
       {/* VIEW MODE 2: TWO-PAGE SPREAD VIEW (SIDE-BY-SIDE / CRYSTAL CLEAR)        */}
       {/* ========================================================================= */}
       {viewMode === 'two-page' && (
-        <div className="p-4 sm:p-6 bg-[#0c0c14] flex flex-col items-center">
+        <div className="p-4 sm:p-6 bg-[#0D0D0F] flex flex-col items-center">
           {/* Spread Navigation & Quick Actions Bar */}
-          <div className="w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 mb-4 bg-zinc-900 px-3.5 py-2.5 rounded-xl border border-zinc-800 shadow-xs">
-            <div className="flex items-center gap-2">
-              <button
+          <div className="w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 mb-4 bg-[#1C1C1E] px-3.5 py-2.5 rounded-xl border border-white/[0.10]">
+            <GlassButtonGroup
+              aria-label="Two-page spread navigation"
+              size="sm"
+              material="tinted"
+              className="dark bg-white/[0.08] text-[#F5F5F7]"
+            >
+              <GlassButtonGroupItem
                 type="button"
+                aria-label="Previous spread"
                 disabled={spreadIndex <= 0}
                 onClick={() => {
                   const nextIndex = Math.max(0, spreadIndex - 2);
                   setSpreadIndex(nextIndex);
                   setActivePageIndex(nextIndex);
                 }}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-zinc-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-zinc-800 cursor-pointer transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" /> Prev Spread
-              </button>
+              </GlassButtonGroupItem>
 
-              <div className="text-xs font-bold text-zinc-100 px-2 flex items-center gap-1.5 font-mono">
-                <Columns className="w-3.5 h-3.5 text-blue-400" />
+              <GlassButtonGroupText className="text-xs font-semibold text-[#F5F5F7] flex items-center gap-1.5 font-mono tabular-nums">
+                <Columns className="w-3.5 h-3.5 text-[#0A84FF]" />
                 <span>
                   Spread: Pages {leftPageIndex + 1} &amp; {rightPage ? rightPageIndex + 1 : '—'} of {Math.max(2, totalPages)}
                 </span>
-              </div>
+              </GlassButtonGroupText>
 
-              <button
+              <GlassButtonGroupItem
                 type="button"
+                aria-label="Next spread"
                 disabled={spreadIndex + 2 >= totalPages}
                 onClick={() => {
                   const nextIndex = Math.min(totalPages - 1, spreadIndex + 2);
                   setSpreadIndex(nextIndex);
                   setActivePageIndex(nextIndex);
                 }}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-zinc-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-zinc-800 cursor-pointer transition-colors"
               >
                 Next Spread <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+              </GlassButtonGroupItem>
+            </GlassButtonGroup>
 
             <div className="flex items-center gap-2">
               {totalPages === 2 && onSwapPages && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => onSwapPages(0, 1)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs font-semibold transition-all cursor-pointer active:scale-95"
+                  icon={<ArrowLeftRight className="w-3.5 h-3.5 text-[#0A84FF]" />}
+                  className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-xs font-semibold"
                   title="Swap Page 1 and Page 2"
                 >
-                  <ArrowLeftRight className="w-3.5 h-3.5 text-blue-400" />
-                  <span>Swap Pages 1 ⇄ 2</span>
-                </button>
+                  Swap Pages 1 ⇄ 2
+                </GlassButton>
               )}
 
               {onRotateAllPages && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => onRotateAllPages(90)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium border border-zinc-700 cursor-pointer"
+                  icon={<RotateCw className="w-3 h-3" />}
+                  className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-xs font-medium"
                   title="Rotate all pages in document by 90°"
                 >
-                  <RotateCw className="w-3 h-3" /> Rotate Both 90°
-                </button>
+                  Rotate Both 90°
+                </GlassButton>
               )}
             </div>
           </div>
@@ -923,23 +948,23 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 <div
                   className={`flex items-center justify-between p-2 rounded-xl border text-xs transition-all ${
                     activePageIndex === leftPageIndex
-                      ? 'bg-blue-950/40 border-blue-700 text-blue-200 shadow-xs'
-                      : 'bg-zinc-900 border-zinc-800 text-zinc-300'
+                      ? 'bg-[#0A84FF]/12 border-[#0A84FF]/35 text-[#F5F5F7]'
+                      : 'bg-[#1C1C1E] border-white/[0.10] text-[#98989D]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-white text-xs px-1">
+                    <span className="font-semibold text-[#F5F5F7] text-xs px-1 tabular-nums">
                       Page {leftPage.pageNumber}
                     </span>
                     {activePageIndex === leftPageIndex ? (
-                      <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/80 px-2 py-0.5 rounded-md border border-cyan-800 flex items-center gap-1">
+                      <span className="text-[10px] font-semibold text-[#0A84FF] bg-[#0A84FF]/15 px-2 py-0.5 rounded-md flex items-center gap-1">
                         <Target className="w-2.5 h-2.5" /> Active Focus
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setActivePageIndex(leftPageIndex)}
-                        className="text-[10px] text-zinc-400 hover:text-zinc-200 underline cursor-pointer"
+                        className="text-[10px] text-[#98989D] hover:text-[#F5F5F7] underline cursor-pointer"
                       >
                         Set as Active
                       </button>
@@ -953,8 +978,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       onClick={() => onTogglePageStamp(leftPage.pageNumber)}
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
                         leftPage.isStamped
-                          ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800'
-                          : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                          ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25'
+                          : 'bg-white/[0.06] text-[#98989D] border-white/[0.10]'
                       }`}
                     >
                       {leftPage.isStamped ? (
@@ -963,7 +988,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                         </>
                       ) : (
                         <>
-                          <Circle className="w-3 h-3 text-zinc-400" /> Skipped
+                          <Circle className="w-3 h-3 text-[#98989D]" /> Skipped
                         </>
                       )}
                     </button>
@@ -973,7 +998,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       <button
                         type="button"
                         onClick={() => onRotatePage(leftPage.pageNumber, 90)}
-                        className="p-1 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-lg cursor-pointer"
+                        className="p-1 text-[#98989D] hover:text-[#F5F5F7] hover:bg-white/[0.08] rounded-lg cursor-pointer"
                         title="Rotate Page 90°"
                       >
                         <RotateCw className="w-3 h-3" />
@@ -986,13 +1011,13 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 <div
                   ref={pageContainerRef}
                   onClick={(e) => handlePageClickToPlace(e, leftPageIndex, pageContainerRef)}
-                  className={`relative bg-white rounded-lg shadow-2xl overflow-hidden select-none transition-all duration-75 cursor-crosshair group ${
+                  className={`relative bg-white rounded-lg overflow-hidden select-none transition-all duration-75 cursor-crosshair group ${
                     activePageIndex === leftPageIndex
-                      ? 'ring-2 ring-blue-500 shadow-blue-500/20'
-                      : 'border border-zinc-700/80 opacity-95 hover:opacity-100'
+                      ? 'ring-2 ring-[#0A84FF]'
+                      : 'border border-white/[0.10] opacity-95 hover:opacity-100'
                   }`}
                 >
-                  <div className="relative w-full min-h-[360px] bg-zinc-900 flex items-center justify-center">
+                  <div className="relative w-full min-h-[360px] bg-[#141416] flex items-center justify-center">
                     <img
                       src={leftPage.imageUri}
                       alt={`Page ${leftPage.pageNumber}`}
@@ -1005,7 +1030,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   {/* Outer margin guide */}
                   <div
                     style={{ inset: `${placement.marginPercent}%` }}
-                    className="absolute border border-dashed border-blue-400/40 pointer-events-none rounded-sm"
+                    className="absolute border border-dashed border-[#0A84FF]/40 pointer-events-none rounded-sm"
                   />
 
                   {/* Render signature overlay (interactive if left page is active) */}
@@ -1023,23 +1048,23 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 <div
                   className={`flex items-center justify-between p-2 rounded-xl border text-xs transition-all ${
                     activePageIndex === rightPageIndex
-                      ? 'bg-blue-950/40 border-blue-700 text-blue-200 shadow-xs'
-                      : 'bg-zinc-900 border-zinc-800 text-zinc-300'
+                      ? 'bg-[#0A84FF]/12 border-[#0A84FF]/35 text-[#F5F5F7]'
+                      : 'bg-[#1C1C1E] border-white/[0.10] text-[#98989D]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-white text-xs px-1">
+                    <span className="font-semibold text-[#F5F5F7] text-xs px-1 tabular-nums">
                       Page {rightPage.pageNumber}
                     </span>
                     {activePageIndex === rightPageIndex ? (
-                      <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/80 px-2 py-0.5 rounded-md border border-cyan-800 flex items-center gap-1">
+                      <span className="text-[10px] font-semibold text-[#0A84FF] bg-[#0A84FF]/15 px-2 py-0.5 rounded-md flex items-center gap-1">
                         <Target className="w-2.5 h-2.5" /> Active Focus
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setActivePageIndex(rightPageIndex)}
-                        className="text-[10px] text-zinc-400 hover:text-zinc-200 underline cursor-pointer"
+                        className="text-[10px] text-[#98989D] hover:text-[#F5F5F7] underline cursor-pointer"
                       >
                         Set as Active
                       </button>
@@ -1053,8 +1078,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       onClick={() => onTogglePageStamp(rightPage.pageNumber)}
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
                         rightPage.isStamped
-                          ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800'
-                          : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                          ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25'
+                          : 'bg-white/[0.06] text-[#98989D] border-white/[0.10]'
                       }`}
                     >
                       {rightPage.isStamped ? (
@@ -1063,7 +1088,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                         </>
                       ) : (
                         <>
-                          <Circle className="w-3 h-3 text-zinc-400" /> Skipped
+                          <Circle className="w-3 h-3 text-[#98989D]" /> Skipped
                         </>
                       )}
                     </button>
@@ -1073,7 +1098,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       <button
                         type="button"
                         onClick={() => onRotatePage(rightPage.pageNumber, 90)}
-                        className="p-1 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-lg cursor-pointer"
+                        className="p-1 text-[#98989D] hover:text-[#F5F5F7] hover:bg-white/[0.08] rounded-lg cursor-pointer"
                         title="Rotate Page 90°"
                       >
                         <RotateCw className="w-3 h-3" />
@@ -1085,7 +1110,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeletePage(rightPageIndex)}
-                        className="p-1 text-rose-400 hover:text-rose-300 hover:bg-rose-950/50 rounded-lg cursor-pointer"
+                        className="p-1 text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 rounded-lg cursor-pointer"
                         title="Delete Page 2"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -1098,13 +1123,13 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 <div
                   ref={secondPageContainerRef}
                   onClick={(e) => handlePageClickToPlace(e, rightPageIndex, secondPageContainerRef)}
-                  className={`relative bg-white rounded-lg shadow-2xl overflow-hidden select-none transition-all duration-75 cursor-crosshair group ${
+                  className={`relative bg-white rounded-lg overflow-hidden select-none transition-all duration-75 cursor-crosshair group ${
                     activePageIndex === rightPageIndex
-                      ? 'ring-2 ring-blue-500 shadow-blue-500/20'
-                      : 'border border-zinc-700/80 opacity-95 hover:opacity-100'
+                      ? 'ring-2 ring-[#0A84FF]'
+                      : 'border border-white/[0.10] opacity-95 hover:opacity-100'
                   }`}
                 >
-                  <div className="relative w-full min-h-[360px] bg-zinc-900 flex items-center justify-center">
+                  <div className="relative w-full min-h-[360px] bg-[#141416] flex items-center justify-center">
                     <img
                       src={rightPage.imageUri}
                       alt={`Page ${rightPage.pageNumber}`}
@@ -1117,7 +1142,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   {/* Outer margin guide */}
                   <div
                     style={{ inset: `${placement.marginPercent}%` }}
-                    className="absolute border border-dashed border-blue-400/40 pointer-events-none rounded-sm"
+                    className="absolute border border-dashed border-[#0A84FF]/40 pointer-events-none rounded-sm"
                   />
 
                   {/* Render signature overlay (interactive if right page is active) */}
@@ -1131,62 +1156,71 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               /* then it should directly show up. It should be crystal clear"*/
               /* ----------------------------------------------------------- */
               <div className="flex flex-col space-y-2">
-                <div className="flex items-center justify-between p-2 rounded-xl border border-dashed border-zinc-700 bg-zinc-900/60 text-xs text-zinc-400">
+                <div className="flex items-center justify-between p-2 rounded-xl border border-dashed border-white/[0.14] bg-[#1C1C1E] text-xs text-[#98989D]">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-zinc-300">Page 2 Slot</span>
-                    <span className="text-[10px] text-zinc-400 font-mono">
+                    <span className="font-semibold text-[#F5F5F7]">Page 2 Slot</span>
+                    <span className="text-[10px] text-[#98989D] font-mono">
                       (Ready to Add)
                     </span>
                   </div>
-                  <span className="text-[11px] text-blue-400 font-medium">
+                  <span className="text-[11px] text-[#0A84FF] font-medium">
                     1 Click to Create
                   </span>
                 </div>
 
-                <div className="relative min-h-[380px] rounded-xl border-2 border-dashed border-zinc-700 hover:border-blue-500/70 bg-[#0e0e17] transition-all p-6 flex flex-col items-center justify-center text-center group shadow-inner">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-3 group-hover:scale-110 transition-transform">
+                <div className="relative min-h-[380px] rounded-xl border border-dashed border-white/[0.14] hover:border-[#0A84FF]/60 bg-[#141416] transition-all p-6 flex flex-col items-center justify-center text-center group">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0A84FF]/15 flex items-center justify-center text-[#0A84FF] mb-3 group-hover:scale-105 transition-transform">
                     <FilePlus2 className="w-6 h-6" />
                   </div>
 
-                  <h4 className="text-sm font-bold text-white mb-1">
+                  <h4 className="text-sm font-semibold text-[#F5F5F7] mb-1">
                     Need Page 2 to Appear?
                   </h4>
-                  <p className="text-xs text-zinc-400 max-w-xs mb-5 leading-relaxed">
+                  <p className="text-xs text-[#98989D] max-w-xs mb-5 leading-relaxed">
                     Instantly create Page 2 so both pages show up side-by-side in full view.
                   </p>
 
                   <div className="w-full max-w-xs space-y-2">
                     {onAddBlankPage && (
-                      <button
+                      <GlassButton
                         type="button"
+                        material="tinted"
+                        size="sm"
+                        pull={false}
                         onClick={onAddBlankPage}
-                        className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                        icon={<Plus className="w-4 h-4" />}
+                        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
                       >
-                        <Plus className="w-4 h-4" />
-                        <span>+ Add Blank Page 2 (Instant)</span>
-                      </button>
+                        + Add Blank Page 2 (Instant)
+                      </GlassButton>
                     )}
 
                     {onDuplicatePage && (
-                      <button
+                      <GlassButton
                         type="button"
+                        material="tinted"
+                        size="sm"
+                        pull={false}
                         onClick={() => onDuplicatePage(0)}
-                        className="w-full py-2 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                        icon={<Copy className="w-3.5 h-3.5 text-zinc-400" />}
+                        className="w-full bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 text-xs font-semibold"
                       >
-                        <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                        <span>Duplicate Page 1 as Page 2</span>
-                      </button>
+                        Duplicate Page 1 as Page 2
+                      </GlassButton>
                     )}
 
                     {onAddMorePagesClick && (
-                      <button
+                      <GlassButton
                         type="button"
+                        material="tinted"
+                        size="sm"
+                        pull={false}
                         onClick={onAddMorePagesClick}
-                        className="w-full py-2 px-4 rounded-xl bg-blue-950/50 hover:bg-blue-900/60 text-blue-300 text-xs font-medium border border-blue-800/80 transition-all cursor-pointer flex items-center justify-center gap-2"
+                        icon={<UploadCloud className="w-3.5 h-3.5 text-[#0A84FF]" />}
+                        className="w-full bg-[#0A84FF]/15 hover:bg-[#0A84FF]/25 text-[#0A84FF] text-xs font-medium"
                       >
-                        <UploadCloud className="w-3.5 h-3.5 text-blue-400" />
-                        <span>Upload &amp; Append File as Page 2</span>
-                      </button>
+                        Upload &amp; Append File as Page 2
+                      </GlassButton>
                     )}
                   </div>
                 </div>
@@ -1211,17 +1245,17 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
       {/* VIEW MODE 3: ALL PAGES GRID                                              */}
       {/* ========================================================================= */}
       {viewMode === 'grid' && (
-        <div className="p-4 sm:p-6 bg-[#0c0c14] max-h-[720px] overflow-y-auto space-y-4">
+        <div className="p-4 sm:p-6 bg-[#0D0D0F] max-h-[720px] overflow-y-auto space-y-4">
           {/* Performance & File Size Breakdown Banner */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs">
+          <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-zinc-100">
+              <span className="font-semibold text-[#F5F5F7]">
                 Grid Overview:
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-blue-950/60 text-blue-300 font-mono font-bold border border-blue-800">
+              <span className="px-2 py-0.5 rounded-md bg-[#0A84FF]/15 text-[#0A84FF] font-mono font-semibold border border-[#0A84FF]/25 tabular-nums">
                 {formatFileSize(effectiveFileSize)} Total
               </span>
-              <span className="text-zinc-400 font-mono">
+              <span className="text-[#98989D] font-mono tabular-nums">
                 {totalPages} {totalPages === 1 ? 'Page' : 'Pages'} (~{avgPageSizeFormatted}/page)
               </span>
             </div>
@@ -1242,15 +1276,15 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                     setViewMode('two-page');
                   }
                 }}
-                className={`relative bg-zinc-900 rounded-xl border p-2.5 shadow-md transition-all cursor-pointer group hover:shadow-lg ${
+                className={`relative bg-[#1C1C1E] rounded-xl border p-2.5 transition-all cursor-pointer group ${
                   activePageIndex === index
-                    ? 'border-blue-500 ring-2 ring-blue-500/30'
-                    : 'border-zinc-800 hover:border-zinc-700'
+                    ? 'border-[#0A84FF] ring-2 ring-[#0A84FF]/25'
+                    : 'border-white/[0.10] hover:border-white/[0.18]'
                 }`}
               >
                 {/* Page Header inside card */}
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-800">
-                  <span className="text-xs font-bold text-zinc-100">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.08]">
+                  <span className="text-xs font-semibold text-[#F5F5F7] tabular-nums">
                     Page {pageItem.pageNumber}
                   </span>
 
@@ -1262,7 +1296,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                           e.stopPropagation();
                           onRotatePage(pageItem.pageNumber, 90);
                         }}
-                        className="p-1 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-md cursor-pointer"
+                        className="p-1 text-[#98989D] hover:text-[#F5F5F7] hover:bg-white/[0.08] rounded-md cursor-pointer"
                         title="Rotate 90°"
                       >
                         <RotateCw className="w-3 h-3" />
@@ -1277,8 +1311,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       }}
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer ${
                         pageItem.isStamped
-                          ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800'
-                          : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                          ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25'
+                          : 'bg-white/[0.06] text-[#98989D] border-white/[0.10]'
                       }`}
                     >
                       {pageItem.isStamped ? (
@@ -1287,7 +1321,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                         </>
                       ) : (
                         <>
-                          <Circle className="w-3 h-3 text-zinc-400" /> Skipped
+                          <Circle className="w-3 h-3 text-[#98989D]" /> Skipped
                         </>
                       )}
                     </button>
@@ -1295,7 +1329,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 </div>
 
                 {/* Page Thumbnail with Stamped Signature at Exact Spot */}
-                <div className="relative rounded-lg overflow-hidden border border-zinc-800 bg-[#07070a] shadow-2xs">
+                <div className="relative rounded-lg overflow-hidden border border-white/[0.08] bg-[#141416]">
                   <img
                     src={pageItem.imageUri}
                     alt={`Page ${pageItem.pageNumber}`}
@@ -1312,25 +1346,28 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
       {/* ========================================================================= */}
       {/* THUMBNAIL BAR AT BOTTOM FOR QUICK MULTI-PAGE FLIPPING                     */}
       {/* ========================================================================= */}
-      <div className="p-2.5 sm:p-3 bg-[#111118] border-t border-zinc-800 overflow-x-auto flex items-center justify-between gap-3">
+      <div className="p-2.5 sm:p-3 bg-[#1C1C1E] border-t border-white/[0.08] overflow-x-auto flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 overflow-x-auto">
-          <span className="text-xs font-semibold text-zinc-400 px-1 whitespace-nowrap">
+          <span className="text-xs font-semibold text-[#98989D] px-1 whitespace-nowrap">
             Pages:
           </span>
           {pages.map((p, idx) => (
-            <button
+            <GlassButton
               key={p.id}
               type="button"
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={() => {
                 setActivePageIndex(idx);
                 if (viewMode === 'two-page') {
                   setSpreadIndex(Math.floor(idx / 2) * 2);
                 }
               }}
-              className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`text-xs font-semibold whitespace-nowrap tabular-nums ${
                 activePageIndex === idx
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                  : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800'
+                  ? 'bg-[#0A84FF] text-white'
+                  : 'bg-white/[0.08] text-[#F5F5F7] hover:bg-white/[0.14]'
               }`}
             >
               <span>P{p.pageNumber}</span>
@@ -1341,42 +1378,50 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   }`}
                 />
               )}
-            </button>
+            </GlassButton>
           ))}
 
           {/* Quick Add Blank Page button on thumbnail bar */}
           {onAddBlankPage && (
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={() => {
                 onAddBlankPage();
                 setViewMode('two-page');
               }}
-              className="px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-800/80 rounded-lg flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+              icon={<Plus className="w-3 h-3" />}
+              className="text-xs font-semibold text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25 whitespace-nowrap"
               title="Add another page"
             >
-              <Plus className="w-3 h-3" /> Page
-            </button>
+              Page
+            </GlassButton>
           )}
         </div>
 
         {/* Right side controls */}
         <div className="flex items-center gap-2 shrink-0">
           <span
-            className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400 bg-zinc-900 px-2 py-1 rounded-lg border border-zinc-800"
+            className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-[#98989D] bg-[#141416] px-2 py-1 rounded-lg border border-white/[0.10] tabular-nums"
             title={`Total Document Weight: ${formatFileSize(effectiveFileSize)}`}
           >
-            <HardDrive className="w-3 h-3 text-blue-500" />
+            <HardDrive className="w-3 h-3 text-[#0A84FF]" />
             {formatFileSize(effectiveFileSize)}
           </span>
           {onRotateAllPages && (
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="sm"
+              pull={false}
               onClick={() => onRotateAllPages(90)}
-              className="text-[11px] font-medium text-zinc-300 hover:text-white flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 rounded-lg shrink-0 cursor-pointer border border-zinc-800"
+              icon={<RotateCw className="w-3 h-3" />}
+              className="text-[11px] font-medium text-[#F5F5F7] bg-white/[0.08] hover:bg-white/[0.14] shrink-0"
             >
-              <RotateCw className="w-3 h-3" /> Rotate All 90°
-            </button>
+              Rotate All 90°
+            </GlassButton>
           )}
         </div>
       </div>

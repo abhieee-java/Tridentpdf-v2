@@ -26,6 +26,8 @@ import {
 import { DocumentInfo, DocumentPage } from '../types';
 import { kindOf, formatBytes, formatEta } from './upload-tray';
 import { cn } from '../lib/utils';
+import { GlassButton } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 
 interface DocumentUploaderProps {
   onDocumentLoaded: (docInfo: DocumentInfo, pages: DocumentPage[]) => void;
@@ -306,38 +308,42 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
 
   if (pendingPdf) {
     return (
-      <div className="bg-white dark:bg-[#111118] rounded-2xl border border-amber-200 dark:border-amber-900/60 p-6 sm:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-xl space-y-5 animate-in fade-in">
+      <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-amber-500/25 p-6 sm:p-8 space-y-5 animate-in fade-in">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/80 border border-amber-200 dark:border-amber-800 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Lock className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-[#1F1F24] dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                 Password Protected PDF
               </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 truncate max-w-sm">
+              <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5 truncate max-w-sm tabular-nums">
                 "{pendingPdf.name}" ({formatFileSize(pendingPdf.size)}) is encrypted.
               </p>
             </div>
           </div>
 
-          <button
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
             onClick={() => {
               setPendingPdf(null);
               setPdfPassword('');
               setPasswordError(null);
             }}
-            className="p-1.5 rounded-xl bg-[#FAFAFB] dark:bg-zinc-800 hover:bg-[#F1F1F4] dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-400 border border-[#E6E6EA] dark:border-zinc-700 transition-colors cursor-pointer"
+            className="bg-black/[0.05] dark:bg-white/[0.09] text-[#6E6E73] dark:text-[#98989D] px-2"
             title="Cancel"
+            aria-label="Cancel password entry"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
 
         {passwordError && (
-          <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs rounded-xl flex items-center gap-2">
+          <div className="p-3 bg-rose-500/10 dark:bg-rose-500/12 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs rounded-xl flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{passwordError}</span>
           </div>
@@ -345,38 +351,46 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
 
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#1F1F24] dark:text-zinc-200 block">
+            <label htmlFor="pdf-unlock-password" className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] block">
               Enter Document Password
             </label>
-            <div className="relative">
-              <input
-                type={showPdfPassword ? 'text' : 'password'}
-                value={pdfPassword}
-                onChange={(e) => setPdfPassword(e.target.value)}
-                placeholder="Enter password..."
-                autoFocus
-                required
-                className="w-full bg-[#FAFAFB] dark:bg-zinc-900 text-[#1F1F24] dark:text-white placeholder-[#8A8A95] dark:placeholder-zinc-500 border border-[#E6E6EA] dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPdfPassword(!showPdfPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A8A95] dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200 cursor-pointer p-1 transition-colors"
-              >
-                {showPdfPassword ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
-            </div>
+            <GlassInput
+              id="pdf-unlock-password"
+              type={showPdfPassword ? 'text' : 'password'}
+              value={pdfPassword}
+              onValueChange={setPdfPassword}
+              clearable={false}
+              size="md"
+              material="tinted"
+              placeholder="Enter password..."
+              autoFocus
+              required
+              className="w-full bg-black/[0.04] dark:bg-white/[0.07] text-[#1D1D1F] dark:text-[#F5F5F7]"
+              end={
+                <button
+                  type="button"
+                  onClick={() => setShowPdfPassword(!showPdfPassword)}
+                  aria-label={showPdfPassword ? 'Hide password' : 'Show password'}
+                  className="text-[#8A8A95] dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-zinc-200 cursor-pointer p-1 transition-colors"
+                >
+                  {showPdfPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              }
+            />
           </div>
 
           <div className="flex items-center gap-2 pt-1">
-            <button
+            <GlassButton
               type="submit"
+              material="tinted"
+              size="md"
+              pull={false}
               disabled={isLoading || !pdfPassword}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="flex-1 bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] text-white font-semibold text-xs"
             >
               {isLoading ? (
                 <>
@@ -389,19 +403,22 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                   <span>Unlock & Open PDF</span>
                 </>
               )}
-            </button>
+            </GlassButton>
 
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="md"
+              pull={false}
               onClick={() => {
                 setPendingPdf(null);
                 setPdfPassword('');
                 setPasswordError(null);
               }}
-              className="px-4 py-2.5 rounded-xl bg-[#FAFAFB] dark:bg-zinc-800 hover:bg-[#F1F1F4] dark:hover:bg-zinc-700 text-[#1F1F24] dark:text-zinc-300 font-semibold text-xs border border-[#E6E6EA] dark:border-zinc-700 transition-colors cursor-pointer"
+              className="bg-black/[0.05] dark:bg-white/[0.09] text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold text-xs"
             >
               Cancel
-            </button>
+            </GlassButton>
           </div>
         </form>
       </div>
@@ -414,7 +431,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
     <div
       id="document-uploader-dropzone"
       data-upload-area="true"
-      className="bg-white dark:bg-[#111118] rounded-2xl border border-[#E6E6EA] dark:border-zinc-800 p-3.5 xs:p-5 sm:p-7 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-xl space-y-4"
+      className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10] p-3.5 xs:p-5 sm:p-7 space-y-4"
     >
       <input
         ref={fileInputRef}
@@ -442,17 +459,17 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
           if (e.dataTransfer.files) handleFiles(e.dataTransfer.files);
         }}
         onClick={() => fileInputRef.current?.click()}
-        className={`relative cursor-pointer rounded-2xl border-2 border-dashed transition-all p-5 xs:p-7 sm:p-10 text-center group ${
+        className={`relative cursor-pointer rounded-2xl border border-dashed transition-all p-5 xs:p-7 sm:p-10 text-center group ${
           dragOver
-            ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/40 scale-[1.01]'
-            : 'border-[#E6E6EA] dark:border-zinc-700 hover:border-blue-500 bg-[#FAFAFB] dark:bg-zinc-900/50 hover:bg-blue-50/40 dark:hover:bg-blue-950/20'
+            ? 'border-[#0071E3] dark:border-[#0A84FF] bg-[#0071E3]/[0.07] dark:bg-[#0A84FF]/[0.12] scale-[1.01]'
+            : 'border-black/[0.16] dark:border-white/[0.16] hover:border-[#0071E3]/60 dark:hover:border-[#0A84FF]/60 bg-[#F5F5F7] dark:bg-[#141416] hover:bg-[#0071E3]/[0.04] dark:hover:bg-[#0A84FF]/[0.06]'
         }`}
       >
         <div className="flex flex-col items-center">
           <motion.div
             animate={
               dragOver && !reduce
-                ? { y: [-2, -8, -2], scale: 1.1 }
+                ? { y: [-2, -8, -2], scale: 1.06 }
                 : { y: 0, scale: 1 }
             }
             transition={
@@ -460,10 +477,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                 ? { y: { repeat: Infinity, duration: 1.1, ease: 'easeInOut' } }
                 : { type: 'spring', stiffness: 300, damping: 18 }
             }
-            className={`w-14 h-14 xs:w-16 xs:h-16 rounded-2xl flex items-center justify-center mb-3 xs:mb-4 transition-colors duration-200 shadow-2xs border ${
+            className={`w-14 h-14 xs:w-16 xs:h-16 rounded-2xl flex items-center justify-center mb-3 xs:mb-4 transition-colors duration-200 border ${
               dragOver
-                ? 'bg-blue-600 text-white border-blue-500'
-                : 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900/40 group-hover:scale-105'
+                ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white border-transparent'
+                : 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] border-[#0071E3]/20 dark:border-[#0A84FF]/25 group-hover:scale-105'
             }`}
           >
             {mode === 'append' ? (
@@ -473,29 +490,29 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
             )}
           </motion.div>
 
-          <h3 className="text-base sm:text-lg font-bold text-[#1F1F24] dark:text-white mb-1">
+          <h3 className="text-base sm:text-lg font-bold text-[#1D1D1F] dark:text-[#F5F5F7] mb-1">
             {dragOver
               ? 'Drop files here to process'
               : mode === 'append'
               ? 'Add Pages to Document'
               : 'Choose a PDF or photos'}
           </h3>
-          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto mb-3 xs:mb-4 leading-relaxed">
-            Drop your <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">PDF document</strong> or <strong className="text-[#1F1F24] dark:text-zinc-200 font-semibold">page photos/scans</strong> (JPG, PNG).
+          <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D] max-w-md mx-auto mb-3 xs:mb-4 leading-relaxed">
+            Drop your <strong className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">PDF document</strong> or <strong className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">page photos/scans</strong> (JPG, PNG).
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] xs:text-[11px] sm:text-xs font-semibold border border-blue-200 dark:border-blue-800">
-              <FileText className="w-3.5 h-3.5" /> PDF Documents
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-[#F5F5F7] text-[10px] xs:text-[11px] sm:text-xs font-medium border border-black/[0.08] dark:border-white/[0.10]">
+              <FileText className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" /> PDF Documents
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] xs:text-[11px] sm:text-xs font-semibold border border-indigo-200 dark:border-indigo-800">
-              <Images className="w-3.5 h-3.5" /> Batch Page Images
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-[#F5F5F7] text-[10px] xs:text-[11px] sm:text-xs font-medium border border-black/[0.08] dark:border-white/[0.10]">
+              <Images className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" /> Batch Page Images
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[10px] xs:text-[11px] sm:text-xs font-semibold border border-emerald-200 dark:border-emerald-800">
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[10px] xs:text-[11px] sm:text-xs font-medium border border-emerald-500/25">
               <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Opens on your device
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#FAFAFB] dark:bg-zinc-800 text-[#1F1F24] dark:text-zinc-300 text-[10px] xs:text-[11px] sm:text-xs font-mono font-medium border border-[#E6E6EA] dark:border-zinc-700">
-              <HardDrive className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400" /> File size shown before you start
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white dark:bg-[#1C1C1E] text-[#6E6E73] dark:text-[#98989D] text-[10px] xs:text-[11px] sm:text-xs font-mono font-medium border border-black/[0.08] dark:border-white/[0.10]">
+              <HardDrive className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D]" /> File size shown before you start
             </span>
           </div>
         </div>
@@ -512,13 +529,16 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               of <span className="tabular-nums">{uploadCards.length}</span> processed
             </span>
             {doneCount > 0 && (
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 onClick={() => setUploadCards((list) => list.filter((u) => u.status !== 'done'))}
-                className="cursor-pointer text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline underline-offset-4"
+                className="bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-xs font-medium text-[#0071E3] dark:text-[#0A84FF]"
               >
                 Clear completed
-              </button>
+              </GlassButton>
             )}
           </div>
 
@@ -539,10 +559,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                     exit={{ opacity: 0, scale: 0.94, x: 24, transition: { duration: 0.18 } }}
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     className={cn(
-                      'relative flex items-center gap-3 rounded-xl border bg-white dark:bg-zinc-900 p-3 shadow-xs transition-colors',
+                      'relative flex items-center gap-3 rounded-xl border bg-white dark:bg-[#1C1C1E] p-3 transition-colors',
                       card.status === 'error'
-                        ? 'border-destructive/40 bg-destructive/5'
-                        : 'border-[#E6E6EA] dark:border-zinc-800'
+                        ? 'border-rose-500/30 bg-rose-500/5'
+                        : 'border-black/[0.08] dark:border-white/[0.10]'
                     )}
                   >
                     {/* Dog-ear colored file type badge */}
@@ -618,7 +638,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                     </div>
 
                     {/* Actions / Status Icon */}
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-2">
                       <AnimatePresence initial={false} mode="popLayout">
                         {card.status === 'done' && (
                           <motion.span
@@ -633,30 +653,32 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                           </motion.span>
                         )}
                         {card.status === 'error' && (
-                          <motion.button
+                          <GlassButton
                             key="retry"
                             type="button"
+                            material="tinted"
+                            size="sm"
+                            pull={false}
                             onClick={() => handleFiles([card.file])}
-                            initial={reduce ? { opacity: 0 } : { scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
                             aria-label={`Retry ${card.name}`}
-                            className="flex h-8 cursor-pointer items-center gap-1 rounded-lg border bg-popover dark:bg-zinc-800 px-2.5 font-medium text-xs outline-none transition-[background-color,scale] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+                            icon={<RotateCw className="w-3.5 h-3.5" />}
+                            className="bg-black/[0.05] dark:bg-white/[0.09] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7]"
                           >
-                            <RotateCw className="w-3.5 h-3.5" />
                             Retry
-                          </motion.button>
+                          </GlassButton>
                         )}
                       </AnimatePresence>
-                      <button
+                      <GlassButton
                         type="button"
+                        material="tinted"
+                        size="sm"
+                        pull={false}
                         onClick={() => removeCard(card.id)}
                         aria-label={`Remove ${card.name}`}
-                        className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+                        className="bg-black/[0.05] dark:bg-white/[0.09] text-[#6E6E73] dark:text-[#98989D] px-2"
                       >
                         <X className="w-3.5 h-3.5" />
-                      </button>
+                      </GlassButton>
                     </div>
                   </motion.li>
                 );
@@ -667,7 +689,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
       )}
 
       {errorMessage && (
-        <div className="flex items-center gap-2 p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 rounded-xl text-xs font-medium text-rose-700 dark:text-rose-300 animate-fadeIn">
+        <div className="flex items-center gap-2 p-3 bg-rose-500/10 dark:bg-rose-500/12 border border-rose-500/25 rounded-xl text-xs font-medium text-rose-700 dark:text-rose-300 animate-fadeIn">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>

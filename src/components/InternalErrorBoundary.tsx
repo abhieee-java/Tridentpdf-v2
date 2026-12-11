@@ -57,20 +57,20 @@ export class InternalErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="min-h-[340px] flex items-center justify-center p-6">
-          <div className="max-w-md w-full p-6 rounded-2xl bg-white dark:bg-[#12121c] border border-red-200 dark:border-red-950 shadow-xl text-center space-y-4">
+          <div className="max-w-md w-full p-6 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] text-center space-y-4">
             <div className={`w-12 h-12 rounded-full mx-auto flex items-center justify-center ${
               isChunkError
-                ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400'
-                : 'bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400'
+                ? 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF]'
+                : 'bg-rose-500/10 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400'
             }`}>
               {isChunkError ? <RefreshCw className="w-6 h-6 animate-spin" /> : <AlertTriangle className="w-6 h-6" />}
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-base font-extrabold text-[#1F1F24] dark:text-white">
+              <h3 className="text-base font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                 {isChunkError ? 'New Version Available' : 'Unexpected Tool Engine Error'}
               </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                 {isChunkError
                   ? 'A newer version of TridentPDF was recently deployed or your network connection was momentarily interrupted. Please refresh to load the latest engine.'
                   : 'An internal processing issue occurred in this tool. Our automated engineering monitoring has logged this incident and alerted the team.'}
@@ -78,8 +78,8 @@ export class InternalErrorBoundary extends Component<Props, State> {
             </div>
 
             {this.state.error?.message && (
-              <div className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/50 rounded-xl text-left">
-                <p className="text-[11px] font-mono text-red-700 dark:text-red-300 break-words line-clamp-2">
+              <div className="p-3 bg-rose-500/10 border border-rose-500/25 rounded-xl text-left">
+                <p className="text-[11px] font-mono text-rose-700 dark:text-rose-300 break-words line-clamp-2">
                   {this.state.error.message}
                 </p>
               </div>
@@ -90,7 +90,7 @@ export class InternalErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={this.handleHardReload}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] active:scale-95 text-white font-semibold text-xs rounded-xl transition-all cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Update & Reload</span>
@@ -99,7 +99,7 @@ export class InternalErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={this.handleReset}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] active:scale-95 text-white font-semibold text-xs rounded-xl transition-all cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reload Tool</span>
@@ -117,7 +117,7 @@ export class InternalErrorBoundary extends Component<Props, State> {
                     }
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 active:scale-95 text-[#1F1F24] dark:text-zinc-200 font-bold text-xs rounded-xl transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] active:scale-95 text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold text-xs rounded-xl transition-all cursor-pointer"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>Return Home</span>

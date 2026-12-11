@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   ExternalLink
 } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
+import { Switch } from '@/components/liquid-glass/controls/Switch';
 import {
   hasRecordedDpdpConsent,
   getDpdpConsentPreferences,
@@ -116,21 +118,20 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
       className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[380px] z-50 transition-all duration-300 ease-out pointer-events-auto"
       style={{ contain: 'layout paint' }}
     >
-      <div className="bg-white/95 dark:bg-[#0e0e16]/95 backdrop-blur-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] rounded-3xl p-5 sm:p-6 text-slate-900 dark:text-zinc-100 flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
+      <div className="bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.10] shadow-md rounded-3xl p-5 sm:p-6 text-[#1D1D1F] dark:text-[#F5F5F7] flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
         
         {/* Top Header: Icon + Title + Close Button */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-zinc-800 text-blue-600 dark:text-cyan-400 border border-blue-100 dark:border-zinc-700/80 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
               <Cookie className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-white tracking-tight leading-tight">
+              <h3 className="font-semibold text-base text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight leading-tight">
                 Privacy &amp; Cookies
               </h3>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                   Choose privacy preferences
                 </span>
               </div>
@@ -140,7 +141,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
           <button
             type="button"
             onClick={handleAllowEssentialOnly}
-            className="p-1.5 text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 text-[#8E8E93] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
             title="Accept essential only and close"
             aria-label="Close and keep essential cookies only"
           >
@@ -149,25 +150,25 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
         </div>
 
         {/* Minimal Text: Clear and Reassuring */}
-        <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+        <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
           Accept all to allow Microsoft Clarity usage analytics and session recordings. You can also use the PDF tools with essential cookies only.
         </p>
 
         {/* Expanded 3 Category Options */}
         {isExpanded && (
-          <div className="space-y-2.5 pt-1 border-t border-slate-100 dark:border-zinc-800/80 animate-in fade-in duration-200">
+          <div className="space-y-2.5 pt-1 border-t border-black/[0.08] dark:border-white/[0.08] animate-in fade-in duration-200">
             {/* Category 1: Essential Local Processing (Always Active) */}
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 flex items-start justify-between gap-3">
+            <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                  <span className="font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7]">
                     1. Essential Storage
                   </span>
-                  <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-1.5 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/50">
+                  <span className="text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/15 px-1.5 py-0.5 rounded-md border border-emerald-500/25">
                     Always Active
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-snug">
+                <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1 leading-snug">
                   Core client-side WebAssembly execution, cryptographic signatures, and memory cleanup.
                 </p>
               </div>
@@ -175,50 +176,40 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
             </div>
 
             {/* Category 2: Preferences & Theme */}
-            <label className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 flex items-start justify-between gap-3 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-zinc-800/50 transition-colors">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-xs text-slate-900 dark:text-white">
-                    2. Preferences &amp; Theme
-                  </span>
-                  <span className="text-[9px] font-medium text-blue-700 dark:text-cyan-400 bg-blue-50 dark:bg-blue-950/80 px-1.5 py-0.5 rounded-md border border-blue-200 dark:border-blue-800/50">
-                    Functional
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-snug">
-                  Remembers Dark/Light theme mode, recent tools, and document zoom settings in local storage.
-                </p>
+            <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[9px] font-medium text-[#0071E3] dark:text-[#0A84FF] bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 px-1.5 py-0.5 rounded-md">
+                  Functional
+                </span>
               </div>
-              <input
-                type="checkbox"
+              <Switch
+                size="sm"
+                color="#0071E3"
+                labelSide="left"
+                label="2. Preferences & Theme"
+                description="Remembers Dark/Light theme mode, recent tools, and document zoom settings in local storage."
                 checked={allowPreferences}
-                onChange={(e) => setAllowPreferences(e.target.checked)}
-                className="w-5 h-5 rounded-md text-blue-600 dark:text-cyan-400 focus:ring-blue-500 mt-0.5 cursor-pointer shrink-0"
+                onChange={setAllowPreferences}
               />
-            </label>
+            </div>
 
             {/* Category 3: Anonymous Diagnostics */}
-            <label className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 flex items-start justify-between gap-3 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-zinc-800/50 transition-colors">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-xs text-slate-900 dark:text-white">
-                    3. Diagnostics and Microsoft Clarity
-                  </span>
-                  <span className="text-[9px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 px-1.5 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
-                    Diagnostics
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-snug">
-                  Allow local error diagnostics and Microsoft Clarity usage analytics, including session recordings.
-                </p>
+            <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[9px] font-medium text-amber-700 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-500/15 px-1.5 py-0.5 rounded-md border border-amber-500/25">
+                  Diagnostics
+                </span>
               </div>
-              <input
-                type="checkbox"
+              <Switch
+                size="sm"
+                color="#0071E3"
+                labelSide="left"
+                label="3. Diagnostics and Microsoft Clarity"
+                description="Allow local error diagnostics and Microsoft Clarity usage analytics, including session recordings."
                 checked={allowTelemetry}
-                onChange={(e) => setAllowTelemetry(e.target.checked)}
-                className="w-5 h-5 rounded-md text-blue-600 dark:text-cyan-400 focus:ring-blue-500 mt-0.5 cursor-pointer shrink-0"
+                onChange={setAllowTelemetry}
               />
-            </label>
+            </div>
           </div>
         )}
 
@@ -227,29 +218,31 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
           {isExpanded ? (
             <>
               {/* Save Custom Choices */}
-              <button
-                type="button"
+              <GlassButton
+                material="tinted"
+                size="lg"
                 onClick={handleSaveCustomChoices}
-                className="w-full h-11 sm:h-12 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-500 active:scale-[0.98] rounded-2xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                className="w-full font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] rounded-2xl"
               >
                 <Check className="w-4 h-4" />
                 <span>Save Preferences</span>
-              </button>
+              </GlassButton>
 
               {/* Allow Essential Only */}
-              <button
-                type="button"
+              <GlassButton
+                material="tinted"
+                size="lg"
                 onClick={handleAllowEssentialOnly}
-                className="w-full h-11 sm:h-12 text-sm font-semibold text-slate-800 dark:text-zinc-100 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-200/80 dark:border-zinc-700 active:scale-[0.98] rounded-2xl transition-all cursor-pointer flex items-center justify-center"
+                className="w-full font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.09] dark:hover:bg-white/[0.14] rounded-2xl"
               >
                 <span>Allow Essential Only</span>
-              </button>
+              </GlassButton>
 
               {/* Collapse details */}
               <button
                 type="button"
                 onClick={() => setIsExpanded(false)}
-                className="w-full h-9 text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1"
+                className="w-full h-9 text-xs font-medium text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] transition-colors cursor-pointer flex items-center justify-center gap-1"
               >
                 <span>Hide Options</span>
                 <ChevronUp className="w-3.5 h-3.5" />
@@ -258,29 +251,31 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
           ) : (
             <>
               {/* 1. Primary Big Button: Accept All */}
-              <button
-                type="button"
+              <GlassButton
+                material="tinted"
+                size="lg"
                 onClick={handleAllowAll}
-                className="w-full h-11 sm:h-12 text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-700 dark:hover:bg-blue-800 active:scale-[0.98] rounded-2xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                className="w-full font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] rounded-2xl"
               >
                 <Check className="w-4 h-4" />
                 <span>Accept All</span>
-              </button>
+              </GlassButton>
 
               {/* 2. Secondary Big Button: Allow Essential Only */}
-              <button
-                type="button"
+              <GlassButton
+                material="tinted"
+                size="lg"
                 onClick={handleAllowEssentialOnly}
-                className="w-full h-11 sm:h-12 text-sm font-semibold text-slate-800 dark:text-zinc-100 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-200/80 dark:border-zinc-700 active:scale-[0.98] rounded-2xl transition-all cursor-pointer flex items-center justify-center"
+                className="w-full font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.09] dark:hover:bg-white/[0.14] rounded-2xl"
               >
                 <span>Allow Essential Only</span>
-              </button>
+              </GlassButton>
 
               {/* 3. Tertiary Manage Button: Customize (3 Options) */}
               <button
                 type="button"
                 onClick={() => setIsExpanded(true)}
-                className="w-full h-9 text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-zinc-800/40 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full h-9 text-xs font-semibold text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Sliders className="w-3.5 h-3.5" />
                 <span>Manage Preferences (3 Options)</span>
@@ -291,11 +286,11 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
         </div>
 
         {/* Minimal Footer Links */}
-        <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400 dark:text-zinc-500 pt-1 border-t border-slate-100 dark:border-zinc-800/70">
+        <div className="flex items-center justify-center gap-2 text-[11px] text-[#8E8E93] dark:text-[#98989D] pt-1 border-t border-black/[0.08] dark:border-white/[0.08]">
           <button
             type="button"
             onClick={() => onOpenComplianceCenter('notice')}
-            className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer"
+            className="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
           >
             Privacy Policy
           </button>
@@ -303,7 +298,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenComplianceCenter('rights')}
-            className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer"
+            className="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
           >
             S&amp;P Security
           </button>
@@ -311,7 +306,7 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenComplianceCenter('notice')}
-            className="hover:text-blue-600 dark:hover:text-cyan-400 hover:underline cursor-pointer"
+            className="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
           >
             DPDP Notice
           </button>

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { RotateCcw, Trash2, Check, PenTool } from 'lucide-react';
 
 interface SignatureCanvasProps {
@@ -157,7 +158,7 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
   return (
     <div className="flex flex-col gap-3">
       {/* Canvas Box (Solid White Paper Surface for Optimal Ink Contrast) */}
-      <div className="relative w-full h-48 sm:h-56 bg-white rounded-xl border-2 border-slate-300 dark:border-slate-600 overflow-hidden shadow-xs touch-none">
+      <div className="relative w-full h-48 sm:h-56 bg-white rounded-xl border border-black/[0.14] overflow-hidden shadow-xs touch-none">
         <canvas
           ref={canvasRef}
           className="w-full h-full cursor-crosshair block bg-white"
@@ -189,55 +190,52 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({
 
       {/* Action Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 xs:gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Stroke Width Selector */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-            {[
-              { label: 'Fine', val: 2.2 },
-              { label: 'Medium', val: 3.5 },
-              { label: 'Bold', val: 5.0 },
-            ].map((s) => (
-              <button
-                key={s.label}
-                type="button"
-                onClick={() => setStrokeWidth(s.val)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-all active:scale-95 cursor-pointer ${
-                  strokeWidth === s.val
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <GlassTabs<string>
+            aria-label="Pen stroke width"
+            size="sm"
+            value={String(strokeWidth)}
+            onValueChange={(val) => setStrokeWidth(Number(val))}
+            options={[
+              { value: '2.2', label: 'Fine' },
+              { value: '3.5', label: 'Medium' },
+              { value: '5', label: 'Bold' },
+            ]}
+          />
 
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={handleUndo}
             disabled={!hasContent}
-            className="flex items-center gap-1 px-2.5 xs:px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-all active:scale-95 cursor-pointer"
+            className="text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Undo
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={handleClear}
             disabled={!hasContent}
-            className="flex items-center gap-1 px-2.5 xs:px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 rounded-lg transition-all active:scale-95 cursor-pointer"
+            className="text-xs font-medium text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/80"
           >
             <Trash2 className="w-3.5 h-3.5" /> Clear
-          </button>
+          </GlassButton>
         </div>
 
         {hasContent && (
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={handleConfirm}
-            className="w-full sm:w-auto justify-center flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 rounded-lg shadow-xs transition-all cursor-pointer animate-in fade-in zoom-in-95 duration-150"
+            className="w-full sm:w-auto text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs animate-in fade-in zoom-in-95 duration-150"
           >
             <Check className="w-3.5 h-3.5" /> Use Drawn Signature
-          </button>
+          </GlassButton>
         )}
       </div>
     </div>

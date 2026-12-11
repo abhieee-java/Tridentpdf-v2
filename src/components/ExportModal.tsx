@@ -1,6 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useState, useEffect } from 'react';
 import { PDFDocument } from 'pdf-lib';
+import {
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogTitle,
+} from '@/components/liquid-glass/glass-dialog';
 import { needsNativeExport } from '../utils/pdfPreservation';
 import JSZip from 'jszip';
 import { DocumentInfo, DocumentPage, SignatureData, SignaturePlacement } from '../types';
@@ -50,28 +55,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportedBlobUrl, setExportedBlobUrl] = useState<string | null>(null);
   const [lastExportedType, setLastExportedType] = useState<'pdf' | 'zip' | 'single' | null>(null);
-
-  const modalRef = useRef<HTMLDivElement>(null);
-
-  // Lock body scroll completely when the modal is open to remove background scrolling
-  useEffect(() => {
-    if (isOpen) {
-      const originalStyle = window.getComputedStyle(document.body).overflow;
-      document.body.style.overflow = 'hidden';
-
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          onClose();
-        }
-      };
-      window.addEventListener('keydown', handleKeyDown);
-
-      return () => {
-        document.body.style.overflow = originalStyle;
-        window.removeEventListener('keydown', handleKeyDown);
-      };
-    }
-  }, [isOpen, onClose]);
 
   // Cleanup exported Blob URL on unmount or replacement to free memory
   useEffect(() => {
@@ -358,66 +341,47 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
   };
 
-  const modalContent = (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Choose Download Format"
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 xs:p-4 bg-black/50 dark:bg-black/80 backdrop-blur-xs overflow-y-auto animate-backdrop-in"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        width: '100vw',
-        height: '100vh',
-        zIndex: 9999,
-        margin: 0,
+  return (
+    <GlassDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
     >
-      <div
-        ref={modalRef}
+      <GlassDialogContent
         id="download-signed-documents-section"
-        className="bg-white dark:bg-[#111118] rounded-2xl xs:rounded-3xl border border-[#E6E6EA] dark:border-zinc-800 shadow-[0_20px_60px_rgba(0,0,0,0.15)] dark:shadow-2xl w-full max-w-md max-h-[min(90vh,760px)] flex flex-col overflow-hidden animate-modal-in mx-auto shrink-0"
-        onClick={(e) => e.stopPropagation()}
+        aria-label="Choose Download Format"
+        className="max-w-md"
       >
         {/* Modal Header */}
-        <div className="p-3.5 xs:p-4 sm:p-5 border-b border-[#E6E6EA] dark:border-zinc-800 flex items-center justify-between shrink-0">
+        <div className="flex items-start justify-between gap-3 pb-2 border-b border-black/10 dark:border-white/10">
           <div>
-            <h3 className="text-base sm:text-lg font-bold text-[#1F1F24] dark:text-white">
-              Choose Download Format
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            <GlassDialogTitle>Choose Download Format</GlassDialogTitle>
+            <GlassDialogDescription className="mt-1">
               Select your preferred export method
-            </p>
+            </GlassDialogDescription>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close download dialog"
-            className="p-1.5 text-[#8A8A95] dark:text-zinc-400 hover:text-[#1F1F24] dark:hover:text-white hover:bg-[#FAFAFB] dark:hover:bg-zinc-800 rounded-full transition-colors cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 transition-colors cursor-pointer shrink-0"
           >
             <XIcon className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-3.5 xs:p-4 sm:p-5 space-y-2.5 xs:space-y-3 overflow-y-auto">
+        <div className="min-h-0 max-h-[68vh] overflow-y-auto space-y-3 pr-0.5">
           {/* Option 1: Complete PDF */}
           <button
             type="button"
             disabled={isExporting !== null}
             onClick={handleExportPdf}
-            className="w-full flex items-center justify-between p-3 xs:p-3.5 rounded-xl border border-blue-500 bg-blue-50/20 dark:bg-blue-950/20 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 active:scale-[0.99] transition-all text-left group cursor-pointer gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none"
+            className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-[#0071E3]/25 dark:border-[#0A84FF]/30 bg-[#0071E3]/8 dark:bg-[#0A84FF]/12 hover:bg-[#0071E3]/12 dark:hover:bg-[#0A84FF]/18 active:scale-[0.99] transition-colors text-left group cursor-pointer gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none"
           >
-            <div className="flex items-center gap-2.5 xs:gap-3 min-w-0 flex-1">
-              <div className="w-9 h-9 xs:w-10 xs:h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-10 h-10 rounded-xl bg-[#0071E3] dark:bg-[#0A84FF] text-white flex items-center justify-center shrink-0">
                 {isExporting === 'pdf' ? (
                   <Loader2Icon className="w-5 h-5 animate-spin" />
                 ) : (
@@ -425,15 +389,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block text-xs sm:text-sm font-bold text-[#1F1F24] dark:text-white truncate">
+                <span className="block text-xs sm:text-sm font-semibold truncate">
                   Download as Individual PDF File
                 </span>
-                <span className="block text-[10px] xs:text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
+                <span className="block text-[11px] opacity-70 truncate">
                   Complete signed PDF document (.pdf)
                 </span>
               </div>
             </div>
-            <DownloadIcon className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+            <DownloadIcon className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] shrink-0" />
           </button>
 
           {/* Option 2: Download ZIP of all pages */}
@@ -441,10 +405,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             type="button"
             disabled={isExporting !== null}
             onClick={handleExportZip}
-            className="w-full flex items-center justify-between p-3 xs:p-3.5 rounded-xl border border-[#E6E6EA] dark:border-zinc-800 hover:border-indigo-400 dark:hover:border-zinc-700 bg-[#FAFAFB] dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-800 active:scale-[0.99] transition-all text-left group cursor-pointer gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none"
+            className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-black/[0.08] dark:border-white/[0.10] bg-black/[0.03] dark:bg-white/[0.04] hover:border-[#0071E3]/35 dark:hover:border-[#0A84FF]/35 active:scale-[0.99] transition-colors text-left group cursor-pointer gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none"
           >
-            <div className="flex items-center gap-2.5 xs:gap-3 min-w-0 flex-1">
-              <div className="w-9 h-9 xs:w-10 xs:h-10 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-10 h-10 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center justify-center shrink-0">
                 {isExporting === 'zip' ? (
                   <Loader2Icon className="w-5 h-5 animate-spin" />
                 ) : (
@@ -452,15 +416,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block text-xs sm:text-sm font-bold text-[#1F1F24] dark:text-white truncate">
+                <span className="block text-xs sm:text-sm font-semibold truncate">
                   Download as ZIP File
                 </span>
-                <span className="block text-[10px] xs:text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
+                <span className="block text-[11px] opacity-70 truncate">
                   All pages bundled as separate images (.zip)
                 </span>
               </div>
             </div>
-            <DownloadIcon className="w-4 h-4 text-[#8A8A95] dark:text-zinc-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors shrink-0" />
+            <DownloadIcon className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors shrink-0" />
           </button>
 
           {/* Success Banner */}
@@ -480,19 +444,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           )}
 
           {/* Subtle note */}
-          <div className="pt-1 flex items-center justify-center gap-1 text-[10px] text-zinc-600 dark:text-zinc-400">
+          <div className="pt-1 flex items-center justify-center gap-1 text-[10px] opacity-70">
             <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Secure 100% offline client-side generation.</span>
           </div>
         </div>
-      </div>
-    </div>
+      </GlassDialogContent>
+    </GlassDialog>
   );
-
-  if (typeof document !== 'undefined') {
-    return createPortal(modalContent, document.body);
-  }
-
-  return modalContent;
 };
 

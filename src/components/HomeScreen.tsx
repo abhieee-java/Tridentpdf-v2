@@ -1,5 +1,4 @@
-import { GlassButton } from './liquid-glass/glass-button';
-import { GlassCard } from './liquid-glass/glass-card';
+import { GlassButton } from '@/components/liquid-glass';
 import React, { useRef, useState, useMemo, useEffect } from 'react';
 import {
   Upload,
@@ -62,7 +61,7 @@ function highlightMatch(text: string, query?: string): React.ReactNode {
         regex.test(part) ? (
           <mark
             key={i}
-            className="bg-blue-500/12 dark:bg-cyan-400/20 text-blue-700 dark:text-cyan-300 font-semibold rounded-[3px] px-1 py-0.2 not-italic"
+            className="bg-[#0071E3]/12 dark:bg-[#0A84FF]/20 text-[#0071E3] dark:text-[#409CFF] font-semibold rounded-[3px] px-1 py-0.2 not-italic"
           >
             {part}
           </mark>
@@ -395,7 +394,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         
         {/* Mobile Header & Action */}
         {!documentInfo ? (
-          <GlassCard role="region" className="mobile-pdf-intro rounded-3xl" aria-labelledby="mobile-tools-title">
+          <section className="mobile-pdf-intro rounded-3xl" aria-labelledby="mobile-tools-title">
             <h1 id="mobile-tools-title">PDF tools</h1>
             <p>Merge files, split pages, or sign a document. Choose a PDF to start or explore the tools below.</p>
             <GlassButton material="tinted" pull={false} type="button" className="app-primary" onClick={handleGenericSelectPdf}>
@@ -404,45 +403,49 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <button type="button" className="sample-link" disabled={loadingSample} onClick={handleLoadSamplePdf}>
               {loadingSample ? 'Opening sample…' : 'Try a sample PDF'}
             </button>
-          </GlassCard>
+          </section>
         ) : (
-          /* Mobile Active Document Card with gorgeous high-contrast backdrop and vibrant typography */
-          <div className="p-4 rounded-2xl bg-[#f4f1ff] dark:bg-[#10101c] border-2 border-blue-600/70 dark:border-cyan-400/70 text-[#1F1F24] dark:text-white shadow-md space-y-3 w-full animate-in fade-in duration-200">
+          /* Mobile Active Document Card */
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] text-[#1D1D1F] dark:text-[#F5F5F7] shadow-xs space-y-3 w-full animate-in fade-in duration-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-600/10 dark:bg-cyan-500/10 border border-blue-600/20 dark:border-cyan-400/20 flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5 text-blue-700 dark:text-cyan-400" />
+              <div className="w-10 h-10 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 flex items-center justify-center shrink-0">
+                <FileText className="w-5 h-5 text-[#0071E3] dark:text-[#0A84FF]" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1 drop-shadow-2xs" style={{ background: 'transparent', backgroundColor: 'transparent', boxShadow: 'none', border: 'none', textShadow: 'none' }}>
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Active PDF Loaded
+                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" /> Active PDF
                 </span>
-                <p className="text-xs font-black truncate text-blue-950 dark:text-white leading-normal mt-0.5 drop-shadow-2xs" style={{ background: 'transparent', backgroundColor: 'transparent', boxShadow: 'none', border: 'none', textShadow: 'none' }}>
+                <p className="text-xs font-semibold truncate text-[#1D1D1F] dark:text-[#F5F5F7] leading-normal mt-0.5">
                   {documentInfo.name}
                 </p>
-                <p className="text-[10px] text-blue-800 dark:text-cyan-300 font-extrabold font-mono mt-0.5" style={{ background: 'transparent', backgroundColor: 'transparent', boxShadow: 'none', border: 'none', textShadow: 'none' }}>
+                <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-mono tabular-nums mt-0.5">
                   {formatFileSize(documentInfo.fileSize)} · {documentInfo.totalPages > 0 ? `${documentInfo.totalPages} pages` : 'Scanning...'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-2.5 border-t border-blue-200/60 dark:border-zinc-800/80">
+            <div className="flex items-center gap-2 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.08]">
               {onSwitchDocument && (
-                <button
-                  type="button"
+                <GlassButton
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex-1 py-2 text-center text-xs font-black bg-blue-600 hover:bg-blue-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 text-white dark:text-zinc-950 rounded-xl active:scale-95 transition-all cursor-pointer"
+                  className="flex-1 font-semibold bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] text-white rounded-xl"
                 >
                   Switch File
-                </button>
+                </GlassButton>
               )}
               {onReset && (
-                <button
-                  type="button"
+                <GlassButton
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={onReset}
-                  className="px-3.5 py-2 text-center text-xs font-black bg-rose-600 hover:bg-rose-700 text-white rounded-xl active:scale-95 transition-all cursor-pointer"
+                  className="font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl"
                 >
                   Clear
-                </button>
+                </GlassButton>
               )}
             </div>
           </div>
@@ -450,7 +453,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* Mobile Search Input */}
         <div id="mobile-tools-section" tabIndex={-1} className="relative w-full group/mobsearch scroll-mt-20">
-          <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-200 group-focus-within/mobsearch:scale-110" />
+          <Search className="w-4 h-4 text-[#6E6E73] dark:text-[#98989D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200 group-focus-within/mobsearch:text-[#0071E3] dark:group-focus-within/mobsearch:text-[#0A84FF]" />
           <input
             id="mobile-tool-search-input"
             name="mobileToolSearch"
@@ -460,7 +463,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search tools by name or task"
-            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white/90 dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs font-medium transition-all duration-200"
+            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] text-xs text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] dark:placeholder-[#98989D] focus:outline-none focus:border-[#0071E3] dark:focus:border-[#0A84FF] focus:ring-2 focus:ring-[#0071E3]/15 font-medium transition-all duration-200"
           />
           {searchQuery && (
             <button
@@ -485,10 +488,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   aria-pressed={isActive}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer border ${
+                  className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors shrink-0 cursor-pointer border ${
                     isActive
-                      ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-700 dark:border-blue-600 shadow-xs'
-                      : 'bg-white dark:bg-[#11111b] hover:bg-slate-50 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-[#EBE7F7] dark:border-zinc-800 shadow-2xs'
+                      ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white border-transparent'
+                      : 'bg-white dark:bg-[#1C1C1E] hover:bg-black/[0.03] dark:hover:bg-white/[0.06] text-[#48484A] dark:text-[#AEAEB2] border-black/[0.08] dark:border-white/[0.10]'
                   }`}
                 >
                   {cat.label}
@@ -500,14 +503,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* Mobile Search Match Counter Helper */}
         {searchQuery && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-[11px] text-zinc-500 font-semibold">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-[11px] text-[#6E6E73] dark:text-[#98989D] font-medium">
             <span>Found {filteredTools.length} {filteredTools.length === 1 ? 'tool' : 'tools'}</span>
           </div>
         )}
 
         {/* Mobile 2-Column / 1-Column Tool Grid */}
         {filteredTools.length === 0 ? (
-          <div className="bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-800/90 rounded-2xl p-6 text-center shadow-2xs">
+          <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 text-center shadow-xs">
             <EmptySearchIllustration
               query={searchQuery}
               title="No Matching PDF Tools"
@@ -555,18 +558,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         
         {/* Desktop Hero Banner with Drag-and-Drop Dropzone UI */}
         {!documentInfo && (
-          <GlassCard
-            className="home-screen-hero-banner relative rounded-3xl bg-white dark:bg-[#08090E] p-8 lg:p-10 overflow-hidden border border-[#E2E8F0] dark:border-zinc-800 shadow-xl dark:shadow-2xl"
+          <div
+            className="home-screen-hero-banner relative rounded-3xl bg-white dark:bg-[#1C1C1E] p-8 lg:p-10 overflow-hidden border border-black/[0.08] dark:border-white/[0.10] shadow-xs"
           >
             <div className="relative z-10 grid grid-cols-12 gap-8 lg:gap-12 items-center w-full">
               
               {/* Hero Left: Product Copy & Trust Flags */}
               <div className="col-span-12 lg:col-span-7 2xl:col-span-8 space-y-5 text-left">
                 <div className="space-y-2.5">
-                  <h1 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight text-[#111827] dark:text-white">
+                  <h1 className="text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight leading-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                     PDF tools
                   </h1>
-                  <p className="text-sm lg:text-base xl:text-lg font-medium leading-relaxed max-w-3xl text-[#4B5563] dark:text-zinc-300">
+                  <p className="text-sm lg:text-base xl:text-lg font-normal leading-relaxed max-w-3xl text-[#6E6E73] dark:text-[#98989D]">
                     Combine files, make a PDF smaller, convert it to Word or JPG, or add your signature.
                   </p>
                 </div>
@@ -582,11 +585,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <span>Choose a PDF</span>
                   </GlassButton>
 
-                  <button
+                  <GlassButton
+                    material="tinted"
+                    pull={false}
                     type="button"
                     onClick={handleLoadSamplePdf}
                     disabled={loadingSample}
-                    className="app-secondary"
+                    className="app-secondary bg-black/[0.05] dark:bg-white/[0.09] text-[#1D1D1F] dark:text-[#F5F5F7]"
                   >
                     {loadingSample ? (
                       <RefreshCw className="w-4 h-4 animate-spin" />
@@ -594,7 +599,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       <Sparkles className="w-4 h-4" />
                     )}
                     <span>{loadingSample ? 'Loading Sample...' : 'Try a sample'}</span>
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
 
@@ -609,42 +614,40 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </div>
 
             </div>
-          </GlassCard>
+          </div>
         )}
 
         {/* Desktop Active Document Workspace Hub */}
         {documentInfo && (
-          <div className="active-document-hub bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-6 text-white shadow-xl flex items-center justify-between gap-6 animate-in fade-in duration-300">
+          <div className="active-document-hub bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-3xl p-6 text-[#1D1D1F] dark:text-[#F5F5F7] shadow-xs flex items-center justify-between gap-6 animate-in fade-in duration-300">
             <div className="flex items-center gap-4 min-w-0 flex-1">
-              <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20">
-                <FileText className="w-7 h-7 text-white" />
+              <div className="w-12 h-12 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 flex items-center justify-center shrink-0">
+                <FileText className="w-6 h-6 text-[#0071E3] dark:text-[#0A84FF]" />
               </div>
               
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1 shadow-inner">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400" /> PDF Ready — Click Any Tool Below
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center gap-2 flex-wrap text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D]">
+                  <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> PDF Ready — Click Any Tool Below
                   </span>
-                  
                   {performanceRating && (
-                    <span 
-                      className={`px-2.5 py-0.5 rounded-full border font-extrabold text-[10px] uppercase tracking-wider shadow-inner ${performanceRating.colorClass}`}
-                    >
-                      {performanceRating.label}
-                    </span>
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-[#6E6E73] dark:text-[#98989D]">
+                        {performanceRating.label}
+                      </span>
+                    </>
                   )}
                 </div>
 
                 <h2 
-                  className="text-xl font-extrabold truncate w-full text-white" 
+                  className="text-xl font-bold truncate w-full text-[#1D1D1F] dark:text-[#F5F5F7]" 
                   title={documentInfo.name}
                 >
                   {documentInfo.name}
                 </h2>
 
-                <p 
-                  className="text-xs text-blue-100 font-semibold flex items-center gap-1 text-white"
-                >
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] font-medium flex items-center gap-1.5">
                   <span className="font-mono tabular-nums">{formatFileSize(documentInfo.fileSize)}</span>
                   <span>·</span>
                   <span className="font-mono">{documentInfo.totalPages > 0 ? `${documentInfo.totalPages} pages` : 'Reading pages...'}</span>
@@ -655,25 +658,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             {/* Quick interactive workspace utilities */}
             <div className="flex items-center gap-2 shrink-0">
               {onSwitchDocument && (
-                <button
-                  type="button"
+                <GlassButton
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                  className="font-semibold bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.09] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Choose Another PDF</span>
-                </button>
+                </GlassButton>
               )}
 
               {onReset && (
-                <button
-                  type="button"
+                <GlassButton
+                  material="tinted"
+                  size="sm"
+                  pull={false}
                   onClick={onReset}
-                  className="px-4 py-2 text-xs font-bold bg-rose-600/30 hover:bg-rose-600/50 border border-rose-500/20 text-rose-100 rounded-xl transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                  className="font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-rose-300" />
+                  <Trash2 className="w-3.5 h-3.5" />
                   <span>Close PDF</span>
-                </button>
+                </GlassButton>
               )}
             </div>
           </div>
@@ -682,7 +689,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* Recommended Actions Section (If document is loaded) */}
         {documentInfo && (
           <div className="space-y-4 animate-in fade-in duration-300">
-            <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D] flex items-center gap-1.5">
               <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
               What would you like to do with this PDF?
             </h3>
@@ -698,22 +705,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       e.preventDefault();
                       onSelectTool(tool.id);
                     }}
-                    className="p-4 bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 hover:border-blue-500 dark:hover:border-blue-400/80 rounded-xl cursor-pointer transition-all hover:shadow-xs active:scale-98 flex items-center justify-between group no-underline text-inherit"
+                    className="p-4 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] hover:border-[#0071E3]/40 dark:hover:border-[#0A84FF]/40 rounded-xl cursor-pointer transition-colors active:scale-98 flex items-center justify-between group no-underline text-inherit"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="directory-icon">
                         {React.createElement(tool.icon, { className: 'w-4.5 h-4.5' })}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-extrabold text-[#111827] dark:text-white truncate group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
+                        <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors">
                           {tool.name}
                         </h4>
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                        <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] truncate">
                           {tool.description}
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                    <ArrowRight className="w-4 h-4 text-[#86868B] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
                   </a>
                 );
               })}
@@ -725,17 +732,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <div id="studio-tools-section" tabIndex={-1} className="space-y-6 focus:outline-none scroll-mt-20">
           
           {/* Dynamic Navigation Toolbar & Search HUD */}
-          <div className="flex items-center justify-between gap-4 border-b border-[#F1F3F5] dark:border-zinc-800/80 pb-4">
+          <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] dark:border-white/[0.08] pb-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-extrabold text-[#111827] dark:text-white tracking-tight">
+                <h2 className="text-xl font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
                   {documentInfo ? 'Choose a tool for this PDF' : 'All PDF tools'}
                 </h2>
-                <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/60 tabular-nums">
+                <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                   {filteredTools.length} {filteredTools.length === 1 ? 'Tool' : 'Tools'}
                 </span>
               </div>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              <p className="text-xs text-[#6E6E73] dark:text-[#98989D]">
                 {documentInfo
                   ? 'Choose a tool to continue with your open file.'
                   : 'Search for a task or browse by category.'}
@@ -744,7 +751,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             {/* Desktop Search HUD */}
             <div className="relative w-80 lg:w-96 xl:w-[440px] group/search">
-              <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-200 group-focus-within/search:scale-110" />
+              <Search className="w-4 h-4 text-[#6E6E73] dark:text-[#98989D] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200 group-focus-within/search:text-[#0071E3] dark:group-focus-within/search:text-[#0A84FF]" />
               <input
                 id="desktop-tool-search-input"
                 name="desktopToolSearch"
@@ -759,7 +766,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   }
                 }}
                 placeholder="Try “combine files” or “sign a PDF”"
-                className="w-full pl-9 pr-14 py-2.5 rounded-xl bg-white dark:bg-[#11111b] border border-[#E2E6EA] dark:border-zinc-800 text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15 shadow-3xs font-semibold transition-all duration-200"
+                className="w-full pl-9 pr-14 py-2.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] text-xs text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] dark:placeholder-[#98989D] focus:outline-none focus:border-[#0071E3] dark:focus:border-[#0A84FF] focus:ring-2 focus:ring-[#0071E3]/15 font-medium transition-all duration-200"
               />
               <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 {searchQuery ? (
@@ -772,7 +779,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <X className="w-3.5 h-3.5" />
                   </button>
                 ) : (
-                  <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold text-zinc-400 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded">
+                  <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#6E6E73] dark:text-[#98989D] bg-black/[0.04] dark:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.10] rounded">
                     <Command className="w-2.5 h-2.5" />
                     <span>/</span>
                   </kbd>
@@ -783,7 +790,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
           {/* Desktop Categories Tab Selector */}
           {!searchQuery && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar border-b border-[#F1F3F5] dark:border-zinc-800/40">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar border-b border-black/[0.06] dark:border-white/[0.08]">
               {TOOL_CATEGORIES.map((cat) => {
                 const isActive = selectedCategory === cat.id;
                 return (
@@ -792,10 +799,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     aria-pressed={isActive}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer border ${
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0 cursor-pointer border ${
                       isActive
-                        ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                        : 'bg-white dark:bg-[#11111b] hover:bg-slate-50 dark:hover:bg-zinc-850 text-[#4B5563] dark:text-zinc-400 border-[#E2E6EA] dark:border-zinc-850 hover:border-zinc-300'
+                        ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white border-transparent'
+                        : 'bg-white dark:bg-[#1C1C1E] hover:bg-black/[0.03] dark:hover:bg-white/[0.06] text-[#48484A] dark:text-[#AEAEB2] border-black/[0.08] dark:border-white/[0.10]'
                     }`}
                   >
                     <CategoryIcon id={cat.id} className="w-3.5 h-3.5 shrink-0" />
@@ -809,18 +816,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* Desktop Search Helper Filter HUD */}
           {searchQuery && (
             <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Match counts:</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">Match counts:</span>
               {TOOL_CATEGORIES.map((cat) => {
                 const count = categoryMatchCounts[cat.id];
                 if (count === 0) return null;
                 return (
                   <div
                     key={`match-${cat.id}`}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/10 dark:bg-blue-400/10 text-blue-700 dark:text-blue-300 rounded-lg text-[11px] font-bold border border-blue-500/15"
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#409CFF] rounded-lg text-[11px] font-semibold"
                   >
                     <CategoryIcon id={cat.id} className="w-3 h-3" />
                     <span>{cat.label}</span>
-                    <span className="px-1 py-0.2 bg-blue-600/10 dark:bg-blue-400/20 rounded-md font-mono text-[10px]">{count}</span>
+                    <span className="px-1 py-0.2 bg-[#0071E3]/10 dark:bg-[#0A84FF]/20 rounded-md font-mono text-[10px]">{count}</span>
                   </div>
                 );
               })}
@@ -829,7 +836,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
           {/* Dynamic Grid of Responsive Columns: Grouped Sections when viewing All Tools, or Filtered Grid */}
           {filteredTools.length === 0 ? (
-            <div className="bg-white dark:bg-[#11111b] border border-[#EBE7F7] dark:border-zinc-850 rounded-3xl p-12 text-center shadow-xs animate-fadeIn">
+            <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-3xl p-12 text-center shadow-xs animate-fadeIn">
               <EmptySearchIllustration
                 query={searchQuery}
                 title="No Matching PDF Tools Found"
@@ -845,15 +852,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   key={group.id}
                   className="space-y-4"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 dark:border-zinc-800/70 pb-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-3.5">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2.5">
-                        <h3 className="text-base lg:text-lg font-extrabold text-[#111827] dark:text-white">
+                        <h3 className="text-base lg:text-lg font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
                           {group.label}
                         </h3>
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400 shrink-0">
+                    <span className="text-xs font-medium text-[#6E6E73] dark:text-[#98989D] shrink-0">
                       {group.tools.length} {group.tools.length === 1 ? 'Tool' : 'Tools'}
                     </span>
                   </div>

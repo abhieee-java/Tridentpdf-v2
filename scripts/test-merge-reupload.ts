@@ -15,7 +15,7 @@ try {
   await page.setViewport({width: 1440, height: 1000});
   const session = await page.createCDPSession();
   await session.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
-  const inputs = [];
+  const inputs: string[] = [];
   for (const width of [300, 400]) {
     const doc = await PDFDocument.create();
     doc.addPage([width, 600]);
@@ -45,7 +45,7 @@ try {
     await page.locator('input[value="merged_document.pdf"]').fill(name);
     await button.click();
     const file = path.join(dir, name.replace('.', '_') + '.pdf');
-    let data;
+    let data: Buffer | undefined;
     for (let attempt = 0; attempt < 100 && !data; attempt++) {
       data = await readFile(file).catch(() => undefined);
       if (!data) await new Promise(resolve => setTimeout(resolve, 100));

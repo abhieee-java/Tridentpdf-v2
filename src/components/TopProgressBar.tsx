@@ -62,34 +62,31 @@ export function TopProgressBar() {
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
         }`}
       >
-        {/* Dark track background */}
-        <div className="h-1 sm:h-1.5 w-full bg-zinc-950/80 backdrop-blur-md overflow-hidden relative border-b border-cyan-500/10">
+        {/* Track background */}
+        <div className="h-1 w-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden relative">
           {/* Progress Fill Bar */}
           <div
-            className="h-full bg-gradient-to-r from-blue-600 via-cyan-400 to-indigo-500 relative shadow-[0_0_12px_rgba(56,189,248,0.8)] transition-[width] duration-200 ease-out"
+            className="h-full bg-[#0071E3] dark:bg-[#0A84FF] relative transition-[width] duration-200 ease-out"
             style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-          >
-            {/* Glowing leading pulse dot */}
-            <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-r from-transparent to-white/90 blur-[1px] animate-pulse" />
-          </div>
+          />
         </div>
 
         {/* Floating Status Label Pill */}
         {label && (
           <div
-            className={`absolute right-4 top-2 sm:right-6 sm:top-2.5 z-50 flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 text-zinc-200 border border-cyan-500/30 text-[11px] font-semibold tracking-wide shadow-xl backdrop-blur-md transition-all duration-200 ${
+            className={`absolute right-4 top-2 sm:right-6 sm:top-2.5 z-50 flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 dark:bg-[#1C1C1E]/95 text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.10] text-[11px] font-semibold tracking-wide shadow-md backdrop-blur-xl transition-all duration-200 ${
               isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
             }`}
           >
             <div className="flex items-center gap-1.5">
               {active ? (
-                <Loader2 className="w-3 h-3 text-cyan-400 animate-spin" />
+                <Loader2 className="w-3 h-3 text-[#0071E3] dark:text-[#0A84FF] animate-spin" />
               ) : (
-                <Zap className="w-3 h-3 text-emerald-400 fill-emerald-400/20" />
+                <Zap className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               )}
-              <span className="text-zinc-300 max-w-[200px] sm:max-w-[280px] truncate">{label}</span>
+              <span className="text-[#1D1D1F] dark:text-[#F5F5F7] max-w-[200px] sm:max-w-[280px] truncate">{label}</span>
             </div>
-            <span className="text-cyan-400 font-mono text-xs pl-1 border-l border-zinc-700/80">
+            <span className="text-[#0071E3] dark:text-[#0A84FF] font-mono tabular-nums text-xs pl-1.5 border-l border-black/[0.08] dark:border-white/[0.10]">
               {Math.round(progress)}%
             </span>
           </div>

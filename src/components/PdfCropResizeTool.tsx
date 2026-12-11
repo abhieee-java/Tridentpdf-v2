@@ -43,6 +43,10 @@ import {
 } from '../utils/cropResizeEngine';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText, GlassTabs } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
 
 interface PdfCropResizeToolProps {
   initialPdfBytes?: Uint8Array;
@@ -542,17 +546,17 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#111118] rounded-2xl border border-zinc-800 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-cyan-950/80 border border-cyan-800/80 text-cyan-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center shrink-0">
             <Crop className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
                 PDF Crop & Resize
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20">
                 Vector Precision
               </span>
             </div>
@@ -565,24 +569,28 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="p-4 bg-rose-950/60 border border-rose-800 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <span className="font-bold block">Notice</span>
+            <span className="font-semibold block">Notice</span>
             <p>{errorMessage}</p>
           </div>
-          <button
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
+            pull={false}
+            aria-label="Dismiss notice"
             onClick={() => setErrorMessage(null)}
-            className="text-rose-400 hover:text-rose-200 cursor-pointer p-1"
+            className="dark bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {/* Main Workspace Card */}
-      <div className="bg-[#111118] border border-zinc-800 rounded-2xl p-4 xs:p-6 sm:p-8 shadow-xl space-y-6">
+      <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
         {/* STEP 1: UPLOAD AREA OR FILE PREVIEW */}
         {!pdfBytes ? (
           <div
@@ -597,29 +605,29 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
             }}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`cursor-pointer border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
+            className={`cursor-pointer border border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
               isDraggingFile
-                ? 'border-cyan-400 bg-cyan-950/30 scale-[1.01]'
-                : 'border-zinc-700/80 hover:border-cyan-500/80 bg-[#0d0d14] hover:bg-[#10101c]'
+                ? 'border-[#0A84FF] bg-[#0A84FF]/10 scale-[1.005]'
+                : 'border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#141416] hover:bg-white/[0.04]'
             }`}
           >
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-cyan-950/80 border border-cyan-800/80 text-cyan-400 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
               <Crop className="w-8 h-8" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-white mb-1.5">
+            <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5">
               Drop your PDF here
             </h3>
 
             <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-              or <span className="text-cyan-400 font-bold underline">Browse Files</span> to crop boundaries and resize pages
+              or <span className="text-[#0A84FF] font-semibold underline">Browse Files</span> to crop boundaries and resize pages
             </p>
 
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-cyan-600/30 transition-all">
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold text-xs transition-colors">
               <span>Select PDF Document</span>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-zinc-500">
+            <div className="mt-8 pt-6 border-t border-white/[0.08] flex items-center justify-center gap-4 text-[11px] text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                 100% Client-Side Privacy
@@ -630,16 +638,16 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
           </div>
         ) : (
           /* COMPACT FILE PREVIEW */
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e16] border border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#141416] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-cyan-950 text-cyan-400 border border-cyan-800 flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20 flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm font-bold text-white truncate" title={fileName}>
+                <h4 className="text-sm font-semibold text-white truncate" title={fileName}>
                   {fileName}
                 </h4>
-                <div className="flex items-center gap-2 text-xs text-zinc-400 mt-0.5">
+                <div className="flex items-center gap-2 text-xs text-zinc-400 mt-0.5 tabular-nums">
                   <span>{formatFileSize(fileSize)}</span>
                   <span>•</span>
                   <span>{totalPages} {totalPages === 1 ? 'Page' : 'Pages'}</span>
@@ -648,24 +656,30 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 w-full sm:w-auto justify-end">
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 disabled={isProcessing}
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors cursor-pointer disabled:opacity-50"
+                className="dark bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
               >
                 Replace
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 disabled={isProcessing}
                 onClick={onOpenUploader || handleReset}
-                className="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/80 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 active:scale-95"
+                className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 font-semibold"
                 title="Switch document or select another file"
               >
                 <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                 <span>Change File</span>
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
@@ -676,51 +690,37 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
             {/* LEFT COLUMN: Controls (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
               {/* Tab Switcher: Crop vs Resize */}
-              <div className="p-1.5 bg-[#0a0a10] border border-zinc-800 rounded-2xl flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('crop');
-                    setEnableCrop(true);
-                  }}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    activeTab === 'crop'
-                      ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <Crop className="w-4 h-4" />
-                  <span>Crop Margins</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('resize');
-                    setEnableResize(true);
-                  }}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    activeTab === 'resize'
-                      ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <Maximize2 className="w-4 h-4" />
-                  <span>Resize Page</span>
-                </button>
-              </div>
+              <GlassTabs<ActiveTab>
+                aria-label="Crop or resize mode"
+                size="lg"
+                className="dark w-full bg-[#141416] border border-white/[0.08]"
+                highlightClassName="bg-[#0A84FF]"
+                value={activeTab}
+                onValueChange={(tab) => {
+                  setActiveTab(tab);
+                  if (tab === 'crop') setEnableCrop(true);
+                  else setEnableResize(true);
+                }}
+                options={[
+                  { value: 'crop', label: 'Crop Margins', icon: <Crop className="w-4 h-4" /> },
+                  { value: 'resize', label: 'Resize Page', icon: <Maximize2 className="w-4 h-4" /> },
+                ]}
+              />
 
               {/* TAB 1: CROP CONTROLS */}
               {activeTab === 'crop' && (
-                <div className="space-y-4 p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 text-xs animate-in fade-in">
+                <div className="space-y-4 p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs animate-in fade-in">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-white flex items-center gap-1.5">
-                      <Crop className="w-4 h-4 text-cyan-400" />
+                    <span className="font-semibold text-white flex items-center gap-1.5">
+                      <Crop className="w-4 h-4 text-[#0A84FF]" />
                       <span>Crop Boundaries</span>
                     </span>
 
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="sm"
+                      pull={false}
                       onClick={() =>
                         setCropBox({
                           x: 0.05,
@@ -729,11 +729,11 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                           height: 0.9,
                         })
                       }
-                      className="text-[11px] font-semibold text-zinc-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                      className="dark bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Reset Box</span>
-                    </button>
+                    </GlassButton>
                   </div>
 
                   <p className="text-[11px] text-zinc-400">
@@ -742,8 +742,8 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
 
                   {/* 4 Numeric Margin Inputs */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                    <div className="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 space-y-1">
-                      <span className="text-[10px] text-zinc-400 font-bold block">Top</span>
+                    <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/[0.08] space-y-1">
+                      <span className="text-[10px] text-zinc-400 font-semibold block">Top</span>
                       <div className="flex items-center gap-1">
                         <input
                           type="number"
@@ -751,14 +751,14 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                           max="45"
                           value={topPercent}
                           onChange={(e) => updateNumericMargin('top', parseInt(e.target.value, 10) || 0)}
-                          className="w-full bg-zinc-950 text-white font-mono text-xs px-2 py-1 rounded border border-zinc-700 text-center"
+                          className="w-full bg-[#0D0D0F] text-white font-mono text-xs px-2 py-1 rounded border border-white/[0.10] text-center tabular-nums"
                         />
                         <span className="text-zinc-500 text-[10px]">%</span>
                       </div>
                     </div>
 
-                    <div className="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 space-y-1">
-                      <span className="text-[10px] text-zinc-400 font-bold block">Bottom</span>
+                    <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/[0.08] space-y-1">
+                      <span className="text-[10px] text-zinc-400 font-semibold block">Bottom</span>
                       <div className="flex items-center gap-1">
                         <input
                           type="number"
@@ -766,14 +766,14 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                           max="45"
                           value={bottomPercent}
                           onChange={(e) => updateNumericMargin('bottom', parseInt(e.target.value, 10) || 0)}
-                          className="w-full bg-zinc-950 text-white font-mono text-xs px-2 py-1 rounded border border-zinc-700 text-center"
+                          className="w-full bg-[#0D0D0F] text-white font-mono text-xs px-2 py-1 rounded border border-white/[0.10] text-center tabular-nums"
                         />
                         <span className="text-zinc-500 text-[10px]">%</span>
                       </div>
                     </div>
 
-                    <div className="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 space-y-1">
-                      <span className="text-[10px] text-zinc-400 font-bold block">Left</span>
+                    <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/[0.08] space-y-1">
+                      <span className="text-[10px] text-zinc-400 font-semibold block">Left</span>
                       <div className="flex items-center gap-1">
                         <input
                           type="number"
@@ -781,14 +781,14 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                           max="45"
                           value={leftPercent}
                           onChange={(e) => updateNumericMargin('left', parseInt(e.target.value, 10) || 0)}
-                          className="w-full bg-zinc-950 text-white font-mono text-xs px-2 py-1 rounded border border-zinc-700 text-center"
+                          className="w-full bg-[#0D0D0F] text-white font-mono text-xs px-2 py-1 rounded border border-white/[0.10] text-center tabular-nums"
                         />
                         <span className="text-zinc-500 text-[10px]">%</span>
                       </div>
                     </div>
 
-                    <div className="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 space-y-1">
-                      <span className="text-[10px] text-zinc-400 font-bold block">Right</span>
+                    <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/[0.08] space-y-1">
+                      <span className="text-[10px] text-zinc-400 font-semibold block">Right</span>
                       <div className="flex items-center gap-1">
                         <input
                           type="number"
@@ -796,7 +796,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                           max="45"
                           value={rightPercent}
                           onChange={(e) => updateNumericMargin('right', parseInt(e.target.value, 10) || 0)}
-                          className="w-full bg-zinc-950 text-white font-mono text-xs px-2 py-1 rounded border border-zinc-700 text-center"
+                          className="w-full bg-[#0D0D0F] text-white font-mono text-xs px-2 py-1 rounded border border-white/[0.10] text-center tabular-nums"
                         />
                         <span className="text-zinc-500 text-[10px]">%</span>
                       </div>
@@ -804,91 +804,107 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                   </div>
 
                   {/* Also Resize Toggle Option inside Crop tab for combined workflow */}
-                  <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={enableResize}
-                        onChange={(e) => setEnableResize(e.target.checked)}
-                        className="w-4 h-4 accent-cyan-500 rounded cursor-pointer"
-                      />
-                      <span className="text-zinc-300 font-semibold">Also resize cropped page to standard size</span>
-                    </label>
+                  <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between">
+                    <Checkbox
+                      size="sm"
+                      theme="dark"
+                      color="#0A84FF"
+                      checked={Boolean(enableResize)}
+                      onChange={setEnableResize}
+                      label="Also resize cropped page to standard size"
+                    />
                   </div>
                 </div>
               )}
 
               {/* TAB 2: RESIZE CONTROLS */}
               {activeTab === 'resize' && (
-                <div className="space-y-4 p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 text-xs animate-in fade-in">
+                <div className="space-y-4 p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs animate-in fade-in">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-white flex items-center gap-1.5">
-                      <Maximize2 className="w-4 h-4 text-cyan-400" />
+                    <span className="font-semibold text-white flex items-center gap-1.5">
+                      <Maximize2 className="w-4 h-4 text-[#0A84FF]" />
                       <span>Target Page Dimensions</span>
                     </span>
                   </div>
 
                   {/* Preset Selector */}
-                  <div className="space-y-1.5">
-                    <label className="font-bold text-white block">Page Size</label>
-                    <select
+                  <div className="dark">
+                    <GlassSelect
+                      label="Page Size"
                       value={pageSize}
-                      onChange={(e) => {
-                        setPageSize(e.target.value as PageSizePreset);
-                        setEnableResize(true);
+                      onValueChange={(val) => {
+                        if (val) {
+                          setPageSize(val as PageSizePreset);
+                          setEnableResize(true);
+                        }
                       }}
-                      className="w-full bg-zinc-900 text-white border border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-cyan-500 cursor-pointer"
-                    >
-                      <option value="original">Original Size</option>
-                      <option value="a4">A4 (210 × 297 mm)</option>
-                      <option value="a3">A3 (297 × 420 mm)</option>
-                      <option value="a5">A5 (148 × 210 mm)</option>
-                      <option value="letter">US Letter (8.5 × 11 in)</option>
-                      <option value="legal">US Legal (8.5 × 14 in)</option>
-                      <option value="custom">Custom Dimensions...</option>
-                    </select>
+                      className="w-full"
+                      options={[
+                        { value: 'original', label: 'Original Size' },
+                        { value: 'a4', label: 'A4 (210 × 297 mm)' },
+                        { value: 'a3', label: 'A3 (297 × 420 mm)' },
+                        { value: 'a5', label: 'A5 (148 × 210 mm)' },
+                        { value: 'letter', label: 'US Letter (8.5 × 11 in)' },
+                        { value: 'legal', label: 'US Legal (8.5 × 14 in)' },
+                        { value: 'custom', label: 'Custom Dimensions...' },
+                      ]}
+                    />
                   </div>
 
                   {/* Custom Dimensions Form */}
                   {pageSize === 'custom' && (
-                    <div className="p-3 bg-zinc-900/80 rounded-xl border border-zinc-800 space-y-3 animate-in fade-in">
-                      <div className="grid grid-cols-3 gap-3">
+                    <div className="p-3 bg-white/[0.04] rounded-xl border border-white/[0.08] space-y-3 animate-in fade-in dark">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
                         <div className="space-y-1">
-                          <span className="text-zinc-400 font-bold block text-[10px]">Width</span>
-                          <input
+                          <span className="text-zinc-400 font-semibold block text-[10px]">Width</span>
+                          <GlassInput
                             type="number"
-                            min="10"
-                            max="2000"
-                            value={customWidth}
-                            onChange={(e) => setCustomWidth(parseFloat(e.target.value) || 0)}
-                            className="w-full bg-zinc-950 text-white font-mono text-xs px-2.5 py-1.5 rounded-lg border border-zinc-700"
+                            size="sm"
+                            material="tinted"
+                            clearable={false}
+                            aria-label="Custom Width"
+                            min={10}
+                            max={2000}
+                            value={String(customWidth)}
+                            onValueChange={(val) => setCustomWidth(parseFloat(val) || 0)}
+                            inputClassName="font-mono"
+                            className="w-full bg-[#0D0D0F] text-white border border-white/[0.10]"
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <span className="text-zinc-400 font-bold block text-[10px]">Height</span>
-                          <input
+                          <span className="text-zinc-400 font-semibold block text-[10px]">Height</span>
+                          <GlassInput
                             type="number"
-                            min="10"
-                            max="2000"
-                            value={customHeight}
-                            onChange={(e) => setCustomHeight(parseFloat(e.target.value) || 0)}
-                            className="w-full bg-zinc-950 text-white font-mono text-xs px-2.5 py-1.5 rounded-lg border border-zinc-700"
+                            size="sm"
+                            material="tinted"
+                            clearable={false}
+                            aria-label="Custom Height"
+                            min={10}
+                            max={2000}
+                            value={String(customHeight)}
+                            onValueChange={(val) => setCustomHeight(parseFloat(val) || 0)}
+                            inputClassName="font-mono"
+                            className="w-full bg-[#0D0D0F] text-white border border-white/[0.10]"
                           />
                         </div>
 
-                        <div className="space-y-1">
-                          <span className="text-zinc-400 font-bold block text-[10px]">Unit</span>
-                          <select
+                        <div className="space-y-1 col-span-2 sm:col-span-1">
+                          <span className="text-zinc-400 font-semibold block text-[10px]">Unit</span>
+                          <GlassTabs<SizeUnit>
+                            aria-label="Dimension unit"
+                            size="sm"
+                            className="dark w-full bg-[#0D0D0F] border border-white/[0.10]"
+                            highlightClassName="bg-[#0A84FF]"
                             value={customUnit}
-                            onChange={(e) => setCustomUnit(e.target.value as SizeUnit)}
-                            className="w-full bg-zinc-950 text-white text-xs px-2.5 py-1.5 rounded-lg border border-zinc-700 cursor-pointer"
-                          >
-                            <option value="mm">mm</option>
-                            <option value="cm">cm</option>
-                            <option value="inch">inch</option>
-                            <option value="pt">pt</option>
-                          </select>
+                            onValueChange={setCustomUnit}
+                            options={[
+                              { value: 'mm', label: 'mm' },
+                              { value: 'cm', label: 'cm' },
+                              { value: 'inch', label: 'in' },
+                              { value: 'pt', label: 'pt' },
+                            ]}
+                          />
                         </div>
                       </div>
                     </div>
@@ -896,87 +912,66 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
 
                   {/* Orientation */}
                   <div className="space-y-1.5">
-                    <label className="font-bold text-white block">Orientation</label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setOrientation('portrait')}
-                        className={`py-2 px-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                          orientation === 'portrait'
-                            ? 'bg-cyan-950 text-cyan-300 border-cyan-700 shadow-xs'
-                            : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
-                        }`}
-                      >
-                        <div className="w-3 h-4 border-2 border-current rounded-xs" />
-                        <span>Portrait</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setOrientation('landscape')}
-                        className={`py-2 px-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                          orientation === 'landscape'
-                            ? 'bg-cyan-950 text-cyan-300 border-cyan-700 shadow-xs'
-                            : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
-                        }`}
-                      >
-                        <div className="w-4 h-3 border-2 border-current rounded-xs" />
-                        <span>Landscape</span>
-                      </button>
-                    </div>
+                    <label className="font-semibold text-white block">Orientation</label>
+                    <GlassTabs<PageOrientation>
+                      aria-label="Page orientation"
+                      size="md"
+                      className="dark w-full bg-white/[0.04] border border-white/[0.08]"
+                      highlightClassName="bg-[#0A84FF]"
+                      value={orientation}
+                      onValueChange={setOrientation}
+                      options={[
+                        { value: 'portrait', label: 'Portrait' },
+                        { value: 'landscape', label: 'Landscape' },
+                      ]}
+                    />
                   </div>
 
                   {/* Resize Behavior / Content Placement */}
                   <div className="space-y-1.5">
-                    <label className="font-bold text-white block">Content Scaling</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { id: 'fit', label: 'Scale to Fit', desc: 'Preserves aspect ratio' },
-                        { id: 'keep', label: 'Keep Size', desc: '1:1 original size' },
-                        { id: 'center', label: 'Center Content', desc: 'Centered on page' },
-                      ].map((b) => (
-                        <button
-                          key={b.id}
-                          type="button"
-                          onClick={() => setResizeBehavior(b.id as ResizeBehavior)}
-                          className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
-                            resizeBehavior === b.id
-                              ? 'bg-cyan-950 text-cyan-300 border-cyan-700 shadow-xs'
-                              : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
-                          }`}
-                        >
-                          <span className="font-bold block text-xs">{b.label}</span>
-                          <span className="text-[10px] text-zinc-500 block leading-tight mt-0.5">{b.desc}</span>
-                        </button>
-                      ))}
-                    </div>
+                    <label className="font-semibold text-white block">Content Scaling</label>
+                    <GlassTabs<ResizeBehavior>
+                      aria-label="Content scaling"
+                      size="md"
+                      className="dark w-full bg-white/[0.04] border border-white/[0.08]"
+                      highlightClassName="bg-[#0A84FF]"
+                      value={resizeBehavior}
+                      onValueChange={setResizeBehavior}
+                      options={[
+                        { value: 'fit', label: 'Scale to Fit' },
+                        { value: 'keep', label: 'Keep Size' },
+                        { value: 'center', label: 'Center Content' },
+                      ]}
+                    />
                   </div>
                 </div>
               )}
 
               {/* COMMON PAGE RANGE CONTROLS */}
-              <div className="p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 text-xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white">Target Pages</span>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={applyToAllPages}
-                      onChange={(e) => setApplyToAllPages(e.target.checked)}
-                      className="w-4 h-4 accent-cyan-500 rounded cursor-pointer"
-                    />
-                    <span className="text-zinc-300">All Pages ({totalPages})</span>
-                  </label>
+              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold text-white">Target Pages</span>
+                  <Checkbox
+                    size="sm"
+                    theme="dark"
+                    color="#0A84FF"
+                    checked={Boolean(applyToAllPages)}
+                    onChange={setApplyToAllPages}
+                    label={`All Pages (${totalPages})`}
+                  />
                 </div>
 
                 {!applyToAllPages && (
-                  <div className="space-y-1 animate-in fade-in">
-                    <input
-                      type="text"
+                  <div className="space-y-1 animate-in fade-in dark">
+                    <GlassInput
+                      size="sm"
+                      material="tinted"
+                      aria-label="Custom pages"
+                      clearLabel="Clear page ranges"
                       value={customPagesStr}
-                      onChange={(e) => setCustomPagesStr(e.target.value)}
+                      onValueChange={setCustomPagesStr}
                       placeholder="e.g. 1-5, 7, 9"
-                      className="w-full bg-zinc-900 text-white placeholder-zinc-500 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-cyan-500"
+                      className="w-full bg-[#0D0D0F] text-white border border-white/[0.10]"
                     />
                     <p className="text-[10px] text-zinc-500">
                       Specify page numbers or ranges separated by commas (e.g. 1-3, 5)
@@ -986,11 +981,14 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
               </div>
 
               {/* Primary Action Button */}
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="xl"
+                pull={false}
                 disabled={isProcessing}
                 onClick={handleApplyChanges}
-                className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold text-sm shadow-xl shadow-cyan-600/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="dark w-full bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
               >
                 {isProcessing ? (
                   <>
@@ -1003,45 +1001,48 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
-              </button>
+              </GlassButton>
             </div>
 
             {/* RIGHT COLUMN: Interactive Visual Crop Canvas & Preview (5 cols) */}
             <div className="lg:col-span-5 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-white flex items-center gap-1.5">
-                  <Crop className="w-4 h-4 text-cyan-400" />
+                <span className="font-semibold text-white flex items-center gap-1.5">
+                  <Crop className="w-4 h-4 text-[#0A84FF]" />
                   <span>Page Preview</span>
                 </span>
 
                 {/* Page Stepper */}
                 {totalPages > 1 && (
-                  <div className="flex items-center gap-1.5 bg-zinc-900 px-2 py-1 rounded-xl border border-zinc-800">
-                    <button
-                      type="button"
+                  <GlassButtonGroup
+                    size="sm"
+                    material="tinted"
+                    aria-label="Preview page navigation"
+                    className="dark bg-white/[0.06] text-zinc-200 border border-white/[0.08]"
+                  >
+                    <GlassButtonGroupItem
+                      aria-label="Previous page"
                       disabled={currentPage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="p-1 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="text-[11px] font-mono text-zinc-300">
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupText className="text-[11px] font-mono text-zinc-200 px-2 tabular-nums">
                       {currentPage} / {totalPages}
-                    </span>
-                    <button
-                      type="button"
+                    </GlassButtonGroupText>
+                    <GlassButtonGroupItem
+                      aria-label="Next page"
                       disabled={currentPage >= totalPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      className="p-1 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
                 )}
               </div>
 
               {/* Crop & Preview Container */}
-              <div className="relative rounded-2xl overflow-hidden border border-zinc-800 bg-[#08080c] shadow-2xl flex items-center justify-center p-3 min-h-[380px]">
+              <div className="relative rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0D0D0F] flex items-center justify-center p-3 min-h-[380px]">
                 <div ref={cropContainerRef} className="relative inline-block select-none touch-none">
                   {/* Base PDF Canvas */}
                   <canvas
@@ -1088,10 +1089,8 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                       {/* Interactive Crop Boundary Box */}
                       <div
                         onPointerDown={(e) => handlePointerDown('move', e)}
-                        className={`absolute border-2 border-cyan-400 cursor-move transition-shadow ${
-                          isDraggingCrop && dragAction === 'move'
-                            ? 'shadow-[0_0_20px_rgba(6,182,212,0.6)] border-cyan-300'
-                            : 'hover:shadow-[0_0_15px_rgba(6,182,212,0.4)]'
+                        className={`absolute border-2 border-[#0A84FF] cursor-move transition-colors ${
+                          isDraggingCrop && dragAction === 'move' ? 'border-white' : ''
                         }`}
                         style={{
                           top: `${cropBox.y * 100}%`,
@@ -1102,21 +1101,21 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                       >
                         {/* Grid lines inside box (Rule of Thirds) */}
                         <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none opacity-40">
-                          <div className="border-r border-b border-cyan-300/40" />
-                          <div className="border-r border-b border-cyan-300/40" />
-                          <div className="border-b border-cyan-300/40" />
-                          <div className="border-r border-b border-cyan-300/40" />
-                          <div className="border-r border-b border-cyan-300/40" />
-                          <div className="border-b border-cyan-300/40" />
-                          <div className="border-r border-cyan-300/40" />
-                          <div className="border-r border-cyan-300/40" />
+                          <div className="border-r border-b border-white/50" />
+                          <div className="border-r border-b border-white/50" />
+                          <div className="border-b border-white/50" />
+                          <div className="border-r border-b border-white/50" />
+                          <div className="border-r border-b border-white/50" />
+                          <div className="border-b border-white/50" />
+                          <div className="border-r border-white/50" />
+                          <div className="border-r border-white/50" />
                           <div />
                         </div>
 
                         {/* Center Move Indicator & Live Dimensions Badge */}
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <div className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs border border-cyan-500/50 text-[10px] font-mono font-bold text-cyan-300 shadow-md flex items-center gap-1.5 opacity-80 hover:opacity-100 select-none">
-                            <Move className="w-3 h-3 text-cyan-400" />
+                          <div className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs border border-white/20 text-[10px] font-mono font-semibold text-white flex items-center gap-1.5 opacity-85 hover:opacity-100 select-none tabular-nums">
+                            <Move className="w-3 h-3 text-[#0A84FF]" />
                             <span>{Math.round(cropBox.width * 100)}% × {Math.round(cropBox.height * 100)}%</span>
                           </div>
                         </div>
@@ -1151,90 +1150,90 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                         {/* Top Edge Handle (N) */}
                         <div
                           onPointerDown={(e) => handlePointerDown('n', e)}
-                          className={`absolute -top-2 left-1/2 -translate-x-1/2 w-8 h-3.5 bg-cyan-400 hover:bg-cyan-300 active:bg-white border-2 border-black rounded-full cursor-ns-resize shadow-lg flex items-center justify-center transition-transform hover:scale-110 z-20 ${
-                            dragAction === 'n' ? 'ring-2 ring-cyan-300 scale-110 bg-white' : ''
+                          className={`absolute -top-2 left-1/2 -translate-x-1/2 w-8 h-3.5 bg-[#0A84FF] hover:bg-[#1E8EFF] active:bg-white border-2 border-white rounded-full cursor-ns-resize shadow-md flex items-center justify-center transition-transform hover:scale-110 z-20 ${
+                            dragAction === 'n' ? 'ring-2 ring-white/80 scale-110' : ''
                           }`}
                           title="Drag top edge"
                         >
-                          <div className="w-3.5 h-0.5 bg-black rounded-full" />
+                          <div className="w-3.5 h-0.5 bg-white rounded-full" />
                         </div>
 
                         {/* Bottom Edge Handle (S) */}
                         <div
                           onPointerDown={(e) => handlePointerDown('s', e)}
-                          className={`absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-3.5 bg-cyan-400 hover:bg-cyan-300 active:bg-white border-2 border-black rounded-full cursor-ns-resize shadow-lg flex items-center justify-center transition-transform hover:scale-110 z-20 ${
-                            dragAction === 's' ? 'ring-2 ring-cyan-300 scale-110 bg-white' : ''
+                          className={`absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-3.5 bg-[#0A84FF] hover:bg-[#1E8EFF] active:bg-white border-2 border-white rounded-full cursor-ns-resize shadow-md flex items-center justify-center transition-transform hover:scale-110 z-20 ${
+                            dragAction === 's' ? 'ring-2 ring-white/80 scale-110' : ''
                           }`}
                           title="Drag bottom edge"
                         >
-                          <div className="w-3.5 h-0.5 bg-black rounded-full" />
+                          <div className="w-3.5 h-0.5 bg-white rounded-full" />
                         </div>
 
                         {/* Left Edge Handle (W) */}
                         <div
                           onPointerDown={(e) => handlePointerDown('w', e)}
-                          className={`absolute top-1/2 -translate-y-1/2 -left-2 w-3.5 h-8 bg-cyan-400 hover:bg-cyan-300 active:bg-white border-2 border-black rounded-full cursor-ew-resize shadow-lg flex items-center justify-center transition-transform hover:scale-110 z-20 ${
-                            dragAction === 'w' ? 'ring-2 ring-cyan-300 scale-110 bg-white' : ''
+                          className={`absolute top-1/2 -translate-y-1/2 -left-2 w-3.5 h-8 bg-[#0A84FF] hover:bg-[#1E8EFF] active:bg-white border-2 border-white rounded-full cursor-ew-resize shadow-md flex items-center justify-center transition-transform hover:scale-110 z-20 ${
+                            dragAction === 'w' ? 'ring-2 ring-white/80 scale-110' : ''
                           }`}
                           title="Drag left edge"
                         >
-                          <div className="h-3.5 w-0.5 bg-black rounded-full" />
+                          <div className="h-3.5 w-0.5 bg-white rounded-full" />
                         </div>
 
                         {/* Right Edge Handle (E) */}
                         <div
                           onPointerDown={(e) => handlePointerDown('e', e)}
-                          className={`absolute top-1/2 -translate-y-1/2 -right-2 w-3.5 h-8 bg-cyan-400 hover:bg-cyan-300 active:bg-white border-2 border-black rounded-full cursor-ew-resize shadow-lg flex items-center justify-center transition-transform hover:scale-110 z-20 ${
-                            dragAction === 'e' ? 'ring-2 ring-cyan-300 scale-110 bg-white' : ''
+                          className={`absolute top-1/2 -translate-y-1/2 -right-2 w-3.5 h-8 bg-[#0A84FF] hover:bg-[#1E8EFF] active:bg-white border-2 border-white rounded-full cursor-ew-resize shadow-md flex items-center justify-center transition-transform hover:scale-110 z-20 ${
+                            dragAction === 'e' ? 'ring-2 ring-white/80 scale-110' : ''
                           }`}
                           title="Drag right edge"
                         >
-                          <div className="h-3.5 w-0.5 bg-black rounded-full" />
+                          <div className="h-3.5 w-0.5 bg-white rounded-full" />
                         </div>
 
                         {/* 4 CORNER HANDLES (All 4 corners with high-visibility draggable knobs) */}
                         {/* Top-Left Corner (NW) */}
                         <div
                           onPointerDown={(e) => handlePointerDown('nw', e)}
-                          className={`absolute -top-2.5 -left-2.5 w-5 h-5 bg-cyan-400 hover:bg-cyan-300 active:bg-white border-2 border-black rounded-full cursor-nwse-resize shadow-xl flex items-center justify-center transition-transform hover:scale-125 z-30 ${
-                            dragAction === 'nw' ? 'ring-2 ring-cyan-300 scale-125 bg-white' : ''
+                          className={`absolute -top-2.5 -left-2.5 w-5 h-5 bg-[#0A84FF] hover:bg-[#1E8EFF] active:bg-white border-2 border-white rounded-full cursor-nwse-resize shadow-md flex items-center justify-center transition-transform hover:scale-115 z-30 ${
+                            dragAction === 'nw' ? 'ring-2 ring-white/80 scale-115' : ''
                           }`}
                           title="Drag top-left corner"
                         >
-                          <div className="w-1.5 h-1.5 bg-black rounded-full" />
+                          <div className="w-1.5 h-1.5 bg-white rounded-full" />
                         </div>
 
                         {/* Top-Right Corner (NE) */}
                         <div
                           onPointerDown={(e) => handlePointerDown('ne', e)}
-                          className={`absolute -top-2.5 -right-2.5 w-5 h-5 bg-cyan-400 hover:bg-cyan-300 active:bg-white border-2 border-black rounded-full cursor-nesw-resize shadow-xl flex items-center justify-center transition-transform hover:scale-125 z-30 ${
-                            dragAction === 'ne' ? 'ring-2 ring-cyan-300 scale-125 bg-white' : ''
+                          className={`absolute -top-2.5 -right-2.5 w-5 h-5 bg-[#0A84FF] hover:bg-[#1E8EFF] active:bg-white border-2 border-white rounded-full cursor-nesw-resize shadow-md flex items-center justify-center transition-transform hover:scale-115 z-30 ${
+                            dragAction === 'ne' ? 'ring-2 ring-white/80 scale-115' : ''
                           }`}
                           title="Drag top-right corner"
                         >
-                          <div className="w-1.5 h-1.5 bg-black rounded-full" />
+                          <div className="w-1.5 h-1.5 bg-white rounded-full" />
                         </div>
 
                         {/* Bottom-Left Corner (SW) */}
                         <div
                           onPointerDown={(e) => handlePointerDown('sw', e)}
-                          className={`absolute -bottom-2.5 -left-2.5 w-5 h-5 bg-cyan-400 hover:bg-cyan-300 active:bg-white border-2 border-black rounded-full cursor-nesw-resize shadow-xl flex items-center justify-center transition-transform hover:scale-125 z-30 ${
-                            dragAction === 'sw' ? 'ring-2 ring-cyan-300 scale-125 bg-white' : ''
+                          className={`absolute -bottom-2.5 -left-2.5 w-5 h-5 bg-[#0A84FF] hover:bg-[#1E8EFF] active:bg-white border-2 border-white rounded-full cursor-nesw-resize shadow-md flex items-center justify-center transition-transform hover:scale-115 z-30 ${
+                            dragAction === 'sw' ? 'ring-2 ring-white/80 scale-115' : ''
                           }`}
                           title="Drag bottom-left corner"
                         >
-                          <div className="w-1.5 h-1.5 bg-black rounded-full" />
+                          <div className="w-1.5 h-1.5 bg-white rounded-full" />
                         </div>
 
                         {/* Bottom-Right Corner (SE) */}
                         <div
                           onPointerDown={(e) => handlePointerDown('se', e)}
-                          className={`absolute -bottom-2.5 -right-2.5 w-5 h-5 bg-cyan-400 hover:bg-cyan-300 active:bg-white border-2 border-black rounded-full cursor-nwse-resize shadow-xl flex items-center justify-center transition-transform hover:scale-125 z-30 ${
-                            dragAction === 'se' ? 'ring-2 ring-cyan-300 scale-125 bg-white' : ''
+                          className={`absolute -bottom-2.5 -right-2.5 w-5 h-5 bg-[#0A84FF] hover:bg-[#1E8EFF] active:bg-white border-2 border-white rounded-full cursor-nwse-resize shadow-md flex items-center justify-center transition-transform hover:scale-115 z-30 ${
+                            dragAction === 'se' ? 'ring-2 ring-white/80 scale-115' : ''
                           }`}
                           title="Drag bottom-right corner"
                         >
-                          <div className="w-1.5 h-1.5 bg-black rounded-full" />
+                          <div className="w-1.5 h-1.5 bg-white rounded-full" />
                         </div>
                       </div>
                     </>
@@ -1242,7 +1241,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
 
                   {/* Resize Target Aspect Badge (When Resize tab is active) */}
                   {activeTab === 'resize' && (
-                    <div className="absolute bottom-3 right-3 bg-zinc-950/80 backdrop-blur-md border border-cyan-700/80 text-cyan-300 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold shadow-lg">
+                    <div className="absolute bottom-3 right-3 bg-[#1C1C1E]/90 backdrop-blur-md border border-white/[0.12] text-white px-3 py-1.5 rounded-xl text-[11px] font-mono font-semibold tabular-nums">
                       {pageSize === 'custom'
                         ? `${customWidth} × ${customHeight} ${customUnit}`
                         : pageSize.toUpperCase()} ({orientation})
@@ -1261,15 +1260,15 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
             data-result-area="true"
             className="space-y-6 animate-in fade-in"
           >
-            <div className="p-6 rounded-2xl bg-gradient-to-b from-cyan-950/40 to-[#0e0e16] border border-cyan-800/80 space-y-4">
+            <div className="p-6 rounded-2xl bg-[#141416] border border-[#0A84FF]/25 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-cyan-900/60 border border-cyan-600 text-cyan-300 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-cyan-400" />
+                <div className="w-10 h-10 rounded-xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <h3 className="text-base font-semibold text-white flex items-center gap-2">
                     <span>✓ PDF Updated</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20">
                       {result.wasCropped && result.wasResized
                         ? 'Cropped & Resized'
                         : result.wasCropped
@@ -1285,42 +1284,48 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
 
               {/* Summary Stats */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                <div className="bg-[#0a0a10] p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-zinc-400 font-bold block">Pages Modified</span>
-                  <span className="text-sm font-bold text-white font-mono">
+                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
+                  <span className="text-[10px] text-zinc-400 font-semibold block">Pages Modified</span>
+                  <span className="text-sm font-semibold text-white font-mono tabular-nums">
                     {result.pagesModified} / {result.totalPages}
                   </span>
                 </div>
-                <div className="bg-[#0a0a10] p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-zinc-400 font-bold block">Output File Size</span>
-                  <span className="text-sm font-bold text-white font-mono">
+                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
+                  <span className="text-[10px] text-zinc-400 font-semibold block">Output File Size</span>
+                  <span className="text-sm font-semibold text-white font-mono tabular-nums">
                     {formatFileSize(result.fileSize)}
                   </span>
                 </div>
-                <div className="bg-[#0a0a10] p-3 rounded-xl border border-zinc-800 col-span-2 sm:col-span-1">
-                  <span className="text-[10px] text-zinc-400 font-bold block">Vector Quality</span>
-                  <span className="text-sm font-bold text-emerald-400 font-mono">100% Intact</span>
+                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08] col-span-2 sm:col-span-1">
+                  <span className="text-[10px] text-zinc-400 font-semibold block">Vector Quality</span>
+                  <span className="text-sm font-semibold text-emerald-400 font-mono">100% Intact</span>
                 </div>
               </div>
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="lg"
+                  pull={false}
                   onClick={handleDownload}
-                  className="w-full sm:flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="dark w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download PDF</span>
-                </button>
+                </GlassButton>
 
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="lg"
+                  pull={false}
                   onClick={handleReset}
-                  className="w-full sm:w-auto py-3.5 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700 font-bold text-xs transition-colors cursor-pointer"
+                  className="dark w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 hover:text-white font-semibold"
                 >
                   Edit Another PDF
-                </button>
+                </GlassButton>
               </div>
             </div>
           </div>

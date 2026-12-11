@@ -39,6 +39,10 @@ if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
 }
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+import { GlassActionButton, GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText, GlassTabs } from '@/components/liquid-glass';
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 
 interface PdfWatermarkToolProps {
   initialPdfBytes?: Uint8Array;
@@ -440,7 +444,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   };
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div className="dark space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Inputs */}
       <input
         ref={fileInputRef}
@@ -467,21 +471,21 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#111118] rounded-2xl border border-zinc-800 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-rose-950/80 border border-rose-800/80 text-rose-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-rose-500/12 border border-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
             <Stamp className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#F5F5F7] tracking-tight">
                 PDF Watermark
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800">
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-[#AEAEB2] border border-white/[0.08]">
                 Text & Image
               </span>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#98989D] mt-0.5">
               Add customizable text/image watermarks or remove watermark overlays.
             </p>
           </div>
@@ -490,11 +494,11 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="p-4 bg-rose-950/60 border border-rose-800 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/25 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <span className="font-bold block">Notice</span>
-            <p>{errorMessage}</p>
+            <span className="font-semibold block text-[#F5F5F7]">Notice</span>
+            <p className="text-rose-200/90">{errorMessage}</p>
           </div>
           <button
             type="button"
@@ -508,45 +512,26 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
 
       {/* Mode Selector (Segmented Control) */}
       <div className="flex items-center justify-center">
-        <div className="bg-[#111118] p-1 rounded-2xl border border-zinc-800 inline-flex shadow-lg">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveMode('add');
-              setResult(null);
-              setErrorMessage(null);
-            }}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeMode === 'add'
-                ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <Stamp className="w-3.5 h-3.5" />
-            <span>Add Watermark</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveMode('remove');
-              setResult(null);
-              setErrorMessage(null);
-            }}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeMode === 'remove'
-                ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>Remove Watermark</span>
-          </button>
-        </div>
+        <GlassTabs<WatermarkMode>
+          aria-label="Watermark mode"
+          size="lg"
+          className="dark bg-[#1C1C1E] border border-white/[0.10]"
+          highlightClassName="bg-rose-600 text-white"
+          value={activeMode}
+          onValueChange={(mode) => {
+            setActiveMode(mode);
+            setResult(null);
+            setErrorMessage(null);
+          }}
+          options={[
+            { value: 'add', label: 'Add Watermark', icon: <Stamp className="w-3.5 h-3.5" /> },
+            { value: 'remove', label: 'Remove Watermark', icon: <Trash2 className="w-3.5 h-3.5" /> },
+          ]}
+        />
       </div>
 
       {/* Main Workspace Card */}
-      <div className="bg-[#111118] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+      <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 sm:p-8 space-y-6">
         {/* STEP 1: UPLOAD AREA OR FILE PREVIEW */}
         {!pdfBytes ? (
           <div
@@ -562,29 +547,29 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
             }}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`cursor-pointer border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
+            className={`cursor-pointer border border-dashed rounded-3xl p-8 sm:p-12 text-center transition-colors group ${
               isDragging
-                ? 'border-rose-400 bg-rose-950/30 scale-[1.01]'
-                : 'border-zinc-700/80 hover:border-rose-500/80 bg-[#0d0d14] hover:bg-[#10101c]'
+                ? 'border-rose-400 bg-rose-500/10'
+                : 'border-white/[0.16] hover:border-rose-400/60 bg-[#141416] hover:bg-white/[0.03]'
             }`}
           >
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-950/80 border border-rose-800/80 text-rose-400 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500/12 border border-rose-500/20 text-rose-400 flex items-center justify-center group-hover:scale-105 transition-transform">
               <Stamp className="w-8 h-8" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-white mb-1.5">
+            <h3 className="text-base sm:text-lg font-semibold text-[#F5F5F7] mb-1.5">
               Drop your PDF here
             </h3>
 
-            <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-              or <span className="text-rose-400 font-bold underline">Browse Files</span> to {activeMode === 'add' ? 'add customizable watermarks' : 'remove watermark layers'}
+            <p className="text-xs sm:text-sm text-[#98989D] max-w-md mx-auto leading-relaxed mb-6">
+              or <span className="text-rose-400 font-semibold underline">Browse Files</span> to {activeMode === 'add' ? 'add customizable watermarks' : 'remove watermark layers'}
             </p>
 
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shadow-rose-600/30 transition-all">
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition-colors">
               <span>Select PDF Document</span>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-zinc-800/80 flex items-center justify-center gap-4 text-[11px] text-zinc-500">
+            <div className="mt-8 pt-6 border-t border-white/[0.08] flex items-center justify-center gap-4 text-[11px] text-[#98989D]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                 100% Client-Side Privacy
@@ -595,16 +580,16 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
           </div>
         ) : (
           /* COMPACT FILE PREVIEW */
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e16] border border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#141416] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-rose-950 text-rose-400 border border-rose-800 flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-rose-500/12 text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm font-bold text-white truncate" title={fileName}>
+                <h4 className="text-sm font-semibold text-[#F5F5F7] truncate" title={fileName}>
                   {fileName}
                 </h4>
-                <div className="flex items-center gap-2 text-xs text-zinc-400 mt-0.5">
+                <div className="flex items-center gap-2 text-xs text-[#98989D] mt-0.5 tabular-nums">
                   <span>{formatFileSize(fileSize)}</span>
                   <span>•</span>
                   <span>{totalPages} {totalPages === 1 ? 'Page' : 'Pages'}</span>
@@ -613,24 +598,30 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 w-full sm:w-auto justify-end">
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 disabled={isProcessing}
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors cursor-pointer disabled:opacity-50"
+                className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7]"
               >
                 Replace
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                pull={false}
                 disabled={isProcessing}
                 onClick={onOpenUploader || handleReset}
-                className="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/80 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 active:scale-95"
+                icon={<Trash2 className="w-3.5 h-3.5" />}
+                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-400"
                 title="Switch document or select another file"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Change File</span>
-              </button>
+                Change File
+              </GlassButton>
             </div>
           </div>
         )}
@@ -641,84 +632,75 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
             {/* Left Column: Configuration Controls (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
               {/* Type Switcher */}
-              <div className="p-3 bg-[#0a0a10] border border-zinc-800 rounded-2xl flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setWatermarkType('text')}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    watermarkType === 'text'
-                      ? 'bg-rose-600 text-white shadow-md'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <Type className="w-4 h-4" />
-                  <span>Text Watermark</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWatermarkType('image')}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    watermarkType === 'image'
-                      ? 'bg-rose-600 text-white shadow-md'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <ImageIcon className="w-4 h-4" />
-                  <span>Image Watermark</span>
-                </button>
+              <div className="p-2 bg-[#141416] border border-white/[0.08] rounded-2xl">
+                <GlassTabs<WatermarkType>
+                  aria-label="Watermark type"
+                  size="md"
+                  className="dark w-full bg-[#1C1C1E]"
+                  highlightClassName="bg-rose-600 text-white"
+                  value={watermarkType}
+                  onValueChange={setWatermarkType}
+                  options={[
+                    { value: 'text', label: 'Text Watermark', icon: <Type className="w-4 h-4" /> },
+                    { value: 'image', label: 'Image Watermark', icon: <ImageIcon className="w-4 h-4" /> },
+                  ]}
+                />
               </div>
 
               {/* TEXT CONTROLS */}
               {watermarkType === 'text' && (
-                <div className="space-y-4 p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 text-xs">
-                  <div className="space-y-1.5">
-                    <label className="font-bold text-white block">Watermark Text</label>
-                    <input
-                      type="text"
+                <div className="space-y-4 p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs">
+                  <div className="space-y-1.5 dark">
+                    <label className="font-semibold text-[#F5F5F7] block">Watermark Text</label>
+                    <GlassInput
+                      size="md"
+                      material="tinted"
+                      aria-label="Watermark Text"
                       value={watermarkText}
-                      onChange={(e) => setWatermarkText(e.target.value)}
+                      onValueChange={setWatermarkText}
                       placeholder="e.g. CONFIDENTIAL"
-                      className="w-full bg-zinc-900 text-white placeholder-zinc-500 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-rose-500"
+                      className="w-full bg-[#0D0D0F] text-[#F5F5F7]"
                     />
 
                     {/* Quick Presets */}
-                    <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                    <div className="flex items-center gap-2 flex-wrap pt-1.5">
                       {PRESET_TEXTS.map((t) => (
-                        <button
+                        <GlassButton
                           key={t}
                           type="button"
+                          material="tinted"
+                          size="sm"
+                          pull={false}
                           onClick={() => setWatermarkText(t)}
-                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                          className={`text-[11px] font-semibold ${
                             watermarkText === t
-                              ? 'bg-rose-950 text-rose-300 border-rose-700'
-                              : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-white/[0.06] text-[#AEAEB2] hover:text-[#F5F5F7]'
                           }`}
                         >
                           {t}
-                        </button>
+                        </GlassButton>
                       ))}
                     </div>
                   </div>
 
                   {/* Font Size & Color */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-zinc-400 font-semibold">
-                        <span>Font Size</span>
-                        <span className="font-mono text-white">{fontSize} pt</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="16"
-                        max="100"
+                    <div>
+                      <RangeSlider
+                        size="sm"
+                        theme="dark"
+                        color="#e11d48"
+                        min={16}
+                        max={100}
                         value={fontSize}
-                        onChange={(e) => setFontSize(parseInt(e.target.value, 10))}
-                        className="w-full accent-rose-500 cursor-pointer"
+                        onChange={setFontSize}
+                        label="Font Size (pt)"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="font-bold text-white block">Color</label>
+                      <label className="font-semibold text-[#F5F5F7] block">Color</label>
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1.5">
                           {PRESET_COLORS.map((c) => (
@@ -748,109 +730,109 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
 
               {/* IMAGE CONTROLS */}
               {watermarkType === 'image' && (
-                <div className="space-y-4 p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 text-xs">
+                <div className="space-y-4 p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs">
                   <div className="space-y-1.5">
-                    <label className="font-bold text-white block">Watermark Image</label>
+                    <label className="font-semibold text-[#F5F5F7] block">Watermark Image</label>
                     {imageUrl ? (
-                      <div className="p-3 bg-zinc-900 rounded-xl border border-zinc-700 flex items-center justify-between gap-3">
+                      <div className="p-3 bg-[#0D0D0F] rounded-xl border border-white/[0.08] flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                           <img
                             src={imageUrl}
                             alt="Watermark Preview"
-                            className="w-10 h-10 object-contain rounded bg-zinc-950 p-1 border border-zinc-800"
+                            className="w-10 h-10 object-contain rounded bg-[#141416] p-1 border border-white/[0.08]"
                           />
-                          <span className="text-zinc-300 font-medium">Image Loaded</span>
+                          <span className="text-[#AEAEB2] font-medium">Image Loaded</span>
                         </div>
-                        <button
+                        <GlassButton
                           type="button"
+                          material="tinted"
+                          size="sm"
+                          pull={false}
                           onClick={() => imageInputRef.current?.click()}
-                          className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs font-semibold cursor-pointer"
+                          className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7]"
                         >
                           Change
-                        </button>
+                        </GlassButton>
                       </div>
                     ) : (
                       <button
                         type="button"
                         onClick={() => imageInputRef.current?.click()}
-                        className="w-full py-6 border-2 border-dashed border-zinc-700 hover:border-rose-500 rounded-2xl bg-zinc-900/50 hover:bg-zinc-900 text-center transition-colors cursor-pointer"
+                        className="w-full py-6 border border-dashed border-white/[0.16] hover:border-rose-400/60 rounded-2xl bg-[#0D0D0F] hover:bg-white/[0.03] text-center transition-colors cursor-pointer"
                       >
                         <ImageIcon className="w-6 h-6 mx-auto mb-1 text-rose-400" />
-                        <span className="font-bold text-white block">Select PNG / JPG / WebP</span>
-                        <span className="text-[11px] text-zinc-500">Transparent PNGs look best</span>
+                        <span className="font-semibold text-[#F5F5F7] block">Select PNG / JPG / WebP</span>
+                        <span className="text-[11px] text-[#98989D]">Transparent PNGs look best</span>
                       </button>
                     )}
                   </div>
 
                   {/* Image Scale Slider */}
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between text-zinc-400 font-semibold">
-                      <span>Image Scale (relative to page)</span>
-                      <span className="font-mono text-white">{Math.round(imageScale * 100)}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.1"
-                      max="0.8"
-                      step="0.05"
-                      value={imageScale}
-                      onChange={(e) => setImageScale(parseFloat(e.target.value))}
-                      className="w-full accent-rose-500 cursor-pointer"
+                  <div className="pt-1">
+                    <RangeSlider
+                      size="sm"
+                      theme="dark"
+                      color="#e11d48"
+                      min={10}
+                      max={80}
+                      step={5}
+                      value={Math.round(imageScale * 100)}
+                      onChange={(val) => setImageScale(val / 100)}
+                      label="Image Scale (%)"
                     />
                   </div>
                 </div>
               )}
 
               {/* COMMON POSITION, ROTATION & OPACITY CONTROLS */}
-              <div className="p-4 rounded-2xl bg-[#0a0a10] border border-zinc-800 text-xs space-y-4">
+              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Opacity */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-zinc-400 font-semibold">
-                      <span>Opacity / Transparency</span>
-                      <span className="font-mono text-white">{Math.round(opacity * 100)}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.05"
-                      max="1.0"
-                      step="0.05"
-                      value={opacity}
-                      onChange={(e) => setOpacity(parseFloat(e.target.value))}
-                      className="w-full accent-rose-500 cursor-pointer"
+                  <div>
+                    <RangeSlider
+                      size="sm"
+                      theme="dark"
+                      color="#e11d48"
+                      min={5}
+                      max={100}
+                      step={5}
+                      value={Math.round(opacity * 100)}
+                      onChange={(val) => setOpacity(val / 100)}
+                      label="Opacity / Transparency (%)"
                     />
                   </div>
 
                   {/* Rotation */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-zinc-400 font-semibold">
-                      <span>Rotation Angle</span>
-                      <span className="font-mono text-white">{rotation}°</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="range"
-                        min="-90"
-                        max="90"
-                        step="5"
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1 min-w-0">
+                      <RangeSlider
+                        size="sm"
+                        theme="dark"
+                        color="#e11d48"
+                        min={-90}
+                        max={90}
+                        step={5}
                         value={rotation}
-                        onChange={(e) => setRotation(parseInt(e.target.value, 10))}
-                        className="flex-1 accent-rose-500 cursor-pointer"
+                        onChange={setRotation}
+                        label="Rotation Angle (°)"
                       />
-                      <button
-                        type="button"
-                        onClick={() => setRotation(rotation === -45 ? 0 : rotation === 0 ? 45 : -45)}
-                        className="px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-zinc-300 font-mono text-[10px] cursor-pointer"
-                      >
-                        Reset
-                      </button>
                     </div>
+                    <GlassButton
+                      type="button"
+                      material="tinted"
+                      size="sm"
+                      pull={false}
+                      onClick={() => setRotation(rotation === -45 ? 0 : rotation === 0 ? 45 : -45)}
+                      className="bg-white/[0.08] hover:bg-white/[0.14] text-[#AEAEB2] font-mono text-[10px]"
+                    >
+                      Reset
+                    </GlassButton>
                   </div>
                 </div>
 
                 {/* 9-Point Position Grid */}
                 <div className="space-y-1.5 pt-1">
-                  <span className="font-bold text-white block">Placement Position</span>
+                  <span className="font-semibold text-[#F5F5F7] block">Placement Position</span>
                   <div className="grid grid-cols-3 gap-1.5 max-w-xs">
                     {(
                       [
@@ -869,10 +851,10 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                         key={pos.id}
                         type="button"
                         onClick={() => setPosition(pos.id)}
-                        className={`py-1.5 px-2 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                        className={`py-1.5 px-2 rounded-lg text-[10px] font-semibold border transition-colors cursor-pointer ${
                           position === pos.id
-                            ? 'bg-rose-600 text-white border-rose-500 shadow-xs'
-                            : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                            ? 'bg-rose-600 text-white border-rose-500/60'
+                            : 'bg-white/[0.05] text-[#98989D] border-white/[0.08] hover:text-[#F5F5F7]'
                         }`}
                       >
                         {pos.label}
@@ -882,30 +864,31 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                 </div>
 
                 {/* Page Selection */}
-                <div className="pt-2 border-t border-zinc-800/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white">Target Pages</span>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={applyToAllPages}
-                        onChange={(e) => setApplyToAllPages(e.target.checked)}
-                        className="w-4 h-4 accent-rose-500 rounded cursor-pointer"
-                      />
-                      <span className="text-zinc-300">All Pages ({totalPages})</span>
-                    </label>
+                <div className="pt-2 border-t border-white/[0.08] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#F5F5F7]">Target Pages</span>
+                    <Checkbox
+                      size="sm"
+                      theme="dark"
+                      color="#e11d48"
+                      checked={Boolean(applyToAllPages)}
+                      onChange={setApplyToAllPages}
+                      label={`All Pages (${totalPages})`}
+                    />
                   </div>
 
                   {!applyToAllPages && (
-                    <div className="space-y-1 animate-in fade-in">
-                      <input
-                        type="text"
+                    <div className="space-y-1 animate-in fade-in dark">
+                      <GlassInput
+                        size="sm"
+                        material="tinted"
+                        aria-label="Target page numbers"
                         value={customPagesStr}
-                        onChange={(e) => setCustomPagesStr(e.target.value)}
+                        onValueChange={setCustomPagesStr}
                         placeholder="e.g. 1-3, 5"
-                        className="w-full bg-zinc-900 text-white placeholder-zinc-500 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-rose-500"
+                        className="w-full bg-[#0D0D0F] text-[#F5F5F7]"
                       />
-                      <p className="text-[10px] text-zinc-500">
+                      <p className="text-[10px] text-[#98989D]">
                         Specify page numbers or ranges separated by commas
                       </p>
                     </div>
@@ -914,66 +897,68 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
               </div>
 
               {/* Action Button */}
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={handleApplyWatermark}
-                className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold text-sm shadow-xl shadow-rose-600/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Applying Watermark...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Add Watermark</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
+              <div className="flex justify-center pt-1">
+                <GlassActionButton
+                  material="tinted"
+                  size="lg"
+                  disabled={isProcessing}
+                  pendingLabel="Applying Watermark"
+                  successLabel="Added"
+                  errorLabel="Try Again"
+                  resetKey={fileName}
+                  onAction={handleApplyWatermark}
+                  className="bg-rose-600 hover:bg-rose-500 text-white font-semibold"
+                >
+                  Add Watermark
+                </GlassActionButton>
+              </div>
             </div>
 
             {/* Right Column: Live Dynamic Preview (5 cols) */}
             <div className="lg:col-span-5 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-white flex items-center gap-1.5">
+                <span className="font-semibold text-[#F5F5F7] flex items-center gap-1.5">
                   <Eye className="w-4 h-4 text-rose-400" />
                   <span>Interactive Preview</span>
                 </span>
 
                 {/* Page Stepper */}
                 {totalPages > 1 && (
-                  <div className="flex items-center gap-1.5 bg-zinc-900 px-2 py-1 rounded-xl border border-zinc-800">
-                    <button
+                  <GlassButtonGroup
+                    aria-label="Preview page navigation"
+                    size="sm"
+                    material="tinted"
+                    className="dark bg-white/[0.08] text-[#F5F5F7]"
+                  >
+                    <GlassButtonGroupItem
                       type="button"
+                      aria-label="Previous page"
                       disabled={currentPage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="p-1 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="text-[11px] font-mono text-zinc-300">
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupText className="font-mono tabular-nums text-[11px] text-[#AEAEB2]">
                       {currentPage} / {totalPages}
-                    </span>
-                    <button
+                    </GlassButtonGroupText>
+                    <GlassButtonGroupItem
                       type="button"
+                      aria-label="Next page"
                       disabled={currentPage >= totalPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      className="p-1 text-zinc-400 hover:text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
                 )}
               </div>
 
               {/* Preview Canvas with Dynamic SVG Overlay */}
-              <div className="relative rounded-2xl overflow-hidden border border-zinc-800 bg-[#08080c] shadow-2xl flex items-center justify-center p-2 min-h-[380px]">
+              <div className="relative rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0D0D0F] flex items-center justify-center p-2 min-h-[380px]">
                 <div className="relative inline-block max-w-full">
                   <canvas
                     ref={previewCanvasRef}
-                    className="max-w-full h-auto rounded-lg shadow-md block"
+                    className="max-w-full h-auto rounded-lg shadow-sm block"
                   />
 
                   {/* Dynamic Watermark Layer Overlay */}
@@ -1002,7 +987,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                     >
                       {watermarkType === 'text' ? (
                         <span
-                          className="font-black font-sans uppercase select-none whitespace-nowrap"
+                          className="font-bold font-sans uppercase select-none whitespace-nowrap"
                           style={{
                             fontSize: `${fontSize * 0.75}px`,
                             color: colorHex,
@@ -1021,7 +1006,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                           }}
                         />
                       ) : (
-                        <span className="text-zinc-500 text-xs italic font-bold">
+                        <span className="text-[#98989D] text-xs italic font-semibold">
                           [No image selected]
                         </span>
                       )}
@@ -1036,34 +1021,31 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
         {/* STEP 2: REMOVE WATERMARK WORKSPACE */}
         {pdfBytes && activeMode === 'remove' && !result && (
           <div className="space-y-6 pt-2 max-w-xl mx-auto">
-            <div className="p-5 rounded-2xl bg-[#0a0a10] border border-zinc-800 space-y-3 text-xs">
-              <div className="flex items-center gap-2 font-bold text-white">
+            <div className="p-5 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-3 text-xs">
+              <div className="flex items-center gap-2 font-semibold text-[#F5F5F7]">
                 <Trash2 className="w-4 h-4 text-rose-400" />
                 <span>Watermark Detection & Removal</span>
               </div>
-              <p className="text-zinc-400 leading-relaxed">
+              <p className="text-[#98989D] leading-relaxed">
                 Scans the PDF structure to identify and remove standalone watermark layers, annotations, and optional content objects while preserving all original text and images.
               </p>
             </div>
 
-            <button
-              type="button"
-              disabled={isProcessing}
-              onClick={handleRemoveWatermark}
-              className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold text-sm shadow-xl shadow-rose-600/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isProcessing ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Scanning & Removing Watermarks...</span>
-                </>
-              ) : (
-                <>
-                  <span>Remove Watermark</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+            <div className="flex justify-center">
+              <GlassActionButton
+                material="tinted"
+                size="lg"
+                disabled={isProcessing}
+                pendingLabel="Scanning"
+                successLabel="Removed"
+                errorLabel="Try Again"
+                resetKey={fileName}
+                onAction={handleRemoveWatermark}
+                className="bg-rose-600 hover:bg-rose-500 text-white font-semibold"
+              >
+                Remove Watermark
+              </GlassActionButton>
+            </div>
           </div>
         )}
 
@@ -1074,25 +1056,25 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
             data-result-area="true"
             className="space-y-6 animate-in fade-in"
           >
-            <div className="p-6 rounded-2xl bg-gradient-to-b from-rose-950/40 to-[#0e0e16] border border-rose-800/80 space-y-4">
+            <div className="p-6 rounded-2xl bg-[#141416] border border-white/[0.10] space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-rose-900/60 border border-rose-600 text-rose-300 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-rose-400" />
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <h3 className="text-base font-semibold text-[#F5F5F7] flex items-center gap-2">
                     <span>
                       {result.mode === 'add'
-                        ? '✓ Watermark Added'
+                        ? 'Watermark Added'
                         : result.removableFound
-                        ? '✓ Watermark Removed'
+                        ? 'Watermark Removed'
                         : 'Notice: Embedded Watermark'}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-[#AEAEB2] border border-white/[0.08]">
                       {result.mode === 'add' ? 'Watermarked' : 'Processed'}
                     </span>
                   </h3>
-                  <p className="text-xs text-zinc-400 mt-0.5 font-mono truncate max-w-md">
+                  <p className="text-xs text-[#98989D] mt-0.5 font-mono truncate max-w-md">
                     {result.fileName}
                   </p>
                 </div>
@@ -1103,8 +1085,8 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                 <div
                   className={`p-3.5 rounded-xl border text-xs ${
                     result.removableFound === false
-                      ? 'bg-amber-950/50 border-amber-800 text-amber-200'
-                      : 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
+                      ? 'bg-amber-500/10 border-amber-500/20 text-amber-200'
+                      : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-200'
                   }`}
                 >
                   <p>{result.message}</p>
@@ -1113,22 +1095,28 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="lg"
+                  pull={false}
                   onClick={handleDownload}
-                  className="w-full sm:flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  icon={<Download className="w-4 h-4" />}
+                  className="w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Download PDF</span>
-                </button>
+                  Download PDF
+                </GlassButton>
 
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="lg"
+                  pull={false}
                   onClick={handleReset}
-                  className="w-full sm:w-auto py-3.5 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700 font-bold text-xs transition-colors cursor-pointer"
+                  className="w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-semibold text-xs"
                 >
                   Start Over
-                </button>
+                </GlassButton>
               </div>
             </div>
           </div>

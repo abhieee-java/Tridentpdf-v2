@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MessageSquare, CheckCircle2, X } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
 
 export const FeedbackCapsule: React.FC = () => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
@@ -81,9 +82,9 @@ export const FeedbackCapsule: React.FC = () => {
         isExiting ? 'animate-capsule-out' : 'animate-capsule-in'
       }`}
     >
-      <div className="flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-[#111118]/95 dark:bg-[#181824]/95 text-white border border-white/15 dark:border-zinc-700/80 shadow-[0_8px_30px_rgb(0,0,0,0.35)] backdrop-blur-md transition-all text-xs">
+      <div className="flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-[#1C1C1E]/95 text-white border border-white/[0.10] shadow-lg backdrop-blur-md transition-all text-xs">
         {/* Success check badge */}
-        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0 border border-emerald-500/30">
+        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
           <CheckCircle2 className="w-3.5 h-3.5" />
         </span>
 
@@ -99,24 +100,27 @@ export const FeedbackCapsule: React.FC = () => {
         </div>
 
         {/* Feedback pill CTA */}
-        <button
-          type="button"
+        <GlassButton
+          material="tinted"
+          size="sm"
           onClick={handleOpenFeedback}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-[11px] transition-all cursor-pointer shadow-xs shrink-0"
+          className="bg-[#0A84FF] hover:bg-[#2E96FF] text-white font-semibold text-xs"
         >
           <MessageSquare className="w-3 h-3" />
           <span>Give Feedback</span>
-        </button>
+        </GlassButton>
 
         {/* Fast dismiss button */}
-        <button
-          type="button"
+        <GlassButton
+          material="tinted"
+          size="sm"
+          pull={false}
           onClick={dismissCapsule}
           aria-label="Dismiss feedback reminder"
-          className="p-1 -mr-1 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+          className="w-8 !px-0 -mr-1 bg-white/[0.08] text-zinc-300 hover:text-white"
         >
           <X className="w-3.5 h-3.5" />
-        </button>
+        </GlassButton>
       </div>
     </div>
   );

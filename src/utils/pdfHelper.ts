@@ -931,7 +931,7 @@ export async function renderPdfToPages(
   // Render pages in parallel chunks of 3 for up to 3x faster rendering performance
   const chunkSize = 3;
   for (let i = 1; i <= totalPages; i += chunkSize) {
-    const chunkPromises = [];
+    const chunkPromises: Promise<DocumentPage | null>[] = [];
     for (let j = i; j < i + chunkSize && j <= totalPages; j++) {
       chunkPromises.push(renderSinglePage(j));
     }
@@ -1032,6 +1032,9 @@ export async function inspectPdfQuickly(
         data: safeCloneBytes(pristinePdfBytes),
         password: password || undefined,
       });
+      if (!loadingTask) {
+        throw new Error('Unable to initialize PDF document loader.');
+      }
       const pdf = await loadingTask.promise;
       totalPages = Math.max(totalPages, pdf.numPages);
 

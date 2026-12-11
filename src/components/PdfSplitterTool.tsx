@@ -1,4 +1,6 @@
-import { GlassButton } from './liquid-glass/glass-button';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Scissors,
@@ -360,7 +362,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Header Card */}
-      <div className="bg-white dark:bg-[#0e0e14] border border-slate-200 dark:border-zinc-800/90 rounded-2xl p-4 xs:p-5 sm:p-6 shadow-xs dark:shadow-xl relative overflow-hidden transition-colors">
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-4 xs:p-5 sm:p-6 relative overflow-hidden transition-colors">
 
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
@@ -370,12 +372,12 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <h2 className="text-base xs:text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-base xs:text-lg sm:text-xl font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
                   Split PDF
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 max-w-xl break-words leading-relaxed">
-                Split <strong className="text-slate-700 dark:text-zinc-200 font-semibold break-all">{documentInfo.name}</strong> ({totalPages} Pages) into 2, 3, or any custom number of parts with zero quality loss.
+              <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D] mt-0.5 max-w-xl break-words leading-relaxed tabular-nums">
+                Split <strong className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold break-all">{documentInfo.name}</strong> ({totalPages} Pages) into 2, 3, or any custom number of parts with zero quality loss.
               </p>
             </div>
           </div>
@@ -388,86 +390,103 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
         {/* Left Column: Configuration Controls (5 cols) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Split Mode Selector */}
-          <div className="bg-white dark:bg-[#111118] border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-5 shadow-xs dark:shadow-lg space-y-4 transition-colors">
+          <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-5 space-y-4 transition-colors">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-2">
-                <Sliders className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D] flex items-center gap-2">
+                <Sliders className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />
                 Split method
               </label>
-              <span className="text-[11px] text-slate-400 dark:text-zinc-500 font-medium">
-                Total Pages: <span className="text-slate-800 dark:text-zinc-300 font-bold">{totalPages}</span>
+              <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-medium tabular-nums">
+                Total Pages: <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">{totalPages}</span>
               </span>
             </div>
 
-            <select aria-label="Split method" value={splitMode} onChange={event => setSplitMode(event.target.value as SplitMode)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900">
-              <option value="parts">Divide into equal parts</option>
-              <option value="ranges">Enter page ranges</option>
-              <option value="every-n">Split every few pages</option>
-              <option value="extract">Pick individual pages</option>
-            </select>
+            <GlassSelect
+              label={<span className="sr-only">Split method</span>}
+              value={splitMode}
+              onValueChange={(val) => {
+                if (val) setSplitMode(val as SplitMode);
+              }}
+              className="w-full"
+              options={[
+                { value: 'parts', label: 'Divide into equal parts' },
+                { value: 'ranges', label: 'Enter page ranges' },
+                { value: 'every-n', label: 'Split every few pages' },
+                { value: 'extract', label: 'Pick individual pages' },
+              ]}
+            />
 
             {/* MODE 1: SPLIT INTO N PARTS */}
             {splitMode === 'parts' && (
-              <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+              <div className="space-y-4 pt-2 border-t border-black/[0.08] dark:border-white/[0.08]">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-800 dark:text-zinc-300">
+                    <label className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       Number of Split Parts
                     </label>
-                    <span className="text-xs text-slate-500 dark:text-zinc-400 font-mono">
+                    <span className="text-xs text-[#6E6E73] dark:text-[#98989D] font-mono tabular-nums">
                       {numParts} {numParts === 1 ? 'part' : 'parts'}
                     </span>
                   </div>
 
                   {/* Stepper + Input */}
                   <div className="flex items-center gap-3 pt-1">
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="md"
+                      pull={false}
                       aria-label="Decrease number of parts"
                       onClick={() => setNumParts((p) => Math.max(1, p - 1))}
                       disabled={numParts <= 1}
-                      className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 disabled:opacity-30 disabled:pointer-events-none text-slate-700 dark:text-zinc-200 flex items-center justify-center border border-slate-200 dark:border-zinc-700 transition-all cursor-pointer active:scale-95"
+                      className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7]"
                     >
                       <Minus className="w-4 h-4" />
-                    </button>
+                    </GlassButton>
 
-                    <input
+                    <GlassInput
                       type="number"
+                      size="md"
+                      material="tinted"
+                      clearable={false}
                       min={1}
                       max={100}
                       aria-label="Number of split parts"
-                      value={numParts}
-                      onChange={(e) => setNumParts(parseInt(e.target.value, 10) || 1)}
-                      className={`flex-1 text-center py-2.5 px-3 rounded-xl border text-sm font-bold font-mono focus:outline-none transition-colors ${
+                      value={String(numParts)}
+                      onValueChange={(val) => setNumParts(parseInt(val, 10) || 1)}
+                      inputClassName="text-center font-semibold font-mono tabular-nums"
+                      className={`flex-1 w-full ${
                         numParts > totalPages
-                          ? 'border-rose-500 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/20'
-                          : 'border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-900 text-slate-900 dark:text-white focus:border-blue-500'
+                          ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                          : 'bg-black/[0.04] dark:bg-white/[0.07] text-[#1D1D1F] dark:text-[#F5F5F7]'
                       }`}
                     />
 
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="md"
+                      pull={false}
                       aria-label="Increase number of parts"
                       onClick={() => setNumParts((p) => p + 1)}
-                      className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 flex items-center justify-center border border-slate-200 dark:border-zinc-700 transition-all cursor-pointer active:scale-95"
+                      className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7]"
                     >
                       <Plus className="w-4 h-4" />
-                    </button>
+                    </GlassButton>
                   </div>
                 </div>
 
                 {/* Mathematical distribution preview note */}
                 {validation.isValid && activePlans.length > 0 && (
-                  <div className="p-3 bg-slate-50 dark:bg-zinc-900/90 rounded-xl border border-slate-200 dark:border-zinc-800/80 text-xs text-slate-600 dark:text-zinc-400 space-y-1">
-                    <div className="flex items-center gap-1.5 text-slate-800 dark:text-zinc-300 font-semibold">
-                      <Sparkles className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                  <div className="p-3 bg-[#F5F5F7] dark:bg-[#141416] rounded-xl border border-black/[0.08] dark:border-white/[0.10] text-xs text-[#6E6E73] dark:text-[#98989D] space-y-1">
+                    <div className="flex items-center gap-1.5 text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">
+                      <Sparkles className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />
                       <span>Pages in each file</span>
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-zinc-400">
+                    <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                       Splits {totalPages} pages into {numParts} parts:{' '}
                       {activePlans.map((p, i) => (
-                        <span key={i} className="text-slate-900 dark:text-zinc-200">
+                        <span key={i} className="text-[#1D1D1F] dark:text-[#F5F5F7]">
                           Part {p.partIndex} ({p.pageCount} pg{p.pageCount > 1 ? 's' : ''}){i < activePlans.length - 1 ? ', ' : ''}
                         </span>
                       ))}
@@ -479,61 +498,75 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
 
             {/* MODE 2: CUSTOM RANGES */}
             {splitMode === 'ranges' && (
-              <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+              <div className="space-y-3 pt-2 border-t border-black/[0.08] dark:border-white/[0.08]">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-bold text-slate-800 dark:text-zinc-300">
+                    <label className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       Enter Page Ranges
                     </label>
-                    <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+                    <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                       1 to {totalPages}
                     </span>
                   </div>
-                  <input
+                  <GlassInput
                     type="text"
+                    size="md"
+                    material="tinted"
+                    aria-label="Enter Page Ranges"
+                    clearLabel="Clear page ranges"
                     value={customRanges}
-                    onChange={(e) => setCustomRanges(e.target.value)}
+                    onValueChange={(val) => setCustomRanges(val)}
                     placeholder="e.g. 1-2, 3-5, 6"
-                    className="w-full py-2.5 px-3 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                    inputClassName="font-mono"
+                    className="w-full bg-black/[0.04] dark:bg-white/[0.07] text-[#1D1D1F] dark:text-[#F5F5F7]"
                   />
                 </div>
 
                 {/* Helper chips */}
                 <div className="space-y-1.5">
-                  <span className="text-[11px] text-slate-500 dark:text-zinc-400 block">Quick Range Templates:</span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] block">Quick Range Templates:</span>
+                  <div className="flex flex-wrap gap-2">
                     {totalPages >= 2 && (
-                      <button
+                      <GlassButton
                         type="button"
+                        material="tinted"
+                        size="sm"
+                        pull={false}
                         onClick={() => {
                           const half = Math.ceil(totalPages / 2);
                           setCustomRanges(`1-${half}, ${half + 1}-${totalPages}`);
                         }}
-                        className="px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 cursor-pointer active:scale-95"
+                        className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-medium tabular-nums"
                       >
                         Split in Half (1-{Math.ceil(totalPages / 2)}, {Math.ceil(totalPages / 2) + 1}-{totalPages})
-                      </button>
+                      </GlassButton>
                     )}
                     {totalPages >= 3 && (
-                      <button
+                      <GlassButton
                         type="button"
+                        material="tinted"
+                        size="sm"
+                        pull={false}
                         onClick={() => {
                           const p1 = Math.ceil(totalPages / 3);
                           const p2 = Math.ceil((totalPages * 2) / 3);
                           setCustomRanges(`1-${p1}, ${p1 + 1}-${p2}, ${p2 + 1}-${totalPages}`);
                         }}
-                        className="px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 cursor-pointer active:scale-95"
+                        className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-medium"
                       >
                         Split in 3 Thirds
-                      </button>
+                      </GlassButton>
                     )}
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="sm"
+                      pull={false}
                       onClick={() => setCustomRanges(`1, ${totalPages}`)}
-                      className="px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 cursor-pointer active:scale-95"
+                      className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-medium tabular-nums"
                     >
-                      First & Last Page (1, {totalPages})
-                    </button>
+                      First &amp; Last Page (1, {totalPages})
+                    </GlassButton>
                   </div>
                 </div>
               </div>
@@ -541,46 +574,59 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
 
             {/* MODE 3: EVERY X PAGES */}
             {splitMode === 'every-n' && (
-              <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+              <div className="space-y-3 pt-2 border-t border-black/[0.08] dark:border-white/[0.08]">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 dark:text-zinc-300">
+                  <label className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     Split Every N Pages
                   </label>
-                  <span className="text-xs text-slate-500 dark:text-zinc-400 font-mono">
+                  <span className="text-xs text-[#6E6E73] dark:text-[#98989D] font-mono tabular-nums">
                     {everyNCount} {everyNCount === 1 ? 'page per file' : 'pages per file'}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="md"
+                    pull={false}
+                    aria-label="Decrease pages per split"
                     onClick={() => setEveryNCount((c) => Math.max(1, c - 1))}
                     disabled={everyNCount <= 1}
-                    className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 disabled:opacity-30 disabled:pointer-events-none text-slate-700 dark:text-zinc-200 flex items-center justify-center border border-slate-200 dark:border-zinc-700 transition-all cursor-pointer active:scale-95"
+                    className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7]"
                   >
                     <Minus className="w-4 h-4" />
-                  </button>
+                  </GlassButton>
 
-                  <input
+                  <GlassInput
                     type="number"
+                    size="md"
+                    material="tinted"
+                    clearable={false}
+                    aria-label="Split Every N Pages"
                     min={1}
                     max={totalPages}
-                    value={everyNCount}
-                    onChange={(e) => setEveryNCount(parseInt(e.target.value, 10) || 1)}
-                    className="flex-1 text-center py-2.5 px-3 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-bold font-mono text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                    value={String(everyNCount)}
+                    onValueChange={(val) => setEveryNCount(parseInt(val, 10) || 1)}
+                    inputClassName="text-center font-semibold font-mono tabular-nums"
+                    className="flex-1 w-full bg-black/[0.04] dark:bg-white/[0.07] text-[#1D1D1F] dark:text-[#F5F5F7]"
                   />
 
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="md"
+                    pull={false}
+                    aria-label="Increase pages per split"
                     onClick={() => setEveryNCount((c) => Math.min(totalPages, c + 1))}
                     disabled={everyNCount >= totalPages}
-                    className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 disabled:opacity-30 disabled:pointer-events-none text-slate-700 dark:text-zinc-200 flex items-center justify-center border border-slate-200 dark:border-zinc-700 transition-all cursor-pointer active:scale-95"
+                    className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7]"
                   >
                     <Plus className="w-4 h-4" />
-                  </button>
+                  </GlassButton>
                 </div>
 
-                <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+                <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                   Will create {Math.ceil(totalPages / (everyNCount || 1))} separate PDF files.
                 </p>
               </div>
@@ -588,18 +634,18 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
 
             {/* MODE 4: EXTRACT SPECIFIC PAGES */}
             {splitMode === 'extract' && (
-              <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+              <div className="space-y-3 pt-2 border-t border-black/[0.08] dark:border-white/[0.08]">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 dark:text-zinc-300">
+                  <label className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     Select Pages to Extract
                   </label>
-                  <span className="text-xs text-blue-600 dark:text-blue-400 font-bold font-mono">
+                  <span className="text-xs text-[#0071E3] dark:text-[#0A84FF] font-semibold font-mono tabular-nums">
                     {selectedExtractPages.length} selected
                   </span>
                 </div>
 
                 {/* Page checkbox selector chips */}
-                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-2 bg-slate-50 dark:bg-zinc-900/80 rounded-xl border border-slate-200 dark:border-zinc-800">
+                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-2 bg-[#F5F5F7] dark:bg-[#141416] rounded-xl border border-black/[0.08] dark:border-white/[0.10]">
                   {pages.map((p) => {
                     const isSelected = selectedExtractPages.includes(p.pageNumber);
                     return (
@@ -607,10 +653,10 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                         key={p.pageNumber}
                         type="button"
                         onClick={() => toggleExtractPage(p.pageNumber)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border active:scale-95 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer border active:scale-95 tabular-nums ${
                           isSelected
-                            ? 'bg-blue-600 text-white border-blue-500'
-                            : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-zinc-700 hover:text-slate-900 dark:hover:text-zinc-200'
+                            ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white border-[#0071E3] dark:border-[#0A84FF]'
+                            : 'bg-white dark:bg-[#1C1C1E] text-[#6E6E73] dark:text-[#98989D] border-black/[0.08] dark:border-white/[0.10] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         Page {p.pageNumber}
@@ -623,15 +669,15 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedExtractPages(pages.map((p) => p.pageNumber))}
-                    className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[11px] text-[#0071E3] dark:text-[#0A84FF] hover:underline cursor-pointer"
                   >
                     Select All
                   </button>
-                  <span className="text-slate-300 dark:text-zinc-600">•</span>
+                  <span className="text-black/20 dark:text-white/20">•</span>
                   <button
                     type="button"
                     onClick={() => setSelectedExtractPages([])}
-                    className="text-[11px] text-slate-500 dark:text-zinc-400 hover:underline cursor-pointer"
+                    className="text-[11px] text-[#6E6E73] dark:text-[#98989D] hover:underline cursor-pointer"
                   >
                     Clear Selection
                   </button>
@@ -642,13 +688,13 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
 
           {/* CRITICAL REQUIREMENT: STRICT ERROR DISPLAY WHEN PAGES < NUM_PARTS */}
           {!validation.isValid && validation.errorMessage && (
-            <div className="bg-rose-50 dark:bg-rose-950/80 border-2 border-rose-500/90 rounded-2xl p-4 sm:p-5 shadow-sm dark:shadow-xl text-rose-900 dark:text-rose-100 space-y-3 animate-in shake duration-200">
+            <div className="bg-rose-500/12 border border-rose-500/30 rounded-2xl p-4 sm:p-5 text-rose-900 dark:text-rose-100 space-y-3 animate-in shake duration-200">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                <div className="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
                   <AlertOctagon className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-sm font-extrabold text-rose-900 dark:text-white tracking-tight flex items-center gap-1.5">
+                  <h4 className="text-sm font-semibold text-rose-900 dark:text-rose-100 tracking-tight flex items-center gap-1.5">
                     Split Configuration Error
                   </h4>
                   <p className="text-xs text-rose-800 dark:text-rose-200/90 leading-relaxed font-medium">
@@ -659,12 +705,15 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
 
               {/* Instant 1-Click Fix Button */}
               {validation.canFix && (
-                <div className="pt-2 border-t border-rose-200 dark:border-rose-900/60 flex items-center justify-between gap-3">
+                <div className="pt-2 border-t border-rose-500/20 flex items-center justify-between gap-3">
                   <span className="text-[11px] text-rose-700 dark:text-rose-300">
                     Fix mathematically:
                   </span>
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
+                    pull={false}
                     onClick={() => {
                       if (splitMode === 'parts') {
                         setNumParts(totalPages);
@@ -672,11 +721,11 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                         setEveryNCount(1);
                       }
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs font-bold transition-all shadow-md cursor-pointer flex items-center gap-1"
+                    className="bg-rose-600 hover:bg-rose-500 text-white font-semibold"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {validation.suggestedFixLabel || 'Fix Automatically'}
-                  </button>
+                  </GlassButton>
                 </div>
               )}
             </div>
@@ -684,30 +733,41 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
 
           {/* Warnings (if any) */}
           {validation.warningMessage && (
-            <div className="bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-600/70 rounded-2xl p-3.5 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2.5">
+            <div className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2.5">
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
               <span>{validation.warningMessage}</span>
             </div>
           )}
 
           {/* Master Actions: PDF and ZIP */}
-          <div className="space-y-2.5">
-            <label className="flex items-center justify-between gap-3 text-sm">
-              Download format
-              <select value={downloadFormat} onChange={event => setDownloadFormat(event.target.value)}
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900">
-                <option value="pdf">PDF files</option>
-                <option value="zip">ZIP folder</option>
-              </select>
-            </label>
-            <GlassButton material="tinted" pull={false} type="button" disabled={!validation.isValid || !activePlans.length || isProcessing}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3 text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <span>Download format</span>
+              <GlassTabs<'pdf' | 'zip'>
+                aria-label="Download format"
+                size="sm"
+                value={downloadFormat as 'pdf' | 'zip'}
+                onValueChange={(val) => setDownloadFormat(val)}
+                options={[
+                  { value: 'pdf', label: 'PDF files' },
+                  { value: 'zip', label: 'ZIP folder' },
+                ]}
+              />
+            </div>
+            <GlassButton
+              material="tinted"
+              size="lg"
+              pull={false}
+              type="button"
+              disabled={!validation.isValid || !activePlans.length || isProcessing}
               onClick={downloadFormat === 'zip' ? handleExportAllZip : handleDownloadAllPdfs}
-              className="app-primary w-full">
+              className="app-primary w-full"
+            >
               {isProcessing ? processingStatus : 'Split & download'}
             </GlassButton>
 
-            <p className="text-[11px] text-center text-slate-500 dark:text-zinc-500 flex items-center justify-center gap-1 pt-0.5">
-              <Info className="w-3 h-3 text-slate-400 dark:text-zinc-400" />
+            <p className="text-[11px] text-center text-[#6E6E73] dark:text-[#98989D] flex items-center justify-center gap-1 pt-0.5">
+              <Info className="w-3 h-3 text-[#6E6E73] dark:text-[#98989D]" />
               Split files preserve page content. Document attachments, editable forms and original metadata may be lost.
             </p>
           </div>
@@ -717,7 +777,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
             <div
               id="split-success-banner"
               data-result-area="true"
-              className="p-3.5 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-600/80 rounded-2xl text-emerald-800 dark:text-emerald-200 text-xs font-medium flex items-center gap-2 animate-in fade-in"
+              className="p-3.5 bg-emerald-500/12 border border-emerald-500/25 rounded-2xl text-emerald-800 dark:text-emerald-200 text-xs font-medium flex items-center gap-2 animate-in fade-in"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{downloadSuccess}</span>
@@ -729,9 +789,9 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
             <div
               id="split-error-banner"
               data-error-banner="true"
-              className="p-3.5 bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-600/80 rounded-2xl text-rose-800 dark:text-rose-200 text-xs font-medium flex items-center gap-2 animate-in fade-in"
+              className="p-3.5 bg-rose-500/12 border border-rose-500/25 rounded-2xl text-rose-800 dark:text-rose-200 text-xs font-medium flex items-center gap-2 animate-in fade-in"
             >
-              <Info className="w-4 h-4 text-rose-800 dark:text-rose-400 shrink-0" />
+              <Info className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{downloadError}</span>
             </div>
           )}
@@ -741,29 +801,29 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between px-1">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+              <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                 Live Part Breakdown Preview
               </h3>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
+              <p className="text-xs text-[#6E6E73] dark:text-[#98989D]">
                 Visualizing output files before split execution
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.10] tabular-nums">
               {activePlans.length} {activePlans.length === 1 ? 'Output File' : 'Output Files'}
             </span>
           </div>
 
           {/* When in Error State: Show placeholder explaining problem */}
           {!validation.isValid ? (
-            <div className="bg-slate-50 dark:bg-[#101017] border border-dashed border-rose-300 dark:border-rose-900/60 rounded-2xl p-10 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-400 flex items-center justify-center mx-auto border border-rose-200 dark:border-rose-900/80">
+            <div className="bg-[#F5F5F7] dark:bg-[#141416] border border-dashed border-rose-500/30 rounded-2xl p-10 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto border border-rose-500/25">
                 <AlertOctagon className="w-6 h-6" />
               </div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                 Part Breakdown Paused
               </h4>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto">
+              <p className="text-xs text-[#6E6E73] dark:text-[#98989D] max-w-sm mx-auto">
                 {validation.errorMessage || 'Please resolve the split configuration error on the left to see the part breakdown.'}
               </p>
             </div>
@@ -773,39 +833,42 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
               {activePlans.map((plan) => (
                 <div
                   key={plan.partIndex}
-                  className="bg-white dark:bg-[#111118] border border-slate-200/80 dark:border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xs dark:shadow-lg space-y-3 hover:border-slate-300 dark:hover:border-zinc-700/80 transition-all"
+                  className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-4 sm:p-5 space-y-3 hover:border-black/[0.16] dark:hover:border-white/[0.18] transition-all"
                 >
                   {/* Part Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-zinc-800/80">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-lg bg-cyan-50 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60 text-xs font-extrabold flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-lg bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/25 text-xs font-semibold flex items-center justify-center tabular-nums">
                         #{plan.partIndex}
                       </span>
                       <div>
-                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-mono truncate max-w-xs sm:max-w-md">
+                        <h4 className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] font-mono truncate max-w-xs sm:max-w-md">
                           {plan.name}
                         </h4>
-                        <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                           Contains {plan.pageCount} page{plan.pageCount > 1 ? 's' : ''} (Pages {plan.pageNumbers.join(', ')})
                         </span>
                       </div>
                     </div>
 
                     {/* Single Part Download Button */}
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="sm"
+                      pull={false}
                       disabled={isProcessing}
                       onClick={() => handleDownloadSinglePart(plan)}
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold shadow-xs transition-all cursor-pointer self-start sm:self-center"
+                      className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold self-start sm:self-center"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download PDF</span>
-                    </button>
+                    </GlassButton>
                   </div>
 
                   {/* Page Thumbnails Row */}
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]">
                       Pages in this Part:
                     </span>
                     <div className="flex items-center gap-3 overflow-x-auto pb-1 pt-0.5">
@@ -814,7 +877,7 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                         return (
                           <div
                             key={pageNum}
-                            className="relative flex-shrink-0 group w-20 sm:w-24 bg-slate-100 dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-700/80 overflow-hidden shadow-2xs hover:scale-105 transition-transform"
+                            className="relative flex-shrink-0 group w-20 sm:w-24 bg-[#F5F5F7] dark:bg-[#141416] rounded-xl border border-black/[0.08] dark:border-white/[0.10] overflow-hidden hover:scale-105 transition-transform"
                           >
                             {pageObj ? (
                               <img
@@ -823,11 +886,11 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                                 className="w-full aspect-[1/1.414] object-cover bg-white"
                               />
                             ) : (
-                              <div className="w-full aspect-[1/1.414] flex items-center justify-center bg-slate-200 dark:bg-zinc-800 text-slate-500 dark:text-zinc-500 text-xs">
+                              <div className="w-full aspect-[1/1.414] flex items-center justify-center bg-[#F5F5F7] dark:bg-[#141416] text-[#6E6E73] dark:text-[#98989D] text-xs tabular-nums">
                                 Pg {pageNum}
                               </div>
                             )}
-                            <div className="absolute bottom-0 inset-x-0 bg-black/80 backdrop-blur-xs py-0.5 text-center text-[10px] font-bold text-zinc-200">
+                            <div className="absolute bottom-0 inset-x-0 bg-black/80 backdrop-blur-xs py-0.5 text-center text-[10px] font-semibold text-zinc-200 tabular-nums">
                               Page {pageNum}
                             </div>
                           </div>

@@ -41,6 +41,10 @@ import {
 } from '../utils/ocrEngine';
 import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentStore';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 
 interface PdfOcrToolProps {
   initialPdfBytes?: Uint8Array;
@@ -390,21 +394,21 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-[#0e0e14] rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xs dark:shadow-xl relative overflow-hidden transition-colors">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10] relative overflow-hidden transition-colors">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/12 border border-[#0071E3]/20 dark:border-[#0A84FF]/20 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
             <FileSearch className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white tracking-tight">
                 Copy text from a scan
               </h2>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 dark:bg-[#0A84FF]/12 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/20">
                 Searchable text layer
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#6E6E73] dark:text-zinc-400 mt-0.5">
               Transform scanned, image-only, or photographed PDFs into real searchable documents with transparent text layers.
             </p>
           </div>
@@ -413,24 +417,27 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="p-4 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
+        <div className="p-4 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 text-rose-800 dark:text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in">
           <AlertTriangle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
-            <span className="font-bold block">Notice</span>
+            <span className="font-semibold block">Notice</span>
             <p>{errorMessage}</p>
           </div>
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
+            aria-label="Dismiss error"
             onClick={() => setErrorMessage(null)}
-            className="text-rose-500 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-200 cursor-pointer p-1"
+            className="bg-rose-100/80 hover:bg-rose-200/80 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-200"
           >
             <X className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {/* Main Workspace Card */}
-      <div className="bg-white dark:bg-[#111118] border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs dark:shadow-xl space-y-6 transition-colors">
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 sm:p-8 space-y-6 transition-colors">
         {/* STEP 1: UPLOAD AREA OR COMPACT FILE PREVIEW */}
         {!pdfBytes ? (
           <div
@@ -446,29 +453,29 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
             }}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`cursor-pointer border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
+            className={`cursor-pointer border border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
               isDragging
-                ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 scale-[1.01]'
-                : 'border-slate-300 dark:border-zinc-700/80 hover:border-emerald-500/80 bg-slate-50 dark:bg-[#0d0d14] hover:bg-emerald-50/20 dark:hover:bg-[#10101c]'
+                ? 'border-[#0071E3] dark:border-[#0A84FF] bg-[#0071E3]/8 dark:bg-[#0A84FF]/10 scale-[1.005]'
+                : 'border-black/[0.16] dark:border-white/[0.16] hover:border-[#0071E3]/60 dark:hover:border-[#0A84FF]/60 bg-[#F5F5F7] dark:bg-[#141416] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
             }`}
           >
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/12 border border-[#0071E3]/20 dark:border-[#0A84FF]/20 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
               <Upload className="w-8 h-8" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1.5">
+            <h3 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white mb-1.5">
               Select or Drop Scanned PDF Document
             </h3>
 
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
+            <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
               Convert scanned pages, photographs, or image PDFs into fully searchable, selectable PDF documents.
             </p>
 
-            <div className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/30 transition-all">
+            <div className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs transition-colors">
               <span>Choose PDF File</span>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-zinc-800/80 flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-zinc-500">
+            <div className="mt-8 pt-6 border-t border-black/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#6E6E73] dark:text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
                 On your device
@@ -480,16 +487,16 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
         ) : (
           /* COMPACT FILE PREVIEW & DOCUMENT ANALYSIS SUMMARY */
           <div className="space-y-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-[#0e0e16] border border-slate-200 dark:border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/12 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/20 flex items-center justify-center shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate" title={fileName}>
+                  <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-white truncate" title={fileName}>
                     {fileName}
                   </h4>
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  <div className="flex items-center gap-2 text-xs text-[#6E6E73] dark:text-zinc-400 mt-0.5 tabular-nums">
                     <span>{formatFileSize(fileSize)}</span>
                     <span>•</span>
                     <span>{totalPages} {totalPages === 1 ? 'Page' : 'Pages'}</span>
@@ -498,36 +505,38 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
               </div>
 
               <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={onOpenUploader || handleReset}
-                  className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/80 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
+                  className="bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/12 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 font-semibold"
                   title="Switch document or select another file"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
                   <span>Change File</span>
-                </button>
+                </GlassButton>
               </div>
             </div>
 
             {/* AUTOMATIC DOCUMENT ANALYSIS SUMMARY */}
             {analysisResult && (
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800/90 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 bg-white dark:bg-[#0c0c14] rounded-xl border border-slate-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-semibold block uppercase">Total Pages</span>
-                  <span className="font-bold text-slate-900 dark:text-white text-sm block mt-0.5">{analysisResult.totalPages}</span>
+              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="p-3 bg-white dark:bg-[#1C1C1E] rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+                  <span className="text-[10px] text-[#6E6E73] dark:text-zinc-500 font-semibold block uppercase">Total Pages</span>
+                  <span className="font-semibold text-[#1D1D1F] dark:text-white text-sm block mt-0.5 tabular-nums">{analysisResult.totalPages}</span>
                 </div>
-                <div className="p-3 bg-white dark:bg-[#0c0c14] rounded-xl border border-slate-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-semibold block uppercase">Image-Only Scans</span>
-                  <span className="font-bold text-amber-600 dark:text-amber-400 text-sm block mt-0.5">{analysisResult.imagePagesCount} Pages</span>
+                <div className="p-3 bg-white dark:bg-[#1C1C1E] rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+                  <span className="text-[10px] text-[#6E6E73] dark:text-zinc-500 font-semibold block uppercase">Image-Only Scans</span>
+                  <span className="font-semibold text-amber-600 dark:text-amber-400 text-sm block mt-0.5 tabular-nums">{analysisResult.imagePagesCount} Pages</span>
                 </div>
-                <div className="p-3 bg-white dark:bg-[#0c0c14] rounded-xl border border-slate-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-semibold block uppercase">Mixed Text/Image</span>
-                  <span className="font-bold text-cyan-600 dark:text-cyan-400 text-sm block mt-0.5">{analysisResult.mixedPagesCount} Pages</span>
+                <div className="p-3 bg-white dark:bg-[#1C1C1E] rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+                  <span className="text-[10px] text-[#6E6E73] dark:text-zinc-500 font-semibold block uppercase">Mixed Text/Image</span>
+                  <span className="font-semibold text-[#0071E3] dark:text-[#0A84FF] text-sm block mt-0.5 tabular-nums">{analysisResult.mixedPagesCount} Pages</span>
                 </div>
-                <div className="p-3 bg-white dark:bg-[#0c0c14] rounded-xl border border-slate-200 dark:border-zinc-800">
-                  <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-semibold block uppercase">Existing Text</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm block mt-0.5">{analysisResult.textPagesCount} Pages</span>
+                <div className="p-3 bg-white dark:bg-[#1C1C1E] rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+                  <span className="text-[10px] text-[#6E6E73] dark:text-zinc-500 font-semibold block uppercase">Existing Text</span>
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400 text-sm block mt-0.5 tabular-nums">{analysisResult.textPagesCount} Pages</span>
                 </div>
               </div>
             )}
@@ -536,11 +545,11 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
         {/* STEP 2: OCR CONFIGURATION PANEL */}
         {pdfBytes && !ocrResult && !isProcessing && (
-          <div className="space-y-6 border-t border-slate-200 dark:border-zinc-800/80 pt-6 transition-colors">
+          <div className="space-y-6 border-t border-black/[0.08] dark:border-white/[0.08] pt-6 transition-colors">
             {/* OCR ENGINE SELECTION: LOCAL WASM vs BAIDU UNLIMITED-OCR */}
             <div className="space-y-3">
-              <label className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <label className="text-xs font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                 <span>Where to read the text</span>
               </label>
 
@@ -551,20 +560,20 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                   onClick={() => setOcrEngine('tesseract')}
                   className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
                     ocrEngine === 'tesseract'
-                      ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs'
-                      : 'bg-white dark:bg-[#0d0d12] border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                      ? 'bg-[#0071E3]/8 dark:bg-[#0A84FF]/12 border-[#0071E3] dark:border-[#0A84FF]'
+                      : 'bg-[#F5F5F7] dark:bg-[#141416] border-black/[0.08] dark:border-white/[0.08] hover:border-black/[0.16] dark:hover:border-white/[0.16]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       On this device
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-semibold">
                       Local OCR
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p className="text-[11px] text-[#6E6E73] dark:text-zinc-400 leading-relaxed">
                     Reads the text on your device and keeps your file there.
                   </p>
                 </button>
@@ -575,20 +584,20 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                   onClick={() => setOcrEngine('unlimited-ocr')}
                   className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
                     ocrEngine === 'unlimited-ocr'
-                      ? 'bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-500 ring-2 ring-indigo-500/20 shadow-xs'
-                      : 'bg-white dark:bg-[#0d0d12] border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                      ? 'bg-[#0071E3]/8 dark:bg-[#0A84FF]/12 border-[#0071E3] dark:border-[#0A84FF]'
+                      : 'bg-[#F5F5F7] dark:bg-[#141416] border-black/[0.08] dark:border-white/[0.08] hover:border-black/[0.16] dark:hover:border-white/[0.16]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <span className="text-xs font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />
                       Baidu Unlimited-OCR (3B VLM)
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300 font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#0071E3]/10 dark:bg-[#0A84FF]/12 text-[#0071E3] dark:text-[#0A84FF] font-semibold">
                       Deep AI
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p className="text-[11px] text-[#6E6E73] dark:text-zinc-400 leading-relaxed">
                     Sends rendered page images to the configured inference endpoint or server bridge. Use local OCR for sensitive files. Results and availability depend on the endpoint.
                   </p>
                 </button>
@@ -596,30 +605,36 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
               {/* Endpoint settings when Unlimited-OCR is active */}
               {ocrEngine === 'unlimited-ocr' && (
-                <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/50 rounded-2xl space-y-2 text-xs animate-in fade-in">
+                <div className="p-3 bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl space-y-2 text-xs animate-in fade-in">
                   <div className="flex items-center justify-between">
-                    <span className="text-indigo-950 dark:text-indigo-300 font-semibold flex items-center gap-1.5">
-                      <Info className="w-3.5 h-3.5" />
+                    <span className="text-[#1D1D1F] dark:text-white font-semibold flex items-center gap-1.5">
+                      <Info className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />
                       Unlimited-OCR Inference Bridge
                     </span>
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={() => setShowEndpointConfig(!showEndpointConfig)}
-                      className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                      className="bg-black/[0.06] hover:bg-black/[0.10] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#0071E3] dark:text-[#0A84FF] font-semibold"
                     >
                       {showEndpointConfig ? 'Hide Custom Endpoint' : 'Configure Custom Endpoint / Colab URL'}
-                    </button>
+                    </GlassButton>
                   </div>
                   {showEndpointConfig && (
                     <div className="pt-2 space-y-1">
-                      <input
+                      <GlassInput
                         type="text"
+                        size="sm"
+                        material="tinted"
+                        clearable={false}
                         placeholder="http://127.0.0.1:8000/ocr (or your Google Colab / SGLang GPU URL)"
                         value={unlimitedEndpoint}
-                        onChange={(e) => setUnlimitedEndpoint(e.target.value)}
-                        className="w-full text-xs font-mono py-1.5 px-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-zinc-900 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        onValueChange={setUnlimitedEndpoint}
+                        className="w-full"
+                        inputClassName="font-mono text-xs"
                       />
-                      <p className="text-[10px] text-slate-500 dark:text-zinc-400">
+                      <p className="text-[10px] text-[#6E6E73] dark:text-zinc-400">
                         Leave blank to route through internal server proxy (defaults to local bridge <code>python scripts/unlimited_ocr_bridge.py</code>).
                       </p>
                     </div>
@@ -630,25 +645,23 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
             {/* MULTILINGUAL LANGUAGE SELECTION */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Languages className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
+                  <Languages className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                   <span>OCR Language Selection</span>
                 </label>
 
-                <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={autoDetectLang}
-                    onChange={(e) => setAutoDetectLang(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-zinc-700 text-emerald-600 focus:ring-emerald-500"
-                  />
-                  <span>Auto-detect multilingual script</span>
-                </label>
+                <Checkbox
+                  size="sm"
+                  color="#0A84FF"
+                  checked={autoDetectLang}
+                  onChange={setAutoDetectLang}
+                  label="Auto-detect multilingual script"
+                />
               </div>
 
               {/* Language Tags Picker */}
-              <div className="flex flex-wrap gap-2 p-3 bg-slate-50 dark:bg-[#0a0a10] border border-slate-200 dark:border-zinc-800 rounded-2xl max-h-36 overflow-y-auto transition-colors">
+              <div className="flex flex-wrap gap-2 p-3 bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl max-h-36 overflow-y-auto transition-colors">
                 {SUPPORTED_OCR_LANGUAGES.map((lang) => {
                   const isSelected = selectedLangs.includes(lang.code);
                   return (
@@ -656,10 +669,10 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                       key={lang.code}
                       type="button"
                       onClick={() => toggleLanguage(lang.code)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
                         isSelected
-                          ? 'bg-emerald-600 text-white font-bold shadow-xs'
-                          : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 border border-slate-200 dark:border-zinc-800'
+                          ? 'bg-[#0071E3] dark:bg-[#0A84FF] border-[#0071E3] dark:border-[#0A84FF] text-white font-semibold'
+                          : 'bg-white dark:bg-white/[0.06] text-[#1D1D1F] dark:text-zinc-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.10] border-black/[0.08] dark:border-white/[0.08]'
                       }`}
                     >
                       <span>{lang.name}</span>
@@ -674,18 +687,18 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
             {/* PAGE RANGE SCOPE */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-900 dark:text-white block">Processing Scope</label>
+                <label className="text-xs font-semibold text-[#1D1D1F] dark:text-white block">Processing Scope</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setPageRange('scanned_only')}
                     className={`p-3 rounded-xl border text-xs font-semibold text-left transition-all cursor-pointer ${
                       pageRange === 'scanned_only'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-500 dark:border-emerald-600 text-emerald-800 dark:text-emerald-200 shadow-xs'
-                        : 'bg-slate-50 dark:bg-[#0a0a10] border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                        ? 'bg-[#0071E3]/8 dark:bg-[#0A84FF]/12 border-[#0071E3] dark:border-[#0A84FF] text-[#1D1D1F] dark:text-white'
+                        : 'bg-[#F5F5F7] dark:bg-[#141416] border-black/[0.08] dark:border-white/[0.08] text-[#6E6E73] dark:text-zinc-400 hover:text-[#1D1D1F] dark:hover:text-zinc-200'
                     }`}
                   >
-                    <span className="font-bold block text-slate-900 dark:text-white">Scanned Pages Only</span>
+                    <span className="font-semibold block text-[#1D1D1F] dark:text-white">Scanned Pages Only</span>
                     <span className="text-[10px] opacity-75 block mt-0.5">Skip pages with digital text</span>
                   </button>
 
@@ -694,11 +707,11 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                     onClick={() => setPageRange('all')}
                     className={`p-3 rounded-xl border text-xs font-semibold text-left transition-all cursor-pointer ${
                       pageRange === 'all'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-500 dark:border-emerald-600 text-emerald-800 dark:text-emerald-200 shadow-xs'
-                        : 'bg-slate-50 dark:bg-[#0a0a10] border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                        ? 'bg-[#0071E3]/8 dark:bg-[#0A84FF]/12 border-[#0071E3] dark:border-[#0A84FF] text-[#1D1D1F] dark:text-white'
+                        : 'bg-[#F5F5F7] dark:bg-[#141416] border-black/[0.08] dark:border-white/[0.08] text-[#6E6E73] dark:text-zinc-400 hover:text-[#1D1D1F] dark:hover:text-zinc-200'
                     }`}
                   >
-                    <span className="font-bold block text-slate-900 dark:text-white">All Pages</span>
+                    <span className="font-semibold block text-[#1D1D1F] dark:text-white">All Pages</span>
                     <span className="text-[10px] opacity-75 block mt-0.5">Re-OCR entire document</span>
                   </button>
                 </div>
@@ -706,130 +719,127 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
               {/* ADVANCED OPTIONS TOGGLE */}
               <div className="flex items-end justify-between sm:justify-end">
-                <button
+                <GlassButton
                   type="button"
+                  size="md"
+                  material="tinted"
                   onClick={() => setShowAdvanced(!showAdvanced)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center gap-2 transition-colors cursor-pointer"
+                  className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-zinc-200 font-semibold"
                 >
-                  <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <Sliders className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                   <span>{showAdvanced ? 'Hide Advanced Options' : 'Show Advanced Preprocessing Options'}</span>
                   {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                </button>
+                </GlassButton>
               </div>
             </div>
 
             {/* ADVANCED PREPROCESSING DRAWER */}
             {showAdvanced && (
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 space-y-4 animate-in fade-in transition-colors">
-                <h4 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-4 animate-in fade-in transition-colors">
+                <h4 className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF] uppercase tracking-wider flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5" />
                   <span>Adaptive Preprocessing & Quality Filters</span>
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                  <label className="flex items-center gap-2 text-slate-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={improveContrast}
-                      onChange={(e) => setImproveContrast(e.target.checked)}
-                      className="rounded border-slate-300 dark:border-zinc-700 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Contrast S-Curve Normalization</span>
-                  </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs items-center">
+                  <Checkbox
+                    size="sm"
+                    color="#0A84FF"
+                    checked={improveContrast}
+                    onChange={setImproveContrast}
+                    label="Contrast S-Curve Normalization"
+                  />
 
-                  <label className="flex items-center gap-2 text-slate-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={removeNoise}
-                      onChange={(e) => setRemoveNoise(e.target.checked)}
-                      className="rounded border-slate-300 dark:border-zinc-700 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Denoise & Background Cleanup</span>
-                  </label>
+                  <Checkbox
+                    size="sm"
+                    color="#0A84FF"
+                    checked={removeNoise}
+                    onChange={setRemoveNoise}
+                    label="Denoise & Background Cleanup"
+                  />
 
-                  <label className="flex items-center gap-2 text-slate-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={sharpen}
-                      onChange={(e) => setSharpen(e.target.checked)}
-                      className="rounded border-slate-300 dark:border-zinc-700 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Sharpen blurry letters</span>
-                  </label>
+                  <Checkbox
+                    size="sm"
+                    color="#0A84FF"
+                    checked={sharpen}
+                    onChange={setSharpen}
+                    label="Sharpen blurry letters"
+                  />
 
-                  <label className="flex items-center gap-2 text-slate-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={deskew}
-                      onChange={(e) => setDeskew(e.target.checked)}
-                      className="rounded border-slate-300 dark:border-zinc-700 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Auto-Deskew (-5° to +5°)</span>
-                  </label>
+                  <Checkbox
+                    size="sm"
+                    color="#0A84FF"
+                    checked={deskew}
+                    onChange={setDeskew}
+                    label="Auto-Deskew (-5° to +5°)"
+                  />
 
-                  <label className="flex items-center gap-2 text-slate-700 dark:text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={detectTables}
-                      onChange={(e) => setDetectTables(e.target.checked)}
-                      className="rounded border-slate-300 dark:border-zinc-700 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Table Structure Recognition</span>
-                  </label>
+                  <Checkbox
+                    size="sm"
+                    color="#0A84FF"
+                    checked={detectTables}
+                    onChange={setDetectTables}
+                    label="Table Structure Recognition"
+                  />
 
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-500 dark:text-zinc-400 text-xs">Canvas Scale:</span>
-                    <select
-                      value={dpiScale}
-                      onChange={(e) => setDpiScale(parseFloat(e.target.value))}
-                      className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-white rounded-lg px-2 py-1 text-xs"
-                    >
-                      <option value={1.5} className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">150 DPI (Fast)</option>
-                      <option value={2.0} className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">300 DPI (High Accuracy)</option>
-                      <option value={3.0} className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">450 DPI (Ultra Fine)</option>
-                    </select>
+                    <span className="text-[#6E6E73] dark:text-zinc-400 text-xs shrink-0">Canvas Scale:</span>
+                    <GlassSelect
+                      label={<span className="sr-only">Canvas Scale</span>}
+                      placeholder="375 DPI (Default)"
+                      value={String(dpiScale)}
+                      onValueChange={(val) => val && setDpiScale(parseFloat(val))}
+                      className="w-48"
+                      options={[
+                        { value: '1.5', label: '150 DPI (Fast)' },
+                        { value: '2', label: '300 DPI (High Accuracy)' },
+                        { value: '3', label: '450 DPI (Ultra Fine)' },
+                      ]}
+                    />
                   </div>
                 </div>
               </div>
             )}
 
             {/* ACTION BUTTON */}
-            <div className="pt-2 text-center">
-              <button
+            <div className="pt-2 flex justify-center">
+              <GlassButton
                 type="button"
+                size="xl"
+                material="tinted"
                 onClick={handleStartOcr}
-                className="py-4 px-10 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-xl shadow-emerald-600/30 transition-all flex items-center gap-2.5 mx-auto cursor-pointer hover:scale-[1.02]"
+                className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold"
               >
                 <Sparkles className="w-5 h-5" />
                 <span>Make PDF Searchable Now</span>
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
 
         {/* STEP 3: REAL-TIME PROGRESS INDICATOR */}
         {isProcessing && progressUpdate && (
-          <div className="p-8 rounded-2xl bg-emerald-50/60 dark:bg-[#090912] border border-emerald-200 dark:border-emerald-800/60 text-center space-y-5 animate-in fade-in transition-colors">
-            <RefreshCw className="w-10 h-10 text-emerald-600 dark:text-emerald-400 animate-spin mx-auto" />
+          <div className="p-8 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-center space-y-5 animate-in fade-in transition-colors">
+            <RefreshCw className="w-10 h-10 text-[#0071E3] dark:text-[#0A84FF] animate-spin mx-auto" />
 
             <div className="space-y-1">
-              <h4 className="text-base font-bold text-slate-900 dark:text-white">{progressUpdate.status}</h4>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
+              <h4 className="text-base font-semibold text-[#1D1D1F] dark:text-white">{progressUpdate.status}</h4>
+              <p className="text-xs text-[#6E6E73] dark:text-zinc-400 tabular-nums">
                 Processing Page {progressUpdate.currentPage} of {progressUpdate.totalPages}
               </p>
             </div>
 
             {/* Progress Bar */}
-            <div className="w-full max-w-md mx-auto bg-slate-200 dark:bg-zinc-900 rounded-full h-3 overflow-hidden border border-slate-300 dark:border-zinc-800 p-0.5">
+            <div className="w-full max-w-md mx-auto bg-black/[0.08] dark:bg-white/[0.08] rounded-full h-2.5 overflow-hidden p-0.5">
               <div
-                className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300"
+                className="bg-[#0071E3] dark:bg-[#0A84FF] h-full rounded-full transition-all duration-300"
                 style={{ width: `${progressUpdate.percent}%` }}
               />
             </div>
 
-            <div className="flex items-center justify-center gap-6 text-xs text-slate-500 dark:text-zinc-400 pt-2">
-              <span>Progress: <strong className="text-slate-900 dark:text-white">{progressUpdate.percent}%</strong></span>
-              <span>Words Recognized: <strong className="text-emerald-600 dark:text-emerald-400">{progressUpdate.wordsDetected || 0}</strong></span>
+            <div className="flex items-center justify-center gap-6 text-xs text-[#6E6E73] dark:text-zinc-400 pt-2 tabular-nums">
+              <span>Progress: <strong className="text-[#1D1D1F] dark:text-white font-semibold">{progressUpdate.percent}%</strong></span>
+              <span>Words Recognized: <strong className="text-[#0071E3] dark:text-[#0A84FF] font-semibold">{progressUpdate.wordsDetected || 0}</strong></span>
             </div>
           </div>
         )}
@@ -842,164 +852,154 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
             className="space-y-6 animate-in fade-in"
           >
             {/* VERIFICATION PASSED BADGE & METRICS */}
-            <div className="p-5 rounded-2xl bg-emerald-50/50 dark:bg-[#080810] border border-emerald-200 dark:border-emerald-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+            <div className="p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-emerald-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Searchable PDF Successfully Generated</h3>
+                  <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-white">Searchable PDF Successfully Generated</h3>
                   {ocrResult.engineUsed === 'unlimited-ocr' ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-                      <Sparkles className="w-3 h-3 text-indigo-500" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/20">
+                      <Sparkles className="w-3 h-3" />
                       Baidu Unlimited-OCR (3B VLM)
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                      <Zap className="w-3 h-3 text-emerald-500" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                      <Zap className="w-3 h-3" />
                       On this device
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                <p className="text-xs text-[#6E6E73] dark:text-zinc-400 tabular-nums">
                   {ocrResult.pagesProcessed} pages processed • {ocrResult.totalWordsDetected} words indexed • Avg Confidence: {ocrResult.averageConfidence}%
                 </p>
               </div>
 
               {/* PRIMARY DOWNLOAD BUTTON */}
               <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={ocrResult.blobUrl}
-                  download={ocrResult.fileName}
-                  className="py-2.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/30 flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
+                <GlassButton
+                  asChild
+                  size="md"
+                  material="tinted"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Download Searchable PDF</span>
-                </a>
+                  <a href={ocrResult.blobUrl} download={ocrResult.fileName}>
+                    <Download className="w-4 h-4" />
+                    <span>Download Searchable PDF</span>
+                  </a>
+                </GlassButton>
 
-                <button
+                <GlassButton
                   type="button"
+                  size="md"
+                  material="tinted"
                   onClick={handleDownloadTxt}
-                  className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="bg-black/[0.06] hover:bg-black/[0.10] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-zinc-200 font-semibold"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>TXT</span>
-                </button>
+                </GlassButton>
 
                 {ocrResult.layoutSummary.tablesCount > 0 && (
-                  <button
+                  <GlassButton
                     type="button"
+                    size="md"
+                    material="tinted"
                     onClick={handleDownloadCsv}
-                    className="py-2.5 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950 dark:hover:bg-purple-900 border border-purple-200 dark:border-purple-800 text-xs font-bold text-purple-700 dark:text-purple-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="bg-[#0071E3]/10 hover:bg-[#0071E3]/15 dark:bg-[#0A84FF]/15 dark:hover:bg-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] font-semibold"
                   >
                     <Table className="w-3.5 h-3.5" />
                     <span>CSV Tables ({ocrResult.layoutSummary.tablesCount})</span>
-                  </button>
+                  </GlassButton>
                 )}
 
-                <button
+                <GlassButton
                   type="button"
+                  size="md"
+                  material="tinted"
                   onClick={handleDownloadJson}
-                  className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="bg-black/[0.06] hover:bg-black/[0.10] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-zinc-200 font-semibold"
                 >
                   <span>JSON</span>
-                </button>
+                </GlassButton>
               </div>
             </div>
 
             {/* TAB WORKSPACE: INSPECTOR / LAYOUT / VERIFICATION LOG */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-[#0a0a10] border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-x-auto transition-colors">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('inspector')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-                    activeTab === 'inspector'
-                      ? 'bg-emerald-600 text-white shadow-md'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-                  }`}
-                >
-                  <FileSearch className="w-3.5 h-3.5" />
-                  <span>Page Text Inspector</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('layout')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-                    activeTab === 'layout'
-                      ? 'bg-emerald-600 text-white shadow-md'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-                  }`}
-                >
-                  <Table className="w-3.5 h-3.5" />
-                  <span>Structured Layout & Tables</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('verification')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-                    activeTab === 'verification'
-                      ? 'bg-emerald-600 text-white shadow-md'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Verification Log</span>
-                </button>
-
-                {ocrResult.markdownContent && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('markdown')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-                      activeTab === 'markdown'
-                        ? 'bg-indigo-600 text-white shadow-md'
-                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-zinc-900'
-                    }`}
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Markdown (Unlimited-OCR)</span>
-                  </button>
-                )}
+              <div className="overflow-x-auto pb-1">
+                <GlassTabs<'inspector' | 'layout' | 'verification' | 'markdown'>
+                  aria-label="OCR results workspace"
+                  size="md"
+                  value={activeTab}
+                  onValueChange={setActiveTab}
+                  highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
+                  options={[
+                    {
+                      value: 'inspector',
+                      label: 'Page Text Inspector',
+                      icon: <FileSearch className="w-3.5 h-3.5" />,
+                    },
+                    {
+                      value: 'layout',
+                      label: 'Structured Layout & Tables',
+                      icon: <Table className="w-3.5 h-3.5" />,
+                    },
+                    {
+                      value: 'verification',
+                      label: 'Verification Log',
+                      icon: <ShieldCheck className="w-3.5 h-3.5" />,
+                    },
+                    ...(ocrResult.markdownContent
+                      ? [
+                          {
+                            value: 'markdown' as const,
+                            label: 'Markdown (Unlimited-OCR)',
+                            icon: <Sparkles className="w-3.5 h-3.5 text-amber-400" />,
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
               </div>
 
               {/* TAB 1: PAGE TEXT INSPECTOR */}
               {activeTab === 'inspector' && (
-                <div className="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 transition-colors">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-zinc-800 pb-3">
+                <div className="space-y-4 p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] transition-colors">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
                     <div className="flex flex-wrap items-center gap-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-600 dark:text-zinc-400">Select Page:</span>
-                        <select
-                          value={activePageNum}
-                          onChange={(e) => setActivePageNum(parseInt(e.target.value))}
-                          className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-white rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
-                        >
-                          {ocrResult.extractedPages.map((p) => (
-                            <option key={p.pageNumber} value={p.pageNumber} className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white">
-                              Page {p.pageNumber} ({p.wordCount} words)
-                            </option>
-                          ))}
-                        </select>
+                        <span className="text-xs font-semibold text-[#6E6E73] dark:text-zinc-400 shrink-0">Select Page:</span>
+                        <GlassSelect
+                          label={<span className="sr-only">Select Page</span>}
+                          value={String(activePageNum)}
+                          onValueChange={(val) => val && setActivePageNum(parseInt(val, 10))}
+                          className="w-56"
+                          options={ocrResult.extractedPages.map((p) => ({
+                            value: String(p.pageNumber),
+                            label: `Page ${p.pageNumber} (${p.wordCount} words)`,
+                          }))}
+                        />
                       </div>
 
                       {/* Live Word Search Input */}
-                      <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder="Search words on page..."
-                          className="bg-white dark:bg-zinc-900/90 border border-slate-200 dark:border-zinc-700 focus:border-emerald-500 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none transition-colors"
-                        />
-                      </div>
+                      <GlassInput
+                        type="text"
+                        size="sm"
+                        material="tinted"
+                        value={searchQuery}
+                        onValueChange={setSearchQuery}
+                        placeholder="Search words on page..."
+                        start={<Search className="w-3.5 h-3.5 text-[#6E6E73] dark:text-zinc-400" />}
+                        className="w-60"
+                      />
                     </div>
 
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={handleCopyAllText}
-                      className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5 self-end sm:self-auto cursor-pointer transition-colors"
+                      className="bg-black/[0.06] hover:bg-black/[0.10] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-zinc-200 font-semibold self-end sm:self-auto"
                     >
                       {isCopied ? (
                         <>
@@ -1012,11 +1012,11 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                           <span>Copy Document Text</span>
                         </>
                       )}
-                    </button>
+                    </GlassButton>
                   </div>
 
                   {/* Text Box Preview with Word Search Highlight */}
-                  <div className="p-4 rounded-xl bg-white dark:bg-[#040408] border border-slate-200 dark:border-zinc-800/80 font-mono text-xs text-slate-800 dark:text-zinc-200 leading-relaxed max-h-96 overflow-y-auto whitespace-pre-wrap transition-colors">
+                  <div className="p-4 rounded-xl bg-white dark:bg-[#0D0D0F] border border-black/[0.08] dark:border-white/[0.08] font-mono text-xs text-[#1D1D1F] dark:text-zinc-200 leading-relaxed max-h-96 overflow-y-auto whitespace-pre-wrap transition-colors">
                     {(() => {
                       const pageText =
                         ocrResult.extractedPages.find((p) => p.pageNumber === activePageNum)?.text ||
@@ -1030,7 +1030,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
                       return (
                         <>
-                          <div className="mb-2 pb-2 border-b border-slate-200 dark:border-zinc-800/60 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
+                          <div className="mb-2 pb-2 border-b border-black/[0.08] dark:border-white/[0.08] text-[11px] text-[#0071E3] dark:text-[#0A84FF] font-semibold flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5" />
                             <span>
                               Showing matches for "{searchQuery}"
@@ -1042,7 +1042,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                             return isMatch ? (
                               <mark
                                 key={i}
-                                className="bg-emerald-100 dark:bg-emerald-500/30 text-emerald-900 dark:text-emerald-200 font-bold px-0.5 rounded-xs border-b border-emerald-500"
+                                className="bg-[#0071E3]/15 dark:bg-[#0A84FF]/25 text-[#0071E3] dark:text-white font-semibold px-0.5 rounded-xs border-b border-[#0071E3] dark:border-[#0A84FF]"
                               >
                                 {part}
                               </mark>
@@ -1059,29 +1059,29 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
               {/* TAB 2: STRUCTURED LAYOUT & TABLES */}
               {activeTab === 'layout' && (
-                <div className="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 transition-colors">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Table className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <div className="space-y-4 p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] transition-colors">
+                  <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
+                    <Table className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
                     <span>Extracted Tables & Structural Blocks</span>
                   </h4>
 
                   {ocrResult.extractedPages.some((p) => p.tables && p.tables.length > 0) ? (
                     ocrResult.extractedPages.map((p) =>
                       p.tables?.map((tbl) => (
-                        <div key={tbl.id} className="p-4 rounded-xl bg-white dark:bg-[#040408] border border-slate-200 dark:border-zinc-800 space-y-2 transition-colors">
-                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block">Page {p.pageNumber} Table</span>
+                        <div key={tbl.id} className="p-4 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] space-y-2 transition-colors">
+                          <span className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF] block">Page {p.pageNumber} Table</span>
                           <div className="overflow-x-auto">
-                            <table className="w-full text-xs text-left text-slate-700 dark:text-zinc-300 border-collapse">
+                            <table className="w-full text-xs text-left text-[#1D1D1F] dark:text-zinc-300 border-collapse">
                               <thead>
-                                <tr className="border-b border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-900/60">
+                                <tr className="border-b border-black/[0.08] dark:border-white/[0.10] bg-[#F5F5F7] dark:bg-white/[0.04]">
                                   {tbl.headers.map((h, i) => (
-                                    <th key={i} className="p-2 font-bold text-slate-900 dark:text-white">{h}</th>
+                                    <th key={i} className="p-2 font-semibold text-[#1D1D1F] dark:text-white">{h}</th>
                                   ))}
                                 </tr>
                               </thead>
                               <tbody>
                                 {tbl.rows.map((r, ri) => (
-                                  <tr key={ri} className="border-b border-slate-100 dark:border-zinc-800/50 hover:bg-slate-50 dark:hover:bg-zinc-900/40">
+                                  <tr key={ri} className="border-b border-black/[0.06] dark:border-white/[0.06] hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
                                     {r.map((c, ci) => (
                                       <td key={ci} className="p-2">{c}</td>
                                     ))}
@@ -1094,7 +1094,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                       ))
                     )
                   ) : (
-                    <p className="text-xs text-slate-500 dark:text-zinc-400 p-4">
+                    <p className="text-xs text-[#6E6E73] dark:text-zinc-400 p-4">
                       No multi-column tabular grids were detected in this document. Reading order paragraphs have been preserved in the searchable PDF text layer.
                     </p>
                   )}
@@ -1103,19 +1103,21 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
               {/* TAB 4: MARKDOWN VIEW (UNLIMITED-OCR) */}
               {activeTab === 'markdown' && ocrResult.markdownContent && (
-                <div className="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 transition-colors">
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+                <div className="space-y-4 p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] transition-colors">
+                  <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-indigo-500" />
-                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      <Sparkles className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
+                      <span className="text-xs font-semibold text-[#1D1D1F] dark:text-white">
                         Baidu Unlimited-OCR Structured Markdown Output
                       </span>
                     </div>
 
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={handleCopyMarkdown}
-                      className="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/80 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="bg-black/[0.06] hover:bg-black/[0.10] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#0071E3] dark:text-[#0A84FF] font-semibold"
                     >
                       {isCopiedMarkdown ? (
                         <>
@@ -1128,10 +1130,10 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                           <span>Copy Markdown</span>
                         </>
                       )}
-                    </button>
+                    </GlassButton>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-white dark:bg-[#040408] border border-slate-200 dark:border-zinc-800/80 font-mono text-xs text-slate-800 dark:text-zinc-200 leading-relaxed max-h-[500px] overflow-y-auto whitespace-pre-wrap transition-colors">
+                  <div className="p-4 rounded-xl bg-white dark:bg-[#0D0D0F] border border-black/[0.08] dark:border-white/[0.08] font-mono text-xs text-[#1D1D1F] dark:text-zinc-200 leading-relaxed max-h-[500px] overflow-y-auto whitespace-pre-wrap transition-colors">
                     {ocrResult.markdownContent}
                   </div>
                 </div>
@@ -1139,15 +1141,15 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
 
               {/* TAB 3: VERIFICATION LOG */}
               {activeTab === 'verification' && (
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#080810] border border-slate-200 dark:border-zinc-800 space-y-3 transition-colors">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <div className="p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-3 transition-colors">
+                  <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>Automated Output Validation Report</span>
                   </h4>
 
                   <ul className="space-y-2">
                     {ocrResult.verificationDetails.map((detail, idx) => (
-                      <li key={idx} className="p-3 bg-white dark:bg-[#040408] rounded-xl border border-slate-200 dark:border-zinc-800/80 text-xs font-mono text-slate-700 dark:text-zinc-300 flex items-center gap-2 transition-colors">
+                      <li key={idx} className="p-3 bg-white dark:bg-[#1C1C1E] rounded-xl border border-black/[0.06] dark:border-white/[0.08] text-xs font-mono text-[#1D1D1F] dark:text-zinc-300 flex items-center gap-2 transition-colors">
                         <span>{detail}</span>
                       </li>
                     ))}

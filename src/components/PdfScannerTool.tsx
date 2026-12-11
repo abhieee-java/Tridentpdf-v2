@@ -45,6 +45,9 @@ import {
 } from '../utils/scannerEngine';
 import { formatFileSize, triggerFileDownload } from '../utils/pdfHelper';
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 
 interface PdfScannerToolProps {
   onSwitchTool: (tool: AppTool) => void;
@@ -694,15 +697,15 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="dark max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-cyan-950/80 text-cyan-400 border border-cyan-800/60 flex items-center justify-center shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-white/[0.06] text-[#0A84FF] border border-white/[0.08] flex items-center justify-center">
             <Scan className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-white tracking-tight">PDF Scanner</h1>
+            <h1 className="text-2xl font-semibold text-white tracking-tight">PDF Scanner</h1>
             <p className="text-xs text-zinc-400">Scan documents and turn them into clean PDFs.</p>
           </div>
         </div>
@@ -710,32 +713,41 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
 
       {/* ERROR BANNER */}
       {errorMessage && (
-        <div className="p-4 rounded-2xl bg-rose-950/60 border border-rose-800 text-rose-200 text-xs flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 shadow-lg animate-fadeIn">
+        <div className="p-4 rounded-2xl bg-rose-950/60 border border-rose-500/30 text-rose-200 text-xs flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 animate-fadeIn">
           <div className="flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
             <div className="space-y-0.5">
-              <p className="font-bold text-white">Camera Access Error</p>
+              <p className="font-semibold text-white">Camera Access Error</p>
               <p className="text-zinc-300 leading-relaxed text-[11px]">{errorMessage}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
             {typeof window !== 'undefined' && (window.self !== window.top || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) && (
-              <a
-                href={window.location.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-[11px] flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/15 cursor-pointer hover:scale-[1.02] active:scale-95"
+              <GlassButton
+                asChild
+                size="sm"
+                material="tinted"
+                className="bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
               >
-                Open Scanner in New Tab ↗
-              </a>
+                <a
+                  href={window.location.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Scanner in New Tab ↗
+                </a>
+              </GlassButton>
             )}
-            <button
+            <GlassButton
               type="button"
+              size="sm"
+              material="tinted"
+              aria-label="Dismiss error"
               onClick={() => setErrorMessage(null)}
-              className="p-1 hover:bg-rose-900/50 rounded-lg text-rose-300 transition-colors cursor-pointer"
+              className="bg-rose-500/15 hover:bg-rose-500/25 text-rose-200"
             >
               <X className="w-3.5 h-3.5" />
-            </button>
+            </GlassButton>
           </div>
         </div>
       )}
@@ -763,27 +775,27 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
           }}
         >
           <div
-            className="bg-[#12121c] border-0 md:border md:border-zinc-800 rounded-none md:rounded-3xl max-w-2xl w-full h-[100dvh] md:h-auto md:max-h-[95vh] p-4 md:p-6 flex flex-col justify-between md:space-y-4 shadow-2xl relative animate-scaleIn overflow-y-auto"
+            className="bg-[#1C1C1E] border-0 md:border md:border-white/[0.10] rounded-none md:rounded-3xl max-w-2xl w-full h-[100dvh] md:h-auto md:max-h-[95vh] p-4 md:p-6 flex flex-col justify-between md:space-y-4 shadow-2xl relative animate-scaleIn overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex flex-wrap items-center justify-between border-b border-zinc-800/80 pb-3 gap-2">
+            <div className="flex flex-wrap items-center justify-between border-b border-white/[0.08] pb-3 gap-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <Camera className="w-4 h-4 text-cyan-400" />
-                <h3 className="text-sm font-bold text-white mr-1">Device Document Camera</h3>
+                <Camera className="w-4 h-4 text-[#0A84FF]" />
+                <h3 className="text-sm font-semibold text-white mr-1">Device Document Camera</h3>
                 
                 {/* Visual Camera Status Indicator Badge */}
                 {isCameraAccessing ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/25">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                     Accessing...
                   </span>
                 ) : hasCameraPermission === false ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/12 text-rose-400 border border-rose-500/25">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                     Blocked
                   </span>
                 ) : cameraStream ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-400 border border-emerald-500/25">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                     Active
                   </span>
@@ -791,19 +803,21 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {!isCameraAccessing && hasCameraPermission !== false && (
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => setIsContinuousMode(!isContinuousMode)}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all flex items-center gap-1 cursor-pointer ${
+                    className={
                       isContinuousMode
-                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 font-bold'
-                        : 'bg-zinc-900 border-zinc-750 text-zinc-400 font-semibold'
-                    }`}
+                        ? 'bg-emerald-500/20 text-emerald-300 font-semibold'
+                        : 'bg-white/[0.08] text-zinc-300 font-semibold'
+                    }
                     title="Continuous scanning lets you snap multiple pages rapidly without closing the camera."
                   >
-                    <span className={`w-1.5 h-1.5 rounded-full ${isContinuousMode ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-500'}`}></span>
+                    <span className={`w-1.5 h-1.5 rounded-full ${isContinuousMode ? 'bg-emerald-400' : 'bg-zinc-500'}`}></span>
                     <span>{isContinuousMode ? 'Continuous Mode' : 'Single Shot'}</span>
-                  </button>
+                  </GlassButton>
                 )}
                 {!isCameraAccessing && hasCameraPermission !== false && availableVideoDevices.length > 1 && (
                   <div className="flex items-center gap-1">
@@ -814,7 +828,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                         setSelectedDeviceId(e.target.value);
                         handleStartCamera(e.target.value);
                       }}
-                      className="bg-zinc-900 border border-zinc-750 text-zinc-200 text-[11px] font-semibold rounded-lg px-2 py-1 max-w-[120px] xs:max-w-[150px] focus:outline-hidden focus:border-cyan-500 cursor-pointer transition-colors"
+                      className="bg-[#1C1C1E] border border-white/[0.12] text-zinc-200 text-[11px] font-semibold rounded-lg px-2 py-1 max-w-[120px] xs:max-w-[150px] focus:outline-hidden focus:border-[#0A84FF] cursor-pointer transition-colors"
                     >
                       {availableVideoDevices.map((device, index) => (
                         <option key={device.deviceId} value={device.deviceId}>
@@ -824,51 +838,54 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                     </select>
                   </div>
                 )}
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
+                  aria-label="Close camera"
                   onClick={handleStopCamera}
-                  className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                  className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-300"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </GlassButton>
               </div>
             </div>
 
             {/* Video Viewfinder or Captured Preview */}
-            <div className="relative rounded-2xl overflow-hidden bg-black aspect-4/3 flex items-center justify-center shadow-inner">
+            <div className="relative rounded-2xl overflow-hidden bg-black aspect-4/3 flex items-center justify-center">
               {isCameraAccessing ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090f] text-center p-6 space-y-3">
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#141416] text-center p-6 space-y-3">
                   <RefreshCw className="w-8 h-8 text-amber-400 animate-spin" />
-                  <p className="text-sm font-bold text-white">Accessing Media Device...</p>
+                  <p className="text-sm font-semibold text-white">Accessing Media Device...</p>
                   <p className="text-xs text-zinc-400 max-w-sm">Please authorize the camera permission request when prompted by your browser window.</p>
                 </div>
               ) : hasCameraPermission === false ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090f] text-center p-6 space-y-4 overflow-y-auto">
-                  <div className="w-10 h-10 rounded-full bg-rose-950/80 border border-rose-800 text-rose-400 flex items-center justify-center shadow-lg">
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#141416] text-center p-6 space-y-4 overflow-y-auto">
+                  <div className="w-10 h-10 rounded-full bg-rose-500/12 border border-rose-500/25 text-rose-400 flex items-center justify-center">
                     <VideoOff className="w-5 h-5" />
                   </div>
                   <div className="space-y-1 max-w-md text-center">
-                    <p className="text-xs font-bold text-rose-400">Camera Access Notice</p>
+                    <p className="text-xs font-semibold text-rose-400">Camera Access Notice</p>
                     <p className="text-[11px] text-zinc-350 leading-relaxed px-2">
                       {errorMessage || "TridentPDF requires camera access to capture paper scans locally. Your images are processed strictly inside your browser."}
                     </p>
                   </div>
                   
                   {/* Browser Permission Helper */}
-                  <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-left space-y-3 text-[11px]">
-                    <p className="font-bold text-zinc-300 border-b border-zinc-800/80 pb-1.5 flex items-center gap-1.5">
-                      <Sliders className="w-3.5 h-3.5 text-cyan-400" />
+                  <div className="w-full max-w-md bg-[#1C1C1E] border border-white/[0.08] rounded-2xl p-4 text-left space-y-3 text-[11px]">
+                    <p className="font-semibold text-zinc-300 border-b border-white/[0.08] pb-1.5 flex items-center gap-1.5">
+                      <Sliders className="w-3.5 h-3.5 text-[#0A84FF]" />
                       How to Grant Camera Access:
                     </p>
                     
                     <ul className="space-y-2.5 text-zinc-400 leading-relaxed">
                       <li>
                         <strong className="text-zinc-300 block mb-0.5">🌐 Chrome, Brave, Edge & Opera:</strong>
-                        Click the lock/settings icon (🔒) in the URL address bar, find <span className="text-zinc-200">Camera</span>, set it to <span className="text-emerald-400 font-bold">Allow</span>, and reload the tab.
+                        Click the lock/settings icon (🔒) in the URL address bar, find <span className="text-zinc-200">Camera</span>, set it to <span className="text-emerald-400 font-semibold">Allow</span>, and reload the tab.
                       </li>
                       <li>
                         <strong className="text-zinc-300 block mb-0.5">🍎 Safari (macOS & iOS):</strong>
-                        Open Safari Preferences/Settings &gt; Websites &gt; Camera, find this site and set to <span className="text-emerald-400 font-bold">Allow</span>, then reload the page.
+                        Open Safari Preferences/Settings &gt; Websites &gt; Camera, find this site and set to <span className="text-emerald-400 font-semibold">Allow</span>, then reload the page.
                       </li>
                       <li>
                         <strong className="text-zinc-300 block mb-0.5">🦊 Firefox:</strong>
@@ -878,21 +895,29 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                   </div>
 
                   <div className="flex flex-wrap items-center justify-center gap-3">
-                    <button
+                    <GlassButton
                       type="button"
+                      size="md"
+                      material="tinted"
                       onClick={() => handleStartCamera()}
-                      className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-bold border border-zinc-750 transition-all cursor-pointer"
+                      className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 font-semibold"
                     >
                       Try Accessing Again
-                    </button>
-                    <a
-                      href={window.location.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold transition-all shadow-md shadow-cyan-500/15 cursor-pointer"
+                    </GlassButton>
+                    <GlassButton
+                      asChild
+                      size="md"
+                      material="tinted"
+                      className="bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
                     >
-                      Open in New Tab ↗
-                    </a>
+                      <a
+                        href={window.location.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open in New Tab ↗
+                      </a>
+                    </GlassButton>
                   </div>
                 </div>
               ) : !cameraPhotoPreview ? (
@@ -905,17 +930,17 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                     className="w-full h-full object-cover"
                   />
                   {shutterFlash && (
-                    <div className="absolute inset-0 bg-white/95 z-40 pointer-events-none transition-all duration-150 animate-pulse" />
+                    <div className="absolute inset-0 bg-white/95 z-40 pointer-events-none transition-all duration-150" />
                   )}
                   {scannedSessionToast && (
-                    <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-emerald-500 text-black font-bold text-[11px] px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 z-45 animate-bounce">
-                      <span className="w-1.5 h-1.5 rounded-full bg-black animate-ping"></span>
+                    <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-emerald-500 text-black font-semibold text-[11px] px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 z-45">
+                      <span className="w-1.5 h-1.5 rounded-full bg-black"></span>
                       {scannedSessionToast}
                     </div>
                   )}
                   {/* Document Alignment Grid Overlay */}
-                  <div className="absolute inset-6 border-2 border-dashed border-cyan-400/60 rounded-xl pointer-events-none flex items-center justify-center">
-                    <span className="text-[10px] text-cyan-300 bg-black/60 px-2.5 py-1 rounded-full backdrop-blur-xs">
+                  <div className="absolute inset-6 border border-dashed border-white/50 rounded-xl pointer-events-none flex items-center justify-center">
+                    <span className="text-[10px] text-zinc-200 bg-black/60 px-2.5 py-1 rounded-full backdrop-blur-xs">
                       Align document inside border
                     </span>
                   </div>
@@ -931,22 +956,22 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
             
             {/* Real-time Session Scanned Pages Carousel */}
             {!isCameraAccessing && hasCameraPermission !== false && scannedSessionPageIds.length > 0 && (
-              <div className="bg-zinc-950/60 border border-zinc-850 rounded-2xl p-3 space-y-2 animate-fadeIn">
+              <div className="bg-[#141416] border border-white/[0.08] rounded-2xl p-3 space-y-2 animate-fadeIn">
                 <div className="flex items-center justify-between text-[11px] text-zinc-400 px-1">
-                  <span className="font-bold text-white">Scanned in this Session ({scannedSessionPageIds.length} pages)</span>
-                  <span className="text-[10px] text-cyan-400">Press Spacebar or Enter to scan next</span>
+                  <span className="font-semibold text-white">Scanned in this Session ({scannedSessionPageIds.length} pages)</span>
+                  <span className="text-[10px] text-[#0A84FF]">Press Spacebar or Enter to scan next</span>
                 </div>
                 <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-0.5 max-h-[90px]">
                   {pages
                     .filter((p) => scannedSessionPageIds.includes(p.id))
                     .map((page, index) => (
-                      <div key={page.id} className="relative shrink-0 w-12 h-16 rounded-lg overflow-hidden border-2 border-zinc-750 bg-black group hover:border-cyan-500 transition-all">
+                      <div key={page.id} className="relative shrink-0 w-12 h-16 rounded-lg overflow-hidden border border-white/[0.14] bg-black group hover:border-[#0A84FF] transition-all">
                         <img
                           src={page.thumbnailUrl || page.processedDataUrl}
                           alt={`Page ${index + 1}`}
                           className="w-full h-full object-cover"
                         />
-                        <span className="absolute bottom-0.5 right-0.5 bg-black/75 text-[8px] font-bold text-white px-1 py-0.5 rounded-xs">
+                        <span className="absolute bottom-0.5 right-0.5 bg-black/75 text-[8px] font-semibold text-white px-1 py-0.5 rounded-xs">
                           P{index + 1}
                         </span>
                         <button
@@ -955,7 +980,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                             setPages((prev) => prev.filter((p) => p.id !== page.id));
                             setScannedSessionPageIds((prev) => prev.filter((id) => id !== page.id));
                           }}
-                          className="absolute top-0.5 right-0.5 bg-rose-600 hover:bg-rose-500 text-white rounded-full p-0.5 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          className="absolute top-0.5 right-0.5 bg-rose-600 hover:bg-rose-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                           title="Delete Page"
                         >
                           <X className="w-2 h-2" />
@@ -968,58 +993,70 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
 
             {/* Camera Actions */}
             <div className="flex flex-wrap items-center justify-between pt-2 gap-2">
-              <button
+              <GlassButton
                 type="button"
+                size="md"
+                material="tinted"
                 onClick={handleStopCamera}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold border border-zinc-750 transition-colors"
+                className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-300 font-semibold"
               >
                 {isContinuousMode && scannedSessionPageIds.length > 0 ? 'Discard All' : 'Cancel'}
-              </button>
+              </GlassButton>
 
               <div className="flex items-center gap-2">
                 {!cameraPhotoPreview ? (
                   <>
                     {isContinuousMode && scannedSessionPageIds.length > 0 && (
-                      <button
+                      <GlassButton
                         type="button"
+                        size="md"
+                        material="tinted"
                         onClick={handleStopCamera}
-                        className="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/20 hover:bg-emerald-500/25 text-emerald-400 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                        className="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-semibold"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                         <span>Done ({scannedSessionPageIds.length})</span>
-                      </button>
+                      </GlassButton>
                     )}
-                    <button
-                      type="button"
-                      onClick={handleCapturePhoto}
-                      className="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs shadow-lg shadow-cyan-500/20 transition-all active:scale-95 flex items-center gap-2 cursor-pointer relative"
-                    >
-                      <Camera className="w-4 h-4" />
-                      <span>{isContinuousMode ? 'Scan Next Page' : 'Capture Photo'}</span>
+                    <div className="relative inline-flex">
+                      <GlassButton
+                        type="button"
+                        size="md"
+                        material="tinted"
+                        onClick={handleCapturePhoto}
+                        className="bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
+                      >
+                        <Camera className="w-4 h-4" />
+                        <span>{isContinuousMode ? 'Scan Next Page' : 'Capture Photo'}</span>
+                      </GlassButton>
                       {isContinuousMode && scannedSessionPageIds.length > 0 && (
-                        <span className="absolute -top-2 -right-2 bg-rose-500 text-white font-extrabold text-[9px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-white dark:border-[#12121c] animate-scaleIn shadow-md">
+                        <span className="pointer-events-none absolute -top-2 -right-2 bg-rose-500 text-white font-semibold text-[9px] w-5 h-5 rounded-full flex items-center justify-center border border-[#1C1C1E] animate-scaleIn">
                           {scannedSessionPageIds.length}
                         </span>
                       )}
-                    </button>
+                    </div>
                   </>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <button
+                    <GlassButton
                       type="button"
+                      size="md"
+                      material="tinted"
                       onClick={() => setCameraPhotoPreview(null)}
-                      className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold border border-zinc-750 transition-colors"
+                      className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-300 font-semibold"
                     >
                       Retake
-                    </button>
-                    <button
+                    </GlassButton>
+                    <GlassButton
                       type="button"
+                      size="md"
+                      material="tinted"
                       onClick={handleAcceptCapturedPhoto}
-                      className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs shadow-md shadow-cyan-500/20 transition-all flex items-center gap-1.5"
+                      className="bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Accept & Add Page</span>
-                    </button>
+                    </GlassButton>
                   </div>
                 )}
               </div>
@@ -1052,23 +1089,26 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
           }}
         >
           <div
-            className="bg-[#12121c] border border-zinc-800 rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-6 space-y-4 shadow-2xl relative animate-scaleIn max-h-[min(92vh,780px)] overflow-y-auto mx-auto shrink-0"
+            className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-6 space-y-4 shadow-xl relative animate-scaleIn max-h-[min(92vh,780px)] overflow-y-auto mx-auto shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
               <div className="flex items-center gap-2">
-                <Crop className="w-4 h-4 text-cyan-400" />
-                <h3 className="text-sm font-bold text-white">
+                <Crop className="w-4 h-4 text-[#0A84FF]" />
+                <h3 className="text-sm font-semibold text-white">
                   Adjust 4-Corner Perspective Crop (Page {activePageIndex + 1})
                 </h3>
               </div>
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
+                aria-label="Close crop mode"
                 onClick={() => setIsCroppingMode(false)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </GlassButton>
             </div>
 
             <p className="text-xs text-zinc-400">
@@ -1082,7 +1122,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
               onMouseUp={handleContainerMouseUp}
               onTouchMove={handleContainerMouseMove}
               onTouchEnd={handleContainerMouseUp}
-              className="relative rounded-2xl overflow-hidden bg-black/60 aspect-4/3 flex items-center justify-center select-none shadow-inner touch-none"
+              className="relative rounded-2xl overflow-hidden bg-[#0D0D0F] aspect-4/3 flex items-center justify-center select-none touch-none border border-white/[0.08]"
             >
               <img
                 ref={cropImageRef}
@@ -1101,9 +1141,9 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                     ${dragCorners.br.x * 100}%,${dragCorners.br.y * 100}%
                     ${dragCorners.bl.x * 100}%,${dragCorners.bl.y * 100}%
                   `}
-                  fill="rgba(6, 182, 212, 0.15)"
-                  stroke="#06b6d4"
-                  strokeWidth="2.5"
+                  fill="rgba(10, 132, 255, 0.14)"
+                  stroke="#0A84FF"
+                  strokeWidth="2"
                   strokeDasharray="4 4"
                 />
               </svg>
@@ -1121,9 +1161,9 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                       top: `${pt.y * 100}%`,
                       transform: 'translate(-50%, -50%)',
                     }}
-                    className="absolute w-6 h-6 rounded-full bg-cyan-500 border-2 border-white shadow-lg cursor-grab active:cursor-grabbing hover:scale-125 transition-transform flex items-center justify-center z-30"
+                    className="absolute w-6 h-6 rounded-full bg-[#0A84FF] border-2 border-white shadow-md cursor-grab active:cursor-grabbing hover:scale-115 transition-transform flex items-center justify-center z-30"
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-black" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-white" />
                   </div>
                 );
               })}
@@ -1132,19 +1172,23 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
             {/* Actions */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
               <div className="flex items-center gap-2">
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={() => {
                     if (cropImageRef.current) {
                       setDragCorners(detectDocumentCorners(cropImageRef.current));
                     }
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-300 border border-zinc-750 font-semibold transition-colors"
+                  className="bg-white/[0.08] hover:bg-white/[0.14] text-[#0A84FF] font-semibold"
                 >
                   Auto-Detect Corners
-                </button>
-                <button
+                </GlassButton>
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={() =>
                     setDragCorners({
                       tl: { x: 0, y: 0 },
@@ -1153,28 +1197,32 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                       bl: { x: 0, y: 1 },
                     })
                   }
-                  className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-750 font-semibold transition-colors"
+                  className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
                 >
                   Reset Full Image
-                </button>
+                </GlassButton>
               </div>
 
               <div className="flex items-center gap-2">
-                <button
+                <GlassButton
                   type="button"
+                  size="md"
+                  material="tinted"
                   onClick={() => setIsCroppingMode(false)}
-                  className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-semibold border border-zinc-750 transition-colors"
+                  className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
                 >
                   Cancel
-                </button>
-                <button
+                </GlassButton>
+                <GlassButton
                   type="button"
+                  size="md"
+                  material="tinted"
                   onClick={handleApplyManualCrop}
-                  className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold shadow-md shadow-cyan-500/20 transition-all active:scale-95 flex items-center gap-1.5"
+                  className="bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
                 >
                   <Crop className="w-3.5 h-3.5" />
                   <span>Apply Crop</span>
-                </button>
+                </GlassButton>
               </div>
             </div>
           </div>
@@ -1185,39 +1233,48 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
       {/* INITIAL ZERO STATE: UPLOAD / CAMERA PROMPT */}
       {pages.length === 0 ? (
         <div className="space-y-4">
-          <div className="border-2 border-dashed border-zinc-800 hover:border-cyan-500/60 bg-[#111118]/60 hover:bg-[#151522]/60 rounded-3xl p-10 text-center transition-all flex flex-col items-center justify-center gap-5 shadow-2xl">
-            <div className="w-16 h-16 rounded-2xl bg-cyan-950/80 text-cyan-400 border border-cyan-800/60 flex items-center justify-center shadow-lg">
+          <div className="border border-dashed border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#1C1C1E] hover:bg-[#222226] rounded-3xl p-10 text-center transition-all flex flex-col items-center justify-center gap-5">
+            <div className="w-16 h-16 rounded-2xl bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20 flex items-center justify-center">
               <Scan className="w-8 h-8" />
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="text-base font-bold text-white">Document Scanner</h3>
+              <h3 className="text-base font-semibold text-white">Document Scanner</h3>
               <p className="text-xs text-zinc-400 max-w-md mx-auto">
                 Capture high-clarity document scans using your camera or upload photo images (JPG, PNG, WebP). Automatic perspective warping and document enhancement included.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
+              <GlassButton
                 type="button"
+                size="md"
+                material="tinted"
                 onClick={() => handleStartCamera()}
-                className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs shadow-lg shadow-cyan-500/20 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                className="bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
               >
                 <Camera className="w-4 h-4" />
                 <span>Use Camera</span>
-              </button>
+              </GlassButton>
 
-              <label className="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 font-bold text-xs border border-zinc-750 shadow-md cursor-pointer transition-all active:scale-95 flex items-center gap-2">
-                <Upload className="w-4 h-4" />
-                <span>Upload Images</span>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={handleImageUpload}
-                />
-              </label>
+              <GlassButton
+                asChild
+                size="md"
+                material="tinted"
+                className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 font-semibold cursor-pointer"
+              >
+                <label>
+                  <Upload className="w-4 h-4" />
+                  <span>Upload Images</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={handleImageUpload}
+                  />
+                </label>
+              </GlassButton>
             </div>
           </div>
         </div>
@@ -1225,13 +1282,13 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
         /* ACTIVE MULTI-PAGE SCANNER WORKSPACE */
         <div className="space-y-6">
           {/* TOP CONTROLS & ADD PAGE BAR */}
-          <div className="p-3.5 rounded-2xl bg-[#101017] border border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div className="p-3.5 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-cyan-950/80 text-cyan-400 border border-cyan-800/60 flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20 flex items-center justify-center font-semibold text-xs shrink-0 tabular-nums">
                 {pages.length}
               </div>
               <div>
-                <p className="text-xs font-bold text-white">
+                <p className="text-xs font-semibold text-white">
                   {pages.length} Scanned Page{pages.length === 1 ? '' : 's'} in Document
                 </p>
                 <p className="text-[11px] text-zinc-400">
@@ -1241,39 +1298,51 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 onClick={() => handleStartCamera()}
-                className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-750 text-xs font-semibold transition-colors flex items-center gap-1.5"
+                className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 font-semibold"
               >
-                <Camera className="w-3.5 h-3.5 text-cyan-400" />
+                <Camera className="w-3.5 h-3.5 text-[#0A84FF]" />
                 <span>Camera Scan</span>
-              </button>
+              </GlassButton>
 
-              <label className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-750 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5">
-                <Plus className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Add Image</span>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={handleImageUpload}
-                />
-              </label>
+              <GlassButton
+                asChild
+                size="sm"
+                material="tinted"
+                className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 font-semibold cursor-pointer"
+              >
+                <label>
+                  <Plus className="w-3.5 h-3.5 text-[#0A84FF]" />
+                  <span>Add Image</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={handleImageUpload}
+                  />
+                </label>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
+                aria-label="Clear all scans"
                 onClick={() => {
                   setPages([]);
                   setActivePageIndex(0);
                   setExportComplete(false);
                 }}
-                className="p-1.5 rounded-xl bg-zinc-900 hover:bg-rose-950/60 text-zinc-400 hover:text-rose-300 border border-zinc-750 transition-colors"
+                className="bg-white/[0.08] hover:bg-rose-500/15 text-zinc-300 hover:text-rose-300"
                 title="Clear all scans"
               >
                 <Trash2 className="w-4 h-4" />
-              </button>
+              </GlassButton>
             </div>
           </div>
 
@@ -1281,9 +1350,9 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* LEFT COLUMN: PAGE THUMBNAILS & MANAGEMENT (4 Cols) */}
             <div className="lg:col-span-4 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-zinc-400 px-1">
+              <div className="flex items-center justify-between text-xs font-semibold text-zinc-400 px-1">
                 <span>Page Order</span>
-                <span>{pages.length} Pages</span>
+                <span className="tabular-nums">{pages.length} Pages</span>
               </div>
 
               <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
@@ -1293,22 +1362,22 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                     onClick={() => setActivePageIndex(idx)}
                     className={`p-2.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       idx === activePageIndex
-                        ? 'bg-cyan-950/40 border-cyan-500 shadow-md'
-                        : 'bg-[#12121c] border-zinc-800 hover:border-zinc-700'
+                        ? 'bg-[#0A84FF]/12 border-[#0A84FF]/50'
+                        : 'bg-[#1C1C1E] border-white/[0.08] hover:border-white/[0.16]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-6 h-6 rounded-lg bg-zinc-900 text-zinc-400 border border-zinc-800 flex items-center justify-center text-[10px] font-bold shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-white/[0.06] text-zinc-400 border border-white/[0.08] flex items-center justify-center text-[10px] font-semibold shrink-0 tabular-nums">
                         {idx + 1}
                       </span>
                       <img
                         src={p.thumbnailUrl}
                         alt={`Page ${idx + 1}`}
-                        className="w-12 h-16 object-cover rounded-lg border border-zinc-750 shrink-0 bg-white"
+                        className="w-12 h-16 object-cover rounded-lg border border-white/[0.10] shrink-0 bg-white"
                       />
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-white truncate">{p.fileName}</p>
-                        <p className="text-[10px] text-zinc-400 capitalize">
+                        <p className="text-xs font-semibold text-white truncate">{p.fileName}</p>
+                        <p className="text-[10px] text-zinc-400 capitalize tabular-nums">
                           {p.filter} • {p.rotation}°
                         </p>
                       </div>
@@ -1322,7 +1391,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                           e.stopPropagation();
                           handleMovePage(idx, idx - 1);
                         }}
-                        className="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 disabled:opacity-20 transition-colors"
+                        className="p-1 rounded-md hover:bg-white/[0.08] text-zinc-400 disabled:opacity-20 transition-colors"
                         title="Move Up"
                       >
                         <ChevronLeft className="w-3.5 h-3.5 rotate-90" />
@@ -1334,7 +1403,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                           e.stopPropagation();
                           handleMovePage(idx, idx + 1);
                         }}
-                        className="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 disabled:opacity-20 transition-colors"
+                        className="p-1 rounded-md hover:bg-white/[0.08] text-zinc-400 disabled:opacity-20 transition-colors"
                         title="Move Down"
                       >
                         <ChevronRight className="w-3.5 h-3.5 rotate-90" />
@@ -1345,7 +1414,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                           e.stopPropagation();
                           handleDeletePage(idx);
                         }}
-                        className="p-1 rounded-md hover:bg-rose-950/60 text-zinc-400 hover:text-rose-300 transition-colors"
+                        className="p-1 rounded-md hover:bg-rose-500/15 text-zinc-400 hover:text-rose-300 transition-colors"
                         title="Delete Page"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1361,61 +1430,59 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
               {activePage && (
                 <>
                   {/* Contextual Toolbar for Active Page */}
-                  <div className="p-3 rounded-2xl bg-[#12121c] border border-zinc-800 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-lg">
+                  <div className="p-3 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] flex flex-wrap items-center justify-between gap-2.5 text-xs">
                     {/* Filter Selector */}
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] text-zinc-400 font-bold">Filter:</span>
-                      {[
-                        { id: 'original', label: 'Original' },
-                        { id: 'auto', label: 'Auto' },
-                        { id: 'grayscale', label: 'Grayscale' },
-                        { id: 'black_white', label: 'B&W' },
-                        { id: 'document', label: 'Document' },
-                        { id: 'photo', label: 'Photo' },
-                      ].map((f) => (
-                        <button
-                          key={f.id}
-                          type="button"
-                          onClick={() => handleChangeFilter(f.id as ScanFilterType)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                            activePage.filter === f.id
-                              ? 'bg-cyan-500 text-black shadow-xs'
-                              : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
-                          }`}
-                        >
-                          {f.label}
-                        </button>
-                      ))}
+                    <div className="flex items-center gap-2 flex-wrap max-w-full overflow-x-auto no-scrollbar">
+                      <span className="text-[11px] text-zinc-400 font-semibold shrink-0">Filter:</span>
+                      <GlassTabs<ScanFilterType>
+                        aria-label="Scan filter preset"
+                        size="sm"
+                        value={activePage.filter}
+                        onValueChange={handleChangeFilter}
+                        highlightClassName="bg-[#0A84FF] text-white"
+                        options={[
+                          { value: 'original', label: 'Original' },
+                          { value: 'auto', label: 'Auto' },
+                          { value: 'grayscale', label: 'Grayscale' },
+                          { value: 'black_white', label: 'B&W' },
+                          { value: 'document', label: 'Document' },
+                          { value: 'photo', label: 'Photo' },
+                        ]}
+                      />
                     </div>
 
                     {/* Crop & Rotate Tools */}
                     <div className="flex items-center gap-2">
-                      <button
+                      <GlassButton
                         type="button"
+                        size="sm"
+                        material="tinted"
                         onClick={handleOpenCropMode}
-                        className="px-3 py-1.5 rounded-xl bg-cyan-950/80 hover:bg-cyan-900/80 text-cyan-300 border border-cyan-800 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                        className="bg-[#0A84FF]/15 hover:bg-[#0A84FF]/25 text-[#0A84FF] font-semibold"
                       >
                         <Crop className="w-3.5 h-3.5" />
                         <span>Adjust Crop</span>
-                      </button>
+                      </GlassButton>
 
-                      <button
+                      <GlassButton
                         type="button"
+                        size="sm"
+                        material="tinted"
                         onClick={handleRotateActivePage}
-                        className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-750 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                        className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 font-semibold"
                         title="Rotate 90° Clockwise"
                       >
                         <RotateCw className="w-3.5 h-3.5" />
                         <span>Rotate</span>
-                      </button>
+                      </GlassButton>
                     </div>
                   </div>
 
                   {/* Main Page Viewer */}
-                  <div className="rounded-3xl bg-[#09090e] border border-zinc-800/80 p-6 flex items-center justify-center min-h-[500px] relative overflow-hidden shadow-inner">
+                  <div className="rounded-3xl bg-[#0D0D0F] border border-white/[0.08] p-6 flex items-center justify-center min-h-[500px] relative overflow-hidden">
                     {isProcessingPage && (
                       <div className="absolute inset-0 z-20 bg-black/60 backdrop-blur-xs flex items-center justify-center">
-                        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-750 text-cyan-400 text-xs font-bold">
+                        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1C1C1E] border border-white/[0.10] text-[#0A84FF] text-xs font-semibold">
                           <RefreshCw className="w-4 h-4 animate-spin" />
                           <span>Enhancing document...</span>
                         </div>
@@ -1425,7 +1492,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                     <img
                       src={activePage.processedDataUrl}
                       alt={`Page ${activePageIndex + 1}`}
-                      className="max-h-[520px] max-w-full object-contain rounded-xl shadow-2xl bg-white"
+                      className="max-h-[520px] max-w-full object-contain rounded-xl shadow-lg bg-white"
                     />
                   </div>
                 </>
@@ -1434,51 +1501,52 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
           </div>
 
           {/* EXPORT SETTINGS & GENERATE PDF BAR */}
-          <div className="p-5 rounded-3xl bg-[#12121c] border border-zinc-800 shadow-2xl space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-zinc-800/80 pb-4 text-xs">
+          <div className="p-5 rounded-3xl bg-[#1C1C1E] border border-white/[0.10] space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-white/[0.08] pb-4 text-xs">
               {/* Page Size Option */}
               <div>
-                <label className="block font-bold text-zinc-300 mb-1.5">Page Size:</label>
-                <select
+                <label className="block font-semibold text-zinc-300 mb-1.5">Page Size:</label>
+                <GlassSelect
+                  label={<span className="sr-only">Page Size</span>}
                   value={pageSizePreset}
-                  onChange={(e) => setPageSizePreset(e.target.value as ScanPageSizePreset)}
-                  className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-xl px-3 py-2 focus:outline-hidden focus:border-cyan-500"
-                >
-                  <option value="auto">Auto (Match Image Ratio)</option>
-                  <option value="a4">Standard A4</option>
-                  <option value="letter">US Letter</option>
-                  <option value="original">Original Image Dimensions</option>
-                </select>
+                  onValueChange={(val) => val && setPageSizePreset(val as ScanPageSizePreset)}
+                  className="w-full"
+                  options={[
+                    { value: 'auto', label: 'Auto (Match Image Ratio)' },
+                    { value: 'a4', label: 'Standard A4' },
+                    { value: 'letter', label: 'US Letter' },
+                    { value: 'original', label: 'Original Image Dimensions' },
+                  ]}
+                />
               </div>
 
               {/* Compression Quality Option */}
               <div>
-                <label className="block font-bold text-zinc-300 mb-1.5">Compression Quality:</label>
-                <select
+                <label className="block font-semibold text-zinc-300 mb-1.5">Compression Quality:</label>
+                <GlassSelect
+                  label={<span className="sr-only">Compression Quality</span>}
                   value={qualityLevel}
-                  onChange={(e) => setQualityLevel(e.target.value as ScanQualityLevel)}
-                  className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-xl px-3 py-2 focus:outline-hidden focus:border-cyan-500"
-                >
-                  <option value="balanced">Balanced (Recommended)</option>
-                  <option value="smaller">Smaller File Size</option>
-                  <option value="higher">Higher Resolution Quality</option>
-                </select>
+                  onValueChange={(val) => val && setQualityLevel(val as ScanQualityLevel)}
+                  className="w-full"
+                  options={[
+                    { value: 'balanced', label: 'Balanced (Recommended)' },
+                    { value: 'smaller', label: 'Smaller File Size' },
+                    { value: 'higher', label: 'Higher Resolution Quality' },
+                  ]}
+                />
               </div>
 
               {/* OCR Toggle */}
               <div className="flex flex-col justify-center">
-                <label className="flex items-center gap-2 cursor-pointer font-bold text-zinc-300">
-                  <input
-                    type="checkbox"
-                    checked={enableOcr}
-                    onChange={(e) => setEnableOcr(e.target.checked)}
-                    className="w-4 h-4 rounded-md border-zinc-700 bg-zinc-900 text-cyan-500 focus:ring-cyan-500/20"
-                  />
-                  <span>Make searchable with OCR</span>
-                </label>
-                <span className="text-[11px] text-zinc-500 mt-1 pl-6">
-                  Adds an invisible searchable text layer to the scanned PDF.
-                </span>
+                <Checkbox
+                  size="sm"
+                  theme="dark"
+                  color="#0A84FF"
+                  checked={enableOcr}
+                  onChange={setEnableOcr}
+                  label="Make searchable with OCR"
+                  description="Adds an invisible searchable text layer to the scanned PDF."
+                />
               </div>
             </div>
 
@@ -1487,34 +1555,36 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
               <div>
                 <p className="text-xs text-zinc-400">
                   Ready to export {pages.length} page{pages.length === 1 ? '' : 's'} into{' '}
-                  <span className="text-cyan-400 font-bold font-mono">scanned-document.pdf</span>
+                  <span className="text-[#0A84FF] font-semibold font-mono">scanned-document.pdf</span>
                 </p>
               </div>
 
-              <button
+              <GlassButton
                 type="button"
+                size="lg"
+                material="tinted"
                 onClick={handleCreatePdf}
                 disabled={isExporting}
-                className="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer disabled:opacity-50"
+                className="bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
               >
                 {isExporting ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin text-black" />
-                    <span>Creating PDF ({exportProgress}%)...</span>
+                    <RefreshCw className="w-4 h-4 animate-spin text-white" />
+                    <span className="tabular-nums">Creating PDF ({exportProgress}%)...</span>
                   </>
                 ) : (
                   <>
                     <span>Create PDF →</span>
                   </>
                 )}
-              </button>
+              </GlassButton>
             </div>
 
             {isExporting && (
               <div className="space-y-1.5 animate-fadeIn">
-                <div className="w-full bg-zinc-900 rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-white/[0.08] rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-cyan-500 h-full transition-all duration-300"
+                    className="bg-[#0A84FF] h-full transition-all duration-300"
                     style={{ width: `${exportProgress}%` }}
                   />
                 </div>
@@ -1528,45 +1598,49 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
             <div
               id="scanner-result-card"
               data-result-area="true"
-              className="p-5 rounded-3xl bg-cyan-950/40 border border-cyan-700 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-fadeIn"
+              className="p-5 rounded-3xl bg-[#1C1C1E] border border-emerald-500/25 flex flex-col sm:flex-row items-center justify-between gap-4 animate-fadeIn"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-cyan-500 text-black flex items-center justify-center shadow-lg font-black shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-white">✓ PDF Created</h4>
-                  <p className="text-xs text-zinc-300">
+                  <h4 className="text-base font-semibold text-white">✓ PDF Created</h4>
+                  <p className="text-xs text-zinc-300 tabular-nums">
                     Pages: {pages.length} • File size: {formatFileSize(exportedFileSize)}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0">
-                <button
+                <GlassButton
                   type="button"
+                  size="md"
+                  material="tinted"
                   onClick={() => {
                     if (exportedPdfBytes) {
                       triggerFileDownload(exportedPdfBytes, 'scanned-document.pdf', 'application/pdf');
                     }
                   }}
-                  className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold transition-all flex items-center gap-1.5 shadow-md shadow-cyan-500/20"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download PDF</span>
-                </button>
-                <button
+                </GlassButton>
+                <GlassButton
                   type="button"
+                  size="md"
+                  material="tinted"
                   onClick={() => {
                     setPages([]);
                     setActivePageIndex(0);
                     setExportComplete(false);
                     scrollToUploadArea();
                   }}
-                  className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-750 text-xs font-bold transition-colors cursor-pointer"
+                  className="bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
                 >
                   Scan Another
-                </button>
+                </GlassButton>
               </div>
             </div>
           )}

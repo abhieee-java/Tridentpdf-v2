@@ -30,25 +30,15 @@ export const EmptySearchIllustration: React.FC<EmptySearchIllustrationProps> = (
 }) => {
   return (
     <div className={`relative flex flex-col items-center justify-center p-4 sm:p-8 text-center select-none ${className}`}>
-      {/* Background Radial Glow */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-gradient-to-tr from-blue-500/10 via-purple-500/10 to-cyan-500/10 blur-3xl opacity-70" />
-      </div>
-
       {/* Editorial Motion Illustration Vector - Theme Adaptive */}
       <div className="relative w-36 h-36 sm:w-48 sm:h-48 mb-3 flex items-center justify-center">
         <svg
           viewBox="0 0 240 240"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full drop-shadow-md overflow-visible"
+          className="w-full h-full overflow-visible"
         >
           <defs>
-            {/* Outer Glow Filter */}
-            <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="8" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
 
             {/* Glass Lens Gradient */}
             <linearGradient id="lensGlass" x1="50" y1="40" x2="160" y2="160" gradientUnits="userSpaceOnUse">
@@ -133,7 +123,7 @@ export const EmptySearchIllustration: React.FC<EmptySearchIllustrationProps> = (
           </g>
 
           {/* Floating Prismatic Glass Magnifying Glass */}
-          <g className="animate-pulse" style={{ animationDuration: '4s' }}>
+          <g>
             {/* Metallic Handle */}
             <path
               d="M148 142 L188 182 C192 186, 192 192, 188 196 C184 200, 178 200, 174 196 L134 156 Z"
@@ -144,9 +134,6 @@ export const EmptySearchIllustration: React.FC<EmptySearchIllustrationProps> = (
             {/* Grip Ribs */}
             <line x1="165" y1="169" x2="173" y2="161" stroke="#e2e8f0" strokeWidth="1.5" strokeOpacity="0.6" />
             <line x1="172" y1="176" x2="180" y2="168" stroke="#e2e8f0" strokeWidth="1.5" strokeOpacity="0.6" />
-
-            {/* Glowing Outer Rim Aura */}
-            <circle cx="106" cy="100" r="45" stroke="#38bdf8" strokeWidth="1" strokeOpacity="0.3" filter="url(#softGlow)" />
 
             {/* Solid Lens Rim */}
             <circle cx="106" cy="100" r="42" fill="none" stroke="url(#lensRim)" strokeWidth="4.5" />
@@ -187,15 +174,15 @@ export const EmptySearchIllustration: React.FC<EmptySearchIllustrationProps> = (
 
       {/* Typography Hierarchy */}
       <div className="max-w-md mx-auto space-y-2 relative z-10">
-        <h3 className="text-base sm:text-lg font-extrabold text-[#1F1F24] dark:text-white tracking-tight">
+        <h3 className="text-base sm:text-lg font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
           {title}
         </h3>
 
-        <div className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        <div className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
           {description || (
             query ? (
               <>
-                No PDF tools, formats, or actions found matching <span className="text-blue-600 dark:text-cyan-300 font-semibold">&ldquo;{query}&rdquo;</span>.
+                No PDF tools, formats, or actions found matching <span className="text-[#0071E3] dark:text-[#0A84FF] font-semibold">&ldquo;{query}&rdquo;</span>.
               </>
             ) : (
               'No items matched your current filter criteria. Try adjusting keywords or explore all available PDF tools.'
@@ -206,7 +193,7 @@ export const EmptySearchIllustration: React.FC<EmptySearchIllustrationProps> = (
         {/* Quick Suggestion Chips */}
         {onSelectSuggestion && (
           <div className="pt-2">
-            <div className="text-[11px] font-bold text-[#8A8A95] dark:text-zinc-500 uppercase tracking-wider mb-2">
+            <div className="text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider mb-2">
               Popular searches
             </div>
             <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-sm mx-auto">
@@ -215,7 +202,7 @@ export const EmptySearchIllustration: React.FC<EmptySearchIllustrationProps> = (
                   key={sug.query}
                   type="button"
                   onClick={() => onSelectSuggestion(sug.query)}
-                  className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 dark:bg-zinc-800/80 dark:hover:bg-zinc-700 dark:text-zinc-300 dark:hover:text-white border border-slate-200/80 dark:border-zinc-700/80 transition-all cursor-pointer active:scale-95 shadow-2xs"
+                  className="px-2.5 py-1 text-xs font-medium rounded-lg bg-black/[0.04] hover:bg-black/[0.08] text-[#1D1D1F] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] dark:text-[#F5F5F7] border border-black/[0.06] dark:border-white/[0.08] transition-colors cursor-pointer active:scale-97"
                 >
                   {sug.label}
                 </button>
@@ -229,7 +216,7 @@ export const EmptySearchIllustration: React.FC<EmptySearchIllustrationProps> = (
             <button
               type="button"
               onClick={onClear}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-blue-700 dark:text-cyan-300 bg-blue-50 dark:bg-cyan-950/80 hover:bg-blue-100 dark:hover:bg-cyan-900 border border-blue-200 dark:border-cyan-800/80 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF] bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 hover:bg-[#0071E3]/15 dark:hover:bg-[#0A84FF]/20 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 rounded-xl transition-colors cursor-pointer active:scale-97"
             >
               <span>Clear Filter & Show All Tools</span>
             </button>
