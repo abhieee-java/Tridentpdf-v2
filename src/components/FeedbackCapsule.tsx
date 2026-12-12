@@ -116,7 +116,7 @@ export const FeedbackCapsule: React.FC = () => {
           size="sm"
           onClick={dismissCapsule}
           aria-label="Dismiss feedback reminder"
-          className="w-8 !px-0 -mr-1 bg-white/[0.08] text-zinc-300 hover:text-white"
+          className="w-8 !px-0 -mr-1 bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-zinc-300 hover:text-black dark:hover:text-white"
         >
           <X className="w-3.5 h-3.5" />
         </GlassButton>

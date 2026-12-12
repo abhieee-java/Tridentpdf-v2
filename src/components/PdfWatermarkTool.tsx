@@ -471,21 +471,21 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-rose-500/12 border border-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-rose-500/12 border border-rose-500/20 text-rose-500 dark:text-rose-400 flex items-center justify-center shrink-0">
             <Stamp className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-[#F5F5F7] tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
                 PDF Watermark
               </h2>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-[#AEAEB2] border border-white/[0.08]">
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-zinc-600 dark:text-[#AEAEB2] border border-black/[0.08] dark:border-white/[0.08]">
                 Text & Image
               </span>
             </div>
-            <p className="text-xs text-[#98989D] mt-0.5">
+            <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
               Add customizable text/image watermarks or remove watermark overlays.
             </p>
           </div>
@@ -531,7 +531,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
       </div>
 
       {/* Main Workspace Card */}
-      <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 sm:p-8 space-y-6">
         {/* STEP 1: UPLOAD AREA OR FILE PREVIEW */}
         {!pdfBytes ? (
           <div
@@ -550,18 +550,18 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
             className={`cursor-pointer border border-dashed rounded-3xl p-8 sm:p-12 text-center transition-colors group ${
               isDragging
                 ? 'border-rose-400 bg-rose-500/10'
-                : 'border-white/[0.16] hover:border-rose-400/60 bg-[#141416] hover:bg-white/[0.03]'
+                : 'border-black/[0.12] dark:border-white/[0.16] hover:border-rose-400/60 bg-[#FAFAFC] dark:bg-[#141416] hover:bg-zinc-100 dark:hover:bg-white/[0.03]'
             }`}
           >
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500/12 border border-rose-500/20 text-rose-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500/12 border border-rose-500/20 text-rose-500 dark:text-rose-400 flex items-center justify-center group-hover:scale-105 transition-transform">
               <Stamp className="w-8 h-8" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-semibold text-[#F5F5F7] mb-1.5">
+            <h3 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] mb-1.5">
               Drop your PDF here
             </h3>
 
-            <p className="text-xs sm:text-sm text-[#98989D] max-w-md mx-auto leading-relaxed mb-6">
+            <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D] max-w-md mx-auto leading-relaxed mb-6">
               or <span className="text-rose-400 font-semibold underline">Browse Files</span> to {activeMode === 'add' ? 'add customizable watermarks' : 'remove watermark layers'}
             </p>
 
@@ -580,16 +580,16 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
           </div>
         ) : (
           /* COMPACT FILE PREVIEW */
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#141416] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-rose-500/12 text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-rose-500/12 text-rose-500 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm font-semibold text-[#F5F5F7] truncate" title={fileName}>
+                <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate" title={fileName}>
                   {fileName}
                 </h4>
-                <div className="flex items-center gap-2 text-xs text-[#98989D] mt-0.5 tabular-nums">
+                <div className="flex items-center gap-2 text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5 tabular-nums">
                   <span>{formatFileSize(fileSize)}</span>
                   <span>•</span>
                   <span>{totalPages} {totalPages === 1 ? 'Page' : 'Pages'}</span>
@@ -647,9 +647,9 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
 
               {/* TEXT CONTROLS */}
               {watermarkType === 'text' && (
-                <div className="space-y-4 p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs">
+                <div className="space-y-4 p-4 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs">
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-[#F5F5F7] block">Watermark Text</label>
+                    <label className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] block">Watermark Text</label>
                     <GlassInput
                       size="md"
                       material="tinted"
@@ -657,7 +657,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                       value={watermarkText}
                       onValueChange={setWatermarkText}
                       placeholder="e.g. CONFIDENTIAL"
-                      className="w-full bg-[#0D0D0F] text-[#F5F5F7]"
+                      className="w-full bg-white dark:bg-[#0D0D0F] text-[#1D1D1F] dark:text-[#F5F5F7]"
                     />
 
                     {/* Quick Presets */}
@@ -823,7 +823,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
 
                 {/* 9-Point Position Grid */}
                 <div className="space-y-1.5 pt-1">
-                  <span className="font-semibold text-[#F5F5F7] block">Placement Position</span>
+                  <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] block">Placement Position</span>
                   <div className="grid grid-cols-3 gap-1.5 max-w-xs">
                     {(
                       [
@@ -845,7 +845,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                         className={`py-1.5 px-2 rounded-lg text-[10px] font-semibold border transition-colors cursor-pointer ${
                           position === pos.id
                             ? 'bg-rose-600 text-white border-rose-500/60'
-                            : 'bg-white/[0.05] text-[#98989D] border-white/[0.08] hover:text-[#F5F5F7]'
+                            : 'bg-black/[0.03] dark:bg-white/[0.05] text-[#6E6E73] dark:text-[#98989D] border-black/[0.08] dark:border-white/[0.08] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         {pos.label}

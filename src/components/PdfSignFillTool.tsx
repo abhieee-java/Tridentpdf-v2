@@ -818,15 +818,15 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
     >
       {/* HEADER SECTION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#0A84FF]/15 border border-[#0A84FF]/25 text-[#0A84FF] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center">
               <PenTool className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-[#F5F5F7] tracking-tight">PDF Sign & Fill</h1>
-              <p className="text-xs text-[#98989D]">Fill, sign and complete PDF documents.</p>
+              <h1 className="text-2xl font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">PDF Sign & Fill</h1>
+              <p className="text-xs text-zinc-500 dark:text-[#98989D]">Fill, sign and complete PDF documents.</p>
             </div>
           </div>
         </div>
@@ -858,17 +858,17 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
           <div
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
-            className="border border-dashed border-white/[0.14] hover:border-[#0A84FF]/60 bg-[#1C1C1E]/80 rounded-3xl p-10 text-center transition-all flex flex-col items-center justify-center gap-4 cursor-pointer group"
+            className="border border-dashed border-black/[0.14] dark:border-white/[0.14] hover:border-[#0071E3] dark:hover:border-[#0A84FF]/60 bg-white dark:bg-[#1C1C1E]/80 rounded-3xl p-10 text-center transition-all flex flex-col items-center justify-center gap-4 cursor-pointer group shadow-xs"
           >
-            <div className="w-16 h-16 rounded-2xl bg-[#0A84FF]/15 text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-16 h-16 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
               <PenTool className="w-8 h-8" />
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="text-base font-bold text-white group-hover:text-[#0A84FF] transition-colors">
+              <h3 className="text-base font-bold text-[#1D1D1F] dark:text-white group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors">
                 Drop your PDF here to Sign & Fill
               </h3>
-              <p className="text-xs text-zinc-400 max-w-sm">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm">
                 Supports interactive form filling, draw/type/upload signatures, custom text, dates, checkmarks & initials.
               </p>
             </div>
@@ -877,7 +877,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
               asChild
               size="md"
               material="tinted"
-              className="bg-[#0A84FF] hover:bg-[#2E96FF] text-white font-semibold cursor-pointer"
+              className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] text-white font-semibold cursor-pointer"
             >
               <label>
                 <Upload className="w-4 h-4" />
@@ -896,18 +896,18 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
         /* ACTIVE DOCUMENT WORKSPACE */
         <div className="space-y-4">
           {/* Metadata Banner */}
-          <div className="p-3.5 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] shadow-xs flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#0A84FF]/15 border border-[#0A84FF]/25 text-[#0A84FF] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border border-[#0071E3]/20 dark:border-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#F5F5F7] truncate max-w-xs sm:max-w-md">{docName}</p>
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#98989D] tabular-nums">
+                <p className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate max-w-xs sm:max-w-md">{docName}</p>
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500 dark:text-[#98989D] tabular-nums">
                   <span>{formatFileSize(docSize)} • {totalPages} page{totalPages === 1 ? '' : 's'}</span>
                   {formFields.length > 0 && <span>• {formFields.length} interactive fields detected</span>}
                   {isDigitallySigned && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/12 text-amber-400 border border-amber-500/25">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                       <Lock className="w-3 h-3" />
                       Digitally Signed (DSC)
                     </span>
@@ -921,7 +921,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 asChild
                 size="sm"
                 material="tinted"
-                className="bg-white/[0.08] hover:bg-white/[0.12] text-[#F5F5F7] font-semibold cursor-pointer"
+                className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-200 font-semibold cursor-pointer"
               >
                 <label>
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -964,7 +964,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
           )}
 
           {/* COMPACT TOOLBAR */}
-          <div className="p-2.5 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] flex flex-wrap items-center justify-between gap-2">
+          <div className="p-2.5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] shadow-xs flex flex-wrap items-center justify-between gap-2">
             {/* Left: Primary Element Placement Tools */}
             <div className="flex items-center gap-2 flex-wrap">
               <GlassButton
@@ -974,8 +974,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 onClick={() => setActiveTool('select')}
                 className={
                   activeTool === 'select'
-                    ? 'bg-[#0A84FF] text-white font-semibold'
-                    : 'bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 font-semibold'
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white font-semibold'
+                    : 'bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-300 font-semibold'
                 }
               >
                 <MousePointer className="w-3.5 h-3.5" />
@@ -989,8 +989,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 onClick={() => setActiveTool('text')}
                 className={
                   activeTool === 'text'
-                    ? 'bg-[#0A84FF] text-white font-semibold'
-                    : 'bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 font-semibold'
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white font-semibold'
+                    : 'bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-300 font-semibold'
                 }
               >
                 <Type className="w-3.5 h-3.5" />
@@ -1004,8 +1004,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 onClick={() => setActiveTool('check')}
                 className={
                   activeTool === 'check'
-                    ? 'bg-[#0A84FF] text-white font-semibold'
-                    : 'bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 font-semibold'
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white font-semibold'
+                    : 'bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-300 font-semibold'
                 }
               >
                 <Check className="w-3.5 h-3.5" />
@@ -1019,8 +1019,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 onClick={() => setActiveTool('date')}
                 className={
                   activeTool === 'date'
-                    ? 'bg-[#0A84FF] text-white font-semibold'
-                    : 'bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 font-semibold'
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white font-semibold'
+                    : 'bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-300 font-semibold'
                 }
               >
                 <Calendar className="w-3.5 h-3.5" />
@@ -1034,8 +1034,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 onClick={() => setActiveTool('initials')}
                 className={
                   activeTool === 'initials'
-                    ? 'bg-[#0A84FF] text-white font-semibold'
-                    : 'bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 font-semibold'
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white font-semibold'
+                    : 'bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-300 font-semibold'
                 }
               >
                 <UserCheck className="w-3.5 h-3.5" />
@@ -1055,8 +1055,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 }}
                 className={
                   activeTool === 'signature'
-                    ? 'bg-[#0A84FF] text-white font-semibold'
-                    : 'bg-[#0A84FF]/15 hover:bg-[#0A84FF]/25 text-[#0A84FF] font-semibold'
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white font-semibold'
+                    : 'bg-[#0071E3]/10 hover:bg-[#0071E3]/20 dark:bg-[#0A84FF]/15 dark:hover:bg-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF] font-semibold'
                 }
               >
                 <PenTool className="w-3.5 h-3.5" />
@@ -1069,7 +1069,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                   size="sm"
                   material="tinted"
                   onClick={() => setShowSignatureModal(true)}
-                  className="bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 font-semibold"
+                  className="bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-300 font-semibold"
                   title="Change / Redraw Signature"
                 >
                   Change Sig
@@ -1108,7 +1108,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </GlassButtonGroupItem>
-                <GlassButtonGroupText className="font-semibold text-[#F5F5F7] tabular-nums">
+                <GlassButtonGroupText className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
                   {currentPage} / {totalPages}
                 </GlassButtonGroupText>
                 <GlassButtonGroupItem
@@ -1129,7 +1129,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
                 </GlassButtonGroupItem>
-                <GlassButtonGroupText className="font-semibold text-[#F5F5F7] tabular-nums">
+                <GlassButtonGroupText className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
                   {Math.round(zoomScale * 100)}%
                 </GlassButtonGroupText>
                 <GlassButtonGroupItem
@@ -1151,9 +1151,9 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
 
           {/* CONTEXTUAL CONTROLS PANEL (ONLY SHOWS WHEN AN ELEMENT IS SELECTED) */}
           {selectedElement && (
-            <div className="p-3 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] flex flex-wrap items-center justify-between gap-3 text-xs animate-fadeIn">
+            <div className="p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs animate-fadeIn">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0A84FF] bg-[#0A84FF]/15 px-2 py-0.5 rounded-md">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3] dark:text-[#0A84FF] bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 px-2 py-0.5 rounded-md">
                   {selectedElement.type} Selected
                 </span>
 
@@ -1163,15 +1163,15 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                   selectedElement.type === 'initials') && (
                   <>
                     {/* Font Size */}
-                    <div className="flex items-center gap-1.5 bg-[#141416] rounded-lg px-2 py-1 border border-white/[0.08]">
-                      <span className="text-[10px] text-[#98989D]">Size</span>
+                    <div className="flex items-center gap-1.5 bg-black/[0.04] dark:bg-[#141416] rounded-lg px-2 py-1 border border-black/[0.08] dark:border-white/[0.08]">
+                      <span className="text-[10px] text-zinc-500 dark:text-[#98989D]">Size</span>
                       <input
                         type="number"
                         min="8"
                         max="72"
                         value={selectedElement.fontSize || 14}
                         onChange={(e) => updateSelectedElement({ fontSize: Number(e.target.value) })}
-                        className="w-12 bg-transparent text-[#F5F5F7] font-semibold text-xs tabular-nums focus:outline-none"
+                        className="w-12 bg-transparent text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold text-xs tabular-nums focus:outline-none"
                       />
                     </div>
 
@@ -1203,7 +1203,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                         }
                         className={
                           selectedElement.fontWeight === 'bold'
-                            ? 'bg-[#0A84FF]/25 text-[#0A84FF]'
+                            ? 'bg-[#0071E3]/20 dark:bg-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF]'
                             : ''
                         }
                         title="Bold"
@@ -1220,7 +1220,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                         }
                         className={
                           selectedElement.fontStyle === 'italic'
-                            ? 'bg-[#0A84FF]/25 text-[#0A84FF]'
+                            ? 'bg-[#0071E3]/20 dark:bg-[#0A84FF]/25 text-[#0071E3] dark:text-[#0A84FF]'
                             : ''
                         }
                         title="Italic"
@@ -1230,7 +1230,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                     </GlassButtonGroup>
 
                     {/* Text Color Picker */}
-                    <div className="flex items-center gap-1 bg-[#141416] rounded-lg px-2 py-1 border border-white/[0.08]">
+                    <div className="flex items-center gap-1 bg-black/[0.04] dark:bg-[#141416] rounded-lg px-2 py-1 border border-black/[0.08] dark:border-white/[0.08]">
                       {['#0f172a', '#1e3a8a', '#b91c1c', '#047857', '#ffffff'].map((c) => (
                         <button
                           key={c}
@@ -1238,7 +1238,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                           onClick={() => updateSelectedElement({ color: c })}
                           style={{ backgroundColor: c }}
                           className={`w-4 h-4 rounded-full border ${
-                            selectedElement.color === c ? 'ring-2 ring-[#0A84FF] scale-110 border-white/40' : 'border-white/[0.18]'
+                            selectedElement.color === c ? 'ring-2 ring-[#0071E3] dark:ring-[#0A84FF] scale-110 border-white/40' : 'border-black/20 dark:border-white/[0.18]'
                           }`}
                         />
                       ))}
@@ -1260,7 +1260,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                       });
                       updateSelectedElement({ text: today });
                     }}
-                    className="bg-[#0A84FF]/15 text-[#0A84FF] font-semibold hover:bg-[#0A84FF]/25"
+                    className="bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] font-semibold hover:bg-[#0071E3]/20 dark:hover:bg-[#0A84FF]/25"
                   >
                     Today
                   </GlassButton>
@@ -1268,8 +1268,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
 
                 {/* Checkmark Specific: Color selector */}
                 {selectedElement.type === 'check' && (
-                  <div className="flex items-center gap-1.5 bg-[#141416] rounded-lg px-2 py-1 border border-white/[0.08]">
-                    <span className="text-[10px] text-[#98989D]">Color</span>
+                  <div className="flex items-center gap-1.5 bg-black/[0.04] dark:bg-[#141416] rounded-lg px-2 py-1 border border-black/[0.08] dark:border-white/[0.08]">
+                    <span className="text-[10px] text-zinc-500 dark:text-[#98989D]">Color</span>
                     {['#10b981', '#0f172a', '#2563eb', '#ef4444'].map((c) => (
                       <button
                         key={c}
@@ -1280,7 +1280,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                         }}
                         style={{ backgroundColor: c }}
                         className={`w-4 h-4 rounded-full border ${
-                          selectedElement.color === c ? 'ring-2 ring-[#0A84FF] scale-110 border-white/40' : 'border-white/[0.18]'
+                          selectedElement.color === c ? 'ring-2 ring-[#0071E3] dark:ring-[#0A84FF] scale-110 border-white/40' : 'border-black/20 dark:border-white/[0.18]'
                         }`}
                       />
                     ))}
@@ -1304,7 +1304,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                     pushHistory([...elements, clone]);
                     setSelectedElementId(clone.id);
                   }}
-                  className="bg-white/[0.08] hover:bg-white/[0.12] text-[#F5F5F7] font-semibold"
+                  className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-[#F5F5F7] font-semibold"
                   title="Duplicate Element"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -1330,10 +1330,10 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
 
           {/* MAIN PDF CANVAS WORKSPACE */}
           <div className="relative w-full">
-          <div className="w-full overflow-auto p-4 sm:p-8 pb-20 bg-[#0D0D0F] rounded-3xl border border-white/[0.08] flex items-center justify-center min-h-[600px] relative">
+          <div className="w-full overflow-auto p-4 sm:p-8 pb-20 bg-zinc-100 dark:bg-[#0D0D0F] rounded-3xl border border-black/[0.08] dark:border-white/[0.08] flex items-center justify-center min-h-[600px] relative">
             {isRenderingPage && (
               <div className="absolute inset-0 z-20 bg-black/50 backdrop-blur-xs flex items-center justify-center">
-                <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1C1C1E] border border-white/[0.10] text-[#0A84FF] text-xs font-semibold tabular-nums">
+                <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] text-[#0071E3] dark:text-[#0A84FF] text-xs font-semibold tabular-nums shadow-xs">
                   <RefreshCw className="w-4 h-4 animate-spin" />
                   <span>Rendering Page {currentPage}...</span>
                 </div>
@@ -1599,15 +1599,15 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
             <div
               id="signfill-result-card"
               data-result-area="true"
-              className="p-5 rounded-3xl bg-[#1C1C1E] border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 animate-fadeIn"
+              className="p-5 rounded-3xl bg-white dark:bg-[#1C1C1E] border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 animate-fadeIn shadow-xs"
             >
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-white">✓ PDF Ready</h4>
-                  <p className="text-xs text-zinc-300">
+                  <h4 className="text-base font-bold text-[#1D1D1F] dark:text-white">✓ PDF Ready</h4>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-300">
                     {exportedFileName} • {totalPages} page{totalPages === 1 ? '' : 's'} with signatures & filled fields
                   </p>
                 </div>
@@ -1623,7 +1623,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                       triggerFileDownload(exportedPdfBytes, exportedFileName, 'application/pdf');
                     }
                   }}
-                  className="bg-[#0A84FF] hover:bg-[#2E96FF] text-white font-semibold"
+                  className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] text-white font-semibold"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download PDF</span>
@@ -1638,7 +1638,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                     setExportComplete(false);
                     scrollToUploadArea();
                   }}
-                  className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 font-semibold"
+                  className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-200 font-semibold"
                 >
                   Sign Another
                 </GlassButton>
@@ -1669,15 +1669,15 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
           }}
         >
           <div
-            className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl xs:rounded-3xl max-w-xl w-full max-h-[min(90vh,760px)] overflow-y-auto p-4 xs:p-5 sm:p-6 space-y-4 xs:space-y-5 shadow-lg relative animate-scaleIn mx-auto shrink-0"
+            className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl xs:rounded-3xl max-w-xl w-full max-h-[min(90vh,760px)] overflow-y-auto p-4 xs:p-5 sm:p-6 space-y-4 xs:space-y-5 shadow-lg relative animate-scaleIn mx-auto shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+            <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-[#0A84FF] border border-white/[0.08] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#0071E3] dark:text-[#0A84FF] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center">
                   <PenTool className="w-4 h-4" />
                 </div>
-                <h3 className="text-base font-semibold text-white">Create Signature</h3>
+                <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-white">Create Signature</h3>
               </div>
               <GlassButton
                 type="button"
@@ -1685,7 +1685,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 material="tinted"
                 aria-label="Close modal"
                 onClick={() => setShowSignatureModal(false)}
-                className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-300"
+                className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-zinc-600 dark:text-zinc-300"
               >
                 <X className="w-4 h-4" />
               </GlassButton>
@@ -1697,7 +1697,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
               size="md"
               value={signatureTab}
               onValueChange={setSignatureTab}
-              highlightClassName="bg-[#0A84FF] text-white"
+              highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
               options={[
                 { value: 'draw', label: 'Draw', icon: <PenTool className="w-3.5 h-3.5" /> },
                 { value: 'type', label: 'Type', icon: <Type className="w-3.5 h-3.5" /> },
@@ -1708,7 +1708,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
             {/* TAB 1: DRAW SIGNATURE */}
             {signatureTab === 'draw' && (
               <div className="space-y-3">
-                <div className="relative border border-white/[0.12] rounded-2xl bg-[#fafafa] overflow-hidden">
+                <div className="relative border border-black/[0.12] dark:border-white/[0.12] rounded-2xl bg-white dark:bg-[#fafafa] overflow-hidden">
                   <canvas
                     ref={drawCanvasRef}
                     onMouseDown={startDrawing}
@@ -1727,7 +1727,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
 
                 <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="text-zinc-400 text-[11px]">Ink:</span>
+                    <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Ink:</span>
                     {['#0f172a', '#1e3a8a', '#0369a1'].map((c) => (
                       <button
                         key={c}
@@ -1735,17 +1735,17 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                         onClick={() => setStrokeColor(c)}
                         style={{ backgroundColor: c }}
                         className={`w-4 h-4 rounded-full border transition-transform ${
-                          strokeColor === c ? 'ring-2 ring-[#0A84FF] border-white/40 scale-110' : 'border-white/[0.18]'
+                          strokeColor === c ? 'ring-2 ring-[#0071E3] dark:ring-[#0A84FF] border-white/40 scale-110' : 'border-black/20 dark:border-white/[0.18]'
                         }`}
                       />
                     ))}
-                    <span className="text-zinc-400 text-[11px] ml-2">Width:</span>
+                    <span className="text-zinc-500 dark:text-zinc-400 text-[11px] ml-2">Width:</span>
                     <GlassButtonGroup size="sm" aria-label="Stroke width">
                       {[1.5, 2.5, 4.0].map((w) => (
                         <GlassButtonGroupItem
                           key={w}
                           onClick={() => setStrokeWidth(w)}
-                          className={strokeWidth === w ? 'bg-[#0A84FF]/25 text-white font-semibold' : ''}
+                          className={strokeWidth === w ? 'bg-[#0071E3]/20 dark:bg-[#0A84FF]/25 text-[#0071E3] dark:text-white font-semibold' : ''}
                         >
                           {w}px
                         </GlassButtonGroupItem>
@@ -1759,7 +1759,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                       size="sm"
                       material="tinted"
                       onClick={handleUndoDraw}
-                      className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 font-semibold"
+                      className="bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-200 font-semibold"
                     >
                       Undo
                     </GlassButton>
@@ -1768,7 +1768,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                       size="sm"
                       material="tinted"
                       onClick={handleClearDraw}
-                      className="bg-white/[0.08] hover:bg-rose-500/20 text-[#F5F5F7] hover:text-rose-300 font-semibold"
+                      className="bg-black/[0.05] hover:bg-rose-500/10 dark:bg-white/[0.08] dark:hover:bg-rose-500/20 text-zinc-700 hover:text-rose-600 dark:text-[#F5F5F7] dark:hover:text-rose-300 font-semibold"
                     >
                       Clear
                     </GlassButton>
@@ -1781,7 +1781,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
             {signatureTab === 'type' && (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Your Full Name:</label>
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Your Full Name:</label>
                   <GlassInput
                     type="text"
                     size="md"
@@ -1790,12 +1790,12 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                     value={typedName}
                     onValueChange={setTypedName}
                     placeholder="Jane Doe"
-                    className="w-full bg-white/[0.06]"
+                    className="w-full bg-black/[0.03] dark:bg-white/[0.06]"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-zinc-300">Choose Signature Style:</label>
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Choose Signature Style:</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
                       { id: 'script1', label: 'Classic Script' },
@@ -1809,14 +1809,14 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                         onClick={() => setTypedStyle(st.id as any)}
                         className={`p-3 rounded-xl border text-left transition-all ${
                           typedStyle === st.id
-                            ? 'bg-[#0A84FF]/15 border-[#0A84FF]/50 text-white'
-                            : 'bg-white/[0.04] border-white/[0.08] text-zinc-400 hover:border-white/[0.16]'
+                            ? 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border-[#0071E3] dark:border-[#0A84FF]/50 text-[#1D1D1F] dark:text-white'
+                            : 'bg-black/[0.02] dark:bg-white/[0.04] border-black/[0.08] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400 hover:border-black/[0.16] dark:hover:border-white/[0.16]'
                         }`}
                       >
                         <p className="text-[10px] uppercase tracking-wider font-mono text-zinc-500 mb-1">
                           {st.label}
                         </p>
-                        <p className="text-xl font-serif italic text-white truncate">
+                        <p className="text-xl font-serif italic text-[#1D1D1F] dark:text-white truncate">
                           {typedName || 'Jane Doe'}
                         </p>
                       </button>
@@ -1829,10 +1829,10 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
             {/* TAB 3: UPLOAD SIGNATURE */}
             {signatureTab === 'upload' && (
               <div className="space-y-3">
-                <label className="border border-dashed border-white/[0.16] hover:border-[#0A84FF]/60 bg-white/[0.03] rounded-2xl p-8 text-center transition-all flex flex-col items-center justify-center gap-2.5 cursor-pointer">
-                  <Upload className="w-6 h-6 text-[#0A84FF]" />
-                  <span className="text-xs font-semibold text-white">Upload Signature Image</span>
-                  <span className="text-[11px] text-zinc-400">Supports PNG, JPG, JPEG & WebP</span>
+                <label className="border border-dashed border-black/[0.14] dark:border-white/[0.16] hover:border-[#0071E3] dark:hover:border-[#0A84FF]/60 bg-black/[0.02] dark:bg-white/[0.03] rounded-2xl p-8 text-center transition-all flex flex-col items-center justify-center gap-2.5 cursor-pointer">
+                  <Upload className="w-6 h-6 text-[#0071E3] dark:text-[#0A84FF]" />
+                  <span className="text-xs font-semibold text-[#1D1D1F] dark:text-white">Upload Signature Image</span>
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Supports PNG, JPG, JPEG & WebP</span>
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -1844,13 +1844,13 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
             )}
 
             {/* MODAL ACTION BUTTONS */}
-            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/[0.08] pt-4">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-black/[0.08] dark:border-white/[0.08] pt-4">
               <GlassButton
                 type="button"
                 size="md"
                 material="tinted"
                 onClick={() => setShowSignatureModal(false)}
-                className="w-full xs:w-auto bg-white/[0.08] hover:bg-white/[0.12] text-zinc-300 font-semibold"
+                className="w-full xs:w-auto bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-300 font-semibold"
               >
                 Cancel
               </GlassButton>
@@ -1860,7 +1860,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                   size="md"
                   material="tinted"
                   onClick={handleApplySignatureModal}
-                  className="w-full xs:w-auto bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
+                  className="w-full xs:w-auto bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold"
                 >
                   <Check className="w-4 h-4" />
                   <span>Use This Signature</span>

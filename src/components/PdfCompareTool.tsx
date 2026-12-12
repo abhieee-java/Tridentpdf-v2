@@ -330,21 +330,21 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10] shadow-xs">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
             <GitCompare className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white tracking-tight">
                 PDF Compare
               </h2>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 border border-white/[0.08]">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 border border-black/[0.06] dark:border-white/[0.08]">
                 Visual & Text Diff
               </span>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               Compare two PDF files and find what changed.
             </p>
           </div>
@@ -452,7 +452,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                           size="sm"
                           material="tinted"
                           onClick={() => fileInputARef.current?.click()}
-                          className="bg-white/[0.08] hover:bg-white/[0.12] text-[11px] font-semibold text-zinc-200"
+                          className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-[11px] font-semibold text-[#1D1D1F] dark:text-zinc-200"
                         >
                           Replace
                         </GlassButton>
@@ -487,8 +487,8 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                           value={passwordA}
                           onValueChange={setPasswordA}
                           placeholder="Enter password to decrypt Original PDF"
-                          className="w-full bg-white/[0.06] text-white"
-                          inputClassName="text-xs text-white placeholder:text-zinc-500 font-mono"
+                          className="w-full bg-black/[0.05] dark:bg-white/[0.06] text-[#1D1D1F] dark:text-white"
+                          inputClassName="text-xs text-[#1D1D1F] dark:text-white placeholder:text-zinc-500 font-mono"
                         />
                       </div>
                     )}
@@ -570,7 +570,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                           size="sm"
                           material="tinted"
                           onClick={() => fileInputBRef.current?.click()}
-                          className="bg-white/[0.08] hover:bg-white/[0.12] text-[11px] font-semibold text-zinc-200"
+                          className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-[11px] font-semibold text-[#1D1D1F] dark:text-zinc-200"
                         >
                           Replace
                         </GlassButton>
@@ -605,8 +605,8 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                           value={passwordB}
                           onValueChange={setPasswordB}
                           placeholder="Enter password to decrypt New PDF"
-                          className="w-full bg-white/[0.06] text-white"
-                          inputClassName="text-xs text-white placeholder:text-zinc-500 font-mono"
+                          className="w-full bg-black/[0.05] dark:bg-white/[0.06] text-[#1D1D1F] dark:text-white"
+                          inputClassName="text-xs text-[#1D1D1F] dark:text-white placeholder:text-zinc-500 font-mono"
                         />
                       </div>
                     )}
@@ -714,7 +714,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                     size="md"
                     material="tinted"
                     onClick={handleResetAll}
-                    className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200"
+                    className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-xs font-semibold text-[#1D1D1F] dark:text-zinc-200"
                   >
                     Compare Another
                   </GlassButton>
@@ -873,7 +873,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                       {/* View Mode & Difference Navigation */}
                       <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
                         {/* Difference Navigation buttons */}
-                        <GlassButtonGroup size="sm" material="tinted" aria-label="Difference navigation" className="bg-white/[0.08] text-zinc-200">
+                        <GlassButtonGroup size="sm" material="tinted" aria-label="Difference navigation" className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-zinc-200">
                           <GlassButtonGroupItem
                             type="button"
                             onClick={() => navigateDifference('prev')}
@@ -908,7 +908,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                         />
 
                         {/* Zoom Controls */}
-                        <GlassButtonGroup size="sm" material="tinted" aria-label="Zoom controls" className="bg-white/[0.08] text-zinc-300">
+                        <GlassButtonGroup size="sm" material="tinted" aria-label="Zoom controls" className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-zinc-300">
                           <GlassButtonGroupItem
                             type="button"
                             onClick={() => setZoomLevel((z) => Math.max(0.6, z - 0.2))}
@@ -917,7 +917,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
                           >
                             <ZoomOut className="w-3.5 h-3.5" />
                           </GlassButtonGroupItem>
-                          <GlassButtonGroupText className="text-[10px] font-mono text-zinc-300">
+                          <GlassButtonGroupText className="text-[10px] font-mono text-zinc-600 dark:text-zinc-300">
                             {Math.round(zoomLevel * 100)}%
                           </GlassButtonGroupText>
                           <GlassButtonGroupItem

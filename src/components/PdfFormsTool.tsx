@@ -583,18 +583,18 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10]">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center shrink-0">
             <CheckSquare className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white tracking-tight">
                 PDF Forms
               </h2>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               Fill interactive PDF forms or create new interactive form fields.
             </p>
           </div>
@@ -672,39 +672,39 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
         <div
           id="forms-result-card"
           data-result-area="true"
-          className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 sm:p-8 text-center space-y-6 animate-in zoom-in-95"
+          className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 sm:p-8 text-center space-y-6 animate-in zoom-in-95"
         >
-          <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/20 text-emerald-500 dark:text-emerald-400 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xl font-semibold text-white">✓ PDF Form Ready</h3>
-            <p className="text-xs text-zinc-400">
+            <h3 className="text-xl font-semibold text-[#1D1D1F] dark:text-white">✓ PDF Form Ready</h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Your document has been compiled with {exportSuccess.fieldCount} interactive form field(s).
             </p>
           </div>
 
-          <div className="max-w-md mx-auto p-4 rounded-xl bg-[#141416] border border-white/[0.08] text-xs space-y-2 text-left">
+          <div className="max-w-md mx-auto p-4 rounded-xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs space-y-2 text-left">
             <div className="flex justify-between">
-              <span className="text-zinc-400">Filename:</span>
-              <span className="font-semibold text-white font-mono truncate max-w-[240px]">
+              <span className="text-zinc-500 dark:text-zinc-400">Filename:</span>
+              <span className="font-semibold text-[#1D1D1F] dark:text-white font-mono truncate max-w-[240px]">
                 {exportSuccess.fileName}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-400">Pages:</span>
-              <span className="font-semibold text-white font-mono tabular-nums">{exportSuccess.pageCount}</span>
+              <span className="text-zinc-500 dark:text-zinc-400">Pages:</span>
+              <span className="font-semibold text-[#1D1D1F] dark:text-white font-mono tabular-nums">{exportSuccess.pageCount}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-400">Interactive Fields:</span>
+              <span className="text-zinc-500 dark:text-zinc-400">Interactive Fields:</span>
               <span className="font-semibold text-[#0A84FF] font-mono tabular-nums">
                 {exportSuccess.fieldCount}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-400">Locked Fields:</span>
-              <span className="font-semibold text-zinc-300 font-mono">
+              <span className="text-zinc-500 dark:text-zinc-400">Locked Fields:</span>
+              <span className="font-semibold text-zinc-700 dark:text-zinc-300 font-mono">
                 {flattenOnExport ? 'Yes (Locked)' : 'No (Editable)'}
               </span>
             </div>
@@ -740,7 +740,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
 
       {/* INITIAL UPLOAD AREA */}
       {!pdfBytes && !exportSuccess && (
-        <div data-upload-area="true" className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
+        <div data-upload-area="true" className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -764,29 +764,29 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
             className={`cursor-pointer border border-dashed rounded-2xl p-6 xs:p-8 sm:p-10 text-center transition-all group min-h-[200px] xs:min-h-[220px] flex flex-col items-center justify-center ${
               isDraggingFile
                 ? 'border-[#0A84FF] bg-[#0A84FF]/10'
-                : 'border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#141416] hover:bg-white/[0.04]'
+                : 'border-black/[0.12] dark:border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#FAFAFC] dark:bg-[#141416] hover:bg-zinc-100 dark:hover:bg-white/[0.04]'
             }`}
           >
             <div className="w-12 h-12 mb-3 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
               <FileText className="w-6 h-6" />
             </div>
-            <span className="text-sm font-semibold text-white mb-1">
+            <span className="text-sm font-semibold text-[#1D1D1F] dark:text-white mb-1">
               Drop a PDF here
             </span>
-            <span className="text-xs text-zinc-400 max-w-sm">
+            <span className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm">
               Fill an existing PDF form, or add new fields to any PDF.
             </span>
           </div>
 
           {/* Blank Form Option */}
-          <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span className="text-zinc-400 font-medium">Need a fresh form?</span>
+          <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="text-zinc-500 dark:text-zinc-400 font-medium">Need a fresh form?</span>
             <GlassButton
               type="button"
               size="sm"
               material="tinted"
               onClick={handleCreateBlankForm}
-              className="bg-white/[0.08] hover:bg-white/[0.14] text-[#0A84FF] font-semibold"
+              className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.14] text-[#0A84FF] font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Start with Blank PDF</span>
@@ -797,18 +797,18 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
 
       {/* FORM WORKSPACE (WHEN DOCUMENT IS LOADED) */}
       {pdfBytes && !exportSuccess && (
-        <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-3.5 xs:p-4 sm:p-6 space-y-4">
+        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-3.5 xs:p-4 sm:p-6 space-y-4">
           {/* Top Document Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20 flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-semibold text-white truncate block max-w-[130px] xs:max-w-[200px]" title={docName}>
+                <span className="text-xs font-semibold text-[#1D1D1F] dark:text-white truncate block max-w-[130px] xs:max-w-[200px]" title={docName}>
                   {docName}
                 </span>
-                <span className="text-[10px] text-zinc-500 font-mono block tabular-nums">
+                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono block tabular-nums">
                   {fields.length} Field(s) Detected • Page {currentPageIndex + 1} of {totalPages}
                 </span>
               </div>
@@ -942,7 +942,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </GlassButtonGroupItem>
-                  <GlassButtonGroupText className="font-mono font-semibold text-zinc-200 tabular-nums">
+                  <GlassButtonGroupText className="font-mono font-semibold text-zinc-700 dark:text-zinc-200 tabular-nums">
                     Page {currentPageIndex + 1} of {totalPages}
                   </GlassButtonGroupText>
                   <GlassButtonGroupItem
@@ -965,7 +965,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
                   </GlassButtonGroupItem>
-                  <GlassButtonGroupText className="font-mono text-zinc-300 tabular-nums">
+                  <GlassButtonGroupText className="font-mono text-zinc-700 dark:text-zinc-200 tabular-nums">
                     {Math.round(zoomLevel * 100)}%
                   </GlassButtonGroupText>
                   <GlassButtonGroupItem
@@ -1385,22 +1385,22 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                 </div>
               ) : (
                 /* No Field Selected State */
-                <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-center space-y-2 text-zinc-500 py-8">
+                <div className="p-4 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-center space-y-2 text-zinc-500 py-8">
                   <Sliders className="w-8 h-8 mx-auto opacity-30 text-zinc-400" />
-                  <span className="text-xs font-semibold block text-zinc-400">
+                  <span className="text-xs font-semibold block text-zinc-600 dark:text-zinc-400">
                     No Field Selected
                   </span>
-                  <p className="text-[11px] leading-relaxed">
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
                     Click any form field on the canvas or from the field list below to inspect and edit its properties.
                   </p>
                 </div>
               )}
 
               {/* All Document Fields List */}
-              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-2">
+              <div className="p-4 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-white">Document Fields ({fields.length})</span>
-                  <span className="text-[10px] text-zinc-500 font-mono tabular-nums">
+                  <span className="font-semibold text-[#1D1D1F] dark:text-white">Document Fields ({fields.length})</span>
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                     Page {currentPageIndex + 1} ({currentPageFields.length})
                   </span>
                 </div>
@@ -1460,11 +1460,11 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
       )}
 
       {/* Trust Banner */}
-      <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
           <span>
-            <strong className="text-zinc-200 font-semibold">Private:</strong> Form data stays on your device.
+            <strong className="text-[#1D1D1F] dark:text-zinc-200 font-semibold">Private:</strong> Form data stays on your device.
           </span>
         </div>
       </div>

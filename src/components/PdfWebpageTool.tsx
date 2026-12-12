@@ -314,7 +314,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                 size="md"
                 material="tinted"
                 onClick={handleReset}
-                className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-xs font-semibold"
+                className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-semibold"
               >
                 Convert Another URL
               </GlassButton>
@@ -333,7 +333,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
           </div>
 
           {/* Interactive Document Viewer Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs">
             {/* View Mode Switcher */}
             <GlassTabs<'canvas' | 'native'>
               aria-label="Document preview mode"
@@ -349,7 +349,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
 
             {/* Pagination Controls */}
             {previewMode === 'canvas' && (
-              <GlassButtonGroup size="sm" material="tinted" aria-label="Pagination controls" className="bg-white/[0.08] text-[#F5F5F7]">
+              <GlassButtonGroup size="sm" material="tinted" aria-label="Pagination controls" className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]">
                 <GlassButtonGroupItem
                   type="button"
                   disabled={previewPage <= 1}
@@ -359,7 +359,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </GlassButtonGroupItem>
-                <GlassButtonGroupText className="font-mono tabular-nums text-xs text-[#AEAEB2] font-semibold">
+                <GlassButtonGroupText className="font-mono tabular-nums text-xs text-[#6E6E73] dark:text-[#AEAEB2] font-semibold">
                   Page {previewPage} of {result.pageCount}
                 </GlassButtonGroupText>
                 <GlassButtonGroupItem
@@ -376,7 +376,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
 
             {/* Zoom Controls */}
             {previewMode === 'canvas' && (
-              <GlassButtonGroup size="sm" material="tinted" aria-label="Zoom controls" className="bg-white/[0.08] text-[#F5F5F7]">
+              <GlassButtonGroup size="sm" material="tinted" aria-label="Zoom controls" className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]">
                 <GlassButtonGroupItem
                   type="button"
                   onClick={() => setPreviewZoom((z) => Math.max(0.6, Number((z - 0.2).toFixed(1))))}
@@ -472,7 +472,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                   size="sm"
                   material="tinted"
                   onClick={() => handleOpenInStudio('compress')}
-                  className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-xs font-semibold"
+                  className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-semibold"
                 >
                   Compress
                 </GlassButton>
@@ -481,7 +481,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                   size="sm"
                   material="tinted"
                   onClick={() => handleOpenInStudio('organize')}
-                  className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-xs font-semibold"
+                  className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-semibold"
                 >
                   Organize Pages
                 </GlassButton>
@@ -547,7 +547,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                 size="sm"
                 material="tinted"
                 onClick={() => setExampleUrl('https://abhie-pdf.vercel.app/')}
-                className="font-mono text-[11px] bg-white/[0.06] hover:bg-white/[0.12] text-[#0A84FF]"
+                className="font-mono text-[11px] bg-black/[0.05] dark:bg-white/[0.06] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-[#0071E3] dark:text-[#0A84FF]"
               >
                 abhie-pdf.vercel.app
               </GlassButton>
@@ -556,7 +556,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                 size="sm"
                 material="tinted"
                 onClick={() => setExampleUrl('https://en.wikipedia.org/wiki/Portable_Document_Format')}
-                className="font-mono text-[11px] bg-white/[0.06] hover:bg-white/[0.12] text-[#AEAEB2] hover:text-[#F5F5F7]"
+                className="font-mono text-[11px] bg-black/[0.05] dark:bg-white/[0.06] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-[#6E6E73] dark:text-[#AEAEB2] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]"
               >
                 wikipedia/PDF
               </GlassButton>
@@ -565,7 +565,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                 size="sm"
                 material="tinted"
                 onClick={() => setExampleUrl('https://news.ycombinator.com/')}
-                className="font-mono text-[11px] bg-white/[0.06] hover:bg-white/[0.12] text-[#AEAEB2] hover:text-[#F5F5F7]"
+                className="font-mono text-[11px] bg-black/[0.05] dark:bg-white/[0.06] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-[#6E6E73] dark:text-[#AEAEB2] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]"
               >
                 Hacker News
               </GlassButton>
@@ -718,14 +718,14 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                   size="sm"
                   material="tinted"
                   onClick={handleCancel}
-                  className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-xs font-semibold"
+                  className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-semibold"
                 >
                   Cancel
                 </GlassButton>
               </div>
 
               {/* Progress Line */}
-              <div className="w-full bg-white/[0.08] rounded-full h-1.5 overflow-hidden">
+              <div className="w-full bg-black/[0.08] dark:bg-white/[0.08] rounded-full h-1.5 overflow-hidden">
                 <div className="bg-[#0A84FF] h-full w-2/3 rounded-full transition-all duration-500" />
               </div>
 

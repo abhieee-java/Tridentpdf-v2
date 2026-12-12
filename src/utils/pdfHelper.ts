@@ -1045,12 +1045,16 @@ export async function inspectPdfQuickly(
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(80, Math.round(viewport.width));
       canvas.height = Math.max(100, Math.round(viewport.height));
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: false });
       if (ctx) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         // @ts-ignore
         await firstPage.render({ canvasContext: ctx, viewport }).promise;
         firstPageThumbnail = canvas.toDataURL('image/jpeg', 0.85);
       }
+      canvas.width = 1;
+      canvas.height = 1;
     } catch (thumbErr: any) {
       if (
         thumbErr?.name === 'PasswordException' ||
@@ -2152,7 +2156,31 @@ export async function compressPdfDocument(
         methodUsed: 'lossless_stream',
       };
     } catch {
-      // Fall through to raster solver if direct load throws
+      // If direct load throws (e.g. encrypted or non-pdf-lib structure) but bytes are already under target limit, return clean bytes
+      if (cleanSourceBytes.byteLength <= options.targetSizeKb * 1024) {
+        const bUrl = URL.createObjectURL(
+          new Blob(
+            [cleanSourceBytes.buffer.slice(cleanSourceBytes.byteOffset, cleanSourceBytes.byteOffset + cleanSourceBytes.byteLength) as ArrayBuffer],
+            { type: 'application/pdf' }
+          )
+        );
+        return {
+          originalBytes: cleanSourceBytes,
+          compressedBytes: cleanSourceBytes,
+          originalSize: cleanSourceBytes.byteLength,
+          compressedSize: cleanSourceBytes.byteLength,
+          savedBytes: 0,
+          reductionPercentage: 0,
+          blobUrl: bUrl,
+          totalPages: numPages,
+          level: 'target_size',
+          durationMs: Math.round(performance.now() - startTime),
+          targetSizeKb: options.targetSizeKb,
+          isAlreadyOptimized: true,
+          methodUsed: 'lossless_stream',
+        };
+      }
+      // Otherwise fall through to raster solver
     }
   }
 
@@ -2169,7 +2197,21 @@ export async function compressPdfDocument(
       });
     }
 
-    const doc = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true });
+    let doc: PDFDocument;
+    try {
+      doc = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true });
+    } catch (loadErr: any) {
+      if (
+        loadErr?.name === 'EncryptedPDFError' ||
+        loadErr?.message?.toLowerCase().includes('encrypt') ||
+        loadErr?.message?.toLowerCase().includes('password')
+      ) {
+        throw new Error(
+          'Password-protected PDFs cannot be compressed losslessly with raw vector structures. Please select Balanced or Smallest compression.'
+        );
+      }
+      throw new Error(`Failed to load PDF for lossless optimization: ${loadErr?.message || 'Unsupported PDF stream'}`);
+    }
 
     // Scrub metadata for 100% DPDP Act privacy compliance if enabled
     if (options?.stripMetadata === true) {
@@ -2229,9 +2271,16 @@ export async function compressPdfDocument(
 
   // Raster compression discards the catalog and searchable page content.
   // Password-protected ordinary PDFs retain the existing PDF.js password path.
-  const original = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true, updateMetadata: false });
-  if (needsNativeExport(original)) {
-    throw new Error('Choose Lossless compression to keep this PDF’s archival information or document features.');
+  try {
+    const original = await PDFDocument.load(cleanSourceBytes, { ignoreEncryption: true, updateMetadata: false });
+    if (needsNativeExport(original)) {
+      throw new Error('Choose Lossless compression to keep this PDF’s archival information or document features.');
+    }
+  } catch (archivalErr: any) {
+    if (archivalErr?.message?.includes('Choose Lossless compression')) {
+      throw archivalErr;
+    }
+    // Encrypted or exotic PDFs continue into the PDF.js canvas rasterization pipeline
   }
 
   // 5. Determine Compression settings based on mode & options (Standard 72pt scale calculation)
@@ -2317,8 +2366,8 @@ export async function compressPdfDocument(
       const baseViewport = page.getViewport({ scale: 1.0 });
       const renderViewport = page.getViewport({ scale });
 
-      // If capturing preview on first pass, also capture high-res original preview of first few pages
-      if (capturePreviews && pageNum <= 5) {
+      // If capturing preview on first pass, also capture high-res original preview of first few pages (once only)
+      if (capturePreviews && pageNum <= 5 && originalPagePreviews.length < Math.min(5, numPages)) {
         try {
           const origCanvas = document.createElement('canvas');
           const origVp = page.getViewport({ scale: Math.min(1.2, 1200 / Math.max(1, baseViewport.width)) });
@@ -2340,13 +2389,18 @@ export async function compressPdfDocument(
       }
 
       // Hardware safety: clamp canvas dimension to 2800px to prevent mobile GPU crashes
-      let canvasW = Math.max(1, Math.round(renderViewport.width));
-      let canvasH = Math.max(1, Math.round(renderViewport.height));
+      // When clamped, adjust effective scale and clampedViewport so contents are never clipped
+      let effectiveScale = scale;
+      let clampedViewport = page.getViewport({ scale: effectiveScale });
+      let canvasW = Math.max(1, Math.round(clampedViewport.width));
+      let canvasH = Math.max(1, Math.round(clampedViewport.height));
       const MAX_CANVAS_DIM = 2800;
       if (canvasW > MAX_CANVAS_DIM || canvasH > MAX_CANVAS_DIM) {
         const factor = Math.min(MAX_CANVAS_DIM / canvasW, MAX_CANVAS_DIM / canvasH);
-        canvasW = Math.round(canvasW * factor);
-        canvasH = Math.round(canvasH * factor);
+        effectiveScale = scale * factor;
+        clampedViewport = page.getViewport({ scale: effectiveScale });
+        canvasW = Math.max(1, Math.round(clampedViewport.width));
+        canvasH = Math.max(1, Math.round(clampedViewport.height));
       }
 
       if (typeof document === 'undefined') {
@@ -2639,8 +2693,21 @@ export async function createZipFromCompressedPdfs(
   zipFileName: string = 'compressed_documents.zip'
 ): Promise<Blob> {
   const zip = new JSZip();
+  const usedNames = new Set<string>();
   items.forEach((item) => {
-    zip.file(item.name, item.bytes);
+    let entryName = item.name;
+    if (usedNames.has(entryName)) {
+      const extIdx = entryName.lastIndexOf('.');
+      const base = extIdx !== -1 ? entryName.slice(0, extIdx) : entryName;
+      const ext = extIdx !== -1 ? entryName.slice(extIdx) : '';
+      let counter = 1;
+      while (usedNames.has(`${base} (${counter})${ext}`)) {
+        counter++;
+      }
+      entryName = `${base} (${counter})${ext}`;
+    }
+    usedNames.add(entryName);
+    zip.file(entryName, item.bytes);
   });
   return await zip.generateAsync({
     type: 'blob',

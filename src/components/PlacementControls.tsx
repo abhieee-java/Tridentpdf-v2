@@ -101,21 +101,21 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
   };
 
   return (
-    <div className="bg-[#1C1C1E] rounded-2xl border border-white/[0.10] overflow-hidden">
+    <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10] overflow-hidden">
       {/* Header */}
-      <div className="p-3.5 xs:p-4 sm:p-5 border-b border-white/[0.08]">
+      <div className="p-3.5 xs:p-4 sm:p-5 border-b border-black/[0.08] dark:border-white/[0.08]">
         <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2.5">
           <div>
-            <h2 className="text-sm xs:text-base font-bold text-[#F5F5F7] tracking-tight flex items-center gap-2">
+            <h2 className="text-sm xs:text-base font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight flex items-center gap-2">
               <Sliders className="w-4 h-4 text-[#0A84FF]" />
               2. Position & Synchronization
             </h2>
-            <p className="text-xs text-[#98989D] mt-0.5">
+            <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
               Positions signature identically across all {totalPages} document pages
             </p>
           </div>
 
-          <span className="self-start xs:self-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-[#141416] text-[#F5F5F7] border border-white/[0.08] shrink-0 tabular-nums">
+          <span className="self-start xs:self-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-black/[0.04] dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.08] shrink-0 tabular-nums">
             {totalPages} {totalPages === 1 ? 'Page' : 'Pages'} Total
           </span>
         </div>
@@ -130,14 +130,14 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold text-[#F5F5F7]">
+                <span className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                   Exact Page Location Synchronized
                 </span>
-                <span className="px-1.5 py-0.5 bg-emerald-500/12 text-emerald-300 text-[10px] font-semibold rounded-sm border border-emerald-500/25">
+                <span className="px-1.5 py-0.5 bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 text-[10px] font-semibold rounded-sm border border-emerald-500/25">
                   ACTIVE
                 </span>
               </div>
-              <p className="text-[11px] text-[#98989D] tabular-nums">
+              <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                 Placement selected on Page {activePageIndex + 1} will stamp in the exact same spot on every page (X: {placement.xPercent}%, Y: {placement.yPercent}%)
               </p>
             </div>
@@ -146,7 +146,7 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
 
         {/* MARGIN PLACEMENT OPTIONS */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[#98989D] mb-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D] mb-2">
             Margin Placement Options
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 xs:gap-2">
@@ -160,21 +160,21 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
                   onClick={() => handlePresetSelect(opt.id)}
                   className={`flex flex-col items-start p-2 xs:p-2.5 rounded-xl border text-left transition-all duration-150 active:scale-95 cursor-pointer ${
                     isSelected
-                      ? 'border-[#0A84FF] bg-[#0A84FF]/15 text-[#F5F5F7]'
-                      : 'border-white/[0.10] hover:border-white/[0.18] bg-[#141416] text-[#F5F5F7]'
+                      ? 'border-[#0A84FF] bg-[#0A84FF]/15 text-[#0A84FF] dark:text-[#F5F5F7]'
+                      : 'border-black/[0.08] dark:border-white/[0.10] hover:border-black/[0.16] dark:hover:border-white/[0.18] bg-black/[0.02] dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7]'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 mb-1">
                     <Icon
                       className={`w-4 h-4 ${
-                        isSelected ? 'text-[#0A84FF]' : 'text-[#98989D]'
+                        isSelected ? 'text-[#0A84FF]' : 'text-zinc-500 dark:text-[#98989D]'
                       }`}
                     />
                     <span className="text-xs font-semibold leading-none">
                       {opt.label}
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#98989D] leading-tight">
+                  <span className="text-[10px] text-[#6E6E73] dark:text-[#98989D] leading-tight">
                     {opt.subLabel}
                   </span>
                 </button>
@@ -184,7 +184,7 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
         </div>
 
         {/* SLIDERS: Scale & Outer Margin Padding */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#141416] p-3.5 rounded-xl border border-white/[0.08]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAFAFC] dark:bg-[#141416] p-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.08]">
           {/* Signature Size */}
           <div>
             <RangeSlider

@@ -349,21 +349,21 @@ export const PdfExtractTool: React.FC<PdfExtractToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10]">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center shrink-0">
             <Archive className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-[#F5F5F7] tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
                 PDF Extractor
               </h2>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-[#AEAEB2] border border-white/[0.08]">
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-zinc-600 dark:text-[#AEAEB2] border border-black/[0.08] dark:border-white/[0.08]">
                 Text • Images • Tables
               </span>
             </div>
-            <p className="text-xs text-[#98989D] mt-0.5">
+            <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
               Extract text, images and tables from your PDF.
             </p>
           </div>

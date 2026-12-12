@@ -142,16 +142,16 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
   };
 
   return (
-    <div className="bg-[#1C1C1E] rounded-2xl border border-white/[0.10] overflow-hidden">
+    <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10] overflow-hidden">
       {/* Header & Tabs */}
-      <div className="p-4 sm:p-5 border-b border-white/[0.08]">
+      <div className="p-4 sm:p-5 border-b border-black/[0.08] dark:border-white/[0.08]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-base font-bold text-[#F5F5F7] tracking-tight flex items-center gap-2">
+            <h2 className="text-base font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight flex items-center gap-2">
               <PenTool className="w-4 h-4 text-[#0A84FF]" />
               1. Desired Signature Image
             </h2>
-            <p className="text-xs text-[#98989D] mt-0.5">
+            <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
               Choose or create the signature to stamp onto all pages
             </p>
           </div>
@@ -213,22 +213,22 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                     handleFileUpload(e.dataTransfer.files[0]);
                   }
                 }}
-                className="cursor-pointer border border-dashed border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#141416] hover:bg-[#0A84FF]/[0.06] rounded-xl p-6 sm:p-8 text-center transition-all group"
+                className="cursor-pointer border border-dashed border-black/[0.12] dark:border-white/[0.16] hover:border-[#0A84FF]/60 bg-[#FAFAFC] dark:bg-[#141416] hover:bg-[#0A84FF]/[0.06] rounded-xl p-6 sm:p-8 text-center transition-all group"
               >
                 <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[#0A84FF]/15 border border-[#0A84FF]/25 text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Upload className="w-6 h-6" />
                 </div>
-                <p className="text-sm font-semibold text-[#F5F5F7]">
+                <p className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                   Tap to upload signature photo or image
                 </p>
-                <p className="text-xs text-[#98989D] mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-1 max-w-sm mx-auto">
                   Take a photo of your signature on paper with phone, or upload PNG/JPG. Automatic paper background removal will extract clean ink!
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#F5F5F7] flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center gap-1.5">
                     <Sliders className="w-3.5 h-3.5 text-[#0A84FF]" />
                     Automatic Paper Cleaner & Transparency
                   </span>

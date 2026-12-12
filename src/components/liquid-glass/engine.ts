@@ -881,15 +881,56 @@ export const smooth = (a: number, b: number, v: number) => {
 export const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 export const rgbCss = (c: Rgb) => `rgb(${Math.round(c[0] * 255)} ${Math.round(c[1] * 255)} ${Math.round(c[2] * 255)})`
 
-const isVisibleColor = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
-
-/** The colour an element sits on: the first ancestor with a painted background. */
-export function surfaceColorOf(el: Element | null): string {
-  for (let a = el; a; a = a.parentElement) {
-    const c = getComputedStyle(a).backgroundColor
-    if (isVisibleColor(c)) return c
+const parseComputedRgba = (c: string): [number, number, number, number] | null => {
+  if (!c || c === 'transparent') return null
+  const m = /^rgba?\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/i.exec(c.trim())
+  if (!m) return null
+  const r = clamp(Number(m[1]), 0, 255)
+  const g = clamp(Number(m[2]), 0, 255)
+  const b = clamp(Number(m[3]), 0, 255)
+  let a = 1
+  if (m[4] !== undefined) {
+    a = m[5] === '%' ? Number(m[4]) / 100 : Number(m[4])
+    a = clamp(a, 0, 1)
   }
-  return getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white'
+  return [r, g, b, a]
+}
+
+/** The colour an element sits on: composites translucent ancestors over an opaque background or root fallback. */
+export function surfaceColorOf(el: Element | null): string {
+  const layers: [number, number, number, number][] = []
+  let base: [number, number, number] | null = null
+
+  for (let a = el; a; a = a.parentElement) {
+    const bg = getComputedStyle(a).backgroundColor
+    const parsed = parseComputedRgba(bg)
+    if (!parsed || parsed[3] <= 0.001) continue
+
+    if (parsed[3] >= 0.99) {
+      base = [parsed[0], parsed[1], parsed[2]]
+      break
+    }
+    layers.push(parsed)
+  }
+
+  if (!base) {
+    const isDark =
+      document.documentElement.classList.contains('dark') ||
+      getComputedStyle(document.documentElement).colorScheme.includes('dark')
+    base = isDark ? [0, 0, 0] : [255, 255, 255]
+  }
+
+  let [r, g, b] = base
+  // layers[0] is closest to el (topmost source), layers[last] is highest ancestor (closest to base).
+  // Composite bottom-to-top: from highest ancestor down to el.
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const [lr, lg, lb, la] = layers[i]
+    r = lr * la + r * (1 - la)
+    g = lg * la + g * (1 - la)
+    b = lb * la + b * (1 - la)
+  }
+
+  return `rgb(${Math.round(clamp(r, 0, 255))} ${Math.round(clamp(g, 0, 255))} ${Math.round(clamp(b, 0, 255))})`
 }
 
 /** The lens is designed 120 units tall; every optic below is in those units. */
@@ -3379,8 +3420,8 @@ function createEngine(): GlassEngine | null {
     for (const v of views) v.dirty = true
     wake()
   }
-  let themeSettleTimer = 0
-  const onThemeChange = () => {
+  const runRethemePass = () => {
+    let any = false
     for (const v of views) {
       v.dirty = true
       v.repaint = true
@@ -3393,29 +3434,27 @@ function createEngine(): GlassEngine | null {
         a.due = true
         a.busy = false
       }
+      if (v.visible) any = true
     }
-    wake()
+    if (any) wake()
+  }
+
+  let themeSettleTimer = 0
+  let themeSettleStart = 0
+  const onThemeChange = () => {
+    runRethemePass()
     clearTimeout(themeSettleTimer)
-    themeSettleTimer = window.setTimeout(() => {
+    themeSettleStart = performance.now()
+    const checkSettle = () => {
       themeSettleTimer = 0
-      if (dead || activeTransitions.size > 0) return
-      let any = false
-      for (const v of views) {
-        v.dirty = true
-        v.repaint = true
-        v.retheme?.(v.visible, true)
-        const a = mirrored.get(v)
-        if (a) {
-          clearTimeout(a.timer)
-          a.timer = 0
-          a.at = 0
-          a.due = true
-          a.busy = false
-        }
-        if (v.visible) any = true
+      if (dead) return
+      if (activeTransitions.size > 0 && performance.now() - themeSettleStart < 1500) {
+        themeSettleTimer = window.setTimeout(checkSettle, 120)
+        return
       }
-      if (any) wake()
-    }, 360)
+      runRethemePass()
+    }
+    themeSettleTimer = window.setTimeout(checkSettle, 260)
   }
 
   // A box that scrolls within a rim's reach changes what that rim mirrors, under the glass or

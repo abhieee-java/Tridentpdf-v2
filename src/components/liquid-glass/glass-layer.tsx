@@ -1290,8 +1290,14 @@ export function GlassLayer({
       dirty()
     })
     ro.observe(host)
+    const onMeasure = () => {
+      page.stale = true
+      view.repaint = true
+      snapNext = true
+      dirty()
+    }
     // The host's owner resized it by hand and says so (see the top of this file).
-    host.addEventListener('glass-measure', dirty)
+    host.addEventListener('glass-measure', onMeasure)
     // Content changes (label, selected state) re-check the droplet and colours.
     const mo = new MutationObserver(dirty)
     mo.observe(host, {
@@ -1331,7 +1337,7 @@ export function GlassLayer({
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
-      host.removeEventListener('glass-measure', dirty)
+      host.removeEventListener('glass-measure', onMeasure)
       mo.disconnect()
       removeEventListener('scroll', onScroll, { capture: true })
       target.removeEventListener('pointerdown', onDown)

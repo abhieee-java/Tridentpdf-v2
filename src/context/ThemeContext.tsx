@@ -32,6 +32,22 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
 
+  let glassMeasureTimer = 0;
+  const broadcastGlassMeasure = () => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll('[data-glass-host]').forEach((host) => {
+        host.dispatchEvent(new Event('glass-measure'));
+      });
+    });
+
+    clearTimeout(glassMeasureTimer);
+    glassMeasureTimer = window.setTimeout(() => {
+      document.querySelectorAll('[data-glass-host]').forEach((host) => {
+        host.dispatchEvent(new Event('glass-measure'));
+      });
+    }, 260);
+  };
+
   useEffect(() => {
     const root = document.documentElement;
     const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -49,11 +65,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         root.style.colorScheme = 'light';
       }
 
-      requestAnimationFrame(() => {
-        document.querySelectorAll('[data-glass-host]').forEach((host) => {
-          host.dispatchEvent(new Event('glass-measure'));
-        });
-      });
+      broadcastGlassMeasure();
     };
 
     applyTheme();
@@ -65,8 +77,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       };
       mediaQuery.addEventListener('change', handler);
-      return () => mediaQuery.removeEventListener('change', handler);
+      return () => {
+        clearTimeout(glassMeasureTimer);
+        mediaQuery.removeEventListener('change', handler);
+      };
     }
+    return () => {
+      clearTimeout(glassMeasureTimer);
+    };
   }, [theme]);
 
   const applyThemeToDom = (targetTheme: ThemeMode, targetDark: boolean) => {
@@ -86,11 +104,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setThemeState(targetTheme);
     setIsDark(targetDark);
 
-    requestAnimationFrame(() => {
-      document.querySelectorAll('[data-glass-host]').forEach((host) => {
-        host.dispatchEvent(new Event('glass-measure'));
-      });
-    });
+    broadcastGlassMeasure();
   };
 
   const setTheme = (newTheme: ThemeMode, e?: React.MouseEvent | MouseEvent) => {

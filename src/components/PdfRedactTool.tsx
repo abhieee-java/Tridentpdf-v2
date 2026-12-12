@@ -635,21 +635,21 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10] shadow-xs">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-rose-500/12 border border-rose-500/25 text-rose-400 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-rose-500/10 dark:bg-rose-500/12 border border-rose-500/20 dark:border-rose-500/25 text-rose-500 dark:text-rose-400 flex items-center justify-center shrink-0">
             <Lock className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white tracking-tight">
                 PDF Redact
               </h2>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/12 text-rose-300 border border-rose-500/25">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/10 dark:bg-rose-500/12 text-rose-600 dark:text-rose-300 border border-rose-500/20 dark:border-rose-500/25">
                 Permanent Removal
               </span>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               Permanently remove sensitive information from PDFs.
             </p>
           </div>
@@ -674,7 +674,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                 size="sm"
                 material="tinted"
                 onClick={() => fileInputRef.current?.click()}
-                className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 hover:text-white text-xs font-semibold"
+                className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-[#1D1D1F] dark:text-zinc-200 hover:text-black dark:hover:text-white text-xs font-semibold"
               >
                 Replace PDF
               </GlassButton>
@@ -824,7 +824,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                 setExportResult(null);
                 setErrorMessage(null);
               }}
-              className="w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200"
+              className="w-full sm:w-auto bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-xs font-semibold text-[#1D1D1F] dark:text-zinc-200"
             >
               Redact Another
             </GlassButton>
@@ -931,7 +931,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
             {/* Undo / Redo & Apply Button */}
             <div className="flex items-center gap-2">
-              <GlassButtonGroup size="sm" material="tinted" aria-label="Redaction history" className="bg-white/[0.08] text-zinc-300">
+              <GlassButtonGroup size="sm" material="tinted" aria-label="Redaction history" className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-zinc-300">
                 <GlassButtonGroupItem
                   type="button"
                   disabled={historyIndex <= 0}
@@ -958,7 +958,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                   size="sm"
                   material="tinted"
                   onClick={handleClearAll}
-                  className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-300 hover:text-white"
+                  className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-xs font-semibold text-[#1D1D1F] dark:text-zinc-300 hover:text-black dark:hover:text-white"
                 >
                   <Eraser className="w-3.5 h-3.5" />
                   <span>Clear All</span>
@@ -999,8 +999,8 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                   }}
                   start={<Search className="w-3.5 h-3.5 text-zinc-400" />}
                   placeholder="Enter sensitive word, SSN, email, or account number..."
-                  className="flex-1 bg-white/[0.06] text-white"
-                  inputClassName="font-mono text-xs text-white placeholder-zinc-500"
+                  className="flex-1 bg-black/[0.05] dark:bg-white/[0.06] text-[#1D1D1F] dark:text-white"
+                  inputClassName="font-mono text-xs text-[#1D1D1F] dark:text-white placeholder-zinc-500"
                 />
                 <GlassButton
                   type="button"
@@ -1008,7 +1008,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                   material="tinted"
                   disabled={isSearching || !searchQuery.trim()}
                   onClick={handleExecuteSearch}
-                  className="bg-white/[0.08] hover:bg-white/[0.12] text-white text-xs font-semibold"
+                  className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.12] text-[#1D1D1F] dark:text-white text-xs font-semibold"
                 >
                   {isSearching ? 'Searching...' : 'Find Matches'}
                 </GlassButton>
@@ -1042,7 +1042,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               {/* Canvas Header Controls */}
               <div className="flex items-center justify-between text-xs px-1">
                 {/* Page Navigation */}
-                <GlassButtonGroup size="sm" material="tinted" aria-label="Page navigation" className="bg-white/[0.08] text-[#F5F5F7]">
+                <GlassButtonGroup size="sm" material="tinted" aria-label="Page navigation" className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]">
                   <GlassButtonGroupItem
                     type="button"
                     disabled={currentPageIndex === 0}
@@ -1054,7 +1054,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </GlassButtonGroupItem>
-                  <GlassButtonGroupText className="font-mono text-xs text-[#F5F5F7] font-semibold tabular-nums">
+                  <GlassButtonGroupText className="font-mono text-xs text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold tabular-nums">
                     Page {currentPageIndex + 1} of {totalPages}
                   </GlassButtonGroupText>
                   <GlassButtonGroupItem
@@ -1080,7 +1080,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                 </span>
 
                 {/* Zoom Controls */}
-                <GlassButtonGroup size="sm" material="tinted" aria-label="Zoom controls" className="bg-white/[0.08] text-[#F5F5F7]">
+                <GlassButtonGroup size="sm" material="tinted" aria-label="Zoom controls" className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]">
                   <GlassButtonGroupItem
                     type="button"
                     onClick={() => setZoomLevel((z) => Math.max(0.7, z - 0.15))}
@@ -1274,8 +1274,8 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                         }}
                         className={`flex-1 text-xs font-semibold ${
                           selectedColor === col.hex
-                            ? 'bg-rose-500/20 text-rose-200'
-                            : 'bg-white/[0.06] text-zinc-400 hover:text-white'
+                            ? 'bg-rose-500/20 text-rose-700 dark:text-rose-200'
+                            : 'bg-black/[0.05] dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white'
                         }`}
                       >
                         <span

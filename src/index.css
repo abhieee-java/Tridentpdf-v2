@@ -845,6 +845,7 @@ html:not(.dark) {
   [class*="bg-[#131320]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
   [class*="bg-[#141420]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
   [class*="bg-[#1a1a26]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#141416]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
   [class*="bg-[#171724]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-secondary) !important;
   }
@@ -1295,8 +1296,6 @@ html:is(.dark, :not(.dark)) {
 .file-drop:hover, .file-drop[data-dragging=true] { border-color: var(--app-blue); }
 .file-drop[data-dragging=true] { background: color-mix(in srgb, var(--app-blue) 10%, var(--app-group)); }
 .app-secondary:hover, .appearance-button:hover { background: var(--app-fill); }
-.home-screen-container button[aria-pressed] { min-height: 44px; background: var(--app-group); border-color: var(--app-separator); color: var(--app-caption); border-radius: 999px; }
-.home-screen-container button[aria-pressed=true] { color: var(--bg-page); background: var(--app-ink); border-color: var(--app-ink); }
 .app-shell :is(.tool-list-row, .file-drop, .appearance-button, .brand-control, .app-primary, .app-secondary, .nav-search, .privacy-link):focus-visible {
   outline: 2px solid var(--app-blue); outline-offset: 2px;
 }
@@ -1351,7 +1350,6 @@ html.dark {
   .app-shell .app-primary {
     box-shadow: 0 1px 2px var(--glass-depth);
   }
-  .home-screen-container button[aria-pressed=false] { background: var(--glass-panel); border-color: var(--glass-line); }
   .app-shell .directory-grid .tool-list-row:hover { background-color: var(--app-fill) !important; }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {

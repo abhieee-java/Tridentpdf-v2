@@ -317,18 +317,23 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
   const handleUnlockAndLoad = async () => {
     if (!passwordPrompt) return;
     try {
-      const pwd = passwordPrompt.inputVal.trim();
+      const pwd = passwordPrompt.inputVal;
       const quick = await inspectPdfQuickly(passwordPrompt.fileBytes, true, pwd);
-      setSelectedFile({
+      const unlockedDoc = {
         name: passwordPrompt.fileName,
         size: passwordPrompt.fileSize,
         bytes: quick.pdfBytes,
         totalPages: quick.totalPages,
         thumbnail: quick.firstPageThumbnail,
         isDigitallySigned: quick.isDigitallySigned,
-      });
+      };
+      setSelectedFile(unlockedDoc);
       setUnlockedPassword(pwd);
       setPasswordPrompt(null);
+      // Immediately run compression since user clicked "Unlock & Compress"
+      setTimeout(() => {
+        handleCompress(undefined, unlockedDoc, pwd);
+      }, 50);
     } catch (err: any) {
       setPasswordPrompt((prev) =>
         prev ? { ...prev, error: 'Incorrect password. Please verify and try again.' } : null
@@ -356,33 +361,41 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
   };
 
   // Perform PDF compression for single file
-  const handleCompress = async () => {
-    if (!selectedFile || isCompressing) return;
+  const handleCompress = async (
+    overrideLevel?: CompressionLevel,
+    overrideFile?: typeof selectedFile,
+    overridePassword?: string
+  ) => {
+    const fileToCompress = overrideFile ?? selectedFile;
+    if (!fileToCompress || isCompressing) return;
+
+    const levelToUse = overrideLevel ?? selectedLevel;
+    const pwdToUse = overridePassword ?? unlockedPassword;
 
     setIsCompressing(true);
     setErrorMessage(null);
     setProgress({
       phase: 'init',
       currentPage: 0,
-      totalPages: selectedFile.totalPages,
+      totalPages: fileToCompress.totalPages,
       percent: 5,
       message: 'Preparing document for high-speed compression...',
     });
 
     try {
       const options: CompressionOptions = {
-        level: selectedLevel,
-        targetSizeKb: selectedLevel === 'target_size' ? targetSizeKb : undefined,
-        customQuality: selectedLevel === 'custom' ? customQuality : undefined,
-        customDpi: selectedLevel === 'custom' ? customDpi : undefined,
+        level: levelToUse,
+        targetSizeKb: levelToUse === 'target_size' ? targetSizeKb : undefined,
+        customQuality: levelToUse === 'custom' ? customQuality : undefined,
+        customDpi: levelToUse === 'custom' ? customDpi : undefined,
         grayscale,
         stripMetadata,
-        password: unlockedPassword,
+        password: pwdToUse,
       };
 
       const result = await compressPdfDocument(
-        selectedFile.bytes,
-        selectedLevel,
+        fileToCompress.bytes,
+        levelToUse,
         (update) => setProgress(update),
         options
       );
@@ -408,12 +421,12 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
       }
     } catch (err: any) {
       console.error('Compression failed:', err);
-      if (err?.isPasswordProtected) {
+      if (err?.isPasswordProtected || err?.message?.includes('PASSWORD_REQUIRED')) {
         setPasswordPrompt({
           isOpen: true,
-          fileBytes: selectedFile.bytes,
-          fileName: selectedFile.name,
-          fileSize: selectedFile.size,
+          fileBytes: fileToCompress.bytes,
+          fileName: fileToCompress.name,
+          fileSize: fileToCompress.size,
           inputVal: '',
         });
       } else {
@@ -595,21 +608,21 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 xs:p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.08] text-[#0A84FF] flex items-center justify-center shrink-0">
             <Minimize2 className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white tracking-tight">
                 Make a PDF smaller
               </h2>
-              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 border border-white/[0.08]">
+              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 border border-black/[0.08] dark:border-white/[0.08]">
                 Browser-based • Anti-bloat guaranteed
               </span>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               Choose a smaller file size for sharing, or keep text and images at their original quality.
             </p>
           </div>
@@ -622,7 +635,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             size="sm"
             onClick={() => onSwitchTool('compress-jpg')}
             icon={<Minimize2 className="w-3.5 h-3.5" />}
-            className="text-xs font-semibold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25"
+            className="text-xs font-semibold text-amber-600 dark:text-amber-300 hover:text-amber-700 dark:hover:text-amber-200 bg-amber-500/10 dark:bg-amber-500/15"
           >
             Compress JPG
           </GlassButton>
@@ -631,11 +644,24 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
       {/* Error Notice */}
       {errorMessage && (
-        <div className="p-4 bg-rose-950/60 border border-rose-800 text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in shadow-lg">
-          <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-          <div className="flex-1 space-y-1">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/25 text-rose-800 dark:text-rose-200 text-xs rounded-2xl flex items-start gap-3 animate-in fade-in shadow-xs">
+          <AlertTriangle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
+          <div className="flex-1 space-y-1.5">
             <span className="font-bold block">Validation Notice</span>
             <p>{errorMessage}</p>
+            {errorMessage.includes('Lossless compression') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedLevel('lossless');
+                  setErrorMessage(null);
+                  setTimeout(() => handleCompress('lossless'), 50);
+                }}
+                className="mt-1 px-3 py-1.5 rounded-lg bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold cursor-pointer text-xs flex items-center gap-1.5"
+              >
+                Switch to Lossless & Compress Now
+              </button>
+            )}
           </div>
           <button
             type="button"
@@ -722,18 +748,18 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             className={`cursor-pointer border border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all group ${
               isDragging
                 ? 'border-[#0A84FF]/70 bg-[#0A84FF]/10 scale-[1.01]'
-                : 'border-white/[0.16] hover:border-[#0A84FF]/50 bg-[#1C1C1E] hover:bg-[#222225]'
+                : 'border-black/[0.12] dark:border-white/[0.16] hover:border-[#0A84FF]/50 bg-white dark:bg-[#1C1C1E] hover:bg-zinc-50 dark:hover:bg-[#222225]'
             }`}
           >
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.08] text-[#0A84FF] flex items-center justify-center group-hover:scale-105 transition-transform">
               <Upload className="w-8 h-8" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5">
+            <h3 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white mb-1.5">
               Drop a PDF here
             </h3>
 
-            <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
               Reduce file size for email or uploads.
             </p>
 
@@ -788,22 +814,22 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
       {isBatchMode && batchQueue.length > 0 && (
         <div className="space-y-6">
           {/* Top Bar for Batch Queue */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.10]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.08] text-[#0A84FF] flex items-center justify-center">
                 <Archive className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                   <span>Batch PDF Queue</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-zinc-200 border border-white/[0.10]">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/[0.04] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-200 border border-black/[0.08] dark:border-white/[0.10]">
                     {batchQueue.length} files
                   </span>
                 </h3>
-                <p className="text-xs text-zinc-400">
-                  Total input: <strong className="text-zinc-200">{formatFileSize(batchOriginalBytes)}</strong>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Total input: <strong className="text-zinc-700 dark:text-zinc-200">{formatFileSize(batchOriginalBytes)}</strong>
                   {batchCompletedCount > 0 && (
-                    <> • Reduced to <strong className="text-emerald-300">{formatFileSize(batchCompressedBytes)}</strong> (-{batchReductionPercent}%)</>
+                    <> • Reduced to <strong className="text-emerald-600 dark:text-emerald-300">{formatFileSize(batchCompressedBytes)}</strong> (-{batchReductionPercent}%)</>
                   )}
                 </p>
               </div>
@@ -834,14 +860,14 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
           </div>
 
           {/* Batch Settings Bar & Action */}
-          <div className="p-5 rounded-2xl bg-[#1C1C1E] border border-white/[0.10] space-y-4">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <h4 className="text-sm font-semibold text-white flex items-center gap-2">
+                <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-[#0A84FF]" />
                   <span>Compression Preset for All Files</span>
                 </h4>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Select how aggressively to compress every document in this batch.
                 </p>
               </div>
@@ -916,17 +942,17 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             {batchQueue.map((item, idx) => (
               <div
                 key={item.id}
-                className="p-3.5 rounded-xl bg-[#1C1C1E] border border-white/[0.08] flex items-center justify-between gap-3"
+                className="p-3.5 rounded-xl bg-[#FAFAFC] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-[#141416] border border-white/[0.08] text-[#98989D] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-black/[0.04] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-zinc-500 dark:text-[#98989D] flex items-center justify-center shrink-0">
                     <FileText className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <h5 className="text-xs font-semibold text-[#F5F5F7] truncate max-w-xs sm:max-w-md">
+                    <h5 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate max-w-xs sm:max-w-md">
                       {idx + 1}. {item.name}
                     </h5>
-                    <div className="flex items-center gap-2 text-[11px] text-[#98989D] mt-0.5 tabular-nums">
+                    <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-[#98989D] mt-0.5 tabular-nums">
                       <span>Original: {formatFileSize(item.size)}</span>
                       {item.result && (
                         <>
@@ -988,9 +1014,9 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
           {/* Left Column: File Info & Compression Settings */}
           <div className="lg:col-span-6 space-y-5">
             {/* Selected File Card */}
-            <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-5 space-y-4">
+            <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                   Target Document
                 </span>
                 <GlassButton
@@ -999,15 +1025,15 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   size="sm"
                   onClick={() => multiFileInputRef.current?.click()}
                   icon={<Plus className="w-3 h-3" />}
-                  className="text-xs font-semibold text-[#0A84FF] hover:text-white bg-white/[0.08] hover:bg-white/[0.12]"
+                  className="text-xs font-semibold text-[#0A84FF] hover:text-[#0A84FF]"
                 >
                   Switch to Batch Mode
                 </GlassButton>
               </div>
 
-              <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08]">
+              <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08]">
                 {selectedFile.thumbnail ? (
-                  <div className="w-14 h-18 rounded-xl overflow-hidden border border-white/[0.12] bg-white shrink-0">
+                  <div className="w-14 h-18 rounded-xl overflow-hidden border border-black/[0.08] dark:border-white/[0.12] bg-white shrink-0">
                     <img
                       src={selectedFile.thumbnail}
                       alt="Thumbnail"
@@ -1015,17 +1041,17 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                     />
                   </div>
                 ) : (
-                  <div className="w-12 h-14 rounded-xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center shrink-0">
+                  <div className="w-12 h-14 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.08] text-[#0A84FF] flex items-center justify-center shrink-0">
                     <FileText className="w-6 h-6" />
                   </div>
                 )}
 
                 <div className="flex-1 min-w-0 space-y-1">
-                  <h4 className="text-sm font-semibold text-white truncate" title={selectedFile.name}>
+                  <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-white truncate" title={selectedFile.name}>
                     {selectedFile.name}
                   </h4>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                    <span className="font-mono text-zinc-300 font-semibold">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="font-mono text-zinc-700 dark:text-zinc-300 font-semibold">
                       {formatFileSize(selectedFile.size)}
                     </span>
                     <span>•</span>
@@ -1065,9 +1091,9 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             </div>
 
             {/* Compression Presets & Target Size Card */}
-            <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-5 space-y-5">
+            <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-5 space-y-5">
               <div>
-                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-[#0A84FF]" />
                   <span>Compression Mode</span>
                 </h3>
@@ -1095,37 +1121,37 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
               {/* Mode 1: Recommended */}
               {selectedLevel === 'recommended' && (
-                <div className="p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-400">
+                <div className="p-3.5 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs text-zinc-600 dark:text-zinc-400">
                   Good balance of small size and clear reading. Best for most files.
                 </div>
               )}
 
               {/* Mode 2: High Compression */}
               {selectedLevel === 'high' && (
-                <div className="p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-400">
+                <div className="p-3.5 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs text-zinc-600 dark:text-zinc-400">
                   Maximum size reduction for tight email or portal limits.
                 </div>
               )}
 
               {/* Mode 3: Lossless */}
               {selectedLevel === 'lossless' && (
-                <div className="p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-400">
+                <div className="p-3.5 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs text-zinc-600 dark:text-zinc-400">
                   Keeps original text and image sharpness. Size reduction may be modest.
                 </div>
               )}
 
               {/* Mode 4: Low Compression */}
               {selectedLevel === 'low' && (
-                <div className="p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-400">
+                <div className="p-3.5 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs text-zinc-600 dark:text-zinc-400">
                   High quality for printing, portfolios, and graphics.
                 </div>
               )}
 
               {/* Mode 5: Target File Size */}
               {selectedLevel === 'target_size' && (
-                <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-3.5">
+                <div className="p-4 rounded-2xl bg-[#FAFAFC] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-3.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-white flex items-center gap-1.5">
+                    <span className="font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-1.5">
                       <Zap className="w-4 h-4 text-[#0A84FF]" />
                       Compress to Target File Limit
                     </span>
@@ -1151,7 +1177,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                         className={`py-2 px-2.5 rounded-xl text-xs font-semibold transition-all border cursor-pointer text-left ${
                           targetSizeKb === kb
                             ? 'bg-[#0A84FF] text-white border-[#0A84FF]'
-                            : 'bg-white/[0.06] text-zinc-300 border-white/[0.10] hover:bg-white/[0.10]'
+                            : 'bg-black/[0.03] dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300 border-black/[0.08] dark:border-white/[0.10] hover:bg-black/[0.06] dark:hover:bg-white/[0.10]'
                         }`}
                       >
                         {label}
@@ -1161,17 +1187,17 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
                   {/* Custom Target Input */}
                   <div className="flex items-center gap-2 pt-1">
-                    <span className="text-xs text-zinc-400">Or specify custom limit:</span>
-                    <div className="flex items-center gap-1 bg-white/[0.06] border border-white/[0.10] rounded-xl px-2.5 py-1">
+                    <span className="text-xs text-zinc-500 dark:text-zinc-400">Or specify custom limit:</span>
+                    <div className="flex items-center gap-1 bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.10] rounded-xl px-2.5 py-1">
                       <input
                         type="number"
                         min={10}
                         max={50000}
                         value={targetSizeKb}
                         onChange={(e) => setTargetSizeKb(Math.max(10, Number(e.target.value)))}
-                        className="w-16 bg-transparent text-white font-mono text-xs focus:outline-hidden text-right"
+                        className="w-16 bg-transparent text-[#1D1D1F] dark:text-white font-mono text-xs focus:outline-hidden text-right"
                       />
-                      <span className="text-xs text-zinc-400">KB</span>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">KB</span>
                     </div>
                   </div>
                 </div>
@@ -1284,15 +1310,15 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
           <div className="lg:col-span-6 space-y-5">
             {/* IN-PROGRESS STATE */}
             {isCompressing && progress && (
-              <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 space-y-5 animate-in fade-in">
+              <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 space-y-5 animate-in fade-in">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-white/[0.06] text-[#0A84FF] border border-white/[0.08] flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] text-[#0A84FF] border border-black/[0.08] dark:border-white/[0.08] flex items-center justify-center">
                       <RefreshCw className="w-4 h-4 animate-spin" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-semibold text-white">Compressing PDF...</h4>
-                      <p className="text-xs text-zinc-400">Optimizing pages</p>
+                      <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-white">Compressing PDF...</h4>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">Optimizing pages</p>
                     </div>
                   </div>
                   <span className="text-base font-semibold font-mono text-[#0A84FF]">
@@ -1302,13 +1328,13 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
                 {/* Progress Bar */}
                 <div className="space-y-1.5">
-                  <div className="w-full bg-white/[0.06] rounded-full h-2 overflow-hidden border border-white/[0.08]">
+                  <div className="w-full bg-black/[0.04] dark:bg-white/[0.06] rounded-full h-2 overflow-hidden border border-black/[0.08] dark:border-white/[0.08]">
                     <div
                       className="bg-[#0A84FF] h-full rounded-full transition-all duration-200"
                       style={{ width: `${progress.percent}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                  <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
                     <span>{progress.message}</span>
                     <span>
                       Page {progress.currentPage} of {progress.totalPages}
@@ -1323,17 +1349,17 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               <div
                 id="compression-result-card"
                 data-result-area="true"
-                className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 space-y-6 animate-in fade-in zoom-in-98"
+                className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 space-y-6 animate-in fade-in zoom-in-98"
               >
                 {/* Result Header */}
-                <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] flex-wrap gap-2">
+                <div className="flex items-center justify-between pb-4 border-b border-black/[0.08] dark:border-white/[0.08] flex-wrap gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-2xl bg-emerald-500/12 text-emerald-400 border border-emerald-500/25 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-2xl bg-emerald-500/12 text-emerald-500 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center">
                       <CheckCircle2 className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-semibold text-white">Compression Complete</h3>
-                      <p className="text-xs text-zinc-400">
+                      <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-white">Compression Complete</h3>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
                         Processed in {(compressionResult.durationMs / 1000).toFixed(1)} seconds
                       </p>
                     </div>
@@ -1359,38 +1385,38 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
                 {/* 4 Metric Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3.5 bg-[#141416] rounded-2xl border border-white/[0.08] text-center">
-                    <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
+                  <div className="p-3.5 bg-[#FAFAFC] dark:bg-[#141416] rounded-2xl border border-black/[0.08] dark:border-white/[0.08] text-center">
+                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1">
                       Original
                     </span>
-                    <span className="text-sm sm:text-base font-semibold font-mono text-zinc-300">
+                    <span className="text-sm sm:text-base font-semibold font-mono text-zinc-700 dark:text-zinc-300">
                       {formatFileSize(compressionResult.originalSize)}
                     </span>
                   </div>
 
-                  <div className="p-3.5 bg-[#141416] rounded-2xl border border-white/[0.08] text-center">
+                  <div className="p-3.5 bg-[#FAFAFC] dark:bg-[#141416] rounded-2xl border border-black/[0.08] dark:border-white/[0.08] text-center">
                     <span className="text-[10px] font-semibold text-[#0A84FF] uppercase tracking-wider block mb-1">
                       Compressed
                     </span>
-                    <span className="text-sm sm:text-base font-semibold font-mono text-white">
+                    <span className="text-sm sm:text-base font-semibold font-mono text-[#1D1D1F] dark:text-white">
                       {formatFileSize(compressionResult.compressedSize)}
                     </span>
                   </div>
 
-                  <div className="p-3.5 bg-[#141416] rounded-2xl border border-white/[0.08] text-center">
-                    <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider block mb-1">
+                  <div className="p-3.5 bg-[#FAFAFC] dark:bg-[#141416] rounded-2xl border border-black/[0.08] dark:border-white/[0.08] text-center">
+                    <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
                       Space Saved
                     </span>
-                    <span className="text-sm sm:text-base font-semibold font-mono text-emerald-300">
+                    <span className="text-sm sm:text-base font-semibold font-mono text-emerald-600 dark:text-emerald-300">
                       {formatFileSize(compressionResult.savedBytes)}
                     </span>
                   </div>
 
                   <div className="p-3.5 bg-emerald-500/10 rounded-2xl border border-emerald-500/25 text-center">
-                    <span className="text-[10px] font-semibold text-emerald-300 uppercase tracking-wider block mb-1">
+                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider block mb-1">
                       Reduction
                     </span>
-                    <span className="text-sm sm:text-base font-semibold font-mono text-emerald-400">
+                    <span className="text-sm sm:text-base font-semibold font-mono text-emerald-600 dark:text-emerald-400">
                       {compressionResult.reductionPercentage}%
                     </span>
                   </div>
@@ -1427,7 +1453,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                               >
                                 <ChevronLeft className="w-3.5 h-3.5" />
                               </GlassButtonGroupItem>
-                              <GlassButtonGroupText className="text-[11px] font-mono text-zinc-300">
+                              <GlassButtonGroupText className="text-[11px] font-mono text-zinc-700 dark:text-zinc-200">
                                 {inspectPageIndex + 1}/{compressionResult.originalPagePreviews.length}
                               </GlassButtonGroupText>
                               <GlassButtonGroupItem
@@ -1473,7 +1499,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                             >
                               <ZoomOut className="w-3.5 h-3.5" />
                             </GlassButtonGroupItem>
-                            <GlassButtonGroupText className="font-mono text-[11px] text-zinc-300">
+                            <GlassButtonGroupText className="font-mono text-[11px] text-zinc-700 dark:text-zinc-200">
                               {inspectZoom}%
                             </GlassButtonGroupText>
                             <GlassButtonGroupItem
@@ -1637,7 +1663,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                       type="button"
                       onClick={() => {
                         setSelectedLevel('high');
-                        setTimeout(handleCompress, 50);
+                        handleCompress('high');
                       }}
                       className="text-[#0A84FF] hover:text-[#409CFF] font-semibold underline cursor-pointer"
                     >
@@ -1650,12 +1676,12 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
             {/* INITIAL EMPTY STATE (Before compressing) */}
             {!compressionResult && !isCompressing && (
-              <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 space-y-4 text-center">
-                <div className="w-12 h-12 mx-auto rounded-2xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center">
+              <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 space-y-4 text-center">
+                <div className="w-12 h-12 mx-auto rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.08] text-[#0A84FF] flex items-center justify-center">
                   <Gauge className="w-6 h-6" />
                 </div>
-                <h4 className="text-sm font-semibold text-white">Ready to compress</h4>
-                <p className="text-xs text-zinc-400 max-w-xs mx-auto">
+                <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-white">Ready to compress</h4>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-xs mx-auto">
                   Pick a mode and click Compress PDF.
                 </p>
               </div>
@@ -1700,7 +1726,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   material="tinted"
                   size="sm"
                   disabled={isCompressing}
-                  onClick={handleCompress}
+                  onClick={() => handleCompress()}
                   icon={
                     isCompressing ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1756,7 +1782,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 >
                   <ZoomOut className="w-4 h-4" />
                 </GlassButtonGroupItem>
-                <GlassButtonGroupText className="text-xs font-mono text-zinc-300">
+                <GlassButtonGroupText className="text-xs font-mono text-zinc-700 dark:text-zinc-200">
                   {previewZoom}%
                 </GlassButtonGroupText>
                 <GlassButtonGroupItem

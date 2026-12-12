@@ -546,21 +546,21 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10]">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center shrink-0">
             <Crop className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white tracking-tight">
                 PDF Crop & Resize
               </h2>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20">
                 Sharp Quality
               </span>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               Crop page boundaries visually or resize documents to standard & custom formats.
             </p>
           </div>
@@ -1277,21 +1277,21 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
 
               {/* Summary Stats */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
-                  <span className="text-[10px] text-zinc-400 font-semibold block">Pages Modified</span>
-                  <span className="text-sm font-semibold text-white font-mono tabular-nums">
+                <div className="bg-[#FAFAFC] dark:bg-[#1C1C1E] p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.08]">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">Pages Modified</span>
+                  <span className="text-sm font-semibold text-[#1D1D1F] dark:text-white font-mono tabular-nums">
                     {result.pagesModified} / {result.totalPages}
                   </span>
                 </div>
-                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08]">
-                  <span className="text-[10px] text-zinc-400 font-semibold block">Output File Size</span>
-                  <span className="text-sm font-semibold text-white font-mono tabular-nums">
+                <div className="bg-[#FAFAFC] dark:bg-[#1C1C1E] p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.08]">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">Output File Size</span>
+                  <span className="text-sm font-semibold text-[#1D1D1F] dark:text-white font-mono tabular-nums">
                     {formatFileSize(result.fileSize)}
                   </span>
                 </div>
-                <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08] col-span-2 sm:col-span-1">
-                  <span className="text-[10px] text-zinc-400 font-semibold block">Quality</span>
-                  <span className="text-sm font-semibold text-emerald-400 font-mono">100% Intact</span>
+                <div className="bg-[#FAFAFC] dark:bg-[#1C1C1E] p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.08] col-span-2 sm:col-span-1">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold block">Quality</span>
+                  <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 font-mono">100% Intact</span>
                 </div>
               </div>
 
