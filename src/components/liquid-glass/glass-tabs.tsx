@@ -47,6 +47,13 @@ export function GlassTabs<T extends string>({
 }: GlassTabsProps<T>) {
   const vertical = orientation === 'vertical'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : vertical ? stacked[size] : 'rounded-full'
+
+  const textColorRegex =
+    /^(?:(?:[a-z-]+:)*)?text-(?!xs$|sm$|base$|lg$|xl$|\d+xl$|left$|center$|right$|justify$|start$|end$|wrap$|nowrap$|balance$|pretty$|ellipsis$|clip$|\[[\d.]+(?:px|rem|em)\]$)/
+  const highlightTokens = highlightClassName.split(/\s+/).filter(Boolean)
+  const highlightTextClasses = highlightTokens.filter((token) => textColorRegex.test(token)).join(' ')
+  const highlightSpanClasses = highlightTokens.filter((token) => !textColorRegex.test(token)).join(' ')
+
   return (
     <SegmentedControl<T>
       aria-label={aria['aria-label']}
@@ -72,11 +79,17 @@ export function GlassTabs<T extends string>({
             key={o.value}
             value={o.value}
             aria-label={o['aria-label']}
-            className={`relative inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-200 outline-none [[data-glass-moving]_&]:transition-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] [&_svg]:shrink-0 ${sizes[size]} ${
+            className={twMerge(
+              'relative inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-200 outline-none [[data-glass-moving]_&]:transition-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] [&_svg]:shrink-0',
+              sizes[size],
               selected
-                ? 'text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400'
+                ? twMerge(
+                    'text-neutral-900 dark:text-white',
+                    highlightTextClasses,
+                    '[[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400'
+                  )
                 : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-            }`}
+            )}
           >
             {selected && (
               <span
@@ -84,7 +97,7 @@ export function GlassTabs<T extends string>({
                 data-glass-highlight=""
                 className={twMerge(
                   'absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0',
-                  highlightClassName
+                  highlightSpanClasses
                 )}
               />
             )}

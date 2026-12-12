@@ -565,7 +565,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
   const currentPageFields = fields.filter((f) => f.pageIndex === currentPageIndex);
 
   return (
-    <div className="dark space-y-4 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
@@ -895,10 +895,9 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
               </GlassButton>
 
               {/* Flatten Option Toggle */}
-              <div className="px-2.5 py-1 bg-white/[0.04] rounded-xl border border-white/[0.08] flex items-center">
+              <div className="px-2.5 py-1 bg-black/[0.04] dark:bg-white/[0.04] rounded-xl border border-black/[0.08] dark:border-white/[0.08] flex items-center">
                 <Checkbox
                   size="sm"
-                  theme="dark"
                   color="#0A84FF"
                   checked={flattenOnExport}
                   onChange={setFlattenOnExport}
@@ -1213,10 +1212,9 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                   )}
 
                   {selectedField.type === 'checkbox' && (
-                    <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <div className="p-2 rounded-lg bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08]">
                       <Checkbox
                         size="sm"
-                        theme="dark"
                         color="#0A84FF"
                         checked={Boolean(selectedField.checked)}
                         onChange={(checked) =>
@@ -1266,10 +1264,9 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                           inputClassName="text-xs"
                         />
                       </div>
-                      <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                      <div className="p-2 rounded-lg bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08]">
                         <Checkbox
                           size="sm"
-                          theme="dark"
                           color="#0A84FF"
                           checked={Boolean(selectedField.checked)}
                           onChange={(checked) =>
@@ -1351,10 +1348,9 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
                   )}
 
                   {/* Required & Typography */}
-                  <div className="pt-2 border-t border-white/[0.08] space-y-2.5">
+                  <div className="pt-2 border-t border-black/[0.08] dark:border-white/[0.08] space-y-2.5">
                     <Checkbox
                       size="sm"
-                      theme="dark"
                       color="#0A84FF"
                       checked={Boolean(selectedField.required)}
                       onChange={(checked) =>

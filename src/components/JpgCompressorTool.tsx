@@ -1340,12 +1340,11 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
             {/* Advanced Settings Controls */}
             {compressionMode === 'advanced' && (
-              <div className="pt-4 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in">
+              <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08] grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in">
                 {/* Quality Slider */}
-                <div className="space-y-2 p-4 rounded-2xl bg-[#141416] border border-white/[0.08]">
+                <div className="space-y-2 p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08]">
                   <RangeSlider
                     size="sm"
-                    theme="dark"
                     color="#0A84FF"
                     min={10}
                     max={95}

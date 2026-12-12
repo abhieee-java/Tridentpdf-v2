@@ -97,35 +97,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   DARK MODE OVERRIDES (prefers-color-scheme: dark and .dark class - R2.3)
+   DARK MODE OVERRIDES (.dark class - synced by ThemeContext)
    -------------------------------------------------------------------------- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #000000;
-    --color-surface: #1C1C1E;
-    --color-surface-2: #2C2C2E;
-    --color-border: rgba(255, 255, 255, 0.10);
-
-    --color-text-primary: #F5F5F7;
-    --color-text-secondary: #D1D1D6;
-    --color-text-muted: #98989D;
-
-    --color-accent: #0A84FF;
-    --color-accent-hover: #409CFF;
-    --color-accent-contrast: #FFFFFF;
-
-    --color-success: #30D158;
-    --color-warning: #FF9F0A;
-    --color-error: #FF453A;
-    --color-info: #0A84FF;
-
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 10px 24px -4px rgba(0, 0, 0, 0.45);
-    --shadow-xl: 0 18px 36px -6px rgba(0, 0, 0, 0.55);
-  }
-}
-
 .dark {
   --color-bg: #000000;
   --color-surface: #1C1C1E;

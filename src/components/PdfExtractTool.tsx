@@ -331,7 +331,7 @@ export const PdfExtractTool: React.FC<PdfExtractToolProps> = ({
   };
 
   return (
-    <div className="dark space-y-4 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}

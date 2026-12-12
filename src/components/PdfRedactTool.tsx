@@ -617,7 +617,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
   const currentPageRedactions = redactions.filter((r) => r.pageIndex === currentPageIndex);
 
   return (
-    <div className="dark space-y-4 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
@@ -706,12 +706,12 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
       {/* CONFIRMATION MODAL BEFORE PERMANENT REDACTION */}
       <GlassDialog alert open={showConfirmModal} onOpenChange={setShowConfirmModal}>
-        <GlassDialogContent className="dark text-[#F5F5F7] w-[min(26rem,calc(100%-2rem))]">
-          <GlassDialogIcon className="bg-rose-500/12 border border-rose-500/25 text-rose-400 mx-auto">
+        <GlassDialogContent className="text-[#1D1D1F] dark:text-[#F5F5F7] w-[min(26rem,calc(100%-2rem))]">
+          <GlassDialogIcon className="bg-rose-500/12 border border-rose-500/25 text-rose-500 dark:text-rose-400 mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </GlassDialogIcon>
 
-          <GlassDialogTitle className="text-center text-[#F5F5F7]">
+          <GlassDialogTitle className="text-center text-[#1D1D1F] dark:text-[#F5F5F7]">
             Apply Permanent Redactions?
           </GlassDialogTitle>
           <GlassDialogDescription className="text-center text-[#98989D] text-xs leading-relaxed">

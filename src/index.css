@@ -800,83 +800,88 @@ html:not(.dark) {
   }
 
   /* Comprehensive surface background overrides: turn any hardcoded near-black background into premium white/light surface */
-  [class*="bg-[#0e0e16]"],
-  [class*="bg-[#0e0e15]"],
-  [class*="bg-[#0c0c14]"],
-  [class*="bg-[#0d0d15]"],
-  [class*="bg-[#14141e]"],
-  [class*="bg-[#12121a]"],
-  [class*="bg-[#050505]"],
-  [class*="bg-[#080808]"],
-  [class*="bg-[#0a0a0a]"],
-  [class*="bg-[#0b0b0f]"],
-  [class*="bg-[#0f0f14]"],
-  [class*="bg-[#0a0a10]"],
-  [class*="bg-[#040408]"],
-  [class*="bg-[#06060a]"],
-  [class*="bg-[#08080c]"],
-  [class*="bg-[#08080d]"],
-  [class*="bg-[#0a0a0f]"],
-  [class*="bg-[#0a0a12]"],
-  [class*="bg-[#0b0b10]"],
-  [class*="bg-[#0b0b14]"],
-  [class*="bg-[#0e0e17]"],
-  [class*="bg-[#0f0f18]"] {
+  [class*="bg-[#0e0e16]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0e0e15]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0c0c14]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0d0d15]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#14141e]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#12121a]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#050505]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#080808]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0a0a0a]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0b0b0f]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0f0f14]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0a0a10]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#040408]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#06060a]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#08080c]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#08080d]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0a0a0f]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0a0a12]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0b0b10]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0b0b14]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0e0e17]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0f0f18]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-surface) !important;
   }
 
   /* Secondary cards or subtle tinted surfaces */
-  [class*="bg-[#101018]"],
-  [class*="bg-[#12121c]"],
-  [class*="bg-[#111118]"],
-  [class*="bg-[#101017]"],
-  [class*="bg-[#13131c]"],
-  [class*="bg-[#151522]"],
-  [class*="bg-[#12121d]"],
-  [class*="bg-[#11111a]"],
-  [class*="bg-[#101015]"],
-  [class*="bg-[#0d0d14]"],
-  [class*="bg-[#0d0d12]"],
-  [class*="bg-[#10101c]"],
-  [class*="bg-[#181822]"],
-  [class*="bg-[#12121e]"],
-  [class*="bg-[#151520]"],
-  [class*="bg-[#11111c]"],
-  [class*="bg-[#131320]"],
-  [class*="bg-[#141420]"],
-  [class*="bg-[#1a1a26]"],
-  [class*="bg-[#171724]"] {
+  [class*="bg-[#101018]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#12121c]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#111118]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#101017]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#13131c]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#151522]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#12121d]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#11111a]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#101015]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0d0d14]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0d0d12]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#10101c]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#181822]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#12121e]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#151520]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#11111c]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#131320]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#141420]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#1a1a26]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#171724]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-secondary) !important;
   }
 
-  [class*="bg-[#09090e]"],
-  [class*="bg-[#09090f]"],
-  [class*="bg-[#0c0c14]"],
-  [class*="bg-[#0c0c12]"],
-  [class*="bg-[#07070b]"],
-  [class*="bg-[#080810]"],
-  [class*="bg-[#0e0e14]"],
-  [class*="bg-[#090912]"],
-  [class*="bg-[#0b0b12]"],
-  [class*="bg-[#090910]"],
-  [class*="bg-[#07070a]"] {
+  [class*="bg-[#09090e]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#09090f]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0c0c14]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0c0c12]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#07070b]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#080810]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0e0e14]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#090912]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#0b0b12]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#090910]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-[#07070a]"]:not([class*="dark:"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-tertiary) !important;
   }
 
   /* Match general Tailwind dark colors */
-  .bg-zinc-950, [class*="bg-zinc-950"] {
+  .bg-zinc-950:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-zinc-950"]:not([class*="dark:bg-zinc-950"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-surface) !important;
   }
-  .bg-zinc-900, [class*="bg-zinc-900"] {
+  .bg-zinc-900:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-zinc-900"]:not([class*="dark:bg-zinc-900"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-secondary) !important;
   }
-  .bg-zinc-800, [class*="bg-zinc-800"] {
+  .bg-zinc-800:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-zinc-800"]:not([class*="dark:bg-zinc-800"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-secondary) !important;
   }
-  .bg-slate-950, [class*="bg-slate-950"] {
+  .bg-slate-950:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-slate-950"]:not([class*="dark:bg-slate-950"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-surface) !important;
   }
-  .bg-slate-900, [class*="bg-slate-900"] {
+  .bg-slate-900:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-slate-900"]:not([class*="dark:bg-slate-900"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: var(--bg-secondary) !important;
   }
 
@@ -887,23 +892,28 @@ html:not(.dark) {
   }
 
   /* High-contrast accessible status & preview tint maps (Cyan, Blue, Indigo, Emerald, Amber) */
-  [class*="bg-cyan-950"] {
+  .bg-cyan-950:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-cyan-950"]:not([class*="dark:bg-cyan-950"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: #ECFEFF !important;
     border-color: #CFFAFE !important;
   }
-  [class*="bg-blue-950"] {
+  .bg-blue-950:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-blue-950"]:not([class*="dark:bg-blue-950"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: #EFF6FF !important;
     border-color: #DBEAFE !important;
   }
-  [class*="bg-indigo-950"] {
+  .bg-indigo-950:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-indigo-950"]:not([class*="dark:bg-indigo-950"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: #EEF2FF !important;
     border-color: #E0E7FF !important;
   }
-  [class*="bg-emerald-950"] {
+  .bg-emerald-950:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-emerald-950"]:not([class*="dark:bg-emerald-950"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: #ECFDF5 !important;
     border-color: #D1FAE5 !important;
   }
-  [class*="bg-amber-950"] {
+  .bg-amber-950:not([data-glass-host]):not([data-glass-host] *),
+  [class*="bg-amber-950"]:not([class*="dark:bg-amber-950"]):not([data-glass-host]):not([data-glass-host] *) {
     background-color: #FFFDF5 !important;
     border-color: #FEF3C7 !important;
   }
@@ -919,11 +929,16 @@ html:not(.dark) {
   }
 
   /* Dynamic Border Overrides for Light Mode */
-  [class*="border-zinc-800"],
-  [class*="border-zinc-700"],
-  [class*="border-zinc-600"],
-  [class*="border-slate-700"],
-  [class*="border-slate-800"] {
+  .border-zinc-800:not([data-glass-host]):not([data-glass-host] *),
+  [class*="border-zinc-800"]:not([class*="dark:border-zinc-800"]):not([data-glass-host]):not([data-glass-host] *),
+  .border-zinc-700:not([data-glass-host]):not([data-glass-host] *),
+  [class*="border-zinc-700"]:not([class*="dark:border-zinc-700"]):not([data-glass-host]):not([data-glass-host] *),
+  .border-zinc-600:not([data-glass-host]):not([data-glass-host] *),
+  [class*="border-zinc-600"]:not([class*="dark:border-zinc-600"]):not([data-glass-host]):not([data-glass-host] *),
+  .border-slate-700:not([data-glass-host]):not([data-glass-host] *),
+  [class*="border-slate-700"]:not([class*="dark:border-slate-700"]):not([data-glass-host]):not([data-glass-host] *),
+  .border-slate-800:not([data-glass-host]):not([data-glass-host] *),
+  [class*="border-slate-800"]:not([class*="dark:border-slate-800"]):not([data-glass-host]):not([data-glass-host] *) {
     border-color: var(--border-subtle) !important;
   }
 
@@ -955,44 +970,54 @@ html:not(.dark) {
   p.text-zinc-400,
   div.text-white,
   label.text-white,
-  span.text-white:not([class*="bg-"]):not([class*="from-"]),
-  span.text-zinc-100:not([class*="bg-"]):not([class*="from-"]),
-  span.text-zinc-200:not([class*="bg-"]):not([class*="from-"]),
-  span.text-zinc-300:not([class*="bg-"]):not([class*="from-"]) {
+  span.text-white:not([class*="bg-"]):not([class*="from-"]):not([data-glass-host]):not([data-glass-host] *),
+  span.text-zinc-100:not([class*="bg-"]):not([class*="from-"]):not([data-glass-host]):not([data-glass-host] *),
+  span.text-zinc-200:not([class*="bg-"]):not([class*="from-"]):not([data-glass-host]):not([data-glass-host] *),
+  span.text-zinc-300:not([class*="bg-"]):not([class*="from-"]):not([data-glass-host]):not([data-glass-host] *) {
     color: var(--text-primary) !important;
   }
 
   /* Restore contrast for neutral gray text inside cards */
-  [class*="text-zinc-100"] {
+  .text-zinc-100:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-zinc-100"]:not([class*="dark:text-zinc-100"]):not([data-glass-host]):not([data-glass-host] *) {
     color: var(--text-primary) !important;
   }
-  [class*="text-zinc-200"] {
+  .text-zinc-200:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-zinc-200"]:not([class*="dark:text-zinc-200"]):not([data-glass-host]):not([data-glass-host] *) {
     color: var(--text-primary) !important;
   }
-  [class*="text-zinc-300"] {
+  .text-zinc-300:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-zinc-300"]:not([class*="dark:text-zinc-300"]):not([data-glass-host]):not([data-glass-host] *) {
     color: var(--text-secondary) !important;
   }
-  [class*="text-zinc-400"] {
+  .text-zinc-400:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-zinc-400"]:not([class*="dark:text-zinc-400"]):not([data-glass-host]):not([data-glass-host] *) {
     color: var(--text-muted) !important;
   }
-  [class*="text-zinc-500"] {
+  .text-zinc-500:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-zinc-500"]:not([class*="dark:text-zinc-500"]):not([data-glass-host]):not([data-glass-host] *) {
     color: var(--text-muted) !important;
   }
 
   /* Status tinted card titles text colors (WCAG AA/AAA compliant on white/light tint) */
-  [class*="text-cyan-300"] {
+  .text-cyan-300:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-cyan-300"]:not([class*="dark:text-cyan-300"]):not([data-glass-host]):not([data-glass-host] *) {
     color: #0e7490 !important;
   }
-  [class*="text-blue-300"] {
+  .text-blue-300:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-blue-300"]:not([class*="dark:text-blue-300"]):not([data-glass-host]):not([data-glass-host] *) {
     color: #1d4ed8 !important;
   }
-  [class*="text-indigo-300"] {
+  .text-indigo-300:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-indigo-300"]:not([class*="dark:text-indigo-300"]):not([data-glass-host]):not([data-glass-host] *) {
     color: #4338ca !important;
   }
-  [class*="text-emerald-300"] {
+  .text-emerald-300:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-emerald-300"]:not([class*="dark:text-emerald-300"]):not([data-glass-host]):not([data-glass-host] *) {
     color: #047857 !important;
   }
-  [class*="text-amber-300"] {
+  .text-amber-300:not([data-glass-host]):not([data-glass-host] *),
+  [class*="text-amber-300"]:not([class*="dark:text-amber-300"]):not([data-glass-host]):not([data-glass-host] *) {
     color: #b45309 !important;
   }
 

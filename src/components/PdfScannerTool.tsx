@@ -697,7 +697,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
   };
 
   return (
-    <div className="dark max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-3">
@@ -810,8 +810,8 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                     onClick={() => setIsContinuousMode(!isContinuousMode)}
                     className={
                       isContinuousMode
-                        ? 'dark bg-emerald-500/20 text-emerald-300 font-semibold'
-                        : 'dark bg-white/[0.08] text-zinc-300 font-semibold'
+                        ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold'
+                        : 'bg-black/[0.05] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-300 font-semibold'
                     }
                     title="Continuous scanning lets you snap multiple pages rapidly without closing the camera."
                   >
@@ -830,7 +830,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                         setSelectedDeviceId(val);
                         handleStartCamera(val);
                       }}
-                      className="dark w-40 sm:w-48 gap-0 [&>:first-child]:sr-only"
+                      className="w-40 sm:w-48 gap-0 [&>:first-child]:sr-only"
                       options={availableVideoDevices.map((device, index) => ({
                         value: device.deviceId,
                         label: device.label || `Camera ${index + 1}`,
@@ -849,7 +849,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                     !isCameraAccessing && hasCameraPermission !== false && availableVideoDevices.length > 1
                       ? 'w-12 !px-0'
                       : 'w-8 !px-0'
-                  } dark bg-white/[0.08] hover:bg-white/[0.12] text-zinc-300`}
+                  } bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#1D1D1F] dark:text-zinc-300`}
                 />
               </div>
             </div>
@@ -1543,7 +1543,6 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
               <div className="flex flex-col justify-center">
                 <Checkbox
                   size="sm"
-                  theme="dark"
                   color="#0A84FF"
                   checked={enableOcr}
                   onChange={setEnableOcr}

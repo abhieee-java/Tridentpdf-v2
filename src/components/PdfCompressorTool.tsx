@@ -654,14 +654,14 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
           if (!open) setPasswordPrompt(null);
         }}
       >
-        <GlassDialogContent className="dark w-[min(28rem,calc(100%-2rem))] text-white">
+        <GlassDialogContent className="w-[min(28rem,calc(100%-2rem))] text-[#1D1D1F] dark:text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Lock className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <GlassDialogTitle className="text-white">Password Protected PDF</GlassDialogTitle>
-              <GlassDialogDescription className="mt-0.5 text-zinc-400 truncate max-w-xs opacity-100">
+              <GlassDialogTitle className="text-[#1D1D1F] dark:text-white">Password Protected PDF</GlassDialogTitle>
+              <GlassDialogDescription className="mt-0.5 text-zinc-500 dark:text-zinc-400 truncate max-w-xs opacity-100">
                 {passwordPrompt?.fileName}
               </GlassDialogDescription>
             </div>
@@ -1179,12 +1179,11 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
               {/* Mode 6: Custom Quality & DPI */}
               {selectedLevel === 'custom' && (
-                <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-4">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-4">
                   {/* Quality Slider */}
                   <div className="space-y-1">
                     <RangeSlider
                       size="sm"
-                      theme="dark"
                       color="#0A84FF"
                       min={10}
                       max={95}
@@ -1192,7 +1191,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                       onChange={setCustomQuality}
                       label="JPEG Quality Level (%)"
                     />
-                    <div className="flex items-center justify-between text-[10px] text-zinc-400 font-medium">
+                    <div className="flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
                       <span>Smaller (10%)</span>
                       <span>Balanced (65%)</span>
                       <span>High Detail (95%)</span>
@@ -1202,8 +1201,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   {/* DPI Resolution Presets */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-zinc-200">Image Quality</span>
-                      <span className="text-zinc-300 font-mono text-xs">{customDpi} DPI</span>
+                      <span className="text-[#1D1D1F] dark:text-zinc-200">Image Quality</span>
+                      <span className="text-zinc-600 dark:text-zinc-300 font-mono text-xs">{customDpi} DPI</span>
                     </div>
                     <GlassTabs<string>
                       aria-label="Image quality DPI"
@@ -1224,19 +1223,18 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               )}
 
               {/* Advanced Privacy & Filtering Toggles */}
-              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-3">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
+              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-3">
+                <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block">
                   Extra Options
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Grayscale Toggle */}
-                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08]">
                     <Moon className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <Switch
                         size="sm"
-                        theme="dark"
                         color="#0A84FF"
                         labelSide="left"
                         checked={grayscale}
@@ -1247,12 +1245,11 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   </div>
 
                   {/* Metadata Scrubbing */}
-                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08]">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <Switch
                         size="sm"
-                        theme="dark"
                         color="#10b981"
                         labelSide="left"
                         checked={stripMetadata}
@@ -1420,7 +1417,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                               aria-label="Comparison page navigation"
                               size="sm"
                               material="tinted"
-                              className="dark bg-white/[0.08] text-zinc-200"
+                              className="bg-black/[0.05] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-200"
                             >
                               <GlassButtonGroupItem
                                 type="button"
@@ -1466,7 +1463,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                             aria-label="Comparison zoom controls"
                             size="sm"
                             material="tinted"
-                            className="dark bg-white/[0.08] text-zinc-200"
+                            className="bg-black/[0.05] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-200"
                           >
                             <GlassButtonGroupItem
                               type="button"
@@ -1726,14 +1723,14 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
         open={Boolean(isPreviewOpen && compressionResult)}
         onOpenChange={setIsPreviewOpen}
       >
-        <GlassDialogContent className="dark w-[min(56rem,calc(100%-2rem))] h-[90vh] text-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08] shrink-0">
+        <GlassDialogContent className="w-[min(56rem,calc(100%-2rem))] h-[90vh] text-[#1D1D1F] dark:text-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-black/[0.08] dark:border-white/[0.08] shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-white/[0.06] text-[#0A84FF] flex items-center justify-center border border-white/[0.08] shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center border border-black/[0.08] dark:border-white/[0.08] shrink-0">
                 <Eye className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <GlassDialogTitle className="text-white truncate">
+                <GlassDialogTitle className="text-[#1D1D1F] dark:text-white truncate">
                   Compressed Document Preview
                 </GlassDialogTitle>
                 {compressionResult && (
@@ -1749,7 +1746,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 aria-label="Preview zoom controls"
                 size="sm"
                 material="tinted"
-                className="dark bg-white/[0.08] text-zinc-200"
+                className="bg-black/[0.05] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-200"
               >
                 <GlassButtonGroupItem
                   type="button"

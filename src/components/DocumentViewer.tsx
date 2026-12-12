@@ -439,7 +439,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             aria-label="Document zoom controls"
             size="sm"
             material="tinted"
-            className="dark hidden sm:inline-flex bg-white/[0.08] text-[#F5F5F7]"
+            className="hidden sm:inline-flex bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]"
           >
             <GlassButtonGroupItem
               type="button"
@@ -518,7 +518,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             material="tinted"
             pull={true}
             tempo="quick"
-            className="dark bg-white/[0.08] text-[#F5F5F7]"
+            className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]"
           >
             <GlassButtonGroupItem
               type="button"
@@ -646,7 +646,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               aria-label="Single page navigation"
               size="sm"
               material="tinted"
-              className="dark bg-white/[0.08] text-[#F5F5F7]"
+              className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]"
             >
               <GlassButtonGroupItem
                 type="button"
@@ -704,7 +704,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   material="tinted"
                   pull={true}
                   tempo="quick"
-                  className="dark bg-white/[0.08] text-zinc-200"
+                  className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-zinc-200"
                 >
                   {onRotatePage && (
                     <GlassButtonGroupItem
@@ -944,7 +944,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               aria-label="Two-page spread navigation"
               size="sm"
               material="tinted"
-              className="dark bg-white/[0.08] text-[#F5F5F7]"
+              className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]"
             >
               <GlassButtonGroupItem
                 type="button"

@@ -757,7 +757,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
   const currentActivePageNum = visiblePages.findIndex((p) => p.pageIndex === currentPageIndex) + 1;
 
   return (
-    <div className="dark space-y-4 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Inputs */}
       <input
         ref={fileInputRef}
@@ -779,18 +779,18 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
       />
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#1C1C1E] rounded-2xl border border-white/[0.10]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/[0.10]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#0A84FF]/12 border border-[#0A84FF]/20 text-[#0A84FF] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/12 border border-[#0071E3]/20 dark:border-[#0A84FF]/20 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
             <Edit3 className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-[#F5F5F7] tracking-tight">
+              <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
                 PDF Editor
               </h2>
             </div>
-            <p className="text-xs text-[#98989D] mt-0.5">
+            <p className="text-xs text-[#6E6E73] dark:text-[#98989D] mt-0.5">
               Edit, annotate, draw and add content to PDF documents.
             </p>
           </div>
@@ -811,7 +811,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
             size="sm"
             aria-label="Dismiss notice"
             onClick={() => setErrorMessage(null)}
-            className="dark bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
+            className="bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25"
           >
             <X className="w-4 h-4" />
           </GlassButton>
@@ -820,7 +820,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
       {/* CASE 1: No PDF Uploaded Yet -> Minimal Dropzone */}
       {!pdfBytes && (
-        <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-6 sm:p-12">
+        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 sm:p-12">
           <div
             id="editor-upload-area"
             data-upload-area="true"
@@ -870,9 +870,9 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
       {/* CASE 2: PDF Uploaded -> Full Professional Editor Workspace */}
       {pdfBytes && (
-        <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl overflow-hidden flex flex-col">
+        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl overflow-hidden flex flex-col">
           {/* TOP MINIMAL TOOLBAR */}
-          <div className="p-3 bg-[#141416] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-3 bg-[#F5F5F7] dark:bg-[#141416] border-b border-black/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
             {/* Primary Tool Buttons */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
               <GlassButton
@@ -883,11 +883,11 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 onClick={() => {
                   setActiveTool('select');
                 }}
-                className={`dark ${
+                className={
                   activeTool === 'select'
-                    ? 'bg-[#0A84FF] text-white'
-                    : 'bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]'
-                }`}
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white'
+                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2] hover:bg-black/[0.10] dark:hover:bg-white/[0.14]'
+                }
               >
                 <MousePointer className="w-4 h-4" />
                 <span className="hidden md:inline">Select</span>
@@ -902,11 +902,11 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   setActiveTool('text');
                   setSelectedObjectId(null);
                 }}
-                className={`dark ${
+                className={
                   activeTool === 'text'
-                    ? 'bg-[#0A84FF] text-white'
-                    : 'bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]'
-                }`}
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white'
+                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2] hover:bg-black/[0.10] dark:hover:bg-white/[0.14]'
+                }
               >
                 <Type className="w-4 h-4" />
                 <span className="hidden md:inline">Text</span>
@@ -918,7 +918,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 size="sm"
                 title="Add Image"
                 onClick={() => imageInputRef.current?.click()}
-                className="dark bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]"
+                className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2] hover:bg-black/[0.10] dark:hover:bg-white/[0.14]"
               >
                 <ImageIcon className="w-4 h-4" />
                 <span className="hidden md:inline">Image</span>
@@ -933,11 +933,11 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   setActiveTool('draw');
                   setSelectedObjectId(null);
                 }}
-                className={`dark ${
+                className={
                   activeTool === 'draw'
-                    ? 'bg-[#0A84FF] text-white'
-                    : 'bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]'
-                }`}
+                    ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white'
+                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2] hover:bg-black/[0.10] dark:hover:bg-white/[0.14]'
+                }
               >
                 <PenTool className="w-4 h-4" />
                 <span className="hidden md:inline">Draw</span>
@@ -952,11 +952,11 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   setActiveTool('highlight');
                   setSelectedObjectId(null);
                 }}
-                className={`dark ${
+                className={
                   activeTool === 'highlight'
                     ? 'bg-amber-500 text-black'
-                    : 'bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]'
-                }`}
+                    : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2] hover:bg-black/[0.10] dark:hover:bg-white/[0.14]'
+                }
               >
                 <Highlighter className="w-4 h-4" />
                 <span className="hidden md:inline">Highlight</span>
@@ -967,7 +967,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 size="sm"
                 material="tinted"
                 aria-label="Shape and markup tools"
-                className="dark bg-white/[0.08] text-[#AEAEB2]"
+                className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2]"
               >
                 <GlassButtonGroupItem
                   title="Rectangle Shape"
@@ -1040,7 +1040,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 size="sm"
                 material="tinted"
                 aria-label="History controls"
-                className="dark bg-white/[0.08] text-[#AEAEB2]"
+                className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2]"
               >
                 <GlassButtonGroupItem
                   title="Undo (Ctrl+Z)"
@@ -1065,7 +1065,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 size="sm"
                 material="tinted"
                 aria-label="Zoom controls"
-                className="dark bg-white/[0.08] text-[#AEAEB2]"
+                className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2]"
               >
                 <GlassButtonGroupItem
                   title="Zoom Out"
@@ -1075,7 +1075,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
                 </GlassButtonGroupItem>
-                <GlassButtonGroupText className="font-mono tabular-nums font-semibold text-[#F5F5F7] px-2 min-w-12 justify-center">
+                <GlassButtonGroupText className="font-mono tabular-nums font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] px-2 min-w-12 justify-center">
                   {Math.round(zoomScale * 100)}%
                 </GlassButtonGroupText>
                 <GlassButtonGroupItem
@@ -1097,7 +1097,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 size="sm"
                 disabled={isExporting}
                 onClick={handleExportPdf}
-                className="dark bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
               >
                 {isExporting ? (
                   <>
@@ -1118,7 +1118,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 size="sm"
                 onClick={onOpenUploader || handleReset}
                 title="Switch document or select another file"
-                className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold"
+                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 font-semibold"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Change File</span>
@@ -1132,7 +1132,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
             (activeTool === 'highlight') ||
             (activeTool === 'rectangle' || activeTool === 'circle' || activeTool === 'arrow' || selectedObject?.type === 'shape') ||
             (selectedObject?.type === 'image')) && (
-            <div className="p-2.5 px-4 bg-[#141416] border-b border-white/[0.08] flex flex-wrap items-center gap-3 text-xs animate-in fade-in">
+            <div className="p-2.5 px-4 bg-[#F5F5F7] dark:bg-[#141416] border-b border-black/[0.08] dark:border-white/[0.08] flex flex-wrap items-center gap-3 text-xs animate-in fade-in">
               {/* Context: Text */}
               {(activeTool === 'text' || selectedObject?.type === 'text') && (
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -1183,7 +1183,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                         pushHistory(updated);
                       }
                     }}
-                    className="dark w-28 gap-0 [&>:first-child]:sr-only"
+                    className="w-28 gap-0 [&>:first-child]:sr-only"
                     options={[10, 12, 14, 16, 18, 20, 24, 28, 32, 40].map((s) => ({
                       value: String(s),
                       label: `${s}pt`,
@@ -1194,7 +1194,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     size="lg"
                     material="tinted"
                     aria-label="Font style"
-                    className="dark bg-white/[0.08] text-[#AEAEB2]"
+                    className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2]"
                   >
                     <GlassButtonGroupItem
                       title="Bold"
@@ -1272,7 +1272,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                       icon={<Trash2 />}
                       iconPosition="start"
                       onClick={handleDeleteSelected}
-                      className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold ml-auto"
+                      className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 font-semibold ml-auto"
                     >
                       Delete
                     </GlassButton>
@@ -1306,7 +1306,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   <div className="w-44">
                     <RangeSlider
                       label="Pen Size"
-                      theme="dark"
                       size="sm"
                       color="#0A84FF"
                       min={1}
@@ -1397,7 +1396,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                           pushHistory(updated);
                         }
                       }}
-                      className="dark w-44 gap-0 [&>:first-child]:sr-only"
+                      className="w-44 gap-0 [&>:first-child]:sr-only"
                       options={[
                         { value: 'transparent', label: 'None (Outline)' },
                         { value: '#ffffff', label: 'White Fill' },
@@ -1416,7 +1415,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                       icon={<Trash2 />}
                       iconPosition="start"
                       onClick={handleDeleteSelected}
-                      className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold ml-auto"
+                      className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 font-semibold ml-auto"
                     >
                       Delete
                     </GlassButton>
@@ -1427,7 +1426,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
               {/* Context: Image Selected */}
               {selectedObject?.type === 'image' && (
                 <div className="flex items-center justify-between w-full">
-                  <span className="text-[#AEAEB2] font-semibold flex items-center gap-1.5">
+                  <span className="text-[#1D1D1F] dark:text-[#AEAEB2] font-semibold flex items-center gap-1.5">
                     <ImageIcon className="w-3.5 h-3.5 text-[#0A84FF]" />
                     <span>Image Object (Drag to reposition)</span>
                   </span>
@@ -1437,7 +1436,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     material="tinted"
                     size="sm"
                     onClick={handleDeleteSelected}
-                    className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold"
+                    className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 font-semibold"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Delete Image</span>
@@ -1531,7 +1530,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     aria-label="Toggle Thumbnails Sidebar"
                     onClick={() => setShowThumbnails(!showThumbnails)}
                     title="Toggle Thumbnails Sidebar"
-                    className="dark bg-white/[0.08] hover:bg-white/[0.14] text-[#AEAEB2]"
+                    className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#AEAEB2]"
                   >
                     <Layers className="w-3.5 h-3.5" />
                   </GlassButton>
@@ -1541,7 +1540,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     size="sm"
                     material="tinted"
                     aria-label="Page navigation"
-                    className="dark bg-white/[0.08] text-[#AEAEB2]"
+                    className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#AEAEB2]"
                   >
                     <GlassButtonGroupItem
                       aria-label="Previous page"
@@ -1557,7 +1556,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                       <ChevronLeft className="w-4 h-4" />
                     </GlassButtonGroupItem>
 
-                    <GlassButtonGroupText className="px-2 font-mono tabular-nums font-semibold text-[#F5F5F7]">
+                    <GlassButtonGroupText className="px-2 font-mono tabular-nums font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       Page {currentActivePageNum} / {visiblePages.length}
                     </GlassButtonGroupText>
 
@@ -1584,7 +1583,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   pull={true}
                   tempo="quick"
                   aria-label="Current page actions"
-                  className="dark bg-white/[0.08] text-[#F5F5F7]"
+                  className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]"
                 >
                   <GlassButtonGroupItem
                     type="button"

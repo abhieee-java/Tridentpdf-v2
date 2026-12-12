@@ -581,7 +581,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
             size="sm"
             aria-label="Dismiss notice"
             onClick={() => setErrorMessage(null)}
-            className="dark bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
+            className="bg-rose-500/15 text-rose-700 dark:text-rose-200 hover:bg-rose-500/25"
           >
             <X className="w-4 h-4" />
           </GlassButton>
@@ -589,7 +589,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
       )}
 
       {/* Main Workspace Card */}
-      <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
         {/* STEP 1: UPLOAD AREA OR FILE PREVIEW */}
         {!pdfBytes ? (
           <div
@@ -661,7 +661,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                 size="sm"
                 disabled={isProcessing}
                 onClick={() => fileInputRef.current?.click()}
-                className="dark bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
+                className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-zinc-700 dark:text-zinc-300 font-semibold"
               >
                 Replace
               </GlassButton>
@@ -671,7 +671,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                 size="sm"
                 disabled={isProcessing}
                 onClick={onOpenUploader || handleReset}
-                className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 font-semibold"
+                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 font-semibold"
                 title="Switch document or select another file"
               >
                 <Trash2 className="w-3.5 h-3.5 text-rose-400" />
@@ -725,7 +725,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                           height: 0.9,
                         })
                       }
-                      className="dark bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
+                      className="bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-zinc-700 dark:text-zinc-300 font-semibold"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Reset Box</span>
@@ -800,10 +800,9 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                   </div>
 
                   {/* Also Resize Toggle Option inside Crop tab for combined workflow */}
-                  <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between">
+                  <div className="pt-2 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between">
                     <Checkbox
                       size="sm"
-                      theme="dark"
                       color="#0A84FF"
                       checked={Boolean(enableResize)}
                       onChange={setEnableResize}
@@ -824,7 +823,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                   </div>
 
                   {/* Preset Selector */}
-                  <div className="dark">
+                  <div>
                     <GlassSelect
                       label="Page Size"
                       value={pageSize}
@@ -849,7 +848,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
 
                   {/* Custom Dimensions Form */}
                   {pageSize === 'custom' && (
-                    <div className="p-3 bg-white/[0.04] rounded-xl border border-white/[0.08] space-y-3 animate-in fade-in dark">
+                    <div className="p-3 bg-black/[0.02] dark:bg-white/[0.04] rounded-xl border border-black/[0.08] dark:border-white/[0.08] space-y-3 animate-in fade-in">
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
                         <div className="space-y-1">
                           <span className="text-zinc-400 font-semibold block text-[10px]">Width</span>
@@ -944,12 +943,11 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
               )}
 
               {/* COMMON PAGE RANGE CONTROLS */}
-              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs space-y-3">
+              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs space-y-3">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-semibold text-white">Target Pages</span>
+                  <span className="font-semibold text-[#1D1D1F] dark:text-white">Target Pages</span>
                   <Checkbox
                     size="sm"
-                    theme="dark"
                     color="#0A84FF"
                     checked={Boolean(applyToAllPages)}
                     onChange={setApplyToAllPages}
@@ -958,7 +956,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                 </div>
 
                 {!applyToAllPages && (
-                  <div className="space-y-1 animate-in fade-in dark">
+                  <div className="space-y-1 animate-in fade-in">
                     <GlassInput
                       size="sm"
                       material="tinted"
@@ -967,7 +965,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                       value={customPagesStr}
                       onValueChange={setCustomPagesStr}
                       placeholder="e.g. 1-5, 7, 9"
-                      className="w-full bg-[#0D0D0F] text-white border border-white/[0.10]"
+                      className="w-full bg-white dark:bg-[#0D0D0F] text-[#1D1D1F] dark:text-white border border-black/[0.10] dark:border-white/[0.10]"
                     />
                     <p className="text-[10px] text-zinc-500">
                       Specify page numbers or ranges separated by commas (e.g. 1-3, 5)
@@ -983,7 +981,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                 size="xl"
                 disabled={isProcessing}
                 onClick={handleApplyChanges}
-                className="dark w-full bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
+                className="w-full bg-[#0071E3] dark:bg-[#0A84FF] hover:bg-[#0077ED] dark:hover:bg-[#1E8EFF] text-white font-semibold"
               >
                 {isProcessing ? (
                   <>
@@ -1013,7 +1011,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                     size="sm"
                     material="tinted"
                     aria-label="Preview page navigation"
-                    className="dark bg-white/[0.06] text-zinc-200 border border-white/[0.08]"
+                    className="bg-black/[0.05] dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 border border-black/[0.08] dark:border-white/[0.08]"
                   >
                     <GlassButtonGroupItem
                       aria-label="Previous page"
@@ -1304,7 +1302,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                   material="tinted"
                   size="lg"
                   onClick={handleDownload}
-                  className="dark w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                  className="w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download PDF</span>
@@ -1315,7 +1313,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                   material="tinted"
                   size="lg"
                   onClick={handleReset}
-                  className="dark w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 hover:text-white font-semibold"
+                  className="w-full sm:w-auto bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white font-semibold"
                 >
                   Edit Another PDF
                 </GlassButton>

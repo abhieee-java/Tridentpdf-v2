@@ -262,7 +262,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
   };
 
   return (
-    <div className="dark space-y-6 max-w-5xl mx-auto animate-in fade-in duration-300">
+    <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-300">
       {/* Header Banner */}
       <div className="relative rounded-3xl bg-[#1C1C1E] border border-white/[0.10] p-6 sm:p-8 overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">

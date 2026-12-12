@@ -335,7 +335,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
           material="tinted"
           size="sm"
           onClick={() => onSwitchTool('home')}
-          className="dark self-start sm:self-auto text-zinc-300 hover:text-white bg-white/[0.08] hover:bg-white/[0.14] font-semibold"
+          className="self-start sm:self-auto text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] font-semibold"
         >
           ← Back<span className="hidden xs:inline"> to Tools</span>
         </GlassButton>
@@ -355,7 +355,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
             size="sm"
             aria-label="Dismiss error"
             onClick={() => setErrorMessage(null)}
-            className="dark bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
+            className="bg-rose-500/15 text-rose-700 dark:text-rose-200 hover:bg-rose-500/25"
           >
             <X className="w-4 h-4" />
           </GlassButton>
@@ -382,7 +382,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
       </div>
 
       {/* Main Card */}
-      <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-4 xs:p-6 sm:p-8 space-y-6">
         {/* STEP 1: UPLOAD AREA OR FILE PREVIEW */}
         {!pdfBytes ? (
           <div
@@ -467,7 +467,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                 size="sm"
                 disabled={isProcessing}
                 onClick={onOpenUploader || handleReset}
-                className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 font-semibold"
+                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 font-semibold"
                 title="Switch document or select another file"
               >
                 <Trash2 className="w-3.5 h-3.5 text-rose-400" />
@@ -482,8 +482,8 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
           <form onSubmit={handleProtect} className="space-y-6 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Password */}
-              <div className="space-y-1.5 dark">
-                <label className="text-xs font-semibold text-white block">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#1D1D1F] dark:text-white block">
                   Document Password <span className="text-rose-400">*</span>
                 </label>
                 <GlassInput
@@ -496,13 +496,13 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   onValueChange={setProtectPassword}
                   placeholder="Enter document password"
                   required
-                  className="w-full bg-[#141416] text-white border border-white/[0.10]"
+                  className="w-full bg-[#F5F5F7] dark:bg-[#141416] text-[#1D1D1F] dark:text-white border border-black/[0.10] dark:border-white/[0.10]"
                   end={
                     <button
                       type="button"
                       aria-label={showProtectPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowProtectPassword(!showProtectPassword)}
-                      className="text-zinc-400 hover:text-zinc-200 cursor-pointer p-1"
+                      className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer p-1"
                     >
                       {showProtectPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -515,8 +515,8 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
               </div>
 
               {/* Confirm Password */}
-              <div className="space-y-1.5 dark">
-                <label className="text-xs font-semibold text-white block">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#1D1D1F] dark:text-white block">
                   Confirm Password <span className="text-rose-400">*</span>
                 </label>
                 <GlassInput
@@ -561,10 +561,9 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08]">
                   <Checkbox
                     size="sm"
-                    theme="dark"
                     color="#0A84FF"
                     checked={Boolean(allowPrinting)}
                     onChange={setAllowPrinting}
@@ -573,10 +572,9 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   <Printer className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                 </div>
 
-                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08]">
                   <Checkbox
                     size="sm"
-                    theme="dark"
                     color="#0A84FF"
                     checked={Boolean(allowCopying)}
                     onChange={setAllowCopying}
@@ -585,10 +583,9 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   <Copy className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                 </div>
 
-                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08]">
                   <Checkbox
                     size="sm"
-                    theme="dark"
                     color="#0A84FF"
                     checked={Boolean(allowModifying)}
                     onChange={setAllowModifying}
@@ -597,10 +594,9 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   <Edit className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                 </div>
 
-                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08]">
                   <Checkbox
                     size="sm"
-                    theme="dark"
                     color="#0A84FF"
                     checked={Boolean(allowAnnotating)}
                     onChange={setAllowAnnotating}
@@ -609,10 +605,9 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   <PenTool className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                 </div>
 
-                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] sm:col-span-2">
+                <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08] sm:col-span-2">
                   <Checkbox
                     size="sm"
-                    theme="dark"
                     color="#0A84FF"
                     checked={Boolean(allowFillingForms)}
                     onChange={setAllowFillingForms}
@@ -629,7 +624,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
               material="tinted"
               size="xl"
               disabled={isProcessing}
-              className="dark w-full bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
+              className="w-full bg-[#0071E3] dark:bg-[#0A84FF] hover:bg-[#0077ED] dark:hover:bg-[#1E8EFF] text-white font-semibold"
             >
               {isProcessing ? (
                 <>
@@ -649,8 +644,8 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
         {/* STEP 2: UNLOCK MODE FORM */}
         {pdfBytes && activeMode === 'unlock' && !result && (
           <form onSubmit={handleUnlock} className="space-y-6 pt-2">
-            <div className="space-y-1.5 dark">
-              <label className="text-xs font-semibold text-white block">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#1D1D1F] dark:text-white block">
                 Document Password <span className="text-rose-400">*</span>
               </label>
               <GlassInput
@@ -690,7 +685,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
               material="tinted"
               size="xl"
               disabled={isProcessing}
-              className="dark w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
             >
               {isProcessing ? (
                 <>
@@ -741,7 +736,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   material="tinted"
                   size="lg"
                   onClick={handleDownload}
-                  className="dark w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                  className="w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
                   <Download className="w-4 h-4" />
                   <span>
@@ -756,7 +751,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   material="tinted"
                   size="lg"
                   onClick={handleReset}
-                  className="dark w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 hover:text-white font-semibold"
+                  className="w-full sm:w-auto bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.10] dark:hover:bg-white/[0.14] text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white font-semibold"
                 >
                   {result.mode === 'protect' ? 'Protect Another' : 'Unlock Another'}
                 </GlassButton>

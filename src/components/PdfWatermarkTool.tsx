@@ -444,7 +444,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   };
 
   return (
-    <div className="dark space-y-4 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Inputs */}
       <input
         ref={fileInputRef}
@@ -648,7 +648,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
               {/* TEXT CONTROLS */}
               {watermarkType === 'text' && (
                 <div className="space-y-4 p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs">
-                  <div className="space-y-1.5 dark">
+                  <div className="space-y-1.5">
                     <label className="font-semibold text-[#F5F5F7] block">Watermark Text</label>
                     <GlassInput
                       size="md"
@@ -686,7 +686,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                     <div>
                       <RangeSlider
                         size="sm"
-                        theme="dark"
                         color="#e11d48"
                         min={16}
                         max={100}
@@ -697,7 +696,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="font-semibold text-[#F5F5F7] block">Color</label>
+                      <label className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] block">Color</label>
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1.5">
                           {PRESET_COLORS.map((c) => (
@@ -767,7 +766,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                   <div className="pt-1">
                     <RangeSlider
                       size="sm"
-                      theme="dark"
                       color="#e11d48"
                       min={10}
                       max={80}
@@ -781,13 +779,12 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
               )}
 
               {/* COMMON POSITION, ROTATION & OPACITY CONTROLS */}
-              <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs space-y-4">
+              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] text-xs space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Opacity */}
                   <div>
                     <RangeSlider
                       size="sm"
-                      theme="dark"
                       color="#e11d48"
                       min={5}
                       max={100}
@@ -803,7 +800,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                     <div className="flex-1 min-w-0">
                       <RangeSlider
                         size="sm"
-                        theme="dark"
                         color="#e11d48"
                         min={-90}
                         max={90}
@@ -859,12 +855,11 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                 </div>
 
                 {/* Page Selection */}
-                <div className="pt-2 border-t border-white/[0.08] space-y-2">
+                <div className="pt-2 border-t border-black/[0.08] dark:border-white/[0.08] space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[#F5F5F7]">Target Pages</span>
+                    <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Target Pages</span>
                     <Checkbox
                       size="sm"
-                      theme="dark"
                       color="#e11d48"
                       checked={Boolean(applyToAllPages)}
                       onChange={setApplyToAllPages}
@@ -873,7 +868,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                   </div>
 
                   {!applyToAllPages && (
-                    <div className="space-y-1 animate-in fade-in dark">
+                    <div className="space-y-1 animate-in fade-in">
                       <GlassInput
                         size="sm"
                         material="tinted"
@@ -923,7 +918,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                     aria-label="Preview page navigation"
                     size="sm"
                     material="tinted"
-                    className="dark bg-white/[0.08] text-[#F5F5F7]"
+                    className="bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7]"
                   >
                     <GlassButtonGroupItem
                       type="button"

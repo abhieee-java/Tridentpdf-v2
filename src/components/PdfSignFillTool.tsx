@@ -815,7 +815,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
       onMouseUp={handleMouseUp}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleMouseUp}
-      className="dark max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
     >
       {/* HEADER SECTION */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
@@ -1558,12 +1558,11 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
           </div>
 
           {/* EXPORT ACTION FOOTER BAR */}
-          <div className="p-4 rounded-3xl bg-[#1C1C1E] border border-white/[0.10] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="p-4 rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               {/* Optional Flatten Toggle */}
               <Checkbox
                 size="sm"
-                theme="dark"
                 color="#0A84FF"
                 checked={flattenExport}
                 onChange={setFlattenExport}
@@ -1655,7 +1654,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Create Signature"
-          className="dark fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 xs:p-4 overflow-y-auto animate-backdrop-in"
+          className="fixed inset-0 z-[9999] bg-black/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-3 xs:p-4 overflow-y-auto animate-backdrop-in"
           onClick={() => setShowSignatureModal(false)}
           style={{
             position: 'fixed',

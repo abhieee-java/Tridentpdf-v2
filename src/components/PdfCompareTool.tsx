@@ -304,7 +304,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
   };
 
   return (
-    <div className="dark space-y-4 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Inputs */}
       <input
         ref={fileInputARef}

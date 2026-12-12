@@ -245,18 +245,17 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                 </div>
 
                 {/* Auto Paper Cleaner Controls */}
-                <div className="bg-[#141416] rounded-xl p-3.5 border border-white/[0.08] space-y-3">
+                <div className="bg-[#F5F5F7] dark:bg-[#141416] rounded-xl p-3.5 border border-black/[0.08] dark:border-white/[0.08] space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <Switch
                       size="sm"
-                      theme="dark"
                       color="#0A84FF"
                       labelSide="right"
                       checked={cleanBg}
                       onChange={setCleanBg}
                       label="Make Paper Transparent (Remove Background)"
                     />
-                    <span className="text-[11px] text-[#98989D] shrink-0">
+                    <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] shrink-0">
                       {cleanBg ? 'Enabled' : 'Disabled'}
                     </span>
                   </div>
@@ -265,7 +264,6 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                     <>
                       <RangeSlider
                         size="sm"
-                        theme="dark"
                         color="#0A84FF"
                         min={140}
                         max={245}
@@ -357,8 +355,8 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
         {/* TAB 3: TYPE NAME */}
         {activeTab === 'type' && (
           <div className="space-y-4">
-            <div className="dark">
-              <label className="block text-xs font-semibold text-[#F5F5F7] mb-1.5">
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] mb-1.5">
                 Signer Name / Text
               </label>
               <GlassInput

@@ -269,7 +269,7 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
       formData.producer !== originalMetadata.producer);
 
   return (
-    <div className="dark space-y-4 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
@@ -355,12 +355,12 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
 
       {/* CONFIRMATION MODAL: REMOVE ALL METADATA */}
       <GlassDialog alert open={showRemoveConfirmModal} onOpenChange={setShowRemoveConfirmModal}>
-        <GlassDialogContent className="dark text-[#F5F5F7] w-[min(26rem,calc(100%-2rem))]">
-          <GlassDialogIcon className="bg-amber-500/12 border border-amber-500/25 text-amber-400 mx-auto">
+        <GlassDialogContent className="text-[#1D1D1F] dark:text-[#F5F5F7] w-[min(26rem,calc(100%-2rem))]">
+          <GlassDialogIcon className="bg-amber-500/12 border border-amber-500/25 text-amber-500 dark:text-amber-400 mx-auto">
             <Trash2 className="w-6 h-6" />
           </GlassDialogIcon>
 
-          <GlassDialogTitle className="text-center text-[#F5F5F7]">
+          <GlassDialogTitle className="text-center text-[#1D1D1F] dark:text-[#F5F5F7]">
             Remove All Metadata?
           </GlassDialogTitle>
           <GlassDialogDescription className="text-center text-[#AEAEB2] text-xs leading-relaxed">

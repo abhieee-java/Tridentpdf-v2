@@ -189,7 +189,6 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
           <div>
             <RangeSlider
               size="sm"
-              theme="dark"
               color="#0A84FF"
               min={10}
               max={50}
@@ -213,7 +212,6 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
           <div>
             <RangeSlider
               size="sm"
-              theme="dark"
               color="#0A84FF"
               min={1}
               max={15}
@@ -237,7 +235,6 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
           <div>
             <RangeSlider
               size="sm"
-              theme="dark"
               color="#0A84FF"
               min={40}
               max={100}
@@ -256,7 +253,6 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
           <div>
             <RangeSlider
               size="sm"
-              theme="dark"
               color="#0A84FF"
               min={-20}
               max={20}
@@ -298,12 +294,11 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
         </div>
 
         {/* DATE STAMP TOGGLE */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-[#141416] rounded-xl border border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-[#F5F5F7] dark:bg-[#141416] rounded-xl border border-black/[0.08] dark:border-white/[0.08]">
           <div className="flex items-center gap-2">
             <Calendar className="w-3.5 h-3.5 text-[#0A84FF] shrink-0" />
             <Checkbox
               size="sm"
-              theme="dark"
               color="#0A84FF"
               checked={Boolean(placement.includeDate)}
               onChange={(checked) =>
@@ -317,7 +312,7 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
           </div>
 
           {placement.includeDate && (
-            <div className="dark w-full sm:w-auto max-w-xs">
+            <div className="w-full sm:w-auto max-w-xs">
               <GlassInput
                 size="sm"
                 material="tinted"
