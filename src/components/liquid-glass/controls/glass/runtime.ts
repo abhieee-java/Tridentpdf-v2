@@ -1,4 +1,4 @@
-import { HANDED_ON, LIGHT, stepSpring, type Spring } from '../../engine'
+import { HANDED_ON, LIGHT, isElementInViewport, stepSpring, type Spring } from '../../engine'
 import type { LensState } from './physics'
 import { glassTokens, hexToRgb, type GlassThemeName, type GlassTokens } from './tokens'
 
@@ -450,6 +450,15 @@ async function createRuntime() {
   const views = new Set<View>()
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
+  const hasVisibleViews = () => {
+    for (const v of views) if (v.visible) return true
+    return false
+  }
+  const hasVisibleCursorLight = () => {
+    for (const v of views) if (v.visible && v.spec().cursorLight) return true
+    return false
+  }
+
   // The loop runs only while a control moves, a view is dirty or the cursor light changes;
   // at rest it stops completely, and whatever can change a control wakes it.
   let raf = 0
@@ -471,32 +480,112 @@ async function createRuntime() {
     glW = glCanvas.width
     glH = glCanvas.height
     alive = setUp()
-    wake()
+    if (hasVisibleViews()) wake()
   })
 
   const io = new IntersectionObserver((entries) => {
+    let shouldWake = false
     for (const entry of entries) {
       for (const v of views) {
         if (v.canvas === entry.target) {
-          v.visible = entry.isIntersecting
-          if (v.visible) v.dirty = true
+          const next = entry.isIntersecting
+          if (v.visible !== next) {
+            v.visible = next
+            if (next) {
+              v.dirty = true
+              shouldWake = true
+            }
+          }
         }
       }
     }
-    wake()
+    if (shouldWake) wake()
   })
-  // Theme switches anywhere re-render every view.
-  const themeChanged = () => {
-    views.forEach((v) => (v.dirty = true))
-    wake()
+  // Theme switches anywhere re-render every view (including after CSS color transitions settle).
+  const COLOR_TRANSITION = /^(?:all|background(?:-color)?|border(?:-(?:top|right|bottom|left))?-color|color)$/
+  type TransitionTrack = { minEndAt: number; hardCapAt: number; lastSampleAt: number }
+  const activeTransitions = new Map<Element, TransitionTrack>()
+  const hasRunningColorTransition = (el: Element) =>
+    typeof el.getAnimations === 'function' &&
+    el.getAnimations().some((anim) => {
+      const tp = (anim as CSSTransition).transitionProperty
+      return typeof tp === 'string' && COLOR_TRANSITION.test(tp) && anim.playState === 'running'
+    })
+  const transitionMs = (el: Element) => {
+    const st = getComputedStyle(el)
+    const parseList = (s: string) => s.split(',').map((part) => (part.trim().endsWith('ms') ? parseFloat(part) : parseFloat(part) * 1000) || 0)
+    const durs = parseList(st.transitionDuration)
+    const dels = parseList(st.transitionDelay)
+    let maxMs = 0
+    const count = Math.max(durs.length, dels.length)
+    for (let i = 0; i < count; i++) {
+      maxMs = Math.max(maxMs, (durs[i % durs.length] ?? 0) + (dels[i % dels.length] ?? 0))
+    }
+    return Math.min(Math.max(maxMs + 32, 60), 1200)
   }
+  const dirtyTransitionViews = (el: Element) => {
+    let any = false
+    for (const v of views) {
+      if (el.contains(v.canvas) || v.canvas.parentElement?.contains(el)) {
+        v.dirty = true
+        if (v.visible) any = true
+      }
+    }
+    return any
+  }
+  let themeSettleTimer = 0
+  const themeChanged = () => {
+    let anyVisible = false
+    views.forEach((v) => {
+      v.dirty = true
+      if (v.visible) anyVisible = true
+    })
+    if (anyVisible) wake()
+    clearTimeout(themeSettleTimer)
+    themeSettleTimer = window.setTimeout(() => {
+      themeSettleTimer = 0
+      if (activeTransitions.size > 0) return
+      let visibleNow = false
+      views.forEach((v) => {
+        v.dirty = true
+        if (v.visible) visibleNow = true
+      })
+      if (visibleNow) wake()
+    }, 360)
+  }
+  window.addEventListener(
+    'transitionstart',
+    (e) => {
+      if (!(e instanceof TransitionEvent) || !(e.target instanceof Element) || !COLOR_TRANSITION.test(e.propertyName)) return
+      if (!dirtyTransitionViews(e.target)) return
+      const now = performance.now()
+      const dur = transitionMs(e.target)
+      const prev = activeTransitions.get(e.target)
+      activeTransitions.set(e.target, {
+        minEndAt: Math.max(prev?.minEndAt ?? 0, now + dur),
+        hardCapAt: Math.max(prev?.hardCapAt ?? 0, now + Math.max(dur * 6, 3000)),
+        lastSampleAt: prev?.lastSampleAt ?? now,
+      })
+      wake()
+    },
+    { passive: true, capture: true },
+  )
+  const finishTransition = (e: Event) => {
+    if (!(e instanceof TransitionEvent) || !(e.target instanceof Element) || !COLOR_TRANSITION.test(e.propertyName)) return
+    if (!activeTransitions.has(e.target)) return
+    if (!hasRunningColorTransition(e.target)) activeTransitions.delete(e.target)
+    if (dirtyTransitionViews(e.target)) wake()
+  }
+  window.addEventListener('transitionend', finishTransition, { passive: true, capture: true })
+  window.addEventListener('transitioncancel', finishTransition, { passive: true, capture: true })
   new MutationObserver(themeChanged).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
     subtree: true,
   })
   // class="dark" is only watched on <html> (a subtree class watch would fire on every re-render).
-  new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] })
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged)
 
   function resizeLayers(v: View, spec: GlassViewSpec) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -523,6 +612,7 @@ async function createRuntime() {
       pointer.x = e.clientX
       pointer.y = e.clientY
       pointer.active = true
+      if (!hasVisibleCursorLight()) return
       pointer.moved = true
       wake()
     },
@@ -532,6 +622,7 @@ async function createRuntime() {
   window.addEventListener(
     'scroll',
     () => {
+      if (!hasVisibleCursorLight()) return
       pointer.moved = true
       wake()
     },
@@ -539,13 +630,17 @@ async function createRuntime() {
   )
   document.documentElement.addEventListener('pointerleave', () => {
     pointer.active = false
+    if (!hasVisibleCursorLight() && pointer.mix === 0) return
     pointer.moved = true
     wake()
   })
   // A control answers a press by writing to the refs its `step` reads, and tells no one:
-  // any press or release on the page starts the loop, which stops again if nothing moved.
-  for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'pointerout'] as const) {
-    window.addEventListener(type, wake, { passive: true, capture: true })
+  // a press or release starts the loop only when visible controls are mounted.
+  const wakeIfVisible = () => {
+    if (hasVisibleViews()) wake()
+  }
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel'] as const) {
+    window.addEventListener(type, wakeIfVisible, { passive: true, capture: true })
   }
 
   // Pointer light (LIGHT in engine.ts), as the kit's own engine does it: a held pointer (or
@@ -585,21 +680,31 @@ async function createRuntime() {
     const down = e.type === 'keydown'
     if (down && (!LIGHT.on || e.repeat)) return
     const focused = document.activeElement
+    let changed = false
     for (const v of views) {
       const host = v.canvas.parentElement
       const held = down && !!focused && !!host && (host.contains(focused) || focused.contains(host))
       if (held && !v.light.key && !v.light.press) v.light.x = v.light.y = 0
-      v.light.key = held
+      if (v.light.key !== held) {
+        v.light.key = held
+        if (v.visible) changed = true
+      }
     }
-    wake()
+    if (changed) wake()
   }
   window.addEventListener('keydown', key, true)
   window.addEventListener('keyup', key, true)
   window.addEventListener(
     'focusout',
     () => {
-      for (const v of views) v.light.key = false
-      wake()
+      let changed = false
+      for (const v of views) {
+        if (v.light.key) {
+          v.light.key = false
+          if (v.visible) changed = true
+        }
+      }
+      if (changed) wake()
     },
     true,
   )
@@ -787,15 +892,33 @@ async function createRuntime() {
   let last = 0
   function tick(now: number) {
     raf = 0
-    const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60
-    last = now
-    const mixTarget = pointer.active ? 1 : 0
+    const dt = last ? Math.min(Math.max(0, (now - last) / 1000), 1 / 30) : 1 / 60
+    last = Math.max(last, now)
+    const anyCursorLight = hasVisibleCursorLight()
+    const mixTarget = pointer.active && anyCursorLight ? 1 : 0
     const mixBefore = pointer.mix
-    pointer.mix = reducedMotion.matches ? mixTarget : pointer.mix + (mixTarget - pointer.mix) * Math.min(1, dt * 6)
-    if (Math.abs(pointer.mix - mixTarget) < 0.002) pointer.mix = mixTarget
+    if (anyCursorLight || pointer.mix > 0) {
+      pointer.mix = reducedMotion.matches ? mixTarget : pointer.mix + (mixTarget - pointer.mix) * Math.min(1, dt * 6)
+      if (Math.abs(pointer.mix - mixTarget) < 0.002) pointer.mix = mixTarget
+    }
     const relight = pointer.moved || pointer.mix !== mixBefore
     pointer.moved = false
     let running = pointer.mix !== mixTarget
+    if (activeTransitions.size) {
+      for (const [el, track] of activeTransitions) {
+        const ended = !el.isConnected || now >= track.hardCapAt || (now >= track.minEndAt && !hasRunningColorTransition(el))
+        if (ended) {
+          activeTransitions.delete(el)
+          dirtyTransitionViews(el)
+        } else {
+          running = true
+          if (now - track.lastSampleAt >= 48) {
+            track.lastSampleAt = now
+            dirtyTransitionViews(el)
+          }
+        }
+      }
+    }
     for (const v of views) {
       const spec = v.spec()
       const moving = spec.step?.(dt, reducedMotion.matches) ?? false
@@ -811,8 +934,7 @@ async function createRuntime() {
         if (spec.alwaysRender) running = true
       } else if (relight && v.devW > 0) {
         // Only the light moved: re-shade with the existing layers, no redraw or upload.
-        const spec = v.spec()
-        if ((spec.cursorLight && aimLight(v, spec)) || lit.changed) present(v)
+        if (((spec.cursorLight || v.u.lightMix > 0) && aimLight(v, spec)) || lit.changed) present(v)
       } else if (lit.changed && v.devW > 0) {
         present(v)
       }
@@ -820,10 +942,10 @@ async function createRuntime() {
     if (running) raf = requestAnimationFrame(tick)
     else last = 0
   }
-  wake()
 
   return {
     async createView(canvas: HTMLCanvasElement, spec: () => GlassViewSpec): Promise<GlassViewHandle> {
+      const visible = isElementInViewport(canvas)
       const view: View = {
         canvas,
         ctx: canvas.getContext('2d', { willReadFrequently: false })!,
@@ -837,7 +959,7 @@ async function createRuntime() {
         devH: 0,
         dpr: 0,
         dirty: true,
-        visible: true,
+        visible,
         surface: '',
         lensX: 0,
         lensY: 0,
@@ -851,11 +973,11 @@ async function createRuntime() {
       views.add(view)
       io.observe(canvas)
       resizeLayers(view, spec())
-      wake()
+      if (visible) wake()
       return {
         invalidate: () => {
           view.dirty = true
-          wake()
+          if (view.visible) wake()
         },
         stats: () => ({ renders: view.renders, ms: view.renderMs }),
         dispose: () => {

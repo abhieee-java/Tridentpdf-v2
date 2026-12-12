@@ -1,7 +1,7 @@
-import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Children, createContext, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
-import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
+import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, isElementInViewport, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassStyles, whenSettled, type GlassOptics } from './glass-layer'
 
 const DESIGN_HEIGHT = 120
@@ -378,7 +378,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   const dirty = () => {
     if (triggerView) triggerView.dirty = true
     if (panelView) panelView.dirty = true
-    engine?.wake()
+    if (triggerView?.visible || panelView?.visible || moving || isOpen()) engine?.wake()
   }
 
   /**
@@ -834,7 +834,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           const aged = now - page.at > 120
           const carried = rides && page.scrolled
           page.scrolled = false
-          const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && aged && !carried))
+          const again = !!page.ctx && (page.stale || recoloured || (key !== page.key && !rides) || (!moving && aged && !carried))
           clearTimeout(page.timer)
           page.timer = 0
           if (carried && aged && !again && !moving) {
@@ -944,9 +944,15 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       // GlassButtonGroup is): the glass takes that colour whole, and the surface follows it.
       // Read with the glass briefly lifted, as GlassLayer does.
       const had = 'glassReady' in host.dataset
+      const transition = host.style.transition
+      host.style.transition = 'none'
       if (had) delete host.dataset.glassReady
       const fill = engine.resolveColor(getComputedStyle(host).backgroundColor)
-      if (had) host.dataset.glassReady = ''
+      if (had) {
+        host.dataset.glassReady = ''
+        void getComputedStyle(host).backgroundColor
+      }
+      host.style.transition = transition
       if (fill[3] > 0.02) {
         tint = [fill[0], fill[1], fill[2]]
         cover = 1
@@ -1183,7 +1189,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       canvas,
       ctx,
       dirty: true,
-      visible: false,
+      visible: isElementInViewport(el),
       // The light around a choice is the engine's on a growing surface; the others bring their own (see `light`).
       choices: grows,
       // Shut, the control is a button, pulled after the pointer that holds it (see stepSwell).
@@ -1245,6 +1251,10 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           left: box.L - a.left - s.edge.hostLeft,
           top: box.T - a.top - s.edge.hostTop,
         }
+      },
+      retheme: () => {
+        for (const p of pages) p.stale = true
+        if (panelPage) panelPage.stale = true
       },
       drawn: () => {
         if (ready) return
@@ -1351,17 +1361,29 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     el.addEventListener('pointercancel', onUp)
     el.addEventListener('pointerenter', onEnter)
     el.addEventListener('pointerleave', onLeave)
+    let lastW = el.offsetWidth
+    let lastH = el.offsetHeight
     const io = new IntersectionObserver(([entry]) => {
-      view.visible = entry.isIntersecting
+      const next = entry.isIntersecting
+      if (view.visible === next && (ready || !next)) return
+      view.visible = next
       dirty()
     })
     io.observe(el)
-    const ro = new ResizeObserver(dirty)
+    const ro = new ResizeObserver(() => {
+      const nw = el.offsetWidth
+      const nh = el.offsetHeight
+      if ((ready || !view.visible) && nw === lastW && nh === lastH) return
+      lastW = nw
+      lastH = nh
+      dirty()
+    })
     ro.observe(el)
     // A scroll changes what lies behind, never the glass: colours and sizes are not read again.
     // (When it is the page that scrolls, the glass and what is behind it go by together.)
     const onScroll = (ev: Event) => {
       if (!(ev.target instanceof Element)) for (const p of [...pages, panelPage]) if (p) p.scrolled = true
+      if (!triggerView?.visible && !panelView?.visible) return
       if (triggerView) triggerView.repaint = true
       if (panelView) panelView.repaint = true
       e.wake()
@@ -1530,12 +1552,17 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const ro = new ResizeObserver(dirty)
     ro.observe(el)
     const io = new IntersectionObserver(([entry]) => {
-      view.visible = entry.isIntersecting
+      const next = entry.isIntersecting
+      if (view.visible === next && (panelDrawn || !next)) return
+      view.visible = next
       dirty()
     })
     io.observe(el)
     e.add(view)
-    dirty()
+    if (view.visible && triggerView) {
+      triggerView.dirty = true
+      e.wake()
+    }
     return () => {
       e.remove(view)
       el.removeEventListener('pointerdown', onPick)
@@ -1609,7 +1636,7 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const holdRef = useRef<HTMLSpanElement>(null)
   const shadowRef = useRef<HTMLSpanElement>(null)
-  useEffect(() => morph.setPanel(canvasRef.current, holdRef.current, shadowRef.current), [morph])
+  useLayoutEffect(() => morph.setPanel(canvasRef.current, holdRef.current, shadowRef.current), [morph])
   return (
     <>
       <canvas ref={canvasRef} aria-hidden style={canvasStyle} />
@@ -1622,7 +1649,7 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
 /** The anchor's share of the glass: the first child of the control that opens the popup. */
 export function GlassPopupAnchor({ popup }: { popup: GlassPopup }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  useEffect(() => popup.setTrigger(canvasRef.current), [popup])
+  useLayoutEffect(() => popup.setTrigger(canvasRef.current), [popup])
   return (
     <>
       <GlassStyles />

@@ -285,8 +285,8 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
           <GlassTabs<TargetPagesOption>
             aria-label="Pages to stamp"
             size="sm"
-            className="dark w-full bg-white/[0.06]"
-            highlightClassName="bg-[#0A84FF]"
+            className="w-full"
+            highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
             value={placement.targetPages}
             onValueChange={handleTargetPagesChange}
             options={[

@@ -448,8 +448,8 @@ export function GlassSearch({
     let raf = 0
     let last = 0
     const tick = (now: number) => {
-      const dt = last ? (now - last) / 1000 : 1 / 60
-      last = now
+      const dt = last ? Math.min(Math.max(0, (now - last) / 1000), 1 / 30) : 1 / 60
+      last = Math.max(last, now)
       if (advance(dt)) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)

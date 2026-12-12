@@ -31,5 +31,5 @@ export {
   type GlassPopoverCloseProps,
 } from './glass-popover'
 // The page's tempo: `default` (each motion at the time it was made with) or `quick` (Emil Kowalski's timings); a component's `tempo` prop overrides it.
-export { setGlassTempo, glassTempo, QUICK, type GlassTempo } from './engine'
+export { getGlassEngine, setGlassTempo, glassTempo, QUICK, type GlassTempo } from './engine'
 export { GlassLayer, GlassStyles, GlassSwap, GlassReveal, GLASS_REVEAL, followGlass, GLASS_CSS, useGlassTempo, type GlassLayerProps, type GlassMaterial, type GlassDroplet, type GlassOptics } from './glass-layer'

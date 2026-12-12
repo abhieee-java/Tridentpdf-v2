@@ -210,6 +210,8 @@ export type GlassView = {
   step: (dt: number, reducedMotion: boolean) => boolean
   /** The shape to draw, or null to clear. `refresh`: re-read sizes and colours. */
   lens: (refresh: boolean) => GlassLens | null
+  /** Resets cached theme state (e.g. offscreen colour cache or DOM backdrop snapshot) on theme change. */
+  retheme?: (visible: boolean, snap?: boolean) => void
   /** The first frame reached the canvas. */
   drawn?: () => void
   /** The GPU context is gone: return to the plain CSS look. */
@@ -293,6 +295,7 @@ export type GlassEngine = {
 /** Damped spring. `omega` = speed (rad/s), `zeta` = damping ratio (< 1 bounces). Returns true while moving. */
 export type Spring = { x: number; v: number }
 export function stepSpring(s: Spring, target: number, { omega, zeta }: { omega: number; zeta: number }, dt: number) {
+  if (!(dt > 0)) return s.x !== target || s.v !== 0
   const d = s.x - target
   if (zeta > 0.9995) {
     const b = s.v + omega * d
@@ -2051,22 +2054,77 @@ function createEngine(): GlassEngine | null {
       else gl.uniform4f(to, a, b, c, d)
     }
   }
-  /** What a view's canvas shows now: its uniforms (empty = nothing usable) and its CSS box. */
-  const shown = new WeakMap<GlassView, { sent: number[]; box: string }>()
+  /** What a view's canvas shows now: its uniforms (empty = nothing usable), cached optical flags, and its CSS box. */
+  type ShownState = {
+    sent: number[]
+    box: string
+    cursorLight: boolean
+    hasRefraction: boolean
+    screenX: number
+    screenY: number
+    width: number
+    height: number
+    aim: number
+    mix: number
+  }
+  const shown = new WeakMap<GlassView, ShownState>()
 
   const views = new Set<GlassView>()
+  const hasVisibleCursorLight = () => {
+    for (const v of views) {
+      if (!v.visible) continue
+      const on = shown.get(v)
+      if (!on || on.cursorLight) return true
+    }
+    return false
+  }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let dead = false
 
-  // Colour resolving: paint any CSS colour into a 1×1 canvas and read it back.
+  // Colour resolving: fast-path common CSS colours in pure math (zero DOM mutation / getImageData stall);
+  // fall back to a 1×1 probe canvas only for exotic spaces (oklch, color-mix, var(), named colours).
   const probeCanvas = document.createElement('canvas')
   probeCanvas.width = probeCanvas.height = 1
   const probe = probeCanvas.getContext('2d', { willReadFrequently: true })
-  // A colour that means the same on every page and in every theme is resolved once: a scroll
-  // or a hover asks for the same few again and again, and asking touches the DOM.
   const ABSOLUTE = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)|black|white|transparent)$/i
+  const RGB_RE = /^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/i
+  const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+  const parseFastColor = (raw: string): Rgba | null => {
+    const s = raw.trim()
+    if (!s) return null
+    if (s === 'transparent') return [0, 0, 0, 0]
+    if (s === 'white') return [1, 1, 1, 1]
+    if (s === 'black') return [0, 0, 0, 1]
+    const rgb = RGB_RE.exec(s)
+    if (rgb) {
+      const r = clamp(Number(rgb[1]) / 255)
+      const g = clamp(Number(rgb[2]) / 255)
+      const b = clamp(Number(rgb[3]) / 255)
+      const a = rgb[4] === undefined ? 1 : clamp(rgb[5] === '%' ? Number(rgb[4]) / 100 : Number(rgb[4]))
+      return [r, g, b, a]
+    }
+    const hex = HEX_RE.exec(s)
+    if (hex) {
+      const h = hex[1]
+      if (h.length === 3 || h.length === 4) {
+        const r = parseInt(h[0] + h[0], 16) / 255
+        const g = parseInt(h[1] + h[1], 16) / 255
+        const b = parseInt(h[2] + h[2], 16) / 255
+        const a = h.length === 4 ? parseInt(h[3] + h[3], 16) / 255 : 1
+        return [r, g, b, a]
+      }
+      const r = parseInt(h.slice(0, 2), 16) / 255
+      const g = parseInt(h.slice(2, 4), 16) / 255
+      const b = parseInt(h.slice(4, 6), 16) / 255
+      const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1
+      return [r, g, b, a]
+    }
+    return null
+  }
   const resolved = new Map<string, Rgba>()
   const resolveColor = (css: string): Rgba => {
+    const fast = parseFastColor(css)
+    if (fast) return fast
     if (!probe) return [1, 1, 1, 1]
     const fixed = ABSOLUTE.test(css) && !/currentcolor/i.test(css)
     const known = fixed ? resolved.get(css) : undefined
@@ -2074,9 +2132,17 @@ function createEngine(): GlassEngine | null {
     const span = document.createElement('span')
     span.style.color = css
     // Measured on <body>, never inside a host whose children are observed.
-    document.body.appendChild(span)
+    ;(document.body ?? document.documentElement).appendChild(span)
     const computed = getComputedStyle(span).color
     span.remove()
+    const fastComputed = parseFastColor(computed)
+    if (fastComputed) {
+      if (fixed) {
+        if (resolved.size > 400) resolved.clear()
+        resolved.set(css, [fastComputed[0], fastComputed[1], fastComputed[2], fastComputed[3]])
+      }
+      return fastComputed
+    }
     probe.clearRect(0, 0, 1, 1)
     probe.fillStyle = computed
     probe.fillRect(0, 0, 1, 1)
@@ -2089,7 +2155,7 @@ function createEngine(): GlassEngine | null {
   }
 
   // Cursor light: shared, fades in on the first mouse move, out when the pointer leaves.
-  const pointer = { x: 0, y: 0, active: false, moved: false, mix: 0 }
+  const pointer = { x: 0, y: 0, active: false, moved: false, movedAt: 0, mix: 0 }
 
   // Pointer light (LIGHT). `beam` is the pointer that lights: where it is, what it is over
   // and which pointer is held (`id`, -1 = none).
@@ -2600,10 +2666,14 @@ function createEngine(): GlassEngine | null {
   const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null, kept = false, lightOnly = false) => {
     const m = read !== undefined ? read : v.lens(refresh)
     let on = shown.get(v)
-    if (!on) shown.set(v, (on = { sent: [], box: '' }))
+    if (!on) shown.set(v, (on = { sent: [], box: '', cursorLight: false, hasRefraction: false, screenX: 0, screenY: 0, width: 0, height: 0, aim: -Math.PI / 2, mix: 0 }))
     if (!m || m.width < 2 || m.height < 2) {
       v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
       on.sent.length = 0
+      on.cursorLight = false
+      on.hasRefraction = false
+      on.width = 0
+      on.height = 0
       return
     }
     // The canvas's box is written only when it changes.
@@ -2646,7 +2716,8 @@ function createEngine(): GlassEngine | null {
       const sized = p.w === devW && p.h === devH && p.skip === skip
       // (A texture that holds only a part of the picture is painted again once the glass reads past it.)
       const held = holds(p.held, part)
-      if (pointer.active && Math.abs(pointer.x - m.screenX) <= m.width / 2 + POINTER_NEAR.reach && Math.abs(pointer.y - m.screenY) <= m.height / 2 + POINTER_NEAR.reach) p.near = now
+      const pointerMovedRecently = pointer.movedAt > 0 && now - pointer.movedAt < 80
+      if (pointerMovedRecently && pointer.active && Math.abs(pointer.x - m.screenX) <= m.width / 2 + POINTER_NEAR.reach && Math.abs(pointer.y - m.screenY) <= m.height / 2 + POINTER_NEAR.reach) p.near = now
       const away = lightOnly && now - p.near > POINTER_NEAR.after
       fresh = !repaint && sized && held && (kept || away || now - p.at < REPAINT_EVERY)
       if (!fresh) {
@@ -2741,10 +2812,10 @@ function createEngine(): GlassEngine | null {
       if (a.due && a.w && v.around === 'moving' && !f.live) {
         // What surrounds it is still changing (see `around` on GlassView): the picture it has is
         // kept until that rests, and the one who said so says when.
-      } else if (a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
+      } else if (a.due && a.w && a.at > 0 && busy && !f.live && now - a.at < AROUND_WAIT) {
         // It waits for all to be still (see AROUND_WAIT): the picture it has is kept meanwhile.
         a.busy = true
-      } else if (a.due && a.w && now - a.at < AROUND_EVERY) {
+      } else if (a.due && a.w && a.at > 0 && now - a.at < AROUND_EVERY) {
         if (!a.timer)
           a.timer = window.setTimeout(
             () => {
@@ -2954,6 +3025,14 @@ function createEngine(): GlassEngine | null {
       }
       set(NEAR_PAIR[i], near![i * NEAR_VALUES + NEAR_VALUES - 2], near![i * NEAR_VALUES + NEAR_VALUES - 1])
     }
+    on.cursorLight = m.cursorLight
+    on.hasRefraction = !!r
+    on.screenX = m.screenX
+    on.screenY = m.screenY
+    on.width = m.width
+    on.height = m.height
+    on.aim = aim
+    on.mix = lightMix
     // The same layers and the same uniforms as the frame on the canvas: nothing to draw.
     if (fresh && on.sent.length === sent.length && sent.every((value, i) => value === on.sent[i])) return
     on.sent = sent.slice()
@@ -3046,8 +3125,8 @@ function createEngine(): GlassEngine | null {
   let coasting = false
   let coastedAt = 0
   const coast = (now: number) => {
-    const dt = coastedAt ? Math.min((now - coastedAt) / 1000, 1 / 30) : 1 / 60
-    coastedAt = now
+    const dt = coastedAt ? clamp((now - coastedAt) / 1000, 0, 1 / 30) : 1 / 60
+    coastedAt = Math.max(coastedAt, now)
     coasting = stepDrivers(dt)
     if (coasting) requestAnimationFrame(coast)
     else coastedAt = 0
@@ -3060,20 +3139,42 @@ function createEngine(): GlassEngine | null {
 
   let raf = 0
   let last = 0
+  let inFrame = false
+  let flushQueued = false
   const frame = (now: number) => {
     raf = 0
-    if (dead) return
-    const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60
-    last = now
+    if (dead || inFrame) return
+    inFrame = true
+    try {
+    const dt = last ? clamp((now - last) / 1000, 0, 1 / 30) : 1 / 60
+    last = Math.max(last, now)
     const still = reduced.matches
-    const target = pointer.active && !still ? 1 : 0
+    const anyCursorLight = hasVisibleCursorLight()
+    const target = pointer.active && !still && anyCursorLight ? 1 : 0
     const before = pointer.mix
-    pointer.mix += (target - pointer.mix) * Math.min(1, dt * 6)
-    if (Math.abs(pointer.mix - target) < 0.002) pointer.mix = target
+    if (anyCursorLight || pointer.mix > 0) {
+      pointer.mix += (target - pointer.mix) * Math.min(1, dt * 6)
+      if (Math.abs(pointer.mix - target) < 0.002) pointer.mix = target
+    }
     const relight = pointer.moved || pointer.mix !== before
     pointer.moved = false
     let running = pointer.mix !== target
     busy = ranLast || running
+    if (activeTransitions.size) {
+      for (const [el, track] of activeTransitions) {
+        const ended = !el.isConnected || now >= track.hardCapAt || (now >= track.minEndAt && !hasRunningColorTransition(el))
+        if (ended) {
+          activeTransitions.delete(el)
+          dirtyTransitionViews(el, true)
+        } else {
+          running = busy = true
+          if (now - track.lastSampleAt >= 48) {
+            track.lastSampleAt = now
+            dirtyTransitionViews(el, false)
+          }
+        }
+      }
+    }
     // Motion from outside the engine first: the glass it moves is measured and drawn after it, on this frame.
     if (stepDrivers(dt)) running = busy = true
     // Buttons melt into each other (COHESION): they are drawn after the rest, once every one has
@@ -3127,10 +3228,37 @@ function createEngine(): GlassEngine | null {
         // Nothing but that fade: the page's picture is not read again for it.
         const kept = !(moving || glowing || v.dirty || again || relight)
         const refresh = v.dirty
-        v.dirty = false
-        v.repaint = false
         // Only the light moved: the layers are as they were, so they are not painted again.
         const lightOnly = !(moving || glowing || refresh || again)
+        if (lightOnly && !fading) {
+          const on = shown.get(v)
+          if (on) {
+            if (!on.cursorLight) {
+              v.dirty = false
+              v.repaint = false
+              continue
+            }
+            const mix = pointer.mix
+            const dx = pointer.x - on.screenX
+            const dy = pointer.y - on.screenY
+            const d = Math.hypot(dx, dy)
+            const aim = mix > 0 && d > 0.5 ? (Math.round(Math.atan2(dy, dx) * (360 / Math.PI)) * Math.PI) / 360 : -Math.PI / 2
+            const nearMoving =
+              on.hasRefraction &&
+              pointer.active &&
+              pointer.movedAt > 0 &&
+              now - pointer.movedAt < 80 &&
+              Math.abs(pointer.x - on.screenX) <= on.width / 2 + POINTER_NEAR.reach &&
+              Math.abs(pointer.y - on.screenY) <= on.height / 2 + POINTER_NEAR.reach
+            if (aim === on.aim && mix === on.mix && !nearMoving) {
+              v.dirty = false
+              v.repaint = false
+              continue
+            }
+          }
+        }
+        v.dirty = false
+        v.repaint = false
         if (melts) due.push({ v, refresh, repaint: moving || refresh || again, kept, lightOnly })
         else draw(v, refresh, moving || refresh || again, undefined, kept, lightOnly)
       }
@@ -3179,13 +3307,115 @@ function createEngine(): GlassEngine | null {
     // A fade of the surroundings asks for the next frame and for nothing else: it is no motion on
     // the page, and no picture waits for it to end.
     if (turning.size || waiting) wake()
+    } finally {
+      inFrame = false
+    }
   }
   const wake = () => {
     if (!raf && !dead) raf = requestAnimationFrame(frame)
   }
+  /** Coalesces initial visible mounts into one pre-paint WebGL2 pass before Frame 1 paints. */
+  const scheduleFlush = () => {
+    if (flushQueued || dead) return
+    flushQueued = true
+    queueMicrotask(() => {
+      flushQueued = false
+      if (dead || !views.size) return
+      if (inFrame) {
+        wake()
+        return
+      }
+      if (raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+      frame(performance.now())
+    })
+  }
+  const COLOR_TRANSITION = /^(?:all|background(?:-color)?|border(?:-(?:top|right|bottom|left))?-color|color)$/
+  type TransitionTrack = { minEndAt: number; hardCapAt: number; lastSampleAt: number }
+  const activeTransitions = new Map<Element, TransitionTrack>()
+  const hasRunningColorTransition = (el: Element) =>
+    typeof el.getAnimations === 'function' &&
+    el.getAnimations().some((anim) => {
+      const tp = (anim as CSSTransition).transitionProperty
+      return typeof tp === 'string' && COLOR_TRANSITION.test(tp) && anim.playState === 'running'
+    })
+  const transitionMs = (el: Element) => {
+    const st = getComputedStyle(el)
+    const parseList = (s: string) => s.split(',').map((part) => (part.trim().endsWith('ms') ? parseFloat(part) : parseFloat(part) * 1000) || 0)
+    const durs = parseList(st.transitionDuration)
+    const dels = parseList(st.transitionDelay)
+    let maxMs = 0
+    const count = Math.max(durs.length, dels.length)
+    for (let i = 0; i < count; i++) {
+      maxMs = Math.max(maxMs, (durs[i % durs.length] ?? 0) + (dels[i % dels.length] ?? 0))
+    }
+    return clamp(maxMs + 32, 60, 1200)
+  }
+  const dirtyTransitionViews = (el: Element, markRepaint: boolean) => {
+    let any = false
+    for (const v of views) {
+      if (el.contains(v.canvas) || hostOf(v)?.contains(el)) {
+        v.dirty = true
+        v.retheme?.(v.visible, true)
+        if (markRepaint) {
+          v.repaint = true
+          const a = mirrored.get(v)
+          if (a) {
+            clearTimeout(a.timer)
+            a.timer = 0
+            a.at = 0
+            a.due = true
+            a.busy = false
+          }
+        }
+        if (v.visible) any = true
+      }
+    }
+    return any
+  }
   const invalidateAll = () => {
     for (const v of views) v.dirty = true
     wake()
+  }
+  let themeSettleTimer = 0
+  const onThemeChange = () => {
+    for (const v of views) {
+      v.dirty = true
+      v.repaint = true
+      v.retheme?.(v.visible, true)
+      const a = mirrored.get(v)
+      if (a) {
+        clearTimeout(a.timer)
+        a.timer = 0
+        a.at = 0
+        a.due = true
+        a.busy = false
+      }
+    }
+    wake()
+    clearTimeout(themeSettleTimer)
+    themeSettleTimer = window.setTimeout(() => {
+      themeSettleTimer = 0
+      if (dead || activeTransitions.size > 0) return
+      let any = false
+      for (const v of views) {
+        v.dirty = true
+        v.repaint = true
+        v.retheme?.(v.visible, true)
+        const a = mirrored.get(v)
+        if (a) {
+          clearTimeout(a.timer)
+          a.timer = 0
+          a.at = 0
+          a.due = true
+          a.busy = false
+        }
+        if (v.visible) any = true
+      }
+      if (any) wake()
+    }, 360)
   }
 
   // A box that scrolls within a rim's reach changes what that rim mirrors, under the glass or
@@ -3247,13 +3477,16 @@ function createEngine(): GlassEngine | null {
       pointer.x = e.clientX
       pointer.y = e.clientY
       pointer.active = true
+      if (!hasVisibleCursorLight()) return
       pointer.moved = true
+      pointer.movedAt = performance.now()
       wake()
     },
     { passive: true },
   )
   document.documentElement.addEventListener('pointerleave', () => {
     pointer.active = false
+    if (!hasVisibleCursorLight() && pointer.mix === 0) return
     pointer.moved = true
     wake()
   })
@@ -3452,13 +3685,58 @@ function createEngine(): GlassEngine | null {
     },
     true,
   )
+  // Track active CSS color transitions on ancestors or glass hosts so surface/fill colors converge cleanly.
+  window.addEventListener(
+    'transitionstart',
+    (e) => {
+      if (!(e instanceof TransitionEvent) || !(e.target instanceof Element) || !COLOR_TRANSITION.test(e.propertyName)) return
+      const el = e.target
+      if (!dirtyTransitionViews(el, false)) return
+      const now = performance.now()
+      const dur = transitionMs(el)
+      const prev = activeTransitions.get(el)
+      activeTransitions.set(el, {
+        minEndAt: Math.max(prev?.minEndAt ?? 0, now + dur),
+        hardCapAt: Math.max(prev?.hardCapAt ?? 0, now + Math.max(dur * 6, 3000)),
+        lastSampleAt: prev?.lastSampleAt ?? now,
+      })
+      wake()
+    },
+    { passive: true, capture: true },
+  )
+  const finishTransition = (e: Event) => {
+    if (!(e instanceof TransitionEvent) || !(e.target instanceof Element) || !COLOR_TRANSITION.test(e.propertyName)) return
+    const el = e.target
+    if (!activeTransitions.has(el)) return
+    if (!hasRunningColorTransition(el)) activeTransitions.delete(el)
+    if (dirtyTransitionViews(el, true)) wake()
+  }
+  window.addEventListener('transitionend', finishTransition, { passive: true, capture: true })
+  window.addEventListener('transitioncancel', finishTransition, { passive: true, capture: true })
+
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  new MutationObserver(onThemeChange).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })
-  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll)
+  if (document.body) {
+    new MutationObserver(onThemeChange).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
+  }
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onThemeChange)
+  // Refresh backdrop snapshots once deferred web fonts settle (only if fonts are still loading).
+  if (document.fonts?.status === 'loading') {
+    document.fonts.ready.then(() => {
+      if (dead || !views.size) return
+      let anyVisible = false
+      for (const v of views) {
+        const on = shown.get(v)
+        if (on && !on.hasRefraction) continue
+        v.repaint = true
+        if (v.visible) anyVisible = true
+      }
+      if (anyVisible) wake()
+    })
+  }
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })
   glCanvas.addEventListener('webglcontextlost', () => {
@@ -3482,15 +3760,17 @@ function createEngine(): GlassEngine | null {
   return {
     add: (v) => {
       views.add(v)
-      meltsChanged = true
-      wake()
+      if (v.visible) {
+        meltsChanged = true
+        scheduleFlush()
+      }
     },
     remove: (v) => {
       views.delete(v)
       lights.delete(v)
       flashes.delete(v)
       // The glass that melted into it lets go.
-      if (v.button === true) {
+      if (v.button === true && (shownButtons.has(v) || nears.has(v))) {
         meltsChanged = true
         wake()
       }
@@ -3538,6 +3818,14 @@ function createEngine(): GlassEngine | null {
 }
 
 let engine: GlassEngine | null | undefined
+
+/** Synchronously checks whether an element is currently laid out inside the viewport. */
+export function isElementInViewport(el: Element): boolean {
+  if (typeof window === 'undefined') return false
+  const r = el.getBoundingClientRect()
+  if (r.width < 1 || r.height < 1) return false
+  return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth
+}
 
 /** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
 export function getGlassEngine(): GlassEngine | null {

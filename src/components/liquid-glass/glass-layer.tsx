@@ -10,6 +10,7 @@ import {
   clamp,
   cohesionSoftness,
   getGlassEngine,
+  isElementInViewport,
   lerp,
   mixRgb,
   rgbCss,
@@ -462,6 +463,30 @@ export function GlassStyles() {
   )
 }
 
+const sameFlat = <T extends Record<string, unknown>>(a?: T, b?: T): boolean => {
+  if (Object.is(a, b)) return true
+  if (!a || !b) return false
+  const ka = Object.keys(a)
+  const kb = Object.keys(b)
+  if (ka.length !== kb.length) return false
+  for (const k of ka) if (!Object.is(a[k], b[k])) return false
+  return true
+}
+
+const sameOptics = (a?: GlassOptics, b?: GlassOptics): boolean => {
+  if (Object.is(a, b)) return true
+  if (!a || !b) return false
+  const ka = Object.keys(a) as (keyof GlassOptics)[]
+  const kb = Object.keys(b) as (keyof GlassOptics)[]
+  if (ka.length !== kb.length) return false
+  for (const k of ka) {
+    if (k === 'dark') {
+      if (!sameFlat(a.dark, b.dark)) return false
+    } else if (!Object.is(a[k], b[k])) return false
+  }
+  return true
+}
+
 export function GlassLayer({
   material = 'clear',
   droplet = 'none',
@@ -492,8 +517,23 @@ export function GlassLayer({
   // Tint, frost and optics are read on every frame: changing them redraws, never rebuilds.
   const tuneRef = useRef({ tint, blur, optics, restHeight })
   tuneRef.current = { tint, blur, optics, restHeight }
+  const committedTuneRef = useRef<{ droplet: GlassDroplet; tint: number; blur: number; optics?: GlassOptics; restHeight?: number } | null>(null)
   const pokeRef = useRef<(() => void) | null>(null)
-  useEffect(() => pokeRef.current?.(), [droplet, tint, blur, optics, restHeight])
+  useEffect(() => {
+    const prev = committedTuneRef.current
+    if (
+      prev &&
+      Object.is(prev.droplet, droplet) &&
+      Object.is(prev.tint, tint) &&
+      Object.is(prev.blur, blur) &&
+      Object.is(prev.restHeight, restHeight) &&
+      sameOptics(prev.optics, optics)
+    ) {
+      return
+    }
+    committedTuneRef.current = { droplet, tint, blur, optics, restHeight }
+    pokeRef.current?.()
+  }, [droplet, tint, blur, optics, restHeight])
   // A pulse plays when the value changes, never for the one the glass was mounted with.
   const pulseRef = useRef<(() => void) | null>(null)
   const pulseHoldRef = useRef(pulseHold)
@@ -513,7 +553,7 @@ export function GlassLayer({
     pulseRef.current?.()
   }, [pulse])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
@@ -542,6 +582,8 @@ export function GlassLayer({
     /** Clear glass: the tint ended up dark (optics.dark applies). */
     let darkGlass = false
     let colorT = 1
+    let colorAt = 0
+    let snapNext = false
     let unpaintable = false
     let sampled = false
     let pressed = false
@@ -646,7 +688,7 @@ export function GlassLayer({
       canvas,
       ctx,
       dirty: true,
-      visible: false,
+      visible: isElementInViewport(host),
       // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
       // button and takes the flash of a press; one that holds still (a card) is a surface.
       button: swell,
@@ -705,9 +747,12 @@ export function GlassLayer({
         setBend(bend ? `${(1 + (by * (growX.x - bendFrom) * h) / Math.max(w, 1)).toFixed(4)} ${(1 + by * (growY.x - bendFrom)).toFixed(4)}` : '')
         // The engine writes the host's scale: this, times the stretch of a pull.
         view.grow = scale.x
-        const fading = 1 - colorT > 0.004
-        colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 24) : 1
-        return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || (clear && live && view.visible)
+        const wasFading = colorT < 1
+        if (wasFading) {
+          const elapsed = performance.now() - colorAt
+          colorT = elapsed >= 100 ? 1 : clamp(elapsed / 100)
+        }
+        return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || wasFading || (clear && live && view.visible)
       },
       lens: (refresh) => {
         if (refresh) {
@@ -765,6 +810,7 @@ export function GlassLayer({
             const oc = (line?.outlineAlpha ?? 0) > 0 ? engine.resolveColor(line?.outlineColor || '#000000') : null
             outline = oc ? { color: [oc[0], oc[1], oc[2]], alpha: clamp((line?.outlineAlpha ?? 0) * oc[3]) } : null
             colorT = 1
+            snapNext = false
             sampled = true
           } else {
             // Read the host's own fill and border with the glass briefly lifted.
@@ -787,15 +833,26 @@ export function GlassLayer({
             unpaintable = cannot || (fill[3] < 0.02 && !nextBorder)
             const now = sampled ? mixRgb(color[0], color[1], colorT) : next
             const nowBorder = sampled && border ? mixRgb(border[0], border[1], colorT) : (nextBorder ?? next)
-            const changed = sampled && (now.some((v, i) => Math.abs(v - next[i]) > 0.004) || !!border !== !!nextBorder)
-            color = [now, next]
-            border = nextBorder ? [nowBorder, nextBorder] : null
+            const changed =
+              !snapNext &&
+              sampled &&
+              (now.some((v, i) => Math.abs(v - next[i]) > 0.004) ||
+                !!border !== !!nextBorder ||
+                (!!nextBorder && nowBorder.some((v, i) => Math.abs(v - nextBorder[i]) > 0.004)))
+            snapNext = false
+            color = [changed ? now : next, next]
+            border = nextBorder ? [changed ? nowBorder : nextBorder, nextBorder] : null
             colorT = changed ? 0 : 1
+            if (changed) colorAt = performance.now()
             sampled = true
             if (changed) engine.wake()
           }
         }
-        if (w < 2 || h < 2) return null
+        if (w < 2 || h < 2) {
+          sampled = false
+          colorT = 1
+          return null
+        }
         if (unpaintable) {
           if (ready) {
             ready = false
@@ -1035,7 +1092,7 @@ export function GlassLayer({
                   // when the colour of the page itself has changed: a theme.)
                   const aged = now - page.at > (live ? 12 : 48)
                   const carried = rides && byScroll
-                  const again = !!page.ctx && (page.stale || (holds ? recoloured : (moved && !rides) || (aged && !carried)))
+                  const again = !!page.ctx && (page.stale || recoloured || (!holds && ((moved && !rides) || (aged && !carried))))
                   clearTimeout(page.timer)
                   page.timer = 0
                   if (page.ctx && again) {
@@ -1140,6 +1197,14 @@ export function GlassLayer({
           scale: rect.width / Math.max(w * px, 1e-3),
         }
       },
+      retheme: (visible, snap) => {
+        page.stale = true
+        if (snap) snapNext = true
+        if (!visible) {
+          sampled = false
+          colorT = 1
+        }
+      },
       drawn: () => {
         if (ready) return
         ready = true
@@ -1154,9 +1219,10 @@ export function GlassLayer({
     const isDisabled = () => host.matches(":disabled, [aria-disabled='true']")
     const dirty = () => {
       view.dirty = true
-      engine.wake()
+      if (view.visible) engine.wake()
     }
     pokeRef.current = dirty
+    committedTuneRef.current = { droplet: dropletRef.current, ...tuneRef.current }
     // The nod: a hover's swell alone, for PULSE seconds. A droplet melting in swells once it is
     // in: pushed while it is still out, its end would stick out past the body's.
     nodRef.current = () => {
@@ -1211,11 +1277,18 @@ export function GlassLayer({
     target.addEventListener('pointerenter', onEnter)
     target.addEventListener('pointerleave', onLeave)
     const io = new IntersectionObserver(([entry]) => {
-      view.visible = entry.isIntersecting
+      const next = entry.isIntersecting
+      if (view.visible === next && (ready || !next)) return
+      view.visible = next
       dirty()
     })
     io.observe(host)
-    const ro = new ResizeObserver(dirty)
+    const ro = new ResizeObserver(() => {
+      const nw = host.offsetWidth
+      const nh = host.offsetHeight
+      if ((ready || !view.visible) && nw === w && nh === h) return
+      dirty()
+    })
     ro.observe(host)
     // The host's owner resized it by hand and says so (see the top of this file).
     host.addEventListener('glass-measure', dirty)
@@ -1238,11 +1311,13 @@ export function GlassLayer({
       const box = e.target instanceof Element ? e.target : null
       if (!box) page.scrolled = true
       else if (box.contains(host)) page.stale = true
+      else if (!view.visible) return
       else {
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
         if (!(a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)) return
       }
+      if (!view.visible) return
       view.repaint = true
       engine.wake()
     }
@@ -1250,6 +1325,7 @@ export function GlassLayer({
     engine.add(view)
 
     return () => {
+      committedTuneRef.current = null
       engine.remove(view)
       clearTimeout(page.timer)
       ctx.clearRect(0, 0, canvas.width, canvas.height)

@@ -169,8 +169,8 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
         <GlassTabs<SignatureSource>
           aria-label="Signature creation method"
           size="md"
-          className="dark w-full bg-white/[0.06]"
-          highlightClassName="bg-[#0A84FF]"
+          className="w-full"
+          highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
           value={activeTab}
           onValueChange={(tab) => {
             setActiveTab(tab);
@@ -491,8 +491,7 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                   <GlassTabs<'white' | 'transparent'>
                     aria-label="Signature preview background"
                     size="sm"
-                    className="dark bg-white/[0.06]"
-                    highlightClassName="bg-[#0A84FF]"
+                    highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                     value={previewBg}
                     onValueChange={setPreviewBg}
                     options={[

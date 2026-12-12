@@ -94,7 +94,7 @@ export function useGlassCap({
       lens.radius = radius * (lens.hy / (BOX / 2))
       return { ...lens, x: MARGIN.x + BOX / 2, y: MARGIN.top + BOX / 2, stretchX: 1, stretchY: 1, shiftX: 0 }
     },
-  })
+  }, [on, box, radius, swell, color])
 
   const canvas: ReactNode = (
     <canvas

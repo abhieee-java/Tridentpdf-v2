@@ -515,7 +515,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
         <GlassTabs<WatermarkMode>
           aria-label="Watermark mode"
           size="md"
-          className="dark max-w-full bg-[#1C1C1E] border border-white/[0.10] [&_button]:px-2.5 sm:[&_button]:px-4 [&_button]:text-xs sm:[&_button]:text-sm"
+          className="max-w-full [&_button]:px-2.5 sm:[&_button]:px-4 [&_button]:text-xs sm:[&_button]:text-sm"
           highlightClassName="bg-rose-600 text-white"
           value={activeMode}
           onValueChange={(mode) => {
@@ -630,11 +630,11 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
             {/* Left Column: Configuration Controls (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
               {/* Type Switcher */}
-              <div className="p-2 bg-[#141416] border border-white/[0.08] rounded-2xl">
+              <div className="p-1.5 bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] rounded-2xl">
                 <GlassTabs<WatermarkType>
                   aria-label="Watermark type"
                   size="md"
-                  className="dark w-full bg-[#1C1C1E]"
+                  className="w-full"
                   highlightClassName="bg-rose-600 text-white"
                   value={watermarkType}
                   onValueChange={setWatermarkType}

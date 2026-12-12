@@ -489,18 +489,18 @@ export const PdfExtractTool: React.FC<PdfExtractToolProps> = ({
 
       {/* EXTRACTION WORKSPACE (WHEN DOCUMENT LOADED) */}
       {pdfBytes && (
-        <div className="bg-[#1C1C1E] border border-white/[0.10] rounded-2xl p-4 xs:p-5 sm:p-6 space-y-6">
+        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-4 xs:p-5 sm:p-6 space-y-6">
           {/* Top Document Summary & Extraction Type Selector */}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#141416] border border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-black/[0.03] dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#0071E3]/12 dark:bg-[#0A84FF]/12 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/20 flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-semibold text-[#F5F5F7] truncate block max-w-[130px] xs:max-w-[200px] sm:max-w-[280px]" title={docName}>
+                <span className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate block max-w-[130px] xs:max-w-[200px] sm:max-w-[280px]" title={docName}>
                   {docName}
                 </span>
-                <span className="text-[11px] text-[#98989D] font-mono tabular-nums block">
+                <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-mono tabular-nums block">
                   {formatFileSize(docFileSize)} • {totalPages} Page(s)
                 </span>
               </div>
@@ -515,7 +515,7 @@ export const PdfExtractTool: React.FC<PdfExtractToolProps> = ({
                 setExtractMode(mode);
                 setHasExtracted(false);
               }}
-              highlightClassName="bg-[#0A84FF] text-white"
+              highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
               options={[
                 { value: 'text', label: 'Text', icon: <FileText className="w-3.5 h-3.5" /> },
                 { value: 'images', label: 'Images', icon: <ImageIcon className="w-3.5 h-3.5" /> },
@@ -525,15 +525,15 @@ export const PdfExtractTool: React.FC<PdfExtractToolProps> = ({
           </div>
 
           {/* Page Range & Controls Configuration Panel */}
-          <div className="p-4 rounded-xl bg-[#141416] border border-white/[0.08] flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="p-4 rounded-xl bg-black/[0.03] dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-4 text-xs">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-semibold text-[#AEAEB2]">Page Range:</span>
+              <span className="font-semibold text-[#6E6E73] dark:text-[#AEAEB2]">Page Range:</span>
               <GlassTabs<'all' | 'custom'>
                 aria-label="Page range selection"
                 size="sm"
                 value={pageRangeType}
                 onValueChange={setPageRangeType}
-                highlightClassName="bg-white/[0.14] text-[#F5F5F7]"
+                highlightClassName="bg-white dark:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] shadow-xs"
                 options={[
                   { value: 'all', label: `All Pages (${totalPages})` },
                   { value: 'custom', label: 'Custom Range' },
@@ -548,8 +548,8 @@ export const PdfExtractTool: React.FC<PdfExtractToolProps> = ({
                   value={customRangeStr}
                   onValueChange={setCustomRangeStr}
                   placeholder="e.g. 1-5, 8"
-                  className="w-32 bg-[#0D0D0F] text-[#F5F5F7]"
-                  inputClassName="font-mono text-xs text-[#F5F5F7] tabular-nums"
+                  className="w-32 bg-white dark:bg-[#0D0D0F] border border-black/[0.08] dark:border-white/[0.10] text-[#1D1D1F] dark:text-[#F5F5F7]"
+                  inputClassName="font-mono text-xs text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums"
                 />
               )}
             </div>
@@ -557,13 +557,13 @@ export const PdfExtractTool: React.FC<PdfExtractToolProps> = ({
             {/* Mode-Specific Quick Filters */}
             {extractMode === 'text' && (
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-[#AEAEB2]">Format:</span>
+                <span className="font-semibold text-[#6E6E73] dark:text-[#AEAEB2]">Format:</span>
                 <GlassTabs<TextExportFormat>
                   aria-label="Text export format"
                   size="sm"
                   value={textFormat}
                   onValueChange={setTextFormat}
-                  highlightClassName="bg-[#0A84FF] text-white"
+                  highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                   options={[
                     { value: 'txt', label: 'TXT' },
                     { value: 'md', label: 'Markdown' },

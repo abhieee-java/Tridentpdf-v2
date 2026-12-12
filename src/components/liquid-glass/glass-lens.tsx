@@ -30,11 +30,11 @@
 //   data-glass-traveling  — paint the selected label as unselected, so it reads under clear glass
 // Without WebGL2 or with reduced motion the highlight simply jumps. COPY VERBATIM. MIT.
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { drawAround } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
-import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
+import { SPRINGS, clamp, getGlassEngine, isElementInViewport, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
 const OPTION_UNITS = 80
@@ -168,7 +168,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const syncRef = useRef<((slide: boolean) => void) | null>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current
     const root = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
@@ -292,6 +292,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     let wasTraveling = false
     const start = () => {
       if (active || !target) return
+      measure()
       place(target)
       active = true
     }
@@ -300,7 +301,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       canvas,
       ctx,
       dirty: false,
-      visible: false,
+      visible: isElementInViewport(root),
       step: (dt, still) => {
         if (!active || !target) return false
         if (still) {
@@ -343,7 +344,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         if (!moving && !pressed && !apart && !engine.lit(view)) stop()
         return moving
       },
-      lens: () => {
+      lens: (refresh) => {
+        if (refresh) measure()
         if (!active || !target) return null
         // Glass that appears apart from the selection grows out of the press, whole and already
         // clear: the open lens, scaled about its centre.
@@ -441,7 +443,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       },
     }
 
-    const measure = (): Box | null => {
+    const measure = (forceUpdateColor = false): Box | null => {
       const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
       const el = hl?.parentElement
       if (!hl || !el) return null
@@ -455,7 +457,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
       const st = getComputedStyle(el)
-      if (!active) selectedColor = st.color
+      if (!active || forceUpdateColor) selectedColor = st.color
       // The corners the highlight shows: its own, or its option's when the option clips it.
       let r = cornerOf(hl, b.width, b.height)
       if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))
@@ -463,8 +465,14 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       const h = b.height
       return { x: b.left - a.left + w / 2, y: b.top - a.top + h / 2, w, h, r: r >= Math.min(w, h) / 2 - 0.5 ? null : r }
     }
+
+    const refreshTheme = () => {
+      measure(true)
+      view.dirty = true
+      engine.wake()
+    }
+
     const sync = (slide: boolean) => {
-      const keepColor = selectedColor
       const old = target
       const next = measure()
       const same =
@@ -475,7 +483,11 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         Math.abs(next.w - old.w) < 0.5 &&
         Math.abs(next.h - old.h) < 0.5 &&
         next.r === old.r
-      if (same) return
+      if (same) {
+        view.dirty = true
+        engine.wake()
+        return
+      }
       // Glass that appeared under the press is the selection's lens from here on: it settles.
       if (apart) {
         apart = leaving = false
@@ -488,7 +500,6 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         if (active && !pressed) stop()
         return
       }
-      selectedColor = keepColor
       start()
       target = next
       engine.wake()
@@ -612,8 +623,17 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     syncOrientation()
     const mo = new MutationObserver(() => syncOrientation())
     mo.observe(root, { attributes: true, attributeFilter: ['aria-orientation', 'data-orientation'] })
+    root.addEventListener('glass-measure', refreshTheme)
+    const themeMo = new MutationObserver(() => refreshTheme())
+    themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] })
+
     const io = new IntersectionObserver(([entry]) => {
-      view.visible = entry.isIntersecting
+      const next = entry.isIntersecting
+      view.visible = next
+      if (next) {
+        view.dirty = true
+        engine.wake()
+      }
     })
     io.observe(root)
     const ro = new ResizeObserver(() => {
@@ -626,6 +646,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     return () => {
       engine.remove(view)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
+      themeMo.disconnect()
+      root.removeEventListener('glass-measure', refreshTheme)
       io.disconnect()
       ro.disconnect()
       mo.disconnect()
@@ -645,7 +667,12 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     }
   }, [disabled, orientation])
 
+  const mountedValueRef = useRef(false)
   useEffect(() => {
+    if (!mountedValueRef.current) {
+      mountedValueRef.current = true
+      return
+    }
     syncRef.current?.(true)
   }, [value])
 

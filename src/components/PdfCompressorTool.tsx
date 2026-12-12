@@ -850,8 +850,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               <GlassTabs<CompressionLevel>
                 aria-label="Batch compression preset"
                 size="sm"
-                className="dark bg-white/[0.06]"
-                highlightClassName="bg-[#0A84FF] text-white"
+                highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                 value={selectedLevel === 'custom' || selectedLevel === 'target_size' ? 'recommended' : selectedLevel}
                 onValueChange={(lvl) => {
                   if (!isBatchCompressing) setSelectedLevel(lvl);
@@ -1079,8 +1078,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 <GlassTabs<CompressionLevel>
                   aria-label="Compression preset level"
                   size="sm"
-                  className="dark w-full bg-white/[0.06]"
-                  highlightClassName="bg-[#0A84FF] text-white"
+                  className="w-full"
+                  highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                   value={selectedLevel}
                   onValueChange={setSelectedLevel}
                   options={[
@@ -1209,8 +1208,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                     <GlassTabs<string>
                       aria-label="Image quality DPI"
                       size="sm"
-                      className="dark w-full bg-white/[0.06]"
-                      highlightClassName="bg-[#0A84FF] text-white"
+                      className="w-full"
+                      highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                       value={String(customDpi)}
                       onValueChange={(v) => setCustomDpi(Number(v))}
                       options={[
@@ -1453,8 +1452,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                           <GlassTabs<'split' | 'side-by-side'>
                             aria-label="Visual comparison mode"
                             size="sm"
-                            className="dark bg-white/[0.06]"
-                            highlightClassName="bg-[#0A84FF] text-white"
+                            highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                             value={compareMode}
                             onValueChange={setCompareMode}
                             options={[

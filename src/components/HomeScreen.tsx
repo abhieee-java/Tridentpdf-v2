@@ -206,9 +206,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const scrollToToolsSection = () => {
+  const scrollToActiveDocOrTools = () => {
     const mobile = window.matchMedia('(max-width: 63.999rem)').matches;
-    revealElement(mobile ? '#mobile-tools-section' : '#studio-tools-section', { offset: 80, onlyIfNotVisible: false, focus: true });
+    revealElement(mobile ? '.mobile-active-doc-card' : '.active-document-hub', { offset: 84, onlyIfNotVisible: true, focus: false });
   };
 
   const [fileError, setFileError] = useState('');
@@ -237,7 +237,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         },
         sampleBytes.buffer.slice(0) as ArrayBuffer
       );
-      if (loaded) scrollToToolsSection();
+      if (loaded) scrollToActiveDocOrTools();
     } catch {
       setFileError('The sample could not be opened. Try again or choose your own PDF.');
     } finally {
@@ -288,7 +288,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     if (tool) {
       onSelectTool(tool);
     } else {
-      scrollToToolsSection();
+      scrollToActiveDocOrTools();
     }
   };
 
@@ -401,20 +401,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </section>
         ) : (
           /* Mobile Active Document Card */
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] text-[#1D1D1F] dark:text-[#F5F5F7] shadow-xs space-y-3 w-full animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5 text-[#0071E3] dark:text-[#0A84FF]" />
+          <div className="mobile-active-doc-card p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] text-[#1D1D1F] dark:text-[#F5F5F7] shadow-xs space-y-3.5 w-full animate-in fade-in duration-200">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 flex items-center justify-center shrink-0 mt-0.5">
+                <FileText className="w-5 h-5 text-[#0071E3] dark:text-[#0A84FF] shrink-0" />
               </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Active PDF
-                </span>
-                <p className="text-xs font-semibold truncate text-[#1D1D1F] dark:text-[#F5F5F7] leading-normal mt-0.5">
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 dark:border-emerald-500/30">
+                  <CheckCircle2 className="w-3 h-3 shrink-0" />
+                  <span>Active PDF</span>
+                </div>
+                <h2 className="text-sm font-semibold truncate text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug" title={documentInfo.name}>
                   {documentInfo.name}
-                </p>
-                <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-mono tabular-nums mt-0.5">
-                  {formatFileSize(documentInfo.fileSize)} · {documentInfo.totalPages > 0 ? `${documentInfo.totalPages} pages` : 'Scanning...'}
+                </h2>
+                <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] font-mono tabular-nums flex items-center gap-1.5">
+                  <span>{formatFileSize(documentInfo.fileSize)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{documentInfo.totalPages > 0 ? `${documentInfo.totalPages} pages` : 'Scanning...'}</span>
                 </p>
               </div>
             </div>
@@ -424,10 +427,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <GlassButton
                   material="tinted"
                   size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex-1 font-semibold bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] text-white rounded-xl"
+                  onClick={onSwitchDocument}
+                  className="flex-1 font-medium text-xs bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.09] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.06] dark:border-white/[0.08] rounded-xl active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 py-2 px-3"
+                  title="Switch to another PDF"
                 >
-                  Switch File
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
+                  <span>Switch File</span>
                 </GlassButton>
               )}
               {onReset && (
@@ -435,9 +440,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   material="tinted"
                   size="sm"
                   onClick={onReset}
-                  className="font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl"
+                  className="font-medium text-xs text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/15 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-500/20 dark:border-rose-500/30 rounded-xl active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 py-2 px-3"
+                  title="Close and clear this PDF"
                 >
-                  Clear
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Clear</span>
                 </GlassButton>
               )}
             </div>
@@ -591,17 +598,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="active-document-hub bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-3xl p-6 text-[#1D1D1F] dark:text-[#F5F5F7] shadow-xs flex items-center justify-between gap-6 animate-in fade-in duration-300">
             <div className="flex items-center gap-4 min-w-0 flex-1">
               <div className="w-12 h-12 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 flex items-center justify-center shrink-0">
-                <FileText className="w-6 h-6 text-[#0071E3] dark:text-[#0A84FF]" />
+                <FileText className="w-6 h-6 text-[#0071E3] dark:text-[#0A84FF] shrink-0" />
               </div>
               
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center gap-2 flex-wrap text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D]">
-                  <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> PDF Ready — Click Any Tool Below
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 dark:border-emerald-500/30">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>PDF Ready — Click Any Tool Below</span>
                   </span>
                   {performanceRating && (
                     <>
-                      <span aria-hidden="true">·</span>
+                      <span aria-hidden="true" className="text-[#86868B]">·</span>
                       <span className="text-[#6E6E73] dark:text-[#98989D]">
                         {performanceRating.label}
                       </span>
@@ -610,30 +618,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </div>
 
                 <h2 
-                  className="text-xl font-bold truncate w-full text-[#1D1D1F] dark:text-[#F5F5F7]" 
+                  className="text-lg sm:text-xl font-bold tracking-tight truncate w-full text-[#1D1D1F] dark:text-[#F5F5F7]" 
                   title={documentInfo.name}
                 >
                   {documentInfo.name}
                 </h2>
 
-                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] font-medium flex items-center gap-1.5">
-                  <span className="font-mono tabular-nums">{formatFileSize(documentInfo.fileSize)}</span>
-                  <span>·</span>
+                <p className="text-xs text-[#6E6E73] dark:text-[#98989D] font-medium flex items-center gap-2 tabular-nums">
+                  <span className="font-mono">{formatFileSize(documentInfo.fileSize)}</span>
+                  <span aria-hidden="true">·</span>
                   <span className="font-mono">{documentInfo.totalPages > 0 ? `${documentInfo.totalPages} pages` : 'Reading pages...'}</span>
                 </p>
               </div>
             </div>
 
             {/* Quick interactive workspace utilities */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0 flex-wrap sm:flex-nowrap">
               {onSwitchDocument && (
                 <GlassButton
                   material="tinted"
                   size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="font-semibold bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.09] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl"
+                  onClick={onSwitchDocument}
+                  className="font-medium text-xs bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.09] dark:hover:bg-white/[0.14] border border-black/[0.06] dark:border-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl active:scale-[0.98] transition-all flex items-center gap-1.5 px-3.5 py-2"
+                  title="Choose another PDF file"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                   <span>Choose Another PDF</span>
                 </GlassButton>
               )}
@@ -643,9 +652,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   material="tinted"
                   size="sm"
                   onClick={onReset}
-                  className="font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl"
+                  className="font-medium text-xs text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/15 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-500/20 dark:border-rose-500/30 rounded-xl active:scale-[0.98] transition-all flex items-center gap-1.5 px-3.5 py-2"
+                  title="Close active PDF"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
                   <span>Close PDF</span>
                 </GlassButton>
               )}
@@ -660,7 +670,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
               Quick actions
             </h3>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
               {recommendedTools.map((tool) => {
                 const targetPath = getPrimaryPathForTool(tool.id);
                 return (
@@ -672,22 +682,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       e.preventDefault();
                       onSelectTool(tool.id);
                     }}
-                    className="p-4 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] hover:border-[#0071E3]/40 dark:hover:border-[#0A84FF]/40 rounded-xl cursor-pointer transition-colors active:scale-98 flex items-center justify-between group no-underline text-inherit"
+                    className="p-3.5 sm:p-4 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] hover:border-[#0071E3]/40 dark:hover:border-[#0A84FF]/40 rounded-2xl cursor-pointer transition-all duration-150 active:scale-[0.98] flex items-center justify-between gap-3 group no-underline text-inherit shadow-2xs hover:shadow-xs"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="directory-icon">
-                        {React.createElement(tool.icon, { className: 'w-4.5 h-4.5' })}
+                      <div className="w-9 h-9 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] group-hover:bg-[#0071E3]/10 dark:group-hover:bg-[#0A84FF]/15 flex items-center justify-center shrink-0 transition-colors">
+                        {React.createElement(tool.icon, { className: 'w-4.5 h-4.5 text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors shrink-0' })}
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors">
                           {tool.name}
                         </h4>
-                        <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] truncate">
+                        <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] truncate leading-tight">
                           {tool.description}
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#86868B] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                    <ArrowRight className="w-4 h-4 text-[#86868B] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] group-hover:translate-x-0.5 transition-all shrink-0 ml-1" />
                   </a>
                 );
               })}

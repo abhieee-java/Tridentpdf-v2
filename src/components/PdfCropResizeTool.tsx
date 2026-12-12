@@ -690,8 +690,8 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
               <GlassTabs<ActiveTab>
                 aria-label="Crop or resize mode"
                 size="lg"
-                className="dark w-full bg-[#141416] border border-white/[0.08]"
-                highlightClassName="bg-[#0A84FF]"
+                className="w-full"
+                highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                 value={activeTab}
                 onValueChange={(tab) => {
                   setActiveTab(tab);
@@ -890,8 +890,8 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                           <GlassTabs<SizeUnit>
                             aria-label="Dimension unit"
                             size="sm"
-                            className="dark w-full bg-[#0D0D0F] border border-white/[0.10]"
-                            highlightClassName="bg-[#0A84FF]"
+                            className="w-full"
+                            highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                             value={customUnit}
                             onValueChange={setCustomUnit}
                             options={[
@@ -912,8 +912,8 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                     <GlassTabs<PageOrientation>
                       aria-label="Page orientation"
                       size="md"
-                      className="dark w-full bg-white/[0.04] border border-white/[0.08]"
-                      highlightClassName="bg-[#0A84FF]"
+                      className="w-full"
+                      highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                       value={orientation}
                       onValueChange={setOrientation}
                       options={[
@@ -929,8 +929,8 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                     <GlassTabs<ResizeBehavior>
                       aria-label="Content scaling"
                       size="md"
-                      className="dark w-full bg-white/[0.04] border border-white/[0.08]"
-                      highlightClassName="bg-[#0A84FF]"
+                      className="w-full"
+                      highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                       value={resizeBehavior}
                       onValueChange={setResizeBehavior}
                       options={[

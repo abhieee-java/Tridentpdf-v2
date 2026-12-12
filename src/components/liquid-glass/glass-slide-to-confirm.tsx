@@ -733,8 +733,8 @@ export function GlassSlideToConfirm({
     let last = 0
     const loop = (now: number) => {
       raf = 0
-      const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60
-      last = now
+      const dt = last ? clamp((now - last) / 1000, 0, 1 / 30) : 1 / 60
+      last = Math.max(last, now)
       if (tick(dt, reduced.matches)) raf = requestAnimationFrame(loop)
       else last = 0
     }

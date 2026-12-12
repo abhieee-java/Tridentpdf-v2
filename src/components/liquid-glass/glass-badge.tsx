@@ -49,10 +49,16 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
       const s = engine.resolveColor(surfaceColorOf(host.parentElement))
       surface = [s[0], s[1], s[2]]
       const had = 'glassReady' in host.dataset
+      const transition = host.style.transition
+      host.style.transition = 'none'
       if (had) delete host.dataset.glassReady
       const st = getComputedStyle(host)
       const p = engine.resolveColor(st.backgroundColor)
-      if (had) host.dataset.glassReady = ''
+      if (had) {
+        host.dataset.glassReady = ''
+        void getComputedStyle(host).backgroundColor
+      }
+      host.style.transition = transition
       paint = rgbCss([p[0], p[1], p[2]])
       ink = st.color
       dot = dotColor ?? st.color
@@ -185,6 +191,9 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
           screenX: box.left + w / 2,
           screenY: box.top + h / 2,
         }
+      },
+      retheme: () => {
+        snap.stale = true
       },
       drawn: () => {
         host.dataset.glassReady = ''

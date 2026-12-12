@@ -980,8 +980,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
               <GlassTabs<'recommended' | 'high' | 'max_quality'>
                 aria-label="Batch image compression preset"
                 size="sm"
-                className="dark bg-white/[0.06]"
-                highlightClassName="bg-amber-600"
+                highlightClassName="bg-amber-600 text-white"
                 value={compressionMode === 'high' || compressionMode === 'max_quality' ? compressionMode : 'recommended'}
                 onValueChange={(mode) => {
                   if (!isBatchCompressing) setCompressionMode(mode);
@@ -1178,8 +1177,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 <GlassTabs<OutputImageFormat>
                   aria-label="Output image format"
                   size="sm"
-                  className="dark bg-white/[0.06]"
-                  highlightClassName="bg-amber-600"
+                  highlightClassName="bg-amber-600 text-white"
                   value={outputFormat}
                   onValueChange={setOutputFormat}
                   options={[
@@ -1376,8 +1374,8 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                   <GlassTabs<string>
                     aria-label="Dimension scaling percentage"
                     size="sm"
-                    className="dark w-full bg-white/[0.06]"
-                    highlightClassName="bg-amber-600"
+                    className="w-full"
+                    highlightClassName="bg-amber-600 text-white"
                     value={String(scalePercent)}
                     onValueChange={(v) => setScalePercent(Number(v))}
                     options={[
@@ -1499,8 +1497,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                     <GlassTabs<string>
                       aria-label="Preview zoom level"
                       size="sm"
-                      className="dark bg-white/[0.06]"
-                      highlightClassName="bg-zinc-700"
+                      highlightClassName="bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white"
                       value={String(previewZoom)}
                       onValueChange={(v) => setPreviewZoom(Number(v))}
                       options={[
@@ -1514,8 +1511,7 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                     <GlassTabs<'split' | 'side' | 'compressed'>
                       aria-label="Visual comparison mode"
                       size="sm"
-                      className="dark bg-white/[0.06]"
-                      highlightClassName="bg-amber-600"
+                      highlightClassName="bg-amber-600 text-white"
                       value={previewTab}
                       onValueChange={setPreviewTab}
                       options={[

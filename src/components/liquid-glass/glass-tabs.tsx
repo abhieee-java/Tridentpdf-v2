@@ -1,5 +1,6 @@
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
 import type { ReactNode } from 'react'
+import { twMerge } from 'tailwind-merge'
 
 import { GlassLens } from './glass-lens'
 
@@ -56,7 +57,12 @@ export function GlassTabs<T extends string>({
       orientation={orientation}
       name={name}
       data-glass-host=""
-      className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-1 ${corners} bg-black/[0.05] p-1 dark:bg-white/[0.08] ${className}`}
+      className={twMerge(
+        'relative isolate inline-flex gap-1 p-1 bg-black/[0.05] dark:bg-white/[0.08]',
+        vertical ? 'flex-col items-stretch' : 'items-center',
+        corners,
+        className
+      )}
     >
       <GlassLens value={value} orientation={orientation} />
       {options.map((o) => {
@@ -76,7 +82,10 @@ export function GlassTabs<T extends string>({
               <span
                 aria-hidden
                 data-glass-highlight=""
-                className={`absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0 ${highlightClassName}`}
+                className={twMerge(
+                  'absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0',
+                  highlightClassName
+                )}
               />
             )}
             {o.icon && <span className="relative z-20 flex">{o.icon}</span>}

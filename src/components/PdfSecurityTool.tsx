@@ -367,8 +367,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
         <GlassTabs<SecurityMode>
           aria-label="Security mode"
           size="lg"
-          className="dark bg-[#1C1C1E] border border-white/[0.10]"
-          highlightClassName="bg-[#0A84FF]"
+          highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
           value={activeMode}
           onValueChange={(mode) => {
             setActiveMode(mode);

@@ -48,6 +48,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         root.classList.remove('dark');
         root.style.colorScheme = 'light';
       }
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll('[data-glass-host]').forEach((host) => {
+          host.dispatchEvent(new Event('glass-measure'));
+        });
+      });
     };
 
     applyTheme();

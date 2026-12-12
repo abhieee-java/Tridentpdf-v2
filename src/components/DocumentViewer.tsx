@@ -472,8 +472,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           <GlassTabs<DocumentViewMode>
             aria-label="Document view mode"
             size="sm"
-            className="dark bg-white/[0.06]"
-            highlightClassName="bg-[#0A84FF]"
+            highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
             value={viewMode}
             onValueChange={(mode) => {
               setViewMode(mode);
