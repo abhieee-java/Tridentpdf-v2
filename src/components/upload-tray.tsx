@@ -3,6 +3,7 @@
 import { CheckIcon, CloudUploadIcon, RotateCwIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type DragEvent, useEffect, useId, useRef, useState } from "react";
+import { GlassButton } from "@/components/liquid-glass";
 import { cn } from "@/lib/utils";
 
 export interface UploadTrayFile {
@@ -302,7 +303,7 @@ export function UploadCard({ upload: u, onRetry, onRemove }: { upload: Upload; o
           {u.status === "error" && <span className="text-destructive-foreground">Connection lost at {Math.round(u.progress * 100)}%</span>}
         </span>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-2">
         <AnimatePresence initial={false} mode="popLayout">
           {u.status === "done" && (
             <motion.span
@@ -317,30 +318,39 @@ export function UploadCard({ upload: u, onRetry, onRemove }: { upload: Upload; o
             </motion.span>
           )}
           {u.status === "error" && (
-            <motion.button
+            <motion.div
               animate={{ scale: 1, opacity: 1 }}
-              aria-label={`Retry ${u.name}`}
-              className="flex h-8 cursor-pointer items-center gap-1 rounded-lg border bg-popover px-2.5 font-medium text-xs outline-none transition-[background-color,scale] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] [&_svg]:size-3.5"
               exit={{ scale: 0.9, opacity: 0 }}
               initial={reduce ? { opacity: 0 } : { scale: 0.9, opacity: 0 }}
               key="retry"
               transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-              onClick={onRetry}
-              type="button"
             >
-              <RotateCwIcon />
-              Retry
-            </motion.button>
+              <GlassButton
+                aria-label={`Retry ${u.name}`}
+                className="rounded-lg bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent"
+                icon={<RotateCwIcon />}
+                iconPosition="start"
+                material="tinted"
+                onClick={onRetry}
+                pull={false}
+                size="sm"
+                type="button"
+              >
+                Retry
+              </GlassButton>
+            </motion.div>
           )}
         </AnimatePresence>
-        <button
+        <GlassButton
           aria-label={`Remove ${u.name}`}
-          className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] [&_svg]:size-3.5"
+          className="w-8 !px-0 rounded-lg bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground"
+          icon={<XIcon />}
+          material="tinted"
           onClick={onRemove}
+          pull={false}
+          size="sm"
           type="button"
-        >
-          <XIcon />
-        </button>
+        />
       </div>
     </motion.li>
   );

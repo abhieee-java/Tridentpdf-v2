@@ -52,6 +52,7 @@ import { setActiveDocument, getActiveDocument } from '../utils/activeDocumentSto
 import { revealElement, scrollToUploadArea } from '../utils/scrollHelper';
 import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText, GlassTabs } from '@/components/liquid-glass';
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 
 interface PdfEditorToolProps {
   initialPdfBytes?: Uint8Array;
@@ -1148,7 +1149,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
                   <GlassTabs<'Helvetica' | 'TimesRoman' | 'Courier'>
                     aria-label="Font family"
-                    size="sm"
+                    size="lg"
                     className="dark bg-[#1C1C1E]"
                     highlightClassName="bg-[#0A84FF] text-white"
                     value={selectedObject?.textData?.fontFamily || fontFamily}
@@ -1171,11 +1172,13 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     ]}
                   />
 
-                  <select
-                    aria-label="Font size"
-                    value={selectedObject?.textData?.fontSize || fontSize}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
+                  <GlassSelect
+                    label="Font size"
+                    name="fontSize"
+                    value={String(selectedObject?.textData?.fontSize || fontSize)}
+                    onValueChange={(raw) => {
+                      if (!raw) return;
+                      const val = parseInt(raw, 10);
                       setFontSize(val);
                       if (selectedObject && selectedObject.textData) {
                         const updated = objects.map((o) =>
@@ -1187,17 +1190,15 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                         pushHistory(updated);
                       }
                     }}
-                    className="bg-[#0D0D0F] text-[#F5F5F7] border border-white/[0.10] rounded-lg px-2 py-1 text-xs font-mono"
-                  >
-                    {[10, 12, 14, 16, 18, 20, 24, 28, 32, 40].map((s) => (
-                      <option key={s} value={s}>
-                        {s}pt
-                      </option>
-                    ))}
-                  </select>
+                    className="dark w-28 gap-0 [&>:first-child]:sr-only"
+                    options={[10, 12, 14, 16, 18, 20, 24, 28, 32, 40].map((s) => ({
+                      value: String(s),
+                      label: `${s}pt`,
+                    }))}
+                  />
 
                   <GlassButtonGroup
-                    size="sm"
+                    size="lg"
                     material="tinted"
                     aria-label="Font style"
                     className="dark bg-white/[0.08] text-[#AEAEB2]"
@@ -1274,13 +1275,14 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     <GlassButton
                       type="button"
                       material="tinted"
-                      size="sm"
+                      size="lg"
                       pull={false}
+                      icon={<Trash2 />}
+                      iconPosition="start"
                       onClick={handleDeleteSelected}
                       className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold ml-auto"
                     >
-                      <Trash2 className="w-3 h-3" />
-                      <span>Delete</span>
+                      Delete
                     </GlassButton>
                   )}
                 </div>
@@ -1384,15 +1386,14 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     />
                   </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <label htmlFor="shape-fill-color-select" className="text-[#98989D]">Fill:</label>
-                    <select
-                      id="shape-fill-color-select"
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#98989D]">Fill:</span>
+                    <GlassSelect
                       name="shapeFillColor"
-                      aria-label="Shape fill color"
+                      label="Shape fill color"
                       value={selectedObject?.shapeData?.fillColor || shapeFillColor}
-                      onChange={(e) => {
-                        const val = e.target.value;
+                      onValueChange={(val) => {
+                        if (!val) return;
                         setShapeFillColor(val);
                         if (selectedObject && selectedObject.shapeData) {
                           const updated = objects.map((o) =>
@@ -1404,27 +1405,29 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                           pushHistory(updated);
                         }
                       }}
-                      className="bg-[#0D0D0F] text-[#F5F5F7] border border-white/[0.10] rounded-lg px-2 py-1 text-xs"
-                    >
-                      <option value="transparent">None (Outline)</option>
-                      <option value="#ffffff">White Fill</option>
-                      <option value="#fee2e2">Light Red</option>
-                      <option value="#e0e7ff">Light Blue</option>
-                      <option value="#fef3c7">Light Amber</option>
-                    </select>
+                      className="dark w-44 gap-0 [&>:first-child]:sr-only"
+                      options={[
+                        { value: 'transparent', label: 'None (Outline)' },
+                        { value: '#ffffff', label: 'White Fill' },
+                        { value: '#fee2e2', label: 'Light Red' },
+                        { value: '#e0e7ff', label: 'Light Blue' },
+                        { value: '#fef3c7', label: 'Light Amber' },
+                      ]}
+                    />
                   </div>
 
                   {selectedObject && (
                     <GlassButton
                       type="button"
                       material="tinted"
-                      size="sm"
+                      size="lg"
                       pull={false}
+                      icon={<Trash2 />}
+                      iconPosition="start"
                       onClick={handleDeleteSelected}
                       className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold ml-auto"
                     >
-                      <Trash2 className="w-3 h-3" />
-                      <span>Delete</span>
+                      Delete
                     </GlassButton>
                   )}
                 </div>

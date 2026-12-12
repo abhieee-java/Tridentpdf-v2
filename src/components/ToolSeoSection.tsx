@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ChevronRight,
   Zap,
@@ -7,9 +7,15 @@ import {
   CheckCircle2,
   Lock,
   ArrowRight,
-  ChevronDown,
   Layers
 } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
+import {
+  GlassAccordion,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion';
 import { SeoPageConfig, getPrimaryPathForTool, getAdditionalSeoLinks } from '../config/seoRegistry';
 import { PDF_JSON_EXAMPLE, PDF_JSON_GUIDE } from '../config/pdfJsonGuide';
 import { getToolById } from '../config/toolRegistry';
@@ -22,11 +28,6 @@ interface ToolSeoSectionProps {
 
 export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitchTool }) => {
   const additionalPages = getAdditionalSeoLinks(config);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  const toggleFaq = (idx: number) => {
-    setOpenFaqIndex(prev => (prev === idx ? null : idx));
-  };
 
   const handleToolNavigation = (tool: AppTool, targetPath: string, e: React.MouseEvent) => {
     if (e.metaKey || e.ctrlKey) return; // Allow opening in new tab naturally
@@ -148,35 +149,24 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
             Frequently Asked Questions About {config.h1Title}
           </h3>
 
-          <div className="space-y-3">
-            {config.faqs.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={idx}
-                  className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl overflow-hidden transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleFaq(idx)}
-                    className="w-full flex items-center justify-between p-4 text-left font-semibold text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#0A84FF] cursor-pointer"
-                  >
-                    <span>{faq.question}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#8E8E93] dark:text-[#98989D] transition-transform duration-200 shrink-0 ${
-                        isOpen ? 'rotate-180 text-[#0071E3] dark:text-[#0A84FF]' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 pb-4 text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D] leading-relaxed border-t border-black/[0.08] dark:border-white/[0.10] pt-3 animate-in fade-in">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <GlassAccordion
+            key={config.path}
+            variant="tiles"
+            tempo="quick"
+            collapsible
+            defaultValue={['faq-0']}
+          >
+            {config.faqs.map((faq, idx) => (
+              <GlassAccordionItem key={idx} value={`faq-${idx}`}>
+                <GlassAccordionTrigger className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {faq.question}
+                </GlassAccordionTrigger>
+                <GlassAccordionContent className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
+                  {faq.answer}
+                </GlassAccordionContent>
+              </GlassAccordionItem>
+            ))}
+          </GlassAccordion>
         </div>
       )}
 
@@ -193,15 +183,23 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({ config, onSwitch
               if (!toolDef) return null;
               const targetPath = getPrimaryPathForTool(tId);
               return (
-                <a
+                <GlassButton
                   key={tId}
-                  href={targetPath}
-                  onClick={(e) => handleToolNavigation(tId, targetPath, e)}
-                  className="px-3 py-1.5 text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#0A84FF] bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.10] rounded-xl transition-all cursor-pointer flex items-center gap-1.5 group"
+                  asChild
+                  material="tinted"
+                  size="sm"
+                  pull={false}
+                  icon={<ArrowRight />}
+                  iconPosition="end"
+                  className="rounded-xl bg-white dark:bg-[#141416] text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#0A84FF] text-xs font-semibold"
                 >
-                  <span>{toolDef.name}</span>
-                  <ArrowRight className="w-3 h-3 text-[#8E8E93] dark:text-[#6E6E73] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] group-hover:translate-x-0.5 transition-transform" />
-                </a>
+                  <a
+                    href={targetPath}
+                    onClick={(e) => handleToolNavigation(tId, targetPath, e)}
+                  >
+                    {toolDef.name}
+                  </a>
+                </GlassButton>
               );
             })}
           </div>

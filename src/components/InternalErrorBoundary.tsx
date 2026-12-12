@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RotateCcw, Home, RefreshCw } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
 import { reportInternalError } from '../utils/internalErrorTracker';
 import { isChunkLoadError, isBotOrCrawler } from '../utils/lazyWithRetry';
 
@@ -87,27 +88,40 @@ export class InternalErrorBoundary extends Component<Props, State> {
 
             <div className="flex items-center justify-center gap-2 pt-2">
               {isChunkError ? (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="md"
+                  pull={false}
+                  icon={<RefreshCw />}
+                  iconPosition="start"
                   onClick={this.handleHardReload}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] active:scale-95 text-white font-semibold text-xs rounded-xl transition-all cursor-pointer"
+                  className="rounded-xl bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white text-xs font-semibold"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Update & Reload</span>
-                </button>
+                  Update &amp; Reload
+                </GlassButton>
               ) : (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="md"
+                  pull={false}
+                  icon={<RotateCcw />}
+                  iconPosition="start"
                   onClick={this.handleReset}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] active:scale-95 text-white font-semibold text-xs rounded-xl transition-all cursor-pointer"
+                  className="rounded-xl bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white text-xs font-semibold"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reload Tool</span>
-                </button>
+                  Reload Tool
+                </GlassButton>
               )}
 
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="md"
+                pull={false}
+                icon={<Home />}
+                iconPosition="start"
                 onClick={() => {
                   this.handleReset();
                   if (typeof window !== 'undefined') {
@@ -117,11 +131,10 @@ export class InternalErrorBoundary extends Component<Props, State> {
                     }
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] active:scale-95 text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold text-xs rounded-xl transition-all cursor-pointer"
+                className="rounded-xl bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-semibold"
               >
-                <Home className="w-3.5 h-3.5" />
-                <span>Return Home</span>
-              </button>
+                Return Home
+              </GlassButton>
             </div>
           </div>
         </div>

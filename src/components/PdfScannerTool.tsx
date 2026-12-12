@@ -805,13 +805,14 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                 {!isCameraAccessing && hasCameraPermission !== false && (
                   <GlassButton
                     type="button"
-                    size="sm"
+                    size={availableVideoDevices.length > 1 ? 'lg' : 'sm'}
                     material="tinted"
+                    pull={false}
                     onClick={() => setIsContinuousMode(!isContinuousMode)}
                     className={
                       isContinuousMode
-                        ? 'bg-emerald-500/20 text-emerald-300 font-semibold'
-                        : 'bg-white/[0.08] text-zinc-300 font-semibold'
+                        ? 'dark bg-emerald-500/20 text-emerald-300 font-semibold'
+                        : 'dark bg-white/[0.08] text-zinc-300 font-semibold'
                     }
                     title="Continuous scanning lets you snap multiple pages rapidly without closing the camera."
                   >
@@ -820,34 +821,38 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                   </GlassButton>
                 )}
                 {!isCameraAccessing && hasCameraPermission !== false && availableVideoDevices.length > 1 && (
-                  <div className="flex items-center gap-1">
-                    <SwitchCamera className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                    <select
-                      value={selectedDeviceId}
-                      onChange={(e) => {
-                        setSelectedDeviceId(e.target.value);
-                        handleStartCamera(e.target.value);
+                  <div className="flex items-center gap-2">
+                    <SwitchCamera className="w-4 h-4 text-zinc-400 shrink-0" />
+                    <GlassSelect
+                      label="Camera device"
+                      value={selectedDeviceId ?? availableVideoDevices[0]?.deviceId ?? ''}
+                      onValueChange={(val) => {
+                        if (!val) return;
+                        setSelectedDeviceId(val);
+                        handleStartCamera(val);
                       }}
-                      className="bg-[#1C1C1E] border border-white/[0.12] text-zinc-200 text-[11px] font-semibold rounded-lg px-2 py-1 max-w-[120px] xs:max-w-[150px] focus:outline-hidden focus:border-[#0A84FF] cursor-pointer transition-colors"
-                    >
-                      {availableVideoDevices.map((device, index) => (
-                        <option key={device.deviceId} value={device.deviceId}>
-                          {device.label || `Camera ${index + 1}`}
-                        </option>
-                      ))}
-                    </select>
+                      className="dark w-40 sm:w-48 gap-0 [&>:first-child]:sr-only"
+                      options={availableVideoDevices.map((device, index) => ({
+                        value: device.deviceId,
+                        label: device.label || `Camera ${index + 1}`,
+                      }))}
+                    />
                   </div>
                 )}
                 <GlassButton
                   type="button"
-                  size="sm"
+                  size={!isCameraAccessing && hasCameraPermission !== false && availableVideoDevices.length > 1 ? 'lg' : 'sm'}
                   material="tinted"
+                  pull={false}
+                  icon={<X />}
                   aria-label="Close camera"
                   onClick={handleStopCamera}
-                  className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-300"
-                >
-                  <X className="w-4 h-4" />
-                </GlassButton>
+                  className={`${
+                    !isCameraAccessing && hasCameraPermission !== false && availableVideoDevices.length > 1
+                      ? 'w-12 !px-0'
+                      : 'w-8 !px-0'
+                  } dark bg-white/[0.08] hover:bg-white/[0.12] text-zinc-300`}
+                />
               </div>
             </div>
 
