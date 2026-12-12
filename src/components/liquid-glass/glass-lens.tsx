@@ -345,7 +345,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         return moving
       },
       lens: (refresh) => {
-        if (refresh) measure()
+        if (refresh) measure(true)
         if (!active || !target) return null
         // Glass that appears apart from the selection grows out of the press, whole and already
         // clear: the open lens, scaled about its centre.
@@ -426,6 +426,11 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
           screenX: box.left + mx.x,
           screenY: box.top + my.x,
         }
+      },
+      retheme: () => {
+        measure(true)
+        view.dirty = true
+        if (view.visible) engine.wake()
       },
       // The flat highlight hides only once the lens has drawn its first frame.
       drawn: () => {
@@ -631,6 +636,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       const next = entry.isIntersecting
       view.visible = next
       if (next) {
+        measure(true)
         view.dirty = true
         engine.wake()
       }

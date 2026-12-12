@@ -1144,8 +1144,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                   <GlassTabs<'Helvetica' | 'TimesRoman' | 'Courier'>
                     aria-label="Font family"
                     size="lg"
-                    className="dark bg-[#1C1C1E]"
-                    highlightClassName="bg-[#0A84FF] text-white"
+                    highlightClassName="bg-[#0071E3] dark:bg-[#0A84FF] text-white"
                     value={selectedObject?.textData?.fontFamily || fontFamily}
                     onValueChange={(val) => {
                       setFontFamily(val);
