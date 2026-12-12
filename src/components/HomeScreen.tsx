@@ -170,7 +170,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const mobileSearchInputRef = useRef<HTMLInputElement | null>(null);
   
   const [selectedToolForUpload, setSelectedToolForUpload] = useState<AppTool | null>(null);
   const [uploadingFileName, setUploadingFileName] = useState<string>('');
@@ -182,9 +181,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   // Set keyboard shortcuts '/' and 'Cmd+K' to focus search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const isFocused =
-        document.activeElement === searchInputRef.current ||
-        document.activeElement === mobileSearchInputRef.current;
+      const isFocused = document.activeElement === searchInputRef.current;
       const target = e.target as HTMLElement;
       const isEditingText =
         target &&
@@ -198,8 +195,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         e.preventDefault();
         searchInputRef.current?.focus();
         searchInputRef.current?.select();
-        mobileSearchInputRef.current?.focus();
-        mobileSearchInputRef.current?.select();
       } else if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -449,32 +444,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         )}
 
-        {/* Mobile Search Input */}
-        <div id="mobile-tools-section" tabIndex={-1} className="relative w-full group/mobsearch scroll-mt-20">
-          <Search className="w-4 h-4 text-[#6E6E73] dark:text-[#98989D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200 group-focus-within/mobsearch:text-[#0071E3] dark:group-focus-within/mobsearch:text-[#0A84FF]" />
-          <input
-            id="mobile-tool-search-input"
-            name="mobileToolSearch"
-            aria-label="Search PDF tools"
-            ref={mobileSearchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search tools by name or task"
-            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] text-xs text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] dark:placeholder-[#98989D] focus:outline-none focus:border-[#0071E3] dark:focus:border-[#0A84FF] focus:ring-2 focus:ring-[#0071E3]/15 font-medium transition-all duration-200"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label="Clear tool search"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:scale-110 active:scale-95 transition-all duration-150 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
+        {/* Mobile Tools Section */}
+        <div id="mobile-tools-section" tabIndex={-1} className="space-y-5 scroll-mt-20 focus:outline-none">
         {/* Mobile Category Chips */}
         {!searchQuery && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar w-full">
@@ -535,6 +506,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             })}
           </div>
         )}
+        </div>
 
         {/* Mobile Compliance Footer Link */}
         <div className="pt-3 pb-1 text-center flex justify-center">
