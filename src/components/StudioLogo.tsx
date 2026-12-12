@@ -14,10 +14,10 @@ export const StudioLogo: React.FC<StudioLogoProps> = ({
 }) => {
   const iconDimensions = {
     sm: 'w-7 h-7',
-    md: 'w-8 h-8 sm:w-8.5 sm:h-8.5',
+    md: 'w-8 h-8 sm:w-9 sm:h-9',
     lg: 'w-10 h-10',
     xl: 'w-12 h-12',
-  }[size] || 'w-8 h-8 sm:w-8.5 sm:h-8.5';
+  }[size] || 'w-8 h-8 sm:w-9 sm:h-9';
 
   const textDimensions = {
     sm: 'text-xs',
@@ -28,6 +28,13 @@ export const StudioLogo: React.FC<StudioLogoProps> = ({
 
   return (
     <div className={`inline-flex items-center gap-2 sm:gap-2.5 shrink-0 ${className}`}>
+      <div className={`${iconDimensions} shrink-0 relative flex items-center justify-center overflow-hidden rounded-xl transition-transform hover:scale-105`}>
+        <img
+          src="/assets/aistudio/Gemini_Generated_Image_olernnolernnoler_df347e3a.png"
+          alt="TridentPDF Logo"
+          className="w-full h-full object-contain"
+        />
+      </div>
       {showText && (
         <div className="flex flex-col text-left justify-center shrink-0 leading-tight">
           <span
