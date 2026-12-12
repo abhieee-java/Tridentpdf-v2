@@ -50,7 +50,7 @@ import {
 } from 'react'
 
 import type { GlassTempo } from './engine'
-import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, followGlass, type GlassMaterial } from './glass-layer'
+import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, followGlass, type GlassLayerProps, type GlassMaterial } from './glass-layer'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
 export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
@@ -66,6 +66,10 @@ export type GlassButtonGroupProps = {
   material?: GlassMaterial
   /** Clear glass: how much tint covers the backdrop (0–1). */
   tint?: number
+  /** Hold and drag: the group follows the pointer a little way and swings back when let go. Default `true`. */
+  pull?: boolean
+  /** Clear glass: extra backdrop margin (px) cached around the group so drags and scrolls shift smoothly. */
+  slack?: GlassLayerProps['slack']
   /** Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop. */
   disabled?: boolean
   /** Whether the arrow keys wrap from the last item to the first (default true). Set on the outermost group. */
@@ -161,6 +165,8 @@ export function GlassButtonGroup({
   size = 'md',
   material = 'tinted',
   tint,
+  pull = true,
+  slack,
   disabled,
   loop,
   tempo,
@@ -194,7 +200,7 @@ export function GlassButtonGroup({
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
-      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} tint={tint} optics={vertical ? STACKED : undefined} />}
+      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} tint={tint} pull={pull} slack={slack} optics={vertical ? STACKED : undefined} />}
       <GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
     </Frame>
   )

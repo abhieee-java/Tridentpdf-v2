@@ -69,12 +69,12 @@ export class InternalErrorBoundary extends Component<Props, State> {
 
             <div className="space-y-1">
               <h3 className="text-base font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
-                {isChunkError ? 'New Version Available' : 'Unexpected Tool Engine Error'}
+                {isChunkError ? 'Update Available' : 'Something went wrong'}
               </h3>
               <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                 {isChunkError
-                  ? 'A newer version of TridentPDF was recently deployed or your network connection was momentarily interrupted. Please refresh to load the latest engine.'
-                  : 'An internal processing issue occurred in this tool. Our automated engineering monitoring has logged this incident and alerted the team.'}
+                  ? 'Please refresh to load the latest version.'
+                  : 'Please reload the tool and try again.'}
               </p>
             </div>
 
@@ -92,7 +92,6 @@ export class InternalErrorBoundary extends Component<Props, State> {
                   type="button"
                   material="tinted"
                   size="md"
-                  pull={false}
                   icon={<RefreshCw />}
                   iconPosition="start"
                   onClick={this.handleHardReload}
@@ -105,7 +104,6 @@ export class InternalErrorBoundary extends Component<Props, State> {
                   type="button"
                   material="tinted"
                   size="md"
-                  pull={false}
                   icon={<RotateCcw />}
                   iconPosition="start"
                   onClick={this.handleReset}
@@ -119,7 +117,6 @@ export class InternalErrorBoundary extends Component<Props, State> {
                 type="button"
                 material="tinted"
                 size="md"
-                pull={false}
                 icon={<Home />}
                 iconPosition="start"
                 onClick={() => {

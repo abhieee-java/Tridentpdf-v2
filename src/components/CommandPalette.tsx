@@ -358,7 +358,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   type="button"
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={() => {
                     localStorage.removeItem(RECENT_TOOLS_KEY);
                     setRecentToolIds([]);

@@ -370,10 +370,10 @@ export const GLOW = {
   reach: 1.65,
   spread: 3,
   /** It stays for at least this long (seconds), comes up at `riseSpeed`, fades at `fadeSpeed` and spreads at `spreadSpeed` (springs: higher = faster). */
-  hold: 0.2,
-  riseSpeed: 60,
-  fadeSpeed: 5.5,
-  spreadSpeed: 5,
+  hold: 0.05,
+  riseSpeed: 120,
+  fadeSpeed: 12,
+  spreadSpeed: 11,
   /**
    * The press that opens a surface: its light grows with the surface until it covers it whole
    * (its reach ends at `cover` × the surface's diagonal). It lets go once the surface is this
@@ -440,15 +440,14 @@ export const MIRROR = {
    * thousand texels: the glass itself reads no more than before. A picture that shows what the
    * last one showed starts nothing.
    */
-  fade: 600,
+  fade: 110,
 }
 
 /**
  * The same light on a small control: a single icon, or a label of about five letters (up to
- * roughly twice as wide as it is tall, as in GOOEY). In between the two sets are blended. The
- * light stays close to the press there, comes up slower and holds until the surface is half open.
+ * roughly twice as wide as it is tall, as in GOOEY). In between the two sets are blended.
  */
-export const GLOW_SMALL: typeof GLOW = { ...GLOW, reach: 0.7, spread: 0.7, riseSpeed: 24, coverUntil: 0.5 }
+export const GLOW_SMALL: typeof GLOW = { ...GLOW, reach: 0.75, spread: 0.75, riseSpeed: 95, coverUntil: 0.5 }
 
 /**
  * The light of a glass lit once by itself and briefly (`light(view, { brief: true })`): the Tabs
@@ -485,28 +484,28 @@ export const LIGHT = {
   sizeMin: 36,
   sizeMax: 180,
   /** A press comes up in about `rise` seconds, overshooting a little (`riseBounce`: 0 = none), and sinks back in `fade` seconds, without bounce. */
-  rise: 0.24,
-  riseBounce: 0.2,
-  fade: 0.42,
+  rise: 0.065,
+  riseBounce: 0.1,
+  fade: 0.18,
 }
 
-/** Every spring the kit uses. Hover width/height bounce out of phase: the glass wobbles like a drop. */
+/** Every spring the kit uses. Real-time, high-surface-tension Liquid Glass springs calibrated for 60–120Hz responsiveness. */
 export const SPRINGS = {
-  press: { omega: 16, zeta: 0.6 },
-  hoverX: { omega: 17, zeta: 0.42 },
-  hoverY: { omega: 12, zeta: 0.34 },
-  /** A droplet separating from the body: slow, one small overshoot. */
-  dropletOut: { omega: 5, zeta: 0.72 },
+  press: { omega: 38, zeta: 0.68 },
+  hoverX: { omega: 36, zeta: 0.6 },
+  hoverY: { omega: 29, zeta: 0.56 },
+  /** A droplet separating from the body: crisp, one subtle overshoot. */
+  dropletOut: { omega: 18, zeta: 0.74 },
   /** The droplet melting back in (pointer leaves or presses). */
-  dropletIn: { omega: 13, zeta: 0.7 },
+  dropletIn: { omega: 30, zeta: 0.76 },
   /** A row of droplets budding off (BUD): the body pulling back, a droplet on its way out, and all of it going back in. */
-  budBody: { omega: 9, zeta: 0.6 },
-  budOut: { omega: 10.8, zeta: 0.75 },
-  budIn: { omega: 31.46, zeta: 1 },
+  budBody: { omega: 22, zeta: 0.7 },
+  budOut: { omega: 24, zeta: 0.76 },
+  budIn: { omega: 40, zeta: 0.96 },
   /** A lens sliding to the newly selected option. */
-  slide: { omega: 14, zeta: 0.75 },
+  slide: { omega: 34, zeta: 0.78 },
   /** A dragged lens following the finger. */
-  drag: { omega: 40, zeta: 0.999 },
+  drag: { omega: 60, zeta: 0.999 },
 } as const
 
 /**
@@ -536,26 +535,26 @@ export const PULL = {
   reachMax: 10,
   /** How fast the band stiffens: 0.55 is a scroll view's. */
   resistance: 0.55,
-  /** Following the pointer takes `follow + followPerPx × the longer side` seconds, without bounce (larger glass is heavier). */
-  follow: 0.18,
-  followPerPx: 5e-4,
-  /** Let go: back to rest in about `release` seconds, overshooting like gel (`releaseBounce`: 0 = none, towards 1 = more). */
-  release: 0.5,
-  releaseBounce: 0.42,
+  /** Following the pointer takes `follow + followPerPx × the longer side` seconds, without bounce (1:1 real-time finger lock). */
+  follow: 0.035,
+  followPerPx: 1e-4,
+  /** Let go: back to rest in about `release` seconds, overshooting like taut liquid gel (`releaseBounce`: 0 = none, towards 1 = more). */
+  release: 0.21,
+  releaseBounce: 0.32,
   /**
    * The stretch along one axis: `stretch × the pull ÷ the glass's size that way`, plus
    * `stretchPerSpeed ×` the pull's own speed and `stretchPerDrift ×` the speed the glass's place
    * on the page moves at (px/s). Small glass stretches by `smallStretchMax` at most, larger by
    * `stretchMax`. Across, the glass thins by the square root of the stretch.
    */
-  stretch: 0.5,
-  stretchPerSpeed: 7e-5,
-  stretchPerDrift: 5e-5,
-  smallStretchMax: 0.2,
-  stretchMax: 0.12,
+  stretch: 0.6,
+  stretchPerSpeed: 9e-5,
+  stretchPerDrift: 6e-5,
+  smallStretchMax: 0.22,
+  stretchMax: 0.14,
   /** The drift speed is smoothed in at this rate while held, and dies out at `driftOut` (per second). */
-  driftIn: 12,
-  driftOut: 10,
+  driftIn: 24,
+  driftOut: 20,
 }
 
 /**
@@ -1844,7 +1843,13 @@ function createEngine(): GlassEngine | null {
   const pictured: Mirrored[] = []
   const mirrored = new Map<GlassView, Mirrored>()
   /** Texels per CSS px of that picture: it is only ever seen blurred. */
-  const AROUND_SCALE = 0.5
+  const coarsePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+  const hwCores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4
+  const hwMem = typeof navigator !== 'undefined' ? ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) : 4
+  const ultraLowEnd = hwCores <= 2 || hwMem <= 2
+  const lowEnd = ultraLowEnd || coarsePointer || hwCores <= 4 || hwMem <= 4
+  const MAX_DPR = ultraLowEnd ? 1 : lowEnd ? 1.25 : 2
+  const AROUND_SCALE = ultraLowEnd ? 0.3 : lowEnd ? 0.35 : 0.5
   /** The views whose picture of the surroundings is going over to a new one: each is drawn on every frame until it has. */
   const turning = new Set<GlassView>()
   /**
@@ -1941,13 +1946,13 @@ function createEngine(): GlassEngine | null {
     gl.generateMipmap(gl.TEXTURE_2D)
   }
   /** It is taken again this often, at most (ms). */
-  const AROUND_EVERY = 400
+  const AROUND_EVERY = lowEnd ? 320 : 200
   /**
    * While something on the page moves or is lit, a picture already taken is kept, at most this long
    * (ms), and taken again once all is still: taken half way, it would keep a neighbour lit by a
    * press after its light has gone (until something took it again). `live` glass does not wait.
    */
-  const AROUND_WAIT = 2000
+  const AROUND_WAIT = lowEnd ? 1200 : 800
   /** Something on the page moved or was lit on the last frame, or so far on this one. */
   let busy = false
   let ranLast = false
@@ -1958,7 +1963,7 @@ function createEngine(): GlassEngine | null {
   gl.bindTexture(gl.TEXTURE_2D, blank.front)
   gl.activeTexture(gl.TEXTURE0)
   /** The page behind a still lens is read again this often while only the light moves (ms). */
-  const REPAINT_EVERY = 120
+  const REPAINT_EVERY = lowEnd ? 140 : 64
   /**
    * While only the light moves, that is for what the pointer changes on the page (a hover under it,
    * and the hover it leaves behind): glass the pointer is not near reads nothing new, so it keeps the
@@ -2611,7 +2616,7 @@ function createEngine(): GlassEngine | null {
       st.width = `${m.width}px`
       st.height = `${m.height}px`
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
     const devW = Math.max(2, Math.round(m.width * dpr))
     const devH = Math.max(2, Math.round(m.height * dpr))
     if (v.canvas.width !== devW || v.canvas.height !== devH) {
@@ -2732,7 +2737,7 @@ function createEngine(): GlassEngine | null {
       const aw = Math.max(2, Math.ceil((m.width + 2 * reach) * AROUND_SCALE))
       const ah = Math.max(2, Math.ceil((m.height + 2 * reach) * AROUND_SCALE))
       const now = performance.now()
-      if (refresh || (f.live && repaint) || a.w !== aw || a.h !== ah || a.reach !== reach) a.due = true
+      if (refresh || ((f.live || (!fresh && !busy)) && repaint) || a.w !== aw || a.h !== ah || a.reach !== reach) a.due = true
       if (a.due && a.w && v.around === 'moving' && !f.live) {
         // What surrounds it is still changing (see `around` on GlassView): the picture it has is
         // kept until that rests, and the one who said so says when.
@@ -3131,13 +3136,19 @@ function createEngine(): GlassEngine | null {
       }
     }
     if (melting && (due.length || regroup)) {
-      const lensOf = new Map<GlassView, GlassLens | null>()
-      for (const d of due) lensOf.set(d.v, d.v.lens(d.refresh))
-      const { changed, regrouped } = cohere(lensOf)
-      // A button whose neighbours moved is drawn again too; one that melts into other glass now (or
-      // no longer) paints what lies behind it again, leaving that glass out (or taking it back in).
-      for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v), d.kept, d.lightOnly && !changed.has(d.v) && !regrouped.has(d.v))
-      for (const v of changed) if (v.visible && !due.some((d) => d.v === v)) draw(v, false, regrouped.has(v), lensOf.get(v))
+      // Skip expensive O(N^2) cohesion pass when only the cursor light shifted and nothing is moving or melted.
+      const needsCohere = regroup || nears.size > 0 || due.some((d) => !d.lightOnly)
+      if (!needsCohere) {
+        for (const d of due) draw(d.v, d.refresh, d.repaint, undefined, d.kept, d.lightOnly)
+      } else {
+        const lensOf = new Map<GlassView, GlassLens | null>()
+        for (const d of due) lensOf.set(d.v, d.v.lens(d.refresh))
+        const { changed, regrouped } = cohere(lensOf)
+        // A button whose neighbours moved is drawn again too; one that melts into other glass now (or
+        // no longer) paints what lies behind it again, leaving that glass out (or taking it back in).
+        for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v), d.kept, d.lightOnly && !changed.has(d.v) && !regrouped.has(d.v))
+        for (const v of changed) if (v.visible && !due.some((d) => d.v === v)) draw(v, false, regrouped.has(v), lensOf.get(v))
+      }
     }
     // A view may have woken the engine during this frame (a popup that has just gone back in
     // does): the next frame is then already asked for, and asking again would start a second

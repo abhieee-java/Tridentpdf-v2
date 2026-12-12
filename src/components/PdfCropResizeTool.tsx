@@ -557,7 +557,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                 PDF Crop & Resize
               </h2>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20">
-                Vector Precision
+                Sharp Quality
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
@@ -579,7 +579,6 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
             type="button"
             material="tinted"
             size="sm"
-            pull={false}
             aria-label="Dismiss notice"
             onClick={() => setErrorMessage(null)}
             className="dark bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
@@ -630,10 +629,10 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
             <div className="mt-8 pt-6 border-t border-white/[0.08] flex items-center justify-center gap-4 text-[11px] text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                100% Client-Side Privacy
+                Private on Device
               </span>
               <span>•</span>
-              <span>Vector Text & Image Preservation</span>
+              <span>Sharp Text &amp; Images</span>
             </div>
           </div>
         ) : (
@@ -660,7 +659,6 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 disabled={isProcessing}
                 onClick={() => fileInputRef.current?.click()}
                 className="dark bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 font-semibold"
@@ -671,7 +669,6 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 disabled={isProcessing}
                 onClick={onOpenUploader || handleReset}
                 className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 font-semibold"
@@ -720,7 +717,6 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={() =>
                         setCropBox({
                           x: 0.05,
@@ -985,7 +981,6 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                 type="button"
                 material="tinted"
                 size="xl"
-                pull={false}
                 disabled={isProcessing}
                 onClick={handleApplyChanges}
                 className="dark w-full bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
@@ -1297,7 +1292,7 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                   </span>
                 </div>
                 <div className="bg-[#1C1C1E] p-3 rounded-xl border border-white/[0.08] col-span-2 sm:col-span-1">
-                  <span className="text-[10px] text-zinc-400 font-semibold block">Vector Quality</span>
+                  <span className="text-[10px] text-zinc-400 font-semibold block">Quality</span>
                   <span className="text-sm font-semibold text-emerald-400 font-mono">100% Intact</span>
                 </div>
               </div>
@@ -1308,7 +1303,6 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                   type="button"
                   material="tinted"
                   size="lg"
-                  pull={false}
                   onClick={handleDownload}
                   className="dark w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
@@ -1320,7 +1314,6 @@ export const PdfCropResizeTool: React.FC<PdfCropResizeToolProps> = ({
                   type="button"
                   material="tinted"
                   size="lg"
-                  pull={false}
                   onClick={handleReset}
                   className="dark w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 hover:text-white font-semibold"
                 >

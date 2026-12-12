@@ -47,14 +47,14 @@ export interface ToolCategoryInfo {
 }
 
 export const TOOL_CATEGORIES: ToolCategoryInfo[] = [
-  { id: 'all', label: 'All Tools', iconName: 'Grid' },
-  { id: 'core', label: 'Most Popular', iconName: 'Scissors' },
-  { id: 'organize', label: 'Edit & Fix Pages', iconName: 'RotateCw' },
-  { id: 'convert', label: 'Convert & Scan', iconName: 'ArrowLeftRight' },
-  { id: 'sign_forms', label: 'Sign & Fill Forms', iconName: 'PenTool' },
-  { id: 'security', label: 'Password & Privacy', iconName: 'Lock' },
-  { id: 'extract_ocr', label: 'Copy Text & Photos', iconName: 'ScanText' },
-  { id: 'ai_smart', label: 'AI Helper Tools', iconName: 'Sparkles' },
+  { id: 'all', label: 'All', iconName: 'Grid' },
+  { id: 'core', label: 'Popular', iconName: 'Scissors' },
+  { id: 'organize', label: 'Edit', iconName: 'RotateCw' },
+  { id: 'convert', label: 'Convert', iconName: 'ArrowLeftRight' },
+  { id: 'sign_forms', label: 'Sign & Forms', iconName: 'PenTool' },
+  { id: 'security', label: 'Privacy', iconName: 'Lock' },
+  { id: 'extract_ocr', label: 'Extract', iconName: 'ScanText' },
+  { id: 'ai_smart', label: 'AI Tools', iconName: 'Sparkles' },
 ];
 
 export interface ToolDefinition {
@@ -79,9 +79,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 1. Merge PDF (Most Popular #1)
   {
     id: 'merge',
-    name: 'Merge PDFs',
+    name: 'Merge PDF',
     shortName: 'Merge PDF',
-    description: 'Put two or more files in the order you want and download one PDF.',
+    description: 'Combine multiple PDFs into one.',
     category: 'core',
     categoryName: 'Most Popular',
     icon: Layers,
@@ -94,9 +94,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 2. Compress PDF (Most Popular #2)
   {
     id: 'compress',
-    name: 'Make a PDF smaller',
+    name: 'Compress PDF',
     shortName: 'Compress PDF',
-    description: 'Choose a file size for email or an upload form.',
+    description: 'Reduce file size for email or upload.',
     category: 'core',
     categoryName: 'Most Popular',
     icon: Minimize2,
@@ -109,9 +109,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 3. Split PDF (Most Popular #3)
   {
     id: 'split',
-    name: 'Split a PDF',
+    name: 'Split PDF',
     shortName: 'Split PDF',
-    description: 'Save selected pages or divide a PDF into several files.',
+    description: 'Extract or divide pages.',
     category: 'core',
     categoryName: 'Most Popular',
     icon: Scissors,
@@ -124,9 +124,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 4. PDF Converter (Most Popular #4)
   {
     id: 'convert',
-    name: 'Convert a PDF',
+    name: 'Convert PDF',
     shortName: 'Convert PDF',
-    description: 'Turn a PDF into a Word file, spreadsheet, slide deck, or image.',
+    description: 'Export to Word, Excel, or images.',
     category: 'convert',
     categoryName: 'Convert & Scan',
     icon: ArrowLeftRight,
@@ -139,9 +139,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 5. Edit PDF
   {
     id: 'edit',
-    name: 'Edit a PDF',
+    name: 'Edit PDF',
     shortName: 'Edit PDF',
-    description: 'Add text, highlight a line, or draw on a page.',
+    description: 'Add text, highlights, or drawings.',
     category: 'organize',
     categoryName: 'Edit & Fix Pages',
     icon: Edit3,
@@ -154,9 +154,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 6. Interactive Sign & Fill
   {
     id: 'sign-fill',
-    name: 'Sign & fill a PDF',
+    name: 'Sign & Fill',
     shortName: 'Sign & Fill',
-    description: 'Add your signature, dates, and check marks.',
+    description: 'Add signatures, dates, and checks.',
     category: 'sign_forms',
     categoryName: 'Sign & Fill Forms',
     icon: PenTool,
@@ -169,9 +169,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 7. Page Organizer
   {
     id: 'organize',
-    name: 'Arrange PDF pages',
+    name: 'Organize Pages',
     shortName: 'Rotate & Reorder',
-    description: 'Rotate, reorder, or remove pages.',
+    description: 'Rotate, reorder, or delete pages.',
     category: 'organize',
     categoryName: 'Edit & Fix Pages',
     icon: RotateCw,
@@ -186,7 +186,7 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     id: 'scanner',
     name: 'Scan to PDF',
     shortName: 'Camera Scanner',
-    description: 'Turn photos of documents or receipts into a PDF.',
+    description: 'Turn document photos into a PDF.',
     category: 'convert',
     categoryName: 'Convert & Scan',
     icon: Scan,
@@ -199,9 +199,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 9. Compress JPG
   {
     id: 'compress-jpg',
-    name: 'Make a JPG smaller',
+    name: 'Compress JPG',
     shortName: 'Compress JPG',
-    description: 'Resize a photo or signature to fit an upload limit.',
+    description: 'Shrink photos to fit KB limits.',
     category: 'convert',
     categoryName: 'Convert & Scan',
     icon: Minimize2,
@@ -216,9 +216,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 10. PDF Security
   {
     id: 'security',
-    name: 'Password-protect a PDF',
+    name: 'Protect & Unlock',
     shortName: 'Password Lock',
-    description: 'Add a password, or unlock a file using its current password.',
+    description: 'Add or remove a PDF password.',
     category: 'security',
     categoryName: 'Password & Privacy',
     icon: Lock,
@@ -231,9 +231,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 11. OCR PDF
   {
     id: 'ocr',
-    name: 'Copy text from a scan',
+    name: 'Scan to Text (OCR)',
     shortName: 'Scan to Text',
-    description: 'Turn words in a scan or photo into text you can search and copy.',
+    description: 'Make scanned PDFs searchable.',
     category: 'extract_ocr',
     categoryName: 'Copy Text & Photos',
     icon: ScanText,
@@ -248,9 +248,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 12. PDF Forms
   {
     id: 'forms',
-    name: 'Fill or create a form',
+    name: 'PDF Forms',
     shortName: 'Fill Forms',
-    description: 'Fill in existing fields or add boxes for others to complete.',
+    description: 'Fill or build interactive fields.',
     category: 'sign_forms',
     categoryName: 'Sign & Fill Forms',
     icon: CheckSquare,
@@ -263,9 +263,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 13. Batch Signer
   {
     id: 'sign',
-    name: 'Sign every page',
+    name: 'Sign All Pages',
     shortName: 'Sign All Pages',
-    description: 'Place the same signature on every page of a PDF.',
+    description: 'Stamp one signature across all pages.',
     category: 'sign_forms',
     categoryName: 'Sign & Fill Forms',
     icon: Stamp,
@@ -278,9 +278,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 14. PDF Crop & Resize
   {
     id: 'crop',
-    name: 'Crop or resize pages',
+    name: 'Crop & Resize',
     shortName: 'Crop & Resize',
-    description: 'Trim the margins or change the paper size to A4, Letter, or Legal.',
+    description: 'Trim margins or switch to A4/Letter.',
     category: 'organize',
     categoryName: 'Edit & Fix Pages',
     icon: Crop,
@@ -293,9 +293,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 15. PDF Watermark
   {
     id: 'watermark',
-    name: 'Add a watermark',
+    name: 'Watermark',
     shortName: 'Watermark',
-    description: 'Put a logo or text such as “Draft” across your pages.',
+    description: 'Add a text or logo stamp.',
     category: 'security',
     categoryName: 'Password & Privacy',
     icon: Stamp,
@@ -308,9 +308,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 16. PDF Redact
   {
     id: 'redact',
-    name: 'Black out private details',
+    name: 'Redact PDF',
     shortName: 'Blackout Info',
-    description: 'Permanently hide names, numbers, or other sensitive information.',
+    description: 'Permanently black out private info.',
     category: 'security',
     categoryName: 'Password & Privacy',
     icon: EyeOff,
@@ -323,9 +323,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 17. PDF Extractor
   {
     id: 'extract',
-    name: 'Save text, tables & images',
+    name: 'Extract Content',
     shortName: 'Save Images/Text',
-    description: 'Download the parts of a PDF you want to reuse.',
+    description: 'Export text, tables, and images.',
     category: 'extract_ocr',
     categoryName: 'Copy Text & Photos',
     icon: Archive,
@@ -338,9 +338,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 18. Webpage to PDF
   {
     id: 'webpage-pdf',
-    name: 'Save a web page as a PDF',
+    name: 'Webpage to PDF',
     shortName: 'Web to PDF',
-    description: 'Paste a link and save the page as a PDF or screenshot.',
+    description: 'Save any link as PDF or image.',
     category: 'convert',
     categoryName: 'Convert & Scan',
     icon: Globe,
@@ -355,9 +355,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 19. PDF Compare
   {
     id: 'compare',
-    name: 'Compare two PDFs',
+    name: 'Compare PDFs',
     shortName: 'Compare PDFs',
-    description: 'View two versions side by side to see what changed.',
+    description: 'Spot differences side by side.',
     category: 'organize',
     categoryName: 'Edit & Fix Pages',
     icon: GitCompare,
@@ -370,9 +370,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 20. PDF Metadata
   {
     id: 'metadata',
-    name: 'Edit file details',
+    name: 'Edit Metadata',
     shortName: 'File Details',
-    description: 'Change or remove the title, author, and other information saved with a PDF.',
+    description: 'Update or remove PDF properties.',
     category: 'security',
     categoryName: 'Password & Privacy',
     icon: Info,
@@ -385,9 +385,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 21. AI Summarizer
   {
     id: 'ai-summarize',
-    name: 'Summarize a PDF',
+    name: 'AI Summary',
     shortName: 'AI Summary',
-    description: 'Get the main points of a document in a short list.',
+    description: 'Key takeaways in seconds.',
     category: 'ai_smart',
     categoryName: 'AI Helper Tools',
     icon: Sparkles,
@@ -401,9 +401,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 22. AI Document Chat
   {
     id: 'ai-chat',
-    name: 'Ask about a PDF',
+    name: 'Ask PDF',
     shortName: 'Ask PDF',
-    description: 'Ask a question about your document and see the pages used for the answer.',
+    description: 'Ask questions with page citations.',
     category: 'ai_smart',
     categoryName: 'AI Helper Tools',
     icon: MessageSquare,
@@ -417,9 +417,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 23. AI PDF Translator
   {
     id: 'ai-translate',
-    name: 'Translate a PDF',
+    name: 'Translate PDF',
     shortName: 'Translate PDF',
-    description: 'Read your document in another language.',
+    description: 'Translate into 50+ languages.',
     category: 'ai_smart',
     categoryName: 'AI Helper Tools',
     icon: Languages,
@@ -433,9 +433,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 24. AI Table & Invoice Extractor
   {
     id: 'ai-extract',
-    name: 'Copy invoice details',
+    name: 'Extract Invoices',
     shortName: 'Extract Bills',
-    description: 'Save invoice items, totals, and tables in a spreadsheet.',
+    description: 'Export bills and tables to Excel.',
     category: 'ai_smart',
     categoryName: 'AI Helper Tools',
     icon: FileSpreadsheet,
@@ -449,9 +449,9 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   // 25. AI Smart PII Redactor
   {
     id: 'ai-redact',
-    name: 'Find private information',
+    name: 'AI Privacy Scan',
     shortName: 'AI Hide Info',
-    description: 'Use AI to find personal details you may want to black out.',
+    description: 'Detect private details to redact.',
     category: 'ai_smart',
     categoryName: 'AI Helper Tools',
     icon: BrainCircuit,

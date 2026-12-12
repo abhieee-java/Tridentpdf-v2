@@ -14,9 +14,9 @@ interface PdfLoadingSkeletonProps {
  * Renders instantly without causing any JS lag or slowing down pdf-lib/pdfjs WebAssembly rendering.
  */
 export const PdfLoadingSkeleton: React.FC<PdfLoadingSkeletonProps> = ({
-  fileName = 'Processing Document...',
+  fileName = 'Opening PDF...',
   fileSize,
-  stepMessage = 'Decoding PDF structure & rasterizing vector page canvases...',
+  stepMessage = 'Preparing pages...',
   pageCountEstimate = 3,
 }) => {
   return (

@@ -128,13 +128,8 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
             </div>
             <div>
               <h3 className="font-semibold text-base text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight leading-tight">
-                Privacy &amp; Cookies
+                Cookies &amp; Privacy
               </h3>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                  Choose privacy preferences
-                </span>
-              </div>
             </div>
           </div>
 
@@ -149,63 +144,49 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
           </button>
         </div>
 
-        {/* Minimal Text: Clear and Reassuring */}
         <p className="text-xs text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
-          Accept all to allow Microsoft Clarity usage analytics and session recordings. You can also use the PDF tools with essential cookies only.
+          Allow optional analytics cookies, or continue with essential cookies only.
         </p>
 
         {/* Expanded 3 Category Options */}
         {isExpanded && (
           <div className="space-y-2.5 pt-1 border-t border-black/[0.08] dark:border-white/[0.08] animate-in fade-in duration-200">
-            {/* Category 1: Essential Local Processing (Always Active) */}
             <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7]">
-                    1. Essential Storage
+                    Essential
                   </span>
                   <span className="text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/15 px-1.5 py-0.5 rounded-md border border-emerald-500/25">
-                    Always Active
+                    Always On
                   </span>
                 </div>
                 <p className="text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-1 leading-snug">
-                  Core client-side WebAssembly execution, cryptographic signatures, and memory cleanup.
+                  Required to open and edit PDFs in your browser.
                 </p>
               </div>
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             </div>
 
-            {/* Category 2: Preferences & Theme */}
-            <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[9px] font-medium text-[#0071E3] dark:text-[#0A84FF] bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 px-1.5 py-0.5 rounded-md">
-                  Functional
-                </span>
-              </div>
+            <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08]">
               <Switch
                 size="sm"
                 color="#0071E3"
                 labelSide="left"
-                label="2. Preferences & Theme"
-                description="Remembers Dark/Light theme mode, recent tools, and document zoom settings in local storage."
+                label="Preferences"
+                description="Saves theme and zoom settings."
                 checked={allowPreferences}
                 onChange={setAllowPreferences}
               />
             </div>
 
-            {/* Category 3: Anonymous Diagnostics */}
-            <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08] space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[9px] font-medium text-amber-700 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-500/15 px-1.5 py-0.5 rounded-md border border-amber-500/25">
-                  Diagnostics
-                </span>
-              </div>
+            <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.08]">
               <Switch
                 size="sm"
                 color="#0071E3"
                 labelSide="left"
-                label="3. Diagnostics and Microsoft Clarity"
-                description="Allow local error diagnostics and Microsoft Clarity usage analytics, including session recordings."
+                label="Analytics"
+                description="Helps improve the site via Microsoft Clarity."
                 checked={allowTelemetry}
                 onChange={setAllowTelemetry}
               />
@@ -271,14 +252,13 @@ export const CookieConsentBar: React.FC<CookieConsentBarProps> = ({
                 <span>Allow Essential Only</span>
               </GlassButton>
 
-              {/* 3. Tertiary Manage Button: Customize (3 Options) */}
               <button
                 type="button"
                 onClick={() => setIsExpanded(true)}
                 className="w-full h-9 text-xs font-semibold text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Sliders className="w-3.5 h-3.5" />
-                <span>Manage Preferences (3 Options)</span>
+                <span>Customize</span>
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
             </>

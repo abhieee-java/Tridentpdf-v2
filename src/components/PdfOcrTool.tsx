@@ -402,14 +402,11 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white tracking-tight">
-                Copy text from a scan
+                Scan to Text (OCR)
               </h2>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 dark:bg-[#0A84FF]/12 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/20">
-                Searchable text layer
-              </span>
             </div>
             <p className="text-xs text-[#6E6E73] dark:text-zinc-400 mt-0.5">
-              Transform scanned, image-only, or photographed PDFs into real searchable documents with transparent text layers.
+              Make scanned PDFs searchable and copyable.
             </p>
           </div>
         </div>
@@ -464,11 +461,11 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
             </div>
 
             <h3 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white mb-1.5">
-              Select or Drop Scanned PDF Document
+              Drop a scanned PDF here
             </h3>
 
-            <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-              Convert scanned pages, photographs, or image PDFs into fully searchable, selectable PDF documents.
+            <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-zinc-400 max-w-sm mx-auto mb-6">
+              Turn scans or photos into searchable text.
             </p>
 
             <div className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs transition-colors">
@@ -591,14 +588,14 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />
-                      Baidu Unlimited-OCR (3B VLM)
+                      Online AI OCR
                     </span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#0071E3]/10 dark:bg-[#0A84FF]/12 text-[#0071E3] dark:text-[#0A84FF] font-semibold">
-                      Deep AI
+                      Cloud
                     </span>
                   </div>
                   <p className="text-[11px] text-[#6E6E73] dark:text-zinc-400 leading-relaxed">
-                    Sends rendered page images to the configured inference endpoint or server bridge. Use local OCR for sensitive files. Results and availability depend on the endpoint.
+                    Uses an online OCR service for complex scans. Use On-Device OCR for private files.
                   </p>
                 </button>
               </div>
@@ -609,7 +606,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-[#1D1D1F] dark:text-white font-semibold flex items-center gap-1.5">
                       <Info className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />
-                      Unlimited-OCR Inference Bridge
+                      Online OCR Server
                     </span>
                     <GlassButton
                       type="button"
@@ -618,7 +615,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                       onClick={() => setShowEndpointConfig(!showEndpointConfig)}
                       className="bg-black/[0.06] hover:bg-black/[0.10] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#0071E3] dark:text-[#0A84FF] font-semibold"
                     >
-                      {showEndpointConfig ? 'Hide Custom Endpoint' : 'Configure Custom Endpoint / Colab URL'}
+                      {showEndpointConfig ? 'Hide URL' : 'Custom Server URL'}
                     </GlassButton>
                   </div>
                   {showEndpointConfig && (
@@ -628,14 +625,14 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                         size="sm"
                         material="tinted"
                         clearable={false}
-                        placeholder="http://127.0.0.1:8000/ocr (or your Google Colab / SGLang GPU URL)"
+                        placeholder="Optional custom server URL"
                         value={unlimitedEndpoint}
                         onValueChange={setUnlimitedEndpoint}
                         className="w-full"
                         inputClassName="font-mono text-xs"
                       />
                       <p className="text-[10px] text-[#6E6E73] dark:text-zinc-400">
-                        Leave blank to route through internal server proxy (defaults to local bridge <code>python scripts/unlimited_ocr_bridge.py</code>).
+                        Leave blank to use the default server.
                       </p>
                     </div>
                   )}
@@ -771,7 +768,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                     color="#0A84FF"
                     checked={deskew}
                     onChange={setDeskew}
-                    label="Auto-Deskew (-5° to +5°)"
+                    label="Auto-Straighten"
                   />
 
                   <Checkbox
@@ -779,21 +776,21 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                     color="#0A84FF"
                     checked={detectTables}
                     onChange={setDetectTables}
-                    label="Table Structure Recognition"
+                    label="Detect Tables"
                   />
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[#6E6E73] dark:text-zinc-400 text-xs shrink-0">Canvas Scale:</span>
+                    <span className="text-[#6E6E73] dark:text-zinc-400 text-xs shrink-0">Scan Detail:</span>
                     <GlassSelect
-                      label={<span className="sr-only">Canvas Scale</span>}
-                      placeholder="375 DPI (Default)"
+                      label={<span className="sr-only">Scan Detail</span>}
+                      placeholder="High (375 DPI)"
                       value={String(dpiScale)}
                       onValueChange={(val) => val && setDpiScale(parseFloat(val))}
                       className="w-48"
                       options={[
-                        { value: '1.5', label: '150 DPI (Fast)' },
-                        { value: '2', label: '300 DPI (High Accuracy)' },
-                        { value: '3', label: '450 DPI (Ultra Fine)' },
+                        { value: '1.5', label: 'Fast (150 DPI)' },
+                        { value: '2', label: 'High (300 DPI)' },
+                        { value: '3', label: 'Maximum (450 DPI)' },
                       ]}
                     />
                   </div>
@@ -860,7 +857,7 @@ export const PdfOcrTool: React.FC<PdfOcrToolProps> = ({
                   {ocrResult.engineUsed === 'unlimited-ocr' ? (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] border border-[#0071E3]/20 dark:border-[#0A84FF]/20">
                       <Sparkles className="w-3 h-3" />
-                      Baidu Unlimited-OCR (3B VLM)
+                      Online AI OCR
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">

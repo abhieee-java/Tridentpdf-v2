@@ -18,6 +18,8 @@ export type GlassButtonProps = {
   tint?: number
   /** Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. Default `true`. */
   pull?: boolean
+  /** Clear glass: extra backdrop margin (px) cached around the button so drags and scrolls shift smoothly without re-walking the DOM every frame. */
+  slack?: number | { x?: number; y?: number; fixedWidth?: boolean }
   /** Render the glass on the single child element (e.g. a router `<Link>`) instead of a `<button>`. */
   asChild?: boolean
   /** `quick`: a label or an icon that changes comes in over 250 ms instead of about 400 (Emil Kowalski's timings). Default: the page's tempo (`setGlassTempo`), else `default`. */
@@ -48,6 +50,7 @@ export function GlassButton({
   iconPosition = 'end',
   tint,
   pull = true,
+  slack,
   asChild = false,
   tempo,
   className = '',
@@ -58,11 +61,12 @@ export function GlassButton({
   // (the stylesheet's order, not the class order, would otherwise decide which one wins).
   const own = asChild ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
   const corners = /(^|\s)!?rounded-/.test(own) ? '' : 'rounded-full'
-  const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]} ${fallback[material]}`
+  const display = /(^|\s)!?(hidden|block|inline-block|flex|inline-flex|grid|inline-grid)(?=\s|$)/.test(own) ? '' : 'inline-flex'
+  const classes = `${display} shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]} ${fallback[material]}`
   // The glass layer must be the host's first child.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} tint={tint} pull={pull} />
+      <GlassLayer material={material} tint={tint} pull={pull} slack={slack} />
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>

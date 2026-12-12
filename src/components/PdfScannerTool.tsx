@@ -243,15 +243,15 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
       let friendlyMessage = `Unable to access camera: ${err?.message || 'Access Denied'}.`;
       
       if (typeof window !== 'undefined' && !window.isSecureContext) {
-        friendlyMessage = "Secure Context Required: Camera access is blocked because this site is not loaded over HTTPS, or the preview iframe restricts device permissions. Please load the application using https:// or click 'Open in New Tab' below to trigger the direct camera permission prompt.";
+        friendlyMessage = "Camera access requires a secure connection (HTTPS). Open this page in a new tab or upload photos instead.";
       } else if (typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        friendlyMessage = "Camera APIs are not supported in this browser environment. You can upload document photos/scans directly instead.";
+        friendlyMessage = "Camera isn't supported here. You can upload photos instead.";
       } else if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError' || err?.message?.toLowerCase().includes('denied')) {
-        friendlyMessage = "Camera permission has been blocked or previously denied. To trigger the prompt again, click the lock icon (🔒) or settings icon in your browser's URL bar, change 'Camera' from 'Block' to 'Allow' (or click 'Reset Permission'), and refresh the page.";
+        friendlyMessage = "Camera permission is blocked. Allow camera access in your browser bar and refresh.";
       } else if (err?.name === 'SecurityError') {
-        friendlyMessage = "Security Restriction: Camera access is blocked. This frequently occurs inside sandboxed iframes. Please try opening the application directly using the direct URL to trigger the camera permission.";
+        friendlyMessage = "Camera access is blocked in this embedded view. Open the app in a new tab or upload photos instead.";
       } else if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
-        friendlyMessage = "No camera hardware detected. Please connect a webcam or upload scanning images instead.";
+        friendlyMessage = "No camera found. You can upload document photos instead.";
       }
       
       setErrorMessage(friendlyMessage);
@@ -356,7 +356,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
       });
       setScannedSessionPageIds((prev) => [...prev, placeholderId]);
 
-      setScannedSessionToast(`Page ${pageNumber} captured! Ingesting...`);
+      setScannedSessionToast(`Page ${pageNumber} added`);
       setTimeout(() => {
         setScannedSessionToast((curr) => curr?.startsWith(`Page ${pageNumber}`) ? null : curr);
       }, 1500);
@@ -629,7 +629,7 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
     if (pages.length === 0) return;
     setIsExporting(true);
     setExportProgress(5);
-    setExportStatusText('Initializing PDF pipeline...');
+    setExportStatusText('Creating PDF...');
     setErrorMessage(null);
 
     try {
@@ -807,7 +807,6 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                     type="button"
                     size={availableVideoDevices.length > 1 ? 'lg' : 'sm'}
                     material="tinted"
-                    pull={false}
                     onClick={() => setIsContinuousMode(!isContinuousMode)}
                     className={
                       isContinuousMode
@@ -843,7 +842,6 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
                   type="button"
                   size={!isCameraAccessing && hasCameraPermission !== false && availableVideoDevices.length > 1 ? 'lg' : 'sm'}
                   material="tinted"
-                  pull={false}
                   icon={<X />}
                   aria-label="Close camera"
                   onClick={handleStopCamera}
@@ -1243,10 +1241,10 @@ export const PdfScannerTool: React.FC<PdfScannerToolProps> = ({ onSwitchTool }) 
               <Scan className="w-8 h-8" />
             </div>
 
-            <div className="space-y-1.5">
-              <h3 className="text-base font-semibold text-white">Document Scanner</h3>
-              <p className="text-xs text-zinc-400 max-w-md mx-auto">
-                Capture high-clarity document scans using your camera or upload photo images (JPG, PNG, WebP). Automatic perspective warping and document enhancement included.
+            <div className="space-y-1">
+              <h3 className="text-base font-semibold text-white">Scan to PDF</h3>
+              <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+                Take a photo or upload images to create a clean PDF.
               </p>
             </div>
 

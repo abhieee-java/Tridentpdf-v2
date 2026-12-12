@@ -54,6 +54,8 @@ import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupTe
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 
+const EDITOR_GLASS_SLACK = { x: 24, y: 180, fixedWidth: true } as const;
+
 interface PdfEditorToolProps {
   initialPdfBytes?: Uint8Array;
   initialDocName?: string;
@@ -807,7 +809,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
             type="button"
             material="tinted"
             size="sm"
-            pull={false}
             aria-label="Dismiss notice"
             onClick={() => setErrorMessage(null)}
             className="dark bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
@@ -858,7 +859,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
             <div className="mt-8 pt-6 border-t border-white/[0.08] flex items-center justify-center gap-4 text-[11px] text-[#98989D]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                100% Client-Side Privacy
+                Private on Device
               </span>
               <span>•</span>
               <span>Fast & High Resolution</span>
@@ -878,7 +879,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 title="Select / Move"
                 onClick={() => {
                   setActiveTool('select');
@@ -897,7 +897,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 title="Add Text"
                 onClick={() => {
                   setActiveTool('text');
@@ -917,7 +916,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 title="Add Image"
                 onClick={() => imageInputRef.current?.click()}
                 className="dark bg-white/[0.08] text-[#AEAEB2] hover:bg-white/[0.14]"
@@ -930,7 +928,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 title="Freehand Draw"
                 onClick={() => {
                   setActiveTool('draw');
@@ -950,7 +947,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 title="Highlight"
                 onClick={() => {
                   setActiveTool('highlight');
@@ -1099,7 +1095,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 disabled={isExporting}
                 onClick={handleExportPdf}
                 className="dark bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
@@ -1121,7 +1116,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={onOpenUploader || handleReset}
                 title="Switch document or select another file"
                 className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold"
@@ -1276,7 +1270,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                       type="button"
                       material="tinted"
                       size="lg"
-                      pull={false}
                       icon={<Trash2 />}
                       iconPosition="start"
                       onClick={handleDeleteSelected}
@@ -1313,7 +1306,7 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
 
                   <div className="w-44">
                     <RangeSlider
-                      label="Pen Width (px)"
+                      label="Pen Size"
                       theme="dark"
                       size="sm"
                       color="#0A84FF"
@@ -1421,7 +1414,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                       type="button"
                       material="tinted"
                       size="lg"
-                      pull={false}
                       icon={<Trash2 />}
                       iconPosition="start"
                       onClick={handleDeleteSelected}
@@ -1445,7 +1437,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     type="button"
                     material="tinted"
                     size="sm"
-                    pull={false}
                     onClick={handleDeleteSelected}
                     className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold"
                   >
@@ -1538,7 +1529,6 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     type="button"
                     material="tinted"
                     size="sm"
-                    pull={false}
                     aria-label="Toggle Thumbnails Sidebar"
                     onClick={() => setShowThumbnails(!showThumbnails)}
                     title="Toggle Thumbnails Sidebar"
@@ -1589,33 +1579,36 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                 </div>
 
                 {/* Page Level Operations */}
-                <div className="flex items-center gap-2">
-                  <GlassButton
+                <GlassButtonGroup
+                  size="sm"
+                  material="tinted"
+                  pull={true}
+                  tempo="quick"
+                  aria-label="Current page actions"
+                  className="dark bg-white/[0.08] text-[#F5F5F7]"
+                >
+                  <GlassButtonGroupItem
                     type="button"
-                    material="tinted"
-                    size="sm"
-                    pull={false}
                     onClick={handleRotateCurrentPage}
+                    aria-label="Rotate this page 90°"
                     title="Rotate this page 90°"
-                    className="dark bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-semibold"
+                    className="font-semibold"
                   >
                     <RotateCw className="w-3.5 h-3.5 text-[#0A84FF]" />
                     <span className="hidden sm:inline">Rotate Page</span>
-                  </GlassButton>
+                  </GlassButtonGroupItem>
 
-                  <GlassButton
+                  <GlassButtonGroupItem
                     type="button"
-                    material="tinted"
-                    size="sm"
-                    pull={false}
                     onClick={handleDeleteCurrentPage}
+                    aria-label="Delete this page"
                     title="Delete this page"
-                    className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 font-semibold"
+                    className="text-rose-400 font-semibold"
                   >
                     <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                     <span className="hidden sm:inline">Delete Page</span>
-                  </GlassButton>
-                </div>
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
               </div>
 
               {/* Scrollable Center Canvas Viewport */}
@@ -1906,6 +1899,115 @@ export const PdfEditorTool: React.FC<PdfEditorToolProps> = ({
                     </svg>
                   )}
                 </div>
+              </div>
+
+              {/* Floating Clear Liquid Glass Dock over Live PDF Editor Canvas */}
+              <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-1.5rem)]">
+                <GlassButtonGroup
+                  aria-label="Floating editor canvas controls"
+                  className="pointer-events-auto flex-wrap justify-center"
+                >
+                  <GlassButtonGroup
+                    aria-label="Floating editor page navigation"
+                    size="sm"
+                    material="clear"
+                    tint={0.22}
+                    pull={true}
+                    slack={EDITOR_GLASS_SLACK}
+                    tempo="quick"
+                  >
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Previous page"
+                      disabled={currentActivePageNum <= 1}
+                      onClick={() => {
+                        const curIdx = visiblePages.findIndex((p) => p.pageIndex === currentPageIndex);
+                        if (curIdx > 0) {
+                          setCurrentPageIndex(visiblePages[curIdx - 1].pageIndex);
+                          setSelectedObjectId(null);
+                        }
+                      }}
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupText className="text-[11px] font-mono font-semibold tabular-nums !px-2">
+                      {currentActivePageNum} / {visiblePages.length}
+                    </GlassButtonGroupText>
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Next page"
+                      disabled={currentActivePageNum >= visiblePages.length}
+                      onClick={() => {
+                        const curIdx = visiblePages.findIndex((p) => p.pageIndex === currentPageIndex);
+                        if (curIdx < visiblePages.length - 1) {
+                          setCurrentPageIndex(visiblePages[curIdx + 1].pageIndex);
+                          setSelectedObjectId(null);
+                        }
+                      }}
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
+
+                  <GlassButtonGroup
+                    aria-label="Floating editor zoom controls"
+                    size="sm"
+                    material="clear"
+                    tint={0.22}
+                    pull={true}
+                    slack={EDITOR_GLASS_SLACK}
+                    tempo="quick"
+                  >
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Zoom out"
+                      title="Zoom Out"
+                      disabled={zoomScale <= 0.6}
+                      onClick={() => setZoomScale((z) => Math.max(0.6, z - 0.15))}
+                    >
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupText className="text-[11px] font-mono font-semibold tabular-nums !px-2">
+                      {Math.round(zoomScale * 100)}%
+                    </GlassButtonGroupText>
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Zoom in"
+                      title="Zoom In"
+                      disabled={zoomScale >= 2.0}
+                      onClick={() => setZoomScale((z) => Math.min(2.0, z + 0.15))}
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
+
+                  <GlassButtonGroup
+                    aria-label="Floating editor quick actions"
+                    size="sm"
+                    material="clear"
+                    tint={0.22}
+                    pull={true}
+                    slack={EDITOR_GLASS_SLACK}
+                    tempo="quick"
+                  >
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Toggle Thumbnails Sidebar"
+                      title="Toggle Thumbnails"
+                      onClick={() => setShowThumbnails(!showThumbnails)}
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Rotate current page 90°"
+                      title="Rotate Page 90°"
+                      onClick={handleRotateCurrentPage}
+                    >
+                      <RotateCw className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
+                </GlassButtonGroup>
               </div>
             </div>
           </div>

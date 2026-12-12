@@ -236,7 +236,6 @@ export const SignatureCreator: React.FC<SignatureCreatorProps> = ({
                     type="button"
                     material="tinted"
                     size="sm"
-                    pull={false}
                     onClick={() => fileInputRef.current?.click()}
                     icon={<RefreshCw className="w-3 h-3" />}
                     className="bg-white/[0.08] text-[#0A84FF] hover:bg-white/[0.12]"

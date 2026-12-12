@@ -435,7 +435,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                       type="button"
                       material="tinted"
                       size="md"
-                      pull={false}
                       aria-label="Decrease number of parts"
                       onClick={() => setNumParts((p) => Math.max(1, p - 1))}
                       disabled={numParts <= 1}
@@ -466,7 +465,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                       type="button"
                       material="tinted"
                       size="md"
-                      pull={false}
                       aria-label="Increase number of parts"
                       onClick={() => setNumParts((p) => p + 1)}
                       className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7]"
@@ -531,7 +529,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                         type="button"
                         material="tinted"
                         size="sm"
-                        pull={false}
                         onClick={() => {
                           const half = Math.ceil(totalPages / 2);
                           setCustomRanges(`1-${half}, ${half + 1}-${totalPages}`);
@@ -546,7 +543,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                         type="button"
                         material="tinted"
                         size="sm"
-                        pull={false}
                         onClick={() => {
                           const p1 = Math.ceil(totalPages / 3);
                           const p2 = Math.ceil((totalPages * 2) / 3);
@@ -561,7 +557,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={() => setCustomRanges(`1, ${totalPages}`)}
                       className="bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] text-xs font-medium tabular-nums"
                     >
@@ -589,7 +584,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                     type="button"
                     material="tinted"
                     size="md"
-                    pull={false}
                     aria-label="Decrease pages per split"
                     onClick={() => setEveryNCount((c) => Math.max(1, c - 1))}
                     disabled={everyNCount <= 1}
@@ -616,7 +610,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                     type="button"
                     material="tinted"
                     size="md"
-                    pull={false}
                     aria-label="Increase pages per split"
                     onClick={() => setEveryNCount((c) => Math.min(totalPages, c + 1))}
                     disabled={everyNCount >= totalPages}
@@ -713,7 +706,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                     type="button"
                     material="tinted"
                     size="sm"
-                    pull={false}
                     onClick={() => {
                       if (splitMode === 'parts') {
                         setNumParts(totalPages);
@@ -757,7 +749,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
             <GlassButton
               material="tinted"
               size="lg"
-              pull={false}
               type="button"
               disabled={!validation.isValid || !activePlans.length || isProcessing}
               onClick={downloadFormat === 'zip' ? handleExportAllZip : handleDownloadAllPdfs}
@@ -856,7 +847,6 @@ export const PdfSplitterTool: React.FC<PdfSplitterToolProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       disabled={isProcessing}
                       onClick={() => handleDownloadSinglePart(plan)}
                       className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold self-start sm:self-center"

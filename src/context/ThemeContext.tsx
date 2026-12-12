@@ -79,6 +79,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     setThemeState(targetTheme);
     setIsDark(targetDark);
+
+    requestAnimationFrame(() => {
+      document.querySelectorAll('[data-glass-host]').forEach((host) => {
+        host.dispatchEvent(new Event('glass-measure'));
+      });
+    });
   };
 
   const setTheme = (newTheme: ThemeMode, e?: React.MouseEvent | MouseEvent) => {

@@ -703,9 +703,9 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-400">Flattened Static:</span>
+              <span className="text-zinc-400">Locked Fields:</span>
               <span className="font-semibold text-zinc-300 font-mono">
-                {flattenOnExport ? 'Yes (Non-editable)' : 'No (Interactive AcroForm)'}
+                {flattenOnExport ? 'Yes (Locked)' : 'No (Editable)'}
               </span>
             </div>
           </div>
@@ -771,16 +771,16 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
               <FileText className="w-6 h-6" />
             </div>
             <span className="text-sm font-semibold text-white mb-1">
-              Select or Drop PDF Document
+              Drop a PDF here
             </span>
             <span className="text-xs text-zinc-400 max-w-sm">
-              Upload any PDF with existing AcroForm fields to fill, or normal PDF to add new form controls.
+              Fill an existing PDF form, or add new fields to any PDF.
             </span>
           </div>
 
           {/* Blank Form Option */}
           <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span className="text-zinc-400 font-medium">Don't have an existing PDF form?</span>
+            <span className="text-zinc-400 font-medium">Need a fresh form?</span>
             <GlassButton
               type="button"
               size="sm"
@@ -789,7 +789,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
               className="bg-white/[0.08] hover:bg-white/[0.14] text-[#0A84FF] font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Start with Blank PDF Canvas</span>
+              <span>Start with Blank PDF</span>
             </GlassButton>
           </div>
         </div>
@@ -1468,7 +1468,7 @@ export const PdfFormsTool: React.FC<PdfFormsToolProps> = ({
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
-            <strong className="text-zinc-200 font-semibold">100% Client-Side Privacy:</strong> Form data and PDF structures are processed locally in your browser memory.
+            <strong className="text-zinc-200 font-semibold">Private:</strong> Form data stays on your device.
           </span>
         </div>
       </div>

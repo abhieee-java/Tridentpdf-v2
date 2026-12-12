@@ -30,6 +30,8 @@ import { DocumentPage, SignatureData, SignaturePlacement, DocumentInfo } from '.
 import { formatFileSize, getPerformanceAssessment } from '../utils/pdfHelper';
 import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText, GlassTabs } from '@/components/liquid-glass';
 
+const VIEWER_GLASS_SLACK = { x: 24, y: 180, fixedWidth: true } as const;
+
 export type DocumentViewMode = 'single' | 'two-page' | 'grid';
 
 interface DocumentViewerProps {
@@ -422,22 +424,12 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           <div className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-[#0A84FF]" />
             <h3 className="text-sm font-semibold text-[#F5F5F7] tracking-tight">
-              Document Canvas
+              Document
             </h3>
           </div>
           <span className="text-xs text-[#F5F5F7] bg-[#141416] px-2.5 py-0.5 rounded-lg border border-white/[0.10] font-medium tabular-nums">
-            {totalPages} {totalPages === 1 ? 'Page' : 'Pages'} Total
+            {totalPages} {totalPages === 1 ? 'page' : 'pages'}
           </span>
-          {totalPages === 1 && (
-            <span className="text-[11px] text-amber-300 bg-amber-500/12 border border-amber-500/25 px-2 py-0.5 rounded-md font-medium">
-              1-Page Loaded
-            </span>
-          )}
-          {totalPages === 2 && (
-            <span className="text-[11px] text-emerald-300 bg-emerald-500/12 border border-emerald-500/25 px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
-              <Check className="w-3 h-3 text-emerald-400" /> 2 Pages Active (Spread Ready)
-            </span>
-          )}
         </div>
 
         {/* View Mode & Zoom Controls */}
@@ -500,10 +492,9 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={onToggleExpand}
-              aria-label={isExpanded ? 'Collapse Canvas to Split View' : 'Expand Canvas to Full Width'}
-              title={isExpanded ? 'Collapse Canvas to Split View' : 'Expand Canvas to Full Width'}
+              aria-label={isExpanded ? 'Exit full width' : 'Full width'}
+              title={isExpanded ? 'Exit full width' : 'Full width'}
               icon={isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
               className={
                 isExpanded
@@ -522,46 +513,43 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           <span className="text-[11px] font-semibold text-[#98989D] uppercase tracking-wider mr-1">
             Quick Stamp:
           </span>
-          <GlassButton
-            type="button"
-            material="tinted"
+          <GlassButtonGroup
+            aria-label="Quick stamp selection"
             size="sm"
-            pull={false}
-            onClick={() => onSelectAllPages && onSelectAllPages(true)}
-            className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-medium text-[11px]"
-          >
-            Stamp All
-          </GlassButton>
-          <GlassButton
-            type="button"
             material="tinted"
-            size="sm"
-            pull={false}
-            onClick={() => onSelectAllPages && onSelectAllPages(false)}
-            className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-medium text-[11px]"
+            pull={true}
+            tempo="quick"
+            className="dark bg-white/[0.08] text-[#F5F5F7]"
           >
-            Clear All
-          </GlassButton>
-          <GlassButton
-            type="button"
-            material="tinted"
-            size="sm"
-            pull={false}
-            onClick={() => onSelectOddPages && onSelectOddPages()}
-            className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-medium text-[11px]"
-          >
-            Odd Pages
-          </GlassButton>
-          <GlassButton
-            type="button"
-            material="tinted"
-            size="sm"
-            pull={false}
-            onClick={() => onSelectEvenPages && onSelectEvenPages()}
-            className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-medium text-[11px]"
-          >
-            Even Pages
-          </GlassButton>
+            <GlassButtonGroupItem
+              type="button"
+              onClick={() => onSelectAllPages && onSelectAllPages(true)}
+              className="font-medium text-[11px]"
+            >
+              Stamp All
+            </GlassButtonGroupItem>
+            <GlassButtonGroupItem
+              type="button"
+              onClick={() => onSelectAllPages && onSelectAllPages(false)}
+              className="font-medium text-[11px]"
+            >
+              Clear All
+            </GlassButtonGroupItem>
+            <GlassButtonGroupItem
+              type="button"
+              onClick={() => onSelectOddPages && onSelectOddPages()}
+              className="font-medium text-[11px]"
+            >
+              Odd Pages
+            </GlassButtonGroupItem>
+            <GlassButtonGroupItem
+              type="button"
+              onClick={() => onSelectEvenPages && onSelectEvenPages()}
+              className="font-medium text-[11px]"
+            >
+              Even Pages
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
         </div>
 
         {/* Action: Add Blank Page or Append Pages */}
@@ -571,7 +559,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={() => {
                 onAddBlankPage();
                 setViewMode('two-page');
@@ -589,7 +576,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={() => {
                 onDuplicatePage(0);
                 setViewMode('two-page');
@@ -607,7 +593,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={onAddMorePagesClick}
               icon={<PlusCircle className="w-3.5 h-3.5" />}
               className="bg-[#0A84FF]/15 text-[#0A84FF] hover:bg-[#0A84FF]/25 font-semibold text-[11px]"
@@ -689,14 +674,13 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               </GlassButtonGroupItem>
             </GlassButtonGroup>
 
-            {/* Page Actions: Stamp Toggle, Rotate, Reorder, Delete */}
+            {/* Page Actions: Stamp Toggle + Cohesive Page Action Group */}
             <div className="flex items-center gap-2 flex-wrap">
               {/* Stamp toggle */}
               <GlassButton
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={() => onTogglePageStamp(activePage.pageNumber)}
                 icon={
                   activePage.isStamped ? (
@@ -714,79 +698,71 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 {activePage.isStamped ? 'Stamped' : 'Skip Stamp'}
               </GlassButton>
 
-              {/* Rotate active page */}
-              {onRotatePage && (
-                <GlassButton
-                  type="button"
-                  material="tinted"
+              {(onRotatePage || onDuplicatePage || (onReorderPage && totalPages > 1) || (onDeletePage && totalPages > 1)) && (
+                <GlassButtonGroup
+                  aria-label="Page actions"
                   size="sm"
-                  pull={false}
-                  onClick={() => onRotatePage(activePage.pageNumber, 90)}
-                  aria-label="Rotate Page 90°"
-                  title="Rotate Page 90°"
-                  icon={<RotateCw className="w-3.5 h-3.5" />}
-                  className="bg-white/[0.08] text-zinc-300 hover:text-white"
-                />
-              )}
+                  material="tinted"
+                  pull={true}
+                  tempo="quick"
+                  className="dark bg-white/[0.08] text-zinc-200"
+                >
+                  {onRotatePage && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      onClick={() => onRotatePage(activePage.pageNumber, 90)}
+                      aria-label="Rotate Page 90°"
+                      title="Rotate Page 90°"
+                    >
+                      <RotateCw className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  )}
 
-              {/* Duplicate page */}
-              {onDuplicatePage && (
-                <GlassButton
-                  type="button"
-                  material="tinted"
-                  size="sm"
-                  pull={false}
-                  onClick={() => onDuplicatePage(activePageIndex)}
-                  aria-label="Duplicate Page"
-                  title="Duplicate Page"
-                  icon={<Copy className="w-3.5 h-3.5" />}
-                  className="bg-white/[0.08] text-zinc-300 hover:text-white"
-                />
-              )}
+                  {onDuplicatePage && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      onClick={() => onDuplicatePage(activePageIndex)}
+                      aria-label="Duplicate Page"
+                      title="Duplicate Page"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  )}
 
-              {/* Reorder Up */}
-              {onReorderPage && activePageIndex > 0 && (
-                <GlassButton
-                  type="button"
-                  material="tinted"
-                  size="sm"
-                  pull={false}
-                  onClick={() => onReorderPage(activePageIndex, activePageIndex - 1)}
-                  aria-label="Move Page Up"
-                  title="Move Page Up"
-                  icon={<ArrowUp className="w-3.5 h-3.5" />}
-                  className="bg-white/[0.08] text-zinc-300 hover:text-white"
-                />
-              )}
+                  {onReorderPage && activePageIndex > 0 && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      onClick={() => onReorderPage(activePageIndex, activePageIndex - 1)}
+                      aria-label="Move Page Up"
+                      title="Move Page Up"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  )}
 
-              {/* Reorder Down */}
-              {onReorderPage && activePageIndex < totalPages - 1 && (
-                <GlassButton
-                  type="button"
-                  material="tinted"
-                  size="sm"
-                  pull={false}
-                  onClick={() => onReorderPage(activePageIndex, activePageIndex + 1)}
-                  aria-label="Move Page Down"
-                  title="Move Page Down"
-                  icon={<ArrowDown className="w-3.5 h-3.5" />}
-                  className="bg-white/[0.08] text-zinc-300 hover:text-white"
-                />
-              )}
+                  {onReorderPage && activePageIndex < totalPages - 1 && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      onClick={() => onReorderPage(activePageIndex, activePageIndex + 1)}
+                      aria-label="Move Page Down"
+                      title="Move Page Down"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  )}
 
-              {/* Delete Page */}
-              {onDeletePage && totalPages > 1 && (
-                <GlassButton
-                  type="button"
-                  material="tinted"
-                  size="sm"
-                  pull={false}
-                  onClick={() => onDeletePage(activePageIndex)}
-                  aria-label="Delete Page"
-                  title="Delete Page"
-                  icon={<Trash2 className="w-3.5 h-3.5" />}
-                  className="bg-rose-600/20 text-rose-400 hover:text-rose-300"
-                />
+                  {onDeletePage && totalPages > 1 && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      onClick={() => onDeletePage(activePageIndex)}
+                      aria-label="Delete Page"
+                      title="Delete Page"
+                      className="text-rose-400 hover:text-rose-300"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  )}
+                </GlassButtonGroup>
               )}
             </div>
           </div>
@@ -828,6 +804,117 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 {/* Render Stamped Signature */}
                 {renderSignatureOverlay(activePage, true)}
               </div>
+            </div>
+
+            {/* Floating Clear Liquid Glass Dock over Live PDF Page Canvas */}
+            <div className="sticky bottom-4 z-30 pointer-events-none flex justify-center -mt-14 pb-2 w-full px-2">
+              <GlassButtonGroup
+                aria-label="Floating PDF canvas controls"
+                className="pointer-events-auto flex-wrap justify-center"
+              >
+                <GlassButtonGroup
+                  aria-label="Floating page navigation"
+                  size="sm"
+                  material="clear"
+                  tint={0.22}
+                  pull={true}
+                  slack={VIEWER_GLASS_SLACK}
+                  tempo="quick"
+                >
+                  <GlassButtonGroupItem
+                    type="button"
+                    aria-label="Previous page"
+                    disabled={activePageIndex === 0}
+                    onClick={() => setActivePageIndex(Math.max(0, activePageIndex - 1))}
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupText className="text-[11px] font-mono font-semibold tabular-nums !px-2">
+                    {activePageIndex + 1} / {totalPages}
+                  </GlassButtonGroupText>
+                  <GlassButtonGroupItem
+                    type="button"
+                    aria-label="Next page"
+                    disabled={activePageIndex >= totalPages - 1}
+                    onClick={() => setActivePageIndex(Math.min(totalPages - 1, activePageIndex + 1))}
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
+
+                <GlassButtonGroup
+                  aria-label="Floating zoom controls"
+                  size="sm"
+                  material="clear"
+                  tint={0.22}
+                  pull={true}
+                  slack={VIEWER_GLASS_SLACK}
+                  tempo="quick"
+                >
+                  <GlassButtonGroupItem
+                    type="button"
+                    aria-label="Zoom out"
+                    title="Zoom Out"
+                    onClick={() => setZoomLevel((z) => Math.max(55, z - 15))}
+                  >
+                    <ZoomOut className="w-3.5 h-3.5" />
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupText className="text-[11px] font-mono font-semibold tabular-nums !px-2">
+                    {zoomLevel}%
+                  </GlassButtonGroupText>
+                  <GlassButtonGroupItem
+                    type="button"
+                    aria-label="Zoom in"
+                    title="Zoom In"
+                    onClick={() => setZoomLevel((z) => Math.min(160, z + 15))}
+                  >
+                    <ZoomIn className="w-3.5 h-3.5" />
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
+
+                <GlassButtonGroup
+                  aria-label="Floating quick page actions"
+                  size="sm"
+                  material="clear"
+                  tint={0.22}
+                  pull={true}
+                  slack={VIEWER_GLASS_SLACK}
+                  tempo="quick"
+                >
+                  <GlassButtonGroupItem
+                    type="button"
+                    aria-label={activePage.isStamped ? 'Skip stamp on page' : 'Stamp this page'}
+                    title={activePage.isStamped ? 'Stamped — click to skip' : 'Skipped — click to stamp'}
+                    onClick={() => onTogglePageStamp(activePage.pageNumber)}
+                  >
+                    {activePage.isStamped ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Circle className="w-3.5 h-3.5 opacity-60" />
+                    )}
+                  </GlassButtonGroupItem>
+                  {onRotatePage && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Rotate Page 90°"
+                      title="Rotate Page 90°"
+                      onClick={() => onRotatePage(activePage.pageNumber, 90)}
+                    >
+                      <RotateCw className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  )}
+                  {onToggleExpand && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label={isExpanded ? 'Collapse Canvas' : 'Expand Canvas'}
+                      title={isExpanded ? 'Collapse Canvas' : 'Expand Canvas'}
+                      onClick={onToggleExpand}
+                    >
+                      {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                    </GlassButtonGroupItem>
+                  )}
+                </GlassButtonGroup>
+              </GlassButtonGroup>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#98989D] mt-3 text-center">
@@ -900,7 +987,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   type="button"
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={() => onSwapPages(0, 1)}
                   icon={<ArrowLeftRight className="w-3.5 h-3.5 text-[#0A84FF]" />}
                   className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-xs font-semibold"
@@ -915,7 +1001,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   type="button"
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={() => onRotateAllPages(90)}
                   icon={<RotateCw className="w-3 h-3" />}
                   className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] text-xs font-medium"
@@ -1186,7 +1271,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                         type="button"
                         material="tinted"
                         size="sm"
-                        pull={false}
                         onClick={onAddBlankPage}
                         icon={<Plus className="w-4 h-4" />}
                         className="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
@@ -1200,7 +1284,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                         type="button"
                         material="tinted"
                         size="sm"
-                        pull={false}
                         onClick={() => onDuplicatePage(0)}
                         icon={<Copy className="w-3.5 h-3.5 text-zinc-400" />}
                         className="w-full bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 text-xs font-semibold"
@@ -1214,7 +1297,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                         type="button"
                         material="tinted"
                         size="sm"
-                        pull={false}
                         onClick={onAddMorePagesClick}
                         icon={<UploadCloud className="w-3.5 h-3.5 text-[#0A84FF]" />}
                         className="w-full bg-[#0A84FF]/15 hover:bg-[#0A84FF]/25 text-[#0A84FF] text-xs font-medium"
@@ -1226,6 +1308,95 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Floating Clear Liquid Glass Dock over Live Two-Page Spread Canvas */}
+          <div className="sticky bottom-4 z-30 pointer-events-none flex justify-center -mt-14 pb-2 w-full px-2">
+            <GlassButtonGroup
+              aria-label="Floating spread canvas controls"
+              className="pointer-events-auto flex-wrap justify-center"
+            >
+              <GlassButtonGroup
+                aria-label="Floating spread navigation"
+                size="sm"
+                material="clear"
+                tint={0.22}
+                pull={true}
+                slack={VIEWER_GLASS_SLACK}
+                tempo="quick"
+              >
+                <GlassButtonGroupItem
+                  type="button"
+                  aria-label="Previous spread"
+                  disabled={spreadIndex <= 0}
+                  onClick={() => {
+                    const nextIndex = Math.max(0, spreadIndex - 2);
+                    setSpreadIndex(nextIndex);
+                    setActivePageIndex(nextIndex);
+                  }}
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </GlassButtonGroupItem>
+                <GlassButtonGroupText className="text-[11px] font-mono font-semibold tabular-nums !px-2">
+                  {leftPageIndex + 1}–{rightPage ? rightPageIndex + 1 : '—'} / {Math.max(2, totalPages)}
+                </GlassButtonGroupText>
+                <GlassButtonGroupItem
+                  type="button"
+                  aria-label="Next spread"
+                  disabled={spreadIndex + 2 >= totalPages}
+                  onClick={() => {
+                    const nextIndex = Math.min(totalPages - 1, spreadIndex + 2);
+                    setSpreadIndex(nextIndex);
+                    setActivePageIndex(nextIndex);
+                  }}
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
+
+              {(onSwapPages || onRotateAllPages || onToggleExpand) && (
+                <GlassButtonGroup
+                  aria-label="Floating spread actions"
+                  size="sm"
+                  material="clear"
+                  tint={0.22}
+                  pull={true}
+                  slack={VIEWER_GLASS_SLACK}
+                  tempo="quick"
+                >
+                  {totalPages === 2 && onSwapPages && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Swap Pages 1 and 2"
+                      title="Swap Page 1 and Page 2"
+                      onClick={() => onSwapPages(0, 1)}
+                    >
+                      <ArrowLeftRight className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  )}
+                  {onRotateAllPages && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label="Rotate All Pages 90°"
+                      title="Rotate all pages 90°"
+                      onClick={() => onRotateAllPages(90)}
+                    >
+                      <RotateCw className="w-3.5 h-3.5" />
+                    </GlassButtonGroupItem>
+                  )}
+                  {onToggleExpand && (
+                    <GlassButtonGroupItem
+                      type="button"
+                      aria-label={isExpanded ? 'Collapse Canvas' : 'Expand Canvas'}
+                      title={isExpanded ? 'Collapse Canvas' : 'Expand Canvas'}
+                      onClick={onToggleExpand}
+                    >
+                      {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                    </GlassButtonGroupItem>
+                  )}
+                </GlassButtonGroup>
+              )}
+            </GlassButtonGroup>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-zinc-400 mt-4 text-center">
@@ -1357,7 +1528,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={() => {
                 setActivePageIndex(idx);
                 if (viewMode === 'two-page') {
@@ -1387,7 +1557,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={() => {
                 onAddBlankPage();
                 setViewMode('two-page');
@@ -1405,7 +1574,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <span
             className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-[#98989D] bg-[#141416] px-2 py-1 rounded-lg border border-white/[0.10] tabular-nums"
-            title={`Total Document Weight: ${formatFileSize(effectiveFileSize)}`}
+            title={`File size: ${formatFileSize(effectiveFileSize)}`}
           >
             <HardDrive className="w-3 h-3 text-[#0A84FF]" />
             {formatFileSize(effectiveFileSize)}
@@ -1415,7 +1584,6 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={() => onRotateAllPages(90)}
               icon={<RotateCw className="w-3 h-3" />}
               className="text-[11px] font-medium text-[#F5F5F7] bg-white/[0.08] hover:bg-white/[0.14] shrink-0"

@@ -583,7 +583,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
 
       if (!result.verificationPassed) {
         setErrorMessage(
-          'Security Verification Alert: Some sensitive content could still be detected in text streams. Redaction was blocked.'
+          'Redaction blocked: some hidden text could still be read. Please try again.'
         );
         return;
       }
@@ -715,24 +715,23 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
             Apply Permanent Redactions?
           </GlassDialogTitle>
           <GlassDialogDescription className="text-center text-[#98989D] text-xs leading-relaxed">
-            Redaction permanently removes the selected content and cannot be undone in the exported PDF.
-            Every page becomes an image, including pages without redactions. The export removes searchable text, form fields, attachments and original metadata.
+            Selected areas will be permanently blacked out and cannot be undone. Pages will be saved as flat images so hidden text cannot be copied.
           </GlassDialogDescription>
 
           <div className="p-3 bg-[#141416] rounded-xl border border-white/[0.08] text-xs space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-[#98989D]">Total Redactions Marked:</span>
+              <span className="text-[#98989D]">Marked areas:</span>
               <span className="font-semibold text-rose-400 font-mono tabular-nums">{redactions.length}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#98989D]">Pages Affected:</span>
+              <span className="text-[#98989D]">Pages affected:</span>
               <span className="font-semibold text-[#F5F5F7] font-mono tabular-nums">
-                {new Set(redactions.map((r) => r.pageIndex)).size} page(s)
+                {new Set(redactions.map((r) => r.pageIndex)).size}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#98989D]">Metadata Sanitization:</span>
-              <span className="font-semibold text-emerald-400 font-mono">Enabled (Purged)</span>
+              <span className="text-[#98989D]">Hidden file info:</span>
+              <span className="font-semibold text-emerald-400 font-mono">Removed</span>
             </div>
           </div>
 

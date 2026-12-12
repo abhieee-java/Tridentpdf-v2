@@ -408,7 +408,7 @@ export const PdfMetadataTool: React.FC<PdfMetadataToolProps> = ({
           <div className="space-y-1.5">
             <h3 className="text-xl font-semibold text-[#F5F5F7]">Metadata Updated</h3>
             <p className="text-xs text-[#98989D]">
-              Document properties have been successfully written and verified in the PDF stream.
+              Document details saved.
             </p>
           </div>
 

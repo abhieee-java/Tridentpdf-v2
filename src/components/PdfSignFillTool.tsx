@@ -72,6 +72,8 @@ import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 
+const SIGNFILL_GLASS_SLACK = { x: 24, y: 180, fixedWidth: true } as const;
+
 interface PdfSignFillToolProps {
   initialPdfBytes?: Uint8Array;
   initialDocName?: string;
@@ -955,8 +957,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
             <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <div className="text-xs text-amber-200/90 leading-relaxed">
-                <strong className="text-amber-300 font-semibold block mb-0.5">Cryptographic Digital Signature Detected</strong>
-                This PDF contains an official digital signature (DSC / e-Sign). Stamping signatures, text, or modifying pages will alter byte ranges and invalidate the cryptographic signature verification on government portals.
+                <strong className="text-amber-300 font-semibold block mb-0.5">Digitally Signed PDF</strong>
+                Editing or stamping this file will break its existing digital signature.
               </div>
             </div>
           )}
@@ -1327,7 +1329,8 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
           )}
 
           {/* MAIN PDF CANVAS WORKSPACE */}
-          <div className="w-full overflow-auto p-4 sm:p-8 bg-[#0D0D0F] rounded-3xl border border-white/[0.08] flex items-center justify-center min-h-[600px] relative">
+          <div className="relative w-full">
+          <div className="w-full overflow-auto p-4 sm:p-8 pb-20 bg-[#0D0D0F] rounded-3xl border border-white/[0.08] flex items-center justify-center min-h-[600px] relative">
             {isRenderingPage && (
               <div className="absolute inset-0 z-20 bg-black/50 backdrop-blur-xs flex items-center justify-center">
                 <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1C1C1E] border border-white/[0.10] text-[#0A84FF] text-xs font-semibold tabular-nums">
@@ -1477,6 +1480,83 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
             </div>
           </div>
 
+          {/* Floating Clear Liquid Glass Dock over Live Fill & Sign PDF Canvas */}
+          <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-1.5rem)]">
+            <GlassButtonGroup
+              aria-label="Floating sign and fill canvas controls"
+              className="pointer-events-auto flex-wrap justify-center"
+            >
+              <GlassButtonGroup
+                aria-label="Floating page navigation"
+                size="sm"
+                material="clear"
+                tint={0.22}
+                pull={true}
+                slack={SIGNFILL_GLASS_SLACK}
+                tempo="quick"
+              >
+                <GlassButtonGroupItem
+                  type="button"
+                  aria-label="Previous page"
+                  disabled={currentPage <= 1}
+                  onClick={goToPrevPage}
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </GlassButtonGroupItem>
+                <GlassButtonGroupText className="text-[11px] font-mono font-semibold tabular-nums !px-2">
+                  {currentPage} / {totalPages}
+                </GlassButtonGroupText>
+                <GlassButtonGroupItem
+                  type="button"
+                  aria-label="Next page"
+                  disabled={currentPage >= totalPages}
+                  onClick={goToNextPage}
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
+
+              <GlassButtonGroup
+                aria-label="Floating zoom controls"
+                size="sm"
+                material="clear"
+                tint={0.22}
+                pull={true}
+                slack={SIGNFILL_GLASS_SLACK}
+                tempo="quick"
+              >
+                <GlassButtonGroupItem
+                  type="button"
+                  aria-label="Zoom out"
+                  title="Zoom Out"
+                  onClick={() => setZoomScale((prev) => Math.max(0.6, Number((prev - 0.15).toFixed(2))))}
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </GlassButtonGroupItem>
+                <GlassButtonGroupText className="text-[11px] font-mono font-semibold tabular-nums !px-2">
+                  {Math.round(zoomScale * 100)}%
+                </GlassButtonGroupText>
+                <GlassButtonGroupItem
+                  type="button"
+                  aria-label="Zoom in"
+                  title="Zoom In"
+                  onClick={() => setZoomScale((prev) => Math.min(2.0, Number((prev + 0.15).toFixed(2))))}
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </GlassButtonGroupItem>
+                <GlassButtonGroupItem
+                  type="button"
+                  aria-label="Reset zoom to 100%"
+                  title="Fit Width (100%)"
+                  onClick={() => setZoomScale(1.0)}
+                >
+                  Fit
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
+            </GlassButtonGroup>
+          </div>
+          </div>
+
           {/* EXPORT ACTION FOOTER BAR */}
           <div className="p-4 rounded-3xl bg-[#1C1C1E] border border-white/[0.10] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -1487,7 +1567,7 @@ export const PdfSignFillTool: React.FC<PdfSignFillToolProps> = ({
                 color="#0A84FF"
                 checked={flattenExport}
                 onChange={setFlattenExport}
-                label="Flatten document before download (makes annotations permanent)"
+                label="Lock annotations before download (cannot be edited later)"
               />
             </div>
 

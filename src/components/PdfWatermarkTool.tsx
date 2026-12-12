@@ -511,11 +511,11 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
       )}
 
       {/* Mode Selector (Segmented Control) */}
-      <div className="flex items-center justify-center">
+      <div className="flex items-center justify-center max-w-full">
         <GlassTabs<WatermarkMode>
           aria-label="Watermark mode"
-          size="lg"
-          className="dark bg-[#1C1C1E] border border-white/[0.10]"
+          size="md"
+          className="dark max-w-full bg-[#1C1C1E] border border-white/[0.10] [&_button]:px-2.5 sm:[&_button]:px-4 [&_button]:text-xs sm:[&_button]:text-sm"
           highlightClassName="bg-rose-600 text-white"
           value={activeMode}
           onValueChange={(mode) => {
@@ -572,10 +572,10 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
             <div className="mt-8 pt-6 border-t border-white/[0.08] flex items-center justify-center gap-4 text-[11px] text-[#98989D]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                100% Client-Side Privacy
+                Private on Device
               </span>
               <span>•</span>
-              <span>Vector Quality Preservation</span>
+              <span>Sharp Text &amp; Graphics</span>
             </div>
           </div>
         ) : (
@@ -602,7 +602,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 disabled={isProcessing}
                 onClick={() => fileInputRef.current?.click()}
                 className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7]"
@@ -613,7 +612,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 disabled={isProcessing}
                 onClick={onOpenUploader || handleReset}
                 icon={<Trash2 className="w-3.5 h-3.5" />}
@@ -670,7 +668,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                           type="button"
                           material="tinted"
                           size="sm"
-                          pull={false}
                           onClick={() => setWatermarkText(t)}
                           className={`text-[11px] font-semibold ${
                             watermarkText === t
@@ -747,7 +744,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                           type="button"
                           material="tinted"
                           size="sm"
-                          pull={false}
                           onClick={() => imageInputRef.current?.click()}
                           className="bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7]"
                         >
@@ -821,7 +817,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={() => setRotation(rotation === -45 ? 0 : rotation === 0 ? 45 : -45)}
                       className="bg-white/[0.08] hover:bg-white/[0.14] text-[#AEAEB2] font-mono text-[10px]"
                     >
@@ -1099,7 +1094,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                   type="button"
                   material="tinted"
                   size="lg"
-                  pull={false}
                   onClick={handleDownload}
                   icon={<Download className="w-4 h-4" />}
                   className="w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
@@ -1111,7 +1105,6 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
                   type="button"
                   material="tinted"
                   size="lg"
-                  pull={false}
                   onClick={handleReset}
                   className="w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F5F7] font-semibold text-xs"
                 >

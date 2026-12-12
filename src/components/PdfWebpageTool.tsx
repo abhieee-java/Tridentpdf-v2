@@ -160,7 +160,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
     abortControllerRef.current = controller;
 
     setIsLoading(true);
-    setLoadingStep('Validating address & dispatching to server-side engine...');
+    setLoadingStep('Loading webpage...');
 
     try {
       // Direct call to /api/webpage-to-pdf via robust client engine
@@ -267,23 +267,12 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
       <div className="relative rounded-3xl bg-[#1C1C1E] border border-white/[0.10] p-6 sm:p-8 overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/12 text-emerald-400 border border-emerald-500/20">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Web page capture</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0A84FF]/12 text-[#0A84FF] border border-[#0A84FF]/20">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#0A84FF] shrink-0" />
-                <span>Full SPA & Dynamic JS Support</span>
-              </span>
-            </div>
-
             <h1 className="text-2xl sm:text-3xl font-semibold text-[#F5F5F7] tracking-tight">
-              Webpage → PDF Converter
+              Webpage to PDF
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#98989D] max-w-2xl leading-relaxed">
-              Convert any public webpage or single-page web app into a high-resolution, multi-page PDF. Executes dynamic JavaScript, hydrates React and Next.js applications, loads web fonts, and preserves styling.
+            <p className="text-xs sm:text-sm text-[#98989D] max-w-xl leading-relaxed">
+              Paste any public link to save it as a clean PDF or screenshot.
             </p>
           </div>
         </div>
@@ -616,8 +605,7 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-[#98989D] mt-1 leading-relaxed">
-                    Screenshot-based multi-page PDF. Captures the webpage exactly as you see it, preserving fonts,
-                    colors, dark mode, images, and SPA layouts.
+                    Captures the page exactly as it looks on screen, including colors and images.
                   </p>
                 </div>
               </div>
@@ -642,11 +630,10 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h4 className="text-xs sm:text-sm font-semibold text-[#F5F5F7]">Document Print Mode</h4>
+                    <h4 className="text-xs sm:text-sm font-semibold text-[#F5F5F7]">Print Layout</h4>
                   </div>
                   <p className="text-xs text-[#98989D] mt-1 leading-relaxed">
-                    Chromium native print layout engine. Produces vector text and crisp print formatting, best for articles,
-                    documentation, and text-heavy pages.
+                    Selectable text and clean print layout. Best for articles and docs.
                   </p>
                 </div>
               </div>
@@ -683,9 +670,9 @@ export const PdfWebpageTool: React.FC<PdfWebpageToolProps> = ({
 
             {/* Viewport */}
             <div className="space-y-2">
-              <span className="text-[11px] font-semibold text-[#98989D] block">Device Viewport</span>
+              <span className="text-[11px] font-semibold text-[#98989D] block">Screen Size</span>
               <GlassTabs<'desktop' | 'mobile'>
-                aria-label="Device viewport"
+                aria-label="Screen size"
                 size="lg"
                 value={viewport}
                 onValueChange={setViewport}

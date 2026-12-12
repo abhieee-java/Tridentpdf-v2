@@ -115,7 +115,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Word (DOCX) file."
     },
     "faqs": [
@@ -125,7 +125,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -167,7 +167,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Excel (XLSX) file."
     },
     "faqs": [
@@ -177,7 +177,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -218,7 +218,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "JPG file."
     },
     "faqs": [
@@ -228,7 +228,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -269,7 +269,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "PNG file."
     },
     "faqs": [
@@ -279,7 +279,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -318,7 +318,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "plain text (TXT) file."
     },
     "faqs": [
@@ -328,7 +328,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -365,17 +365,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Page-copy operations may change document-level features. Existing cryptographic signatures can become invalid."
+        "answer": "Editing or combining pages may break existing digital signatures."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -416,7 +416,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -426,7 +426,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -465,7 +465,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -475,7 +475,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -515,7 +515,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "The default Tesseract engine processes pages on your device. Optional Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Use the local engine for sensitive files. Active documents may be cached in IndexedDB for up to one hour.",
+      "whatHappensToFiles": "On-device OCR runs privately in your browser. Optional online OCR sends rendered page images to an online service. Use on-device OCR for private files.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -525,7 +525,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "The default Tesseract engine processes pages on your device. Optional Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Use the local engine for sensitive files. Active documents may be cached in IndexedDB for up to one hour."
+        "answer": "On-device OCR runs privately in your browser. Optional online OCR sends rendered page images to an online service. Use on-device OCR for private files."
       }
     ],
     "relatedToolIds": [
@@ -564,7 +564,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -574,7 +574,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -612,7 +612,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -622,7 +622,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -660,7 +660,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -670,7 +670,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -755,7 +755,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -765,7 +765,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -803,17 +803,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Affected pages are rasterized with redaction boxes burned into the pixels. Check exported pages and extracted text before sharing. Redaction does not remove copies of the original file; no forensic guarantee is made."
+        "answer": "Redacted pages are converted into flat images so hidden text cannot be copied or recovered. Always review the downloaded file before sharing."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -954,7 +954,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -964,7 +964,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1002,17 +1002,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Page-copy operations may alter document-level features and invalidate cryptographic signatures."
+        "answer": "Editing or combining pages may break existing digital signatures."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1051,17 +1051,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Page-copy operations may alter document-level features and invalidate cryptographic signatures."
+        "answer": "Editing or combining pages may break existing digital signatures."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1099,7 +1099,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1109,7 +1109,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1147,7 +1147,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1157,7 +1157,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1195,7 +1195,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "The default Tesseract engine processes pages on your device. Optional Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Use the local engine for sensitive files. Active documents may be cached in IndexedDB for up to one hour.",
+      "whatHappensToFiles": "On-device OCR runs privately in your browser. Optional online OCR sends rendered page images to an online service. Use on-device OCR for private files.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1205,7 +1205,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "The default Tesseract engine processes pages on your device. Optional Unlimited-OCR sends rendered page images to the configured inference endpoint or server bridge. Use the local engine for sensitive files. Active documents may be cached in IndexedDB for up to one hour."
+        "answer": "On-device OCR runs privately in your browser. Optional online OCR sends rendered page images to an online service. Use on-device OCR for private files."
       }
     ],
     "relatedToolIds": [
@@ -1242,7 +1242,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1252,7 +1252,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1289,7 +1289,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1299,7 +1299,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1336,7 +1336,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1346,7 +1346,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1383,7 +1383,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1393,7 +1393,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1430,7 +1430,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1440,7 +1440,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1477,7 +1477,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1487,7 +1487,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1524,7 +1524,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -1534,7 +1534,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1807,7 +1807,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "PowerPoint (PPTX) file."
     },
     "faqs": [
@@ -1817,7 +1817,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1856,7 +1856,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "CSV file."
     },
     "faqs": [
@@ -1866,7 +1866,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1904,7 +1904,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "HTML file."
     },
     "faqs": [
@@ -1914,7 +1914,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -1952,7 +1952,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Markdown file."
     },
     "faqs": [
@@ -1962,7 +1962,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2001,7 +2001,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Inspect the JSON preview, then download JSON or page-based JSONL."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "JSON document; optional JSONL export with one record per page."
     },
     "faqs": [
@@ -2031,7 +2031,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2069,7 +2069,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "XML file."
     },
     "faqs": [
@@ -2079,7 +2079,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2116,7 +2116,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "WebP file."
     },
     "faqs": [
@@ -2126,7 +2126,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2163,7 +2163,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "TIFF file."
     },
     "faqs": [
@@ -2173,7 +2173,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2210,7 +2210,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Run conversion and review the downloaded result."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "BMP file."
     },
     "faqs": [
@@ -2220,7 +2220,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2256,7 +2256,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2266,7 +2266,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2303,7 +2303,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2313,7 +2313,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2349,17 +2349,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Page-copy operations may alter document-level features and invalidate cryptographic signatures."
+        "answer": "Editing or combining pages may break existing digital signatures."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2396,7 +2396,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2406,7 +2406,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2442,7 +2442,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2452,7 +2452,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2488,7 +2488,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2498,7 +2498,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2534,7 +2534,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2544,7 +2544,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2580,7 +2580,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2590,7 +2590,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2765,7 +2765,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2775,7 +2775,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2811,7 +2811,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2821,7 +2821,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2862,7 +2862,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2872,7 +2872,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2909,7 +2909,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2919,7 +2919,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -2957,7 +2957,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -2967,7 +2967,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3006,7 +3006,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -3016,7 +3016,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3053,17 +3053,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Page-copy operations may change document-level features. Existing cryptographic signatures can become invalid."
+        "answer": "Editing or combining pages may break existing digital signatures."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3101,17 +3101,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Page-copy operations may change document-level features. Existing cryptographic signatures can become invalid."
+        "answer": "Editing or combining pages may break existing digital signatures."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3148,7 +3148,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -3158,7 +3158,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3196,7 +3196,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -3206,7 +3206,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3243,7 +3243,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -3253,7 +3253,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3290,17 +3290,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Page-copy operations may alter document-level features and invalidate cryptographic signatures."
+        "answer": "Editing or combining pages may break existing digital signatures."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3337,17 +3337,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Page-copy operations may alter document-level features and invalidate cryptographic signatures."
+        "answer": "Editing or combining pages may break existing digital signatures."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3384,7 +3384,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -3394,7 +3394,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3431,7 +3431,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
@@ -3441,7 +3441,7 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [
@@ -3477,17 +3477,17 @@ export const SEO_PAGES_REGISTRY: Record<string, SeoPageConfig> = {
         "Review the result before sharing or relying on it."
       ],
       "isFreeAndPrivate": "Free to use; browser resources or service availability may limit processing.",
-      "whatHappensToFiles": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted.",
+      "whatHappensToFiles": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically.",
       "outputGenerated": "Output depends on the selected operation."
     },
     "faqs": [
       {
         "question": "What should I check before using the result?",
-        "answer": "Affected pages are rasterized with redaction boxes burned into the pixels. Check exported pages and extracted text before sharing. Redaction does not remove copies of the original file; no forensic guarantee is made."
+        "answer": "Redacted pages are converted into flat images so hidden text cannot be copied or recovered. Always review the downloaded file before sharing."
       },
       {
         "question": "Where is my data processed?",
-        "answer": "This tool processes documents in your browser. The active document can be cached in IndexedDB for up to one hour; expired data is cleared when the app runs or reloads. Downloaded copies are not deleted."
+        "answer": "This tool runs directly in your browser. Your open file may be temporarily kept for up to one hour and cleared automatically."
       }
     ],
     "relatedToolIds": [

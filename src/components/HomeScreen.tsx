@@ -396,8 +396,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {!documentInfo ? (
           <section className="mobile-pdf-intro rounded-3xl" aria-labelledby="mobile-tools-title">
             <h1 id="mobile-tools-title">PDF tools</h1>
-            <p>Merge files, split pages, or sign a document. Choose a PDF to start or explore the tools below.</p>
-            <GlassButton material="tinted" pull={false} type="button" className="app-primary" onClick={handleGenericSelectPdf}>
+            <p>Choose a PDF or pick a tool below.</p>
+            <GlassButton material="tinted" type="button" className="app-primary" onClick={handleGenericSelectPdf}>
               <FolderOpen aria-hidden="true" size={18} /> Choose a PDF
             </GlassButton>
             <button type="button" className="sample-link" disabled={loadingSample} onClick={handleLoadSamplePdf}>
@@ -429,7 +429,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <GlassButton
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={() => fileInputRef.current?.click()}
                   className="flex-1 font-semibold bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] text-white rounded-xl"
                 >
@@ -440,7 +439,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <GlassButton
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={onReset}
                   className="font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl"
                 >
@@ -513,8 +511,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl p-6 text-center shadow-xs">
             <EmptySearchIllustration
               query={searchQuery}
-              title="No Matching PDF Tools"
-              description={`No tools found for "${searchQuery}". Try searching for split, compress, sign, or ocr.`}
+              title="No tools found"
+              description={`Try “merge”, “compress”, or “sign”.`}
               onSelectSuggestion={(sug) => setSearchQuery(sug)}
               onClear={() => setSearchQuery('')}
             />
@@ -569,14 +567,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <h1 className="text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight leading-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                     PDF tools
                   </h1>
-                  <p className="text-sm lg:text-base xl:text-lg font-normal leading-relaxed max-w-3xl text-[#6E6E73] dark:text-[#98989D]">
-                    Combine files, make a PDF smaller, convert it to Word or JPG, or add your signature.
+                  <p className="text-sm lg:text-base font-normal leading-relaxed max-w-xl text-[#6E6E73] dark:text-[#98989D]">
+                    Merge, compress, convert, or sign in seconds.
                   </p>
                 </div>
 
                 {/* Hero Action Buttons */}
                 <div className="pt-1 flex flex-wrap items-center gap-3">
-                  <GlassButton material="tinted" pull={false}
+                  <GlassButton material="tinted"
                     type="button"
                     onClick={handleGenericSelectPdf}
                     className="app-primary"
@@ -587,7 +585,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
                   <GlassButton
                     material="tinted"
-                    pull={false}
                     type="button"
                     onClick={handleLoadSamplePdf}
                     disabled={loadingSample}
@@ -608,8 +605,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <button type="button" id="hero-drag-drop-zone" className="file-drop" data-dragging={isDragging}
                   onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={handleGenericSelectPdf}>
                   <Upload aria-hidden="true" size={24} />
-                  <strong>{isDragging ? 'Release to open your PDF' : 'Drop a PDF here'}</strong>
-                  <span>Or browse files on your device</span>
+                  <strong>{isDragging ? 'Drop to open' : 'Drop a PDF here'}</strong>
+                  <span>or click to browse</span>
                 </button>
               </div>
 
@@ -661,7 +658,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <GlassButton
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={() => fileInputRef.current?.click()}
                   className="font-semibold bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.09] dark:hover:bg-white/[0.14] text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl"
                 >
@@ -674,7 +670,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <GlassButton
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={onReset}
                   className="font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl"
                 >
@@ -691,7 +686,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="space-y-4 animate-in fade-in duration-300">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D] flex items-center gap-1.5">
               <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              What would you like to do with this PDF?
+              Quick actions
             </h3>
             <div className="grid grid-cols-3 gap-4">
               {recommendedTools.map((tool) => {
@@ -736,17 +731,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-tight">
-                  {documentInfo ? 'Choose a tool for this PDF' : 'All PDF tools'}
+                  {documentInfo ? 'Tools for this PDF' : 'All tools'}
                 </h2>
                 <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D] tabular-nums">
-                  {filteredTools.length} {filteredTools.length === 1 ? 'Tool' : 'Tools'}
+                  {filteredTools.length}
                 </span>
               </div>
-              <p className="text-xs text-[#6E6E73] dark:text-[#98989D]">
-                {documentInfo
-                  ? 'Choose a tool to continue with your open file.'
-                  : 'Search for a task or browse by category.'}
-              </p>
             </div>
 
             {/* Desktop Search HUD */}
@@ -839,8 +829,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-3xl p-12 text-center shadow-xs animate-fadeIn">
               <EmptySearchIllustration
                 query={searchQuery}
-                title="No Matching PDF Tools Found"
-                description={`We couldn't find any tools matching "${searchQuery}". Try typing simple words like "combine", "100kb", "sign", "word", or "password".`}
+                title="No tools found"
+                description={`Try “merge”, “compress”, “sign”, or “word”.`}
                 onSelectSuggestion={(sug) => setSearchQuery(sug)}
                 onClear={() => setSearchQuery('')}
               />

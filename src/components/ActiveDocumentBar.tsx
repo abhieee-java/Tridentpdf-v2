@@ -64,7 +64,7 @@ export const ActiveDocumentBar: React.FC<ActiveDocumentBarProps> = ({
               {documentInfo.isDigitallySigned && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-amber-400" title="Contains cryptographic digital signature (DSC/e-Sign). Modifying will invalidate the signature hash.">
+                  <span className="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-amber-400" title="Digitally signed PDF. Editing will break the existing signature.">
                     <Lock className="w-3 h-3" />
                     Digitally Signed
                   </span>
@@ -86,7 +86,6 @@ export const ActiveDocumentBar: React.FC<ActiveDocumentBarProps> = ({
           <GlassButton
             material="tinted"
             size="sm"
-            pull={false}
             onClick={onSwitchDocument || onOpenUploader}
             className="group flex-1 sm:flex-initial font-medium text-[#1D1D1F] dark:text-[#F5F5F7] bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.09] dark:hover:bg-white/[0.14] rounded-xl"
             title="Upload or switch to a different PDF document"
@@ -98,7 +97,6 @@ export const ActiveDocumentBar: React.FC<ActiveDocumentBarProps> = ({
           <GlassButton
             material="tinted"
             size="sm"
-            pull={false}
             onClick={onReset}
             className="w-8 !px-0 text-[#6E6E73] dark:text-[#98989D] hover:text-rose-600 dark:hover:text-rose-400 bg-black/[0.05] dark:bg-white/[0.09] hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl"
             title="Clear active document"

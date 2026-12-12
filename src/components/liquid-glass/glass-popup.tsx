@@ -5,8 +5,8 @@ import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW
 import { GlassStyles, whenSettled, type GlassOptics } from './glass-layer'
 
 const DESIGN_HEIGHT = 120
-/** The control is GlassButton's glass: its tint, no frost, its light and shadow. */
-const TINT = 0.6
+/** The control is GlassButton's glass: low clear tint so scrolling page colours refract crisply through the trigger, while the open card keeps CARD.tint (0.6) for readability. */
+const TINT = 0.22
 /**
  * The surface wears the glass of everything that opens over the page (a dialog's pane has the same
  * values, glass-dialog.tsx), from the moment it leaves the control. It is tuned over a page of

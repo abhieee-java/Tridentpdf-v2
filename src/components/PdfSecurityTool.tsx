@@ -334,7 +334,6 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
           type="button"
           material="tinted"
           size="sm"
-          pull={false}
           onClick={() => onSwitchTool('home')}
           className="dark self-start sm:self-auto text-zinc-300 hover:text-white bg-white/[0.08] hover:bg-white/[0.14] font-semibold"
         >
@@ -354,7 +353,6 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
             type="button"
             material="tinted"
             size="sm"
-            pull={false}
             aria-label="Dismiss error"
             onClick={() => setErrorMessage(null)}
             className="dark bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
@@ -468,7 +466,6 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 disabled={isProcessing}
                 onClick={onOpenUploader || handleReset}
                 className="dark bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 font-semibold"
@@ -632,7 +629,6 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
               type="submit"
               material="tinted"
               size="xl"
-              pull={false}
               disabled={isProcessing}
               className="dark w-full bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold"
             >
@@ -694,7 +690,6 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
               type="submit"
               material="tinted"
               size="xl"
-              pull={false}
               disabled={isProcessing}
               className="dark w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
             >
@@ -746,7 +741,6 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   type="button"
                   material="tinted"
                   size="lg"
-                  pull={false}
                   onClick={handleDownload}
                   className="dark w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
@@ -762,7 +756,6 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                   type="button"
                   material="tinted"
                   size="lg"
-                  pull={false}
                   onClick={handleReset}
                   className="dark w-full sm:w-auto bg-white/[0.08] hover:bg-white/[0.14] text-zinc-300 hover:text-white font-semibold"
                 >

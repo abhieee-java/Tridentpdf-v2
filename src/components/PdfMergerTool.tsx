@@ -684,9 +684,9 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                 <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed">
                   <strong className="text-amber-900 dark:text-amber-300 font-semibold block mb-0.5">
-                    Cryptographic Digital Signature Notice
+                    Digitally Signed PDF
                   </strong>
-                  One or more selected documents contain an official digital signature (DSC / e-Sign). Merging compiles the visual pages into a new combined PDF, but individual cryptographic signature hashes (/ByteRange) cannot be preserved across separate documents into a merged file. If the receiving authority requires cryptographic signature verification, upload the files individually or plan to apply a fresh digital signature after merging.
+                  One or more files are digitally signed. Merging creates a new file and will not preserve existing digital signatures.
                 </div>
               </div>
             )}
@@ -834,7 +834,6 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                 <GlassButton
                   size="lg"
                   material="tinted"
-                  pull={false}
                   type="button"
                   disabled={fileList.length < 2 || isMerging || isIngesting}
                   onClick={handleMergeAndDownload}
@@ -898,7 +897,7 @@ export const PdfMergerTool: React.FC<PdfMergerToolProps> = ({
                   Merging {fileList.length} PDF Files
                 </h3>
                 <p className="text-xs text-[#6E6E73] dark:text-[#98989D]">
-                  Parallel stream vector processing in progress...
+                  Combining PDFs...
                 </p>
               </div>
             </div>

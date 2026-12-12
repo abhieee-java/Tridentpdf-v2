@@ -297,7 +297,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={onClose}
               className="bg-black/[0.05] dark:bg-white/[0.09] text-[#1D1D1F] dark:text-[#F5F5F7] px-2.5"
               aria-label="Close privacy controls"
@@ -337,7 +336,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={() => setLanguage(lang.code)}
                       className={`text-xs font-semibold ${
                         language === lang.code
@@ -455,7 +453,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                     type="button"
                     material="tinted"
                     size="md"
-                    pull={false}
                     onClick={handleDownloadAudit}
                     icon={<Download className="w-4 h-4" />}
                     className="w-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs"
@@ -484,7 +481,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                     type="button"
                     material="tinted"
                     size="md"
-                    pull={false}
                     onClick={openPrintableDataPrincipalCertificate}
                     icon={<Printer className="w-4 h-4" />}
                     className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
@@ -513,7 +509,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                     type="button"
                     material="tinted"
                     size="md"
-                    pull={false}
                     disabled={isPurging}
                     onClick={handleExecuteErasure}
                     icon={<Trash2 className="w-4 h-4" />}
@@ -627,7 +622,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                   type="button"
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={handleExecuteErasure}
                   className="bg-rose-500/12 text-rose-700 dark:text-rose-300 font-semibold text-xs shrink-0"
                 >
@@ -723,7 +717,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                     type="submit"
                     material="tinted"
                     size="md"
-                    pull={false}
                     icon={<Send className="w-4 h-4" />}
                     className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs px-5"
                   >
@@ -816,7 +809,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={handleRemoveNominee}
                       className="bg-rose-500/12 text-rose-700 dark:text-rose-300 text-xs font-semibold"
                     >
@@ -901,7 +893,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                     type="submit"
                     material="tinted"
                     size="md"
-                    pull={false}
                     className="bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E8EFF] text-white font-semibold text-xs px-5"
                   >
                     {hasExistingNominee ? 'Update Nominee Record' : 'Record Nominee Designation'}
@@ -1011,7 +1002,6 @@ export const DpdpComplianceModal: React.FC<DpdpComplianceModalProps> = ({
                       type="submit"
                       material="tinted"
                       size="md"
-                      pull={false}
                       className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-5"
                     >
                       Record Parental Consent

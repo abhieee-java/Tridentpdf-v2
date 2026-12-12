@@ -18,6 +18,18 @@ export {
 export { GlassLens, type GlassLensProps } from './glass-lens'
 // GlassPopup makes a popup (a select's list, a menu, a popover) one body with the control that opens it: on a neck (`stretch`), over the control (`morph`) or grown out of it (`grow`).
 export { GlassPopupAnchor, GlassPopupSurface, GlassPopupText, useGlassPopup, type GlassPopup, type GlassPopupFrom, type GlassPopupOpening } from './glass-popup'
+export {
+  GlassPopover,
+  GlassPopoverTrigger,
+  GlassPopoverContent,
+  GlassPopoverTitle,
+  GlassPopoverDescription,
+  GlassPopoverClose,
+  type GlassPopoverProps,
+  type GlassPopoverTriggerProps,
+  type GlassPopoverContentProps,
+  type GlassPopoverCloseProps,
+} from './glass-popover'
 // The page's tempo: `default` (each motion at the time it was made with) or `quick` (Emil Kowalski's timings); a component's `tempo` prop overrides it.
 export { setGlassTempo, glassTempo, QUICK, type GlassTempo } from './engine'
 export { GlassLayer, GlassStyles, GlassSwap, GlassReveal, GLASS_REVEAL, followGlass, GLASS_CSS, useGlassTempo, type GlassLayerProps, type GlassMaterial, type GlassDroplet, type GlassOptics } from './glass-layer'

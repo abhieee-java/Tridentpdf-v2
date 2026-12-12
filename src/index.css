@@ -537,7 +537,7 @@ button:not(:disabled):not(.no-hover):not([data-glass-host]):not([data-glass-host
 button:not(:disabled):not([data-glass-host]):not([data-glass-host] *):not([data-glass-popup] *):not([data-glass-pick]):not([role="switch"]):not([role="checkbox"]):active,
 [role="button"]:not(:disabled):not([data-glass-host]):not([data-glass-host] *):not([data-glass-popup] *):not([data-glass-pick]):not([role="switch"]):not([role="checkbox"]):active,
 .btn-animate:not(:disabled):active,
-.is-tactile-pressed {
+.is-tactile-pressed:not([data-glass-host]):not([data-glass-host] *) {
   transform: translateY(1px) scale(0.965) !important;
   transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1) !important;
   filter: brightness(0.97);
@@ -1192,11 +1192,13 @@ html:is(.dark, :not(.dark)) {
 }
 .app-shell { background: var(--bg-page); }
 .app-navbar {
+  padding-top: env(safe-area-inset-top);
+}
+.app-navbar-backdrop {
   background: color-mix(in srgb, var(--app-group) 82%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--app-separator);
-  padding-top: env(safe-area-inset-top);
 }
 .app-shell .home-screen-hero-banner, .tool-list {
   border: 1px solid var(--app-separator);
@@ -1307,16 +1309,16 @@ html.dark {
   .app-shell {
     background: var(--bg-page);
   }
-  .app-navbar { background: var(--glass-panel); border-color: var(--glass-line); }
+  .app-navbar-backdrop { background: var(--glass-panel); border-color: var(--glass-line); }
   .app-shell .mobile-pdf-intro, .app-shell .home-screen-hero-banner { position: relative; isolation: isolate; border: 1px solid var(--glass-line); }
-  .app-shell :is(.tool-list, .directory-grid .tool-list-row, .nav-search, .appearance-button, .app-secondary, .file-drop, [data-upload-area="true"], footer),
+  .app-shell :is(.tool-list, .directory-grid .tool-list-row, .nav-search, .appearance-button, .app-secondary, .file-drop, [data-upload-area="true"], footer):not([data-glass-host]),
   main[data-workspace] > div > :is(section, div).rounded-2xl.bg-white.border,
-  #pdf-tool-picker, #download-signed-documents-section, [role="dialog"][aria-label="Quick Search PDF Tools"] {
+  #pdf-tool-picker:not([data-glass-popup]), #download-signed-documents-section, [role="dialog"][aria-label="Quick Search PDF Tools"] {
     background-color: var(--glass-panel) !important;
     border-color: var(--glass-line) !important;
     box-shadow: 0 1px 2px var(--glass-depth) !important;
   }
-  #pdf-tool-picker, #download-signed-documents-section,
+  #pdf-tool-picker:not([data-glass-popup]), #download-signed-documents-section,
   [role="dialog"][aria-label="Quick Search PDF Tools"] {
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);

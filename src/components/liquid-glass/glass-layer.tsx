@@ -202,7 +202,7 @@ const PULSE_BEND = { amount: 0.5, in: 30, out: 5, even: 4, back: 12 }
  * glass still moves (a tile that has come to rest waits for the others), and no two glasses
  * take theirs on the same frame: `apart` ms lie between one and the next.
  */
-const SETTLE = { after: 120, apart: 50 }
+const SETTLE = { after: 80, apart: 32 }
 /** When the next of those pictures may be taken, and when glass with room in its picture last moved. */
 let settleFrom = 0
 let movedAt = 0
@@ -484,10 +484,11 @@ export function GlassLayer({
   // The droplet mode changes without rebuilding the glass, so the change itself animates.
   const dropletRef = useRef(droplet)
   dropletRef.current = droplet
-  // The room in the picture of the page, each way (`slack`), as two numbers: an object written in place is a new one on every render.
-  const roomX = Math.max(0, typeof slack === 'number' ? slack : (slack.x ?? 0))
-  const roomY = Math.max(0, typeof slack === 'number' ? slack : (slack.y ?? 0))
-  const fixedWidth = typeof slack === 'object' && !!slack.fixedWidth
+  // Give pullable clear glass a small default backdrop margin so press/drag/spring rebound never triggers drawDom mid-motion.
+  const effectiveSlack = slack || (material === 'clear' && pull && !live ? { x: 20, y: 20, fixedWidth: true } : 0)
+  const roomX = Math.max(0, typeof effectiveSlack === 'number' ? effectiveSlack : (effectiveSlack.x ?? 0))
+  const roomY = Math.max(0, typeof effectiveSlack === 'number' ? effectiveSlack : (effectiveSlack.y ?? 0))
+  const fixedWidth = typeof effectiveSlack === 'object' && !!effectiveSlack.fixedWidth
   // Tint, frost and optics are read on every frame: changing them redraws, never rebuilds.
   const tuneRef = useRef({ tint, blur, optics, restHeight })
   tuneRef.current = { tint, blur, optics, restHeight }
@@ -705,7 +706,7 @@ export function GlassLayer({
         // The engine writes the host's scale: this, times the stretch of a pull.
         view.grow = scale.x
         const fading = 1 - colorT > 0.004
-        colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 14) : 1
+        colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 24) : 1
         return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || (clear && live && view.visible)
       },
       lens: (refresh) => {
@@ -991,6 +992,7 @@ export function GlassLayer({
                   // picture is only short of a pinned element the glass has come to since (it holds
                   // those the glass touched when it was taken, and no other).
                   const touching = page.pinned.filter((el) => {
+                    if (el === host || el.contains(host) || host.contains(el)) return false
                     const b = el.getBoundingClientRect()
                     return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
                   })
@@ -1031,7 +1033,7 @@ export function GlassLayer({
                   // phone. It takes one once the scroll has ended instead, for what the scroll brought in.
                   // (Glass inside its picture takes the next one where it comes to rest, or at once
                   // when the colour of the page itself has changed: a theme.)
-                  const aged = now - page.at > (live ? 12 : 120)
+                  const aged = now - page.at > (live ? 12 : 48)
                   const carried = rides && byScroll
                   const again = !!page.ctx && (page.stale || (holds ? recoloured : (moved && !rides) || (aged && !carried)))
                   clearTimeout(page.timer)
@@ -1079,11 +1081,11 @@ export function GlassLayer({
                       },
                       found,
                     })
-                    page.pinned = found.pinned
+                    page.pinned = found.pinned.filter((el) => el !== host && !el.contains(host) && !host.contains(el))
                     page.rigid = !found.loose
                     page.painted = []
                     page.pins = []
-                    for (const el of found.touched ? found.pinned : []) {
+                    for (const el of found.touched ? page.pinned : []) {
                       const b = el.getBoundingClientRect()
                       if (!(b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom)) continue
                       page.painted.push(el)

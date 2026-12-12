@@ -332,7 +332,6 @@ export function UploadCard({ upload: u, onRetry, onRemove }: { upload: Upload; o
                 iconPosition="start"
                 material="tinted"
                 onClick={onRetry}
-                pull={false}
                 size="sm"
                 type="button"
               >
@@ -347,7 +346,6 @@ export function UploadCard({ upload: u, onRetry, onRemove }: { upload: Upload; o
           icon={<XIcon />}
           material="tinted"
           onClick={onRemove}
-          pull={false}
           size="sm"
           type="button"
         />

@@ -342,7 +342,6 @@ export const PlacementControls: React.FC<PlacementControlsProps> = ({
             type="button"
             material="tinted"
             size="xl"
-            pull={false}
             onClick={onApplySingleTap}
             className="w-full group bg-[#0A84FF] hover:bg-[#1E8EFF] text-white font-semibold flex items-center justify-center gap-3 px-6"
           >

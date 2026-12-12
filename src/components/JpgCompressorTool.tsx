@@ -760,14 +760,11 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-                Compress JPG & Images
+                Compress JPG
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-                100% Client-Side
-              </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-1">
-              Reduce JPG, PNG & WebP image sizes with precision quality, target size caps, and live side-by-side comparison.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-0.5">
+              Shrink JPG, PNG, or WebP images to your target size.
             </p>
           </div>
         </div>
@@ -777,7 +774,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
             type="button"
             material="tinted"
             size="sm"
-            pull={false}
             onClick={() => onSwitchTool('compress')}
             icon={<Minimize2 className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />}
             className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF] bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12]"
@@ -788,7 +784,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
             type="button"
             material="tinted"
             size="sm"
-            pull={false}
             onClick={() => onSwitchTool('convert')}
             icon={<FileImage className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />}
             className="text-xs font-semibold text-slate-700 dark:text-zinc-300 bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12]"
@@ -846,8 +841,8 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
         <div className="p-8 sm:p-12 rounded-3xl bg-[#1C1C1E] border border-white/[0.10] text-center space-y-4 animate-in fade-in">
           <RefreshCw className="w-8 h-8 text-amber-400 animate-spin mx-auto" />
           <div className="space-y-1">
-            <h3 className="text-base font-semibold text-[#F5F5F7]">Loading & Analyzing Image...</h3>
-            <p className="text-xs text-[#98989D]">{progressStatus || 'Decoding dimensions and color tables...'}</p>
+            <h3 className="text-base font-semibold text-[#F5F5F7]">Loading image...</h3>
+            <p className="text-xs text-[#98989D]">{progressStatus || 'Reading image details...'}</p>
           </div>
         </div>
       )}
@@ -882,10 +877,10 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
 
             <div className="space-y-1.5 max-w-md">
               <h3 className="text-lg sm:text-xl font-semibold text-white group-hover:text-amber-300 transition-colors">
-                Drop your JPG, PNG, or WebP images here
+                Drop JPG, PNG, or WebP images here
               </h3>
-              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                Single or multiple images supported. Real lossy quantization in your browser.
+              <p className="text-xs sm:text-sm text-zinc-400">
+                Single or multiple images. Processed on your device.
               </p>
             </div>
 
@@ -894,21 +889,19 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="md"
-                pull={false}
                 onClick={(e) => {
                   e.stopPropagation();
                   fileInputRef.current?.click();
                 }}
                 className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs"
               >
-                Select Single Image
+                Choose Image
               </GlassButton>
 
               <GlassButton
                 type="button"
                 material="tinted"
                 size="md"
-                pull={false}
                 onClick={(e) => {
                   e.stopPropagation();
                   multiFileInputRef.current?.click();
@@ -916,53 +909,8 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 icon={<Archive className="w-3.5 h-3.5 text-amber-400" />}
                 className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 font-semibold text-xs"
               >
-                Batch Multiple Images
+                Batch Images
               </GlassButton>
-            </div>
-
-            <div className="flex items-center gap-2 pt-4 flex-wrap justify-center text-[11px] font-medium text-zinc-400">
-              <span className="px-3 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
-                .JPG / .JPEG / .PNG / .WEBP
-              </span>
-              <span className="px-3 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
-                Target KB Caps
-              </span>
-              <span className="px-3 py-1 rounded-full bg-amber-500/12 text-amber-300 border border-amber-500/25">
-                Live Before/After Slider
-              </span>
-            </div>
-          </div>
-
-          {/* Privacy & Engine Guarantees */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.08] space-y-2">
-              <div className="flex items-center gap-2 text-amber-400 font-semibold text-xs">
-                <Zap className="w-4 h-4" />
-                <span>True JPEG Encoding</span>
-              </div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Uses HTML5 Canvas hardware rendering to perform lossy JPEG quantization. Zero fake percentages.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.08] space-y-2">
-              <div className="flex items-center gap-2 text-emerald-400 font-semibold text-xs">
-                <ShieldCheck className="w-4 h-4" />
-                <span>100% Client-Side Privacy</span>
-              </div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Your photos remain securely on your device. Zero data sent to remote servers or cloud storage.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#1C1C1E] border border-white/[0.08] space-y-2">
-              <div className="flex items-center gap-2 text-[#0A84FF] font-semibold text-xs">
-                <SlidersHorizontal className="w-4 h-4" />
-                <span>Target Size & Dimensions</span>
-              </div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Compress to exact size limits (&lt;200 KB, &lt;500 KB) and resize dimensions with 1 click.
-              </p>
             </div>
           </div>
         </div>
@@ -997,7 +945,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={() => multiFileInputRef.current?.click()}
                 icon={<Plus className="w-3.5 h-3.5" />}
                 className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200"
@@ -1008,7 +955,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={handleReset}
                 icon={<Trash2 className="w-3.5 h-3.5" />}
                 className="bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300"
@@ -1070,7 +1016,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                   type="button"
                   material="tinted"
                   size="md"
-                  pull={false}
                   disabled={isBatchCompressing || batchCompletedCount === batchQueue.length}
                   onClick={handleRunBatchCompression}
                   icon={<Minimize2 className="w-3.5 h-3.5" />}
@@ -1084,7 +1029,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                     type="button"
                     material="tinted"
                     size="md"
-                    pull={false}
                     onClick={handleDownloadAllZip}
                     icon={<Download className="w-3.5 h-3.5" />}
                     className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
@@ -1193,7 +1137,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={() => multiFileInputRef.current?.click()}
                 icon={<Plus className="w-3.5 h-3.5" />}
                 className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-[#0A84FF]"
@@ -1204,7 +1147,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={handleReset}
                 icon={<Trash2 className="w-3.5 h-3.5" />}
                 className="bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300"
@@ -1293,8 +1235,8 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                   )}
                 </div>
                 <h4 className="text-sm font-semibold text-white">Smallest File</h4>
-                <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                  Aggressive quantization for maximum reduction, ideal for email & portal limits.
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  Maximum reduction for email &amp; upload limits.
                 </p>
               </button>
 
@@ -1533,7 +1475,6 @@ export const JpgCompressorTool: React.FC<JpgCompressorToolProps> = ({
                     type="button"
                     material="tinted"
                     size="lg"
-                    pull={false}
                     onClick={handleDownload}
                     icon={<Download className="w-4 h-4 stroke-[2.5]" />}
                     className="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm"

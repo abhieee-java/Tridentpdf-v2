@@ -1,4 +1,9 @@
-import { GlassButton } from '@/components/liquid-glass';
+import {
+  GlassButton,
+  GlassPopover,
+  GlassPopoverContent,
+  GlassPopoverTrigger,
+} from '@/components/liquid-glass';
 import {
   GlassDialog,
   GlassDialogClose,
@@ -40,6 +45,8 @@ import { StudioLogo } from './StudioLogo';
 import { TOOL_REGISTRY, TOOL_CATEGORIES } from '../config/toolRegistry';
 import { useAuth } from '../context/AuthContext';
 import { AuthModal } from './AuthModal';
+
+const NAVBAR_GLASS_SLACK = { x: 24, y: 240, fixedWidth: true } as const;
 
 interface NavbarProps {
   currentTool: AppTool;
@@ -161,6 +168,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (toolMenuRef.current && toolMenuRef.current.contains(e.target as Node)) {
         return;
       }
+      if ((e.target as Element | null)?.closest?.('#pdf-tool-picker')) {
+        return;
+      }
       setToolMenuOpen(false);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -174,29 +184,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [toolMenuOpen]);
-
-  // Close tools dropdown on click outside or Escape key
-  React.useEffect(() => {
-    if (!dropdownOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (toolMenuRef.current && toolMenuRef.current.contains(e.target as Node)) {
-        return;
-      }
-      setDropdownOpen(false);
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setDropdownOpen(false);
-        toolMenuRef.current?.querySelector('button')?.focus();
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [dropdownOpen]);
 
   // Global open-feedback-modal event listener
   React.useEffect(() => {
@@ -221,7 +208,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <GlassButton
               material="tinted"
               size="sm"
-              pull={false}
               onClick={() => setToolMenuOpen(false)}
               className="w-8 !px-0 rounded-xl bg-black/[0.05] dark:bg-white/[0.09] text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.08] dark:hover:bg-white/[0.14]"
               title="Close navigation"
@@ -243,11 +229,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7]"
               >
                 <Trash2 className="w-4 h-4 text-rose-500 shrink-0" />
-                <span>Clear Cache</span>
+                <span>Clear Saved Data</span>
               </button>
             ) : (
               <div className="p-3.5 bg-rose-50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 rounded-xl space-y-2.5">
-                <p className="text-[10px] font-semibold text-rose-700 dark:text-rose-300 leading-normal">Confirm clearing session cache? Your active document remains safe.</p>
+                <p className="text-[10px] font-semibold text-rose-700 dark:text-rose-300 leading-normal">Clear temporary browser data? Your open document stays safe.</p>
                 <div className="flex items-center gap-2">
                   <GlassButton
                     material="tinted"
@@ -305,9 +291,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Appearance Control */}
         <div className="pt-3 pb-3 border-t border-black/[0.08] dark:border-white/[0.08]">
-          <div className="flex items-center justify-between px-1">
+          <div className="flex flex-col items-stretch gap-2.5 px-1">
             <span className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Appearance</span>
-            <ThemeToggle variant="segmented" />
+            <ThemeToggle variant="segmented" className="w-full max-w-full [&_button]:flex-1 [&_button]:!px-2" />
           </div>
         </div>
 
@@ -322,6 +308,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header className="app-navbar sticky top-0 z-40">
+      <div aria-hidden="true" data-glass-skip="" className="app-navbar-backdrop pointer-events-none absolute inset-0 -z-10" />
       <div className={`w-full mx-auto h-16 flex items-center justify-between gap-1 sm:gap-2.5 min-w-0 relative ${
         currentTool === 'home'
           ? 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16'
@@ -362,11 +349,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Center: Global Search Bar & Command Palette Trigger (Hidden on mobile screen when inside any tool) */}
         <div className={`flex-1 max-w-[110px] xs:max-w-[150px] sm:max-w-md mx-1 sm:mx-2 min-w-0 ${currentTool !== 'home' ? 'hidden sm:block' : ''}`}>
-          <button
-            type="button"
+          <GlassButton
+            material="clear"
+            size="md"
+            tint={0.16}
+            pull={true}
+            slack={NAVBAR_GLASS_SLACK}
+            tempo="quick"
             onClick={onOpenCommandPalette}
             aria-keyshortcuts="Control+K Meta+K"
-            className="nav-search group"
+            aria-label="Search PDF tools (Command or Control K)"
+            className="w-full !h-10 !px-3 !justify-between text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] group"
           >
             <div className="flex items-center gap-1.5 min-w-0 truncate">
               <Search className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors shrink-0" />
@@ -377,48 +370,58 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <div className="hidden sm:flex items-center gap-1 shrink-0 ml-1.5">
-              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D] border border-black/[0.08] dark:border-white/[0.10] rounded-md">
+              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium bg-black/[0.05] dark:bg-white/[0.10] text-[#6E6E73] dark:text-[#98989D] border border-black/[0.08] dark:border-white/[0.12] rounded-md">
                 ⌘K
               </kbd>
             </div>
-          </button>
+          </GlassButton>
         </div>
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 shrink-0 min-w-0">
-          {/* Quick Tools Dropdown Button */}
+          {/* Quick Tools Morphing Glass Popover */}
           <div ref={toolMenuRef} className={`sm:relative shrink-0 ${currentTool === 'home' ? 'hidden sm:block' : ''}`}>
-            <button
-              type="button"
-              onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="w-9 h-9 sm:w-auto sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 p-0 sm:px-3 bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] border border-black/[0.08] dark:border-white/[0.10] rounded-full text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer shrink-0"
-              title="Choose a PDF tool"
-              aria-label="Choose a PDF tool"
-              aria-expanded={dropdownOpen}
-              aria-controls="pdf-tool-picker"
-            >
-              <LayoutGrid className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Tools</span>
-              <ChevronDown className={`hidden sm:block w-3 h-3 text-[#6E6E73] dark:text-[#98989D] shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
+            <GlassPopover open={dropdownOpen} onOpenChange={setDropdownOpen} from="top" tempo="quick">
+              <GlassPopoverTrigger
+                className="!h-10 w-10 sm:w-auto !px-0 sm:!px-3.5 gap-1 sm:gap-1.5 text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] shrink-0"
+                title="Choose a PDF tool"
+                aria-label="Choose a PDF tool"
+                aria-controls="pdf-tool-picker"
+              >
+                <LayoutGrid className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Tools</span>
+                <ChevronDown className={`hidden sm:block w-3 h-3 opacity-70 shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
+              </GlassPopoverTrigger>
 
-            {/* Dropdown Menu Popup */}
-            {dropdownOpen && (
-              <nav id="pdf-tool-picker" aria-label="PDF tools by task" className="absolute right-0 top-12 mt-1 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] rounded-2xl shadow-lg z-50 p-3 max-h-[min(65vh,460px)] overflow-y-auto">
-                {TOOL_CATEGORIES.filter(category => category.id !== 'all').map(category => (
-                  <section key={category.id} className="mb-3 last:mb-0">
-                    <h3 className="px-2 py-1 text-xs font-semibold text-[#6E6E73] dark:text-[#98989D]">{category.label}</h3>
-                    {tools.filter(tool => tool.category === category.id).map(tool => (
-                      <button key={tool.id} type="button" aria-current={tool.id === currentTool ? 'page' : undefined}
-                        onClick={() => { onSelectTool(tool.id); setDropdownOpen(false); }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] aria-[current=page]:font-semibold">
-                        <tool.icon className="h-4 w-4 shrink-0 text-[#6E6E73] dark:text-[#98989D]" />{tool.name}
-                      </button>
-                    ))}
-                  </section>
-                ))}
-              </nav>
-            )}
+              <GlassPopoverContent
+                id="pdf-tool-picker"
+                over="edge"
+                side="bottom"
+                align="end"
+                className="!w-[min(calc(100vw-1.5rem),24rem)] !p-3 !rounded-[24px] z-50"
+              >
+                <nav aria-label="PDF tools by task" className="max-h-[min(65vh,460px)] overflow-y-auto pr-0.5 custom-scrollbar">
+                  {TOOL_CATEGORIES.filter(category => category.id !== 'all').map(category => (
+                    <section key={category.id} className="mb-3 last:mb-0">
+                      <h3 className="px-2 py-1 text-xs font-semibold opacity-65">{category.label}</h3>
+                      {tools.filter(tool => tool.category === category.id).map(tool => (
+                        <button
+                          key={tool.id}
+                          type="button"
+                          data-glass-pick=""
+                          aria-current={tool.id === currentTool ? 'page' : undefined}
+                          onClick={() => { onSelectTool(tool.id); setDropdownOpen(false); }}
+                          className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm cursor-pointer transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.10] aria-[current=page]:font-semibold aria-[current=page]:bg-black/[0.05] dark:aria-[current=page]:bg-white/[0.08]"
+                        >
+                          <tool.icon className="h-4 w-4 shrink-0 opacity-70" />
+                          <span>{tool.name}</span>
+                        </button>
+                      ))}
+                    </section>
+                  ))}
+                </nav>
+              </GlassPopoverContent>
+            </GlassPopover>
           </div>
 
           {/* Navbar User Action (hidden per request) */}
@@ -445,43 +448,49 @@ export const Navbar: React.FC<NavbarProps> = ({
               material="tinted"
               size="sm"
               onClick={onOpenExport}
-              className="font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] rounded-xl"
+              title="Download Signed PDF"
+              aria-label="Download Signed PDF"
+              className="!px-2.5 sm:!px-4 font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] rounded-xl"
             >
               <Download className="w-4 h-4" />
-              <span className="hidden xs:inline">Download Signed</span>
+              <span className="hidden sm:inline">Download Signed</span>
             </GlassButton>
           )}
 
-          {/* Animated Menu Tab Toggle Button */}
-          <button
+          {/* Animated Menu Tab Toggle Button (Clear Liquid Glass) */}
+          <GlassButton
             ref={menuButtonRef}
             id="nav-documents-tab"
-            type="button"
-            role="button"
+            material="clear"
+            size="md"
+            tint={0.14}
+            pull={true}
+            slack={NAVBAR_GLASS_SLACK}
+            tempo="quick"
             aria-expanded={toolMenuOpen}
             aria-label={toolMenuOpen ? "Close menu" : "Open menu"}
             title={toolMenuOpen ? "Close menu" : "Open menu"}
             onClick={() => setToolMenuOpen(!toolMenuOpen)}
-            className="h-9 w-9 inline-flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] border border-black/[0.08] dark:border-white/[0.10] rounded-xl transition-all duration-200 ease-in-out active:scale-[0.97] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]/40 relative z-50 overflow-hidden group"
+            className="w-10 !px-0 rounded-xl relative z-50 group text-[#1D1D1F] dark:text-[#F5F5F7]"
           >
-            <div className="relative w-5 h-5 flex flex-col justify-center items-center" style={{ willChange: 'transform, opacity' }}>
+            <div className="relative w-5 h-5 flex flex-col justify-center items-center overflow-hidden" style={{ willChange: 'transform, opacity' }}>
               <span
-                className={`absolute h-0.5 w-4 bg-[#1D1D1F] dark:bg-[#F5F5F7] rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
+                className={`absolute h-0.5 w-4 bg-current rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
                   toolMenuOpen ? 'rotate-45 translate-y-0' : '-translate-y-1.5'
                 }`}
               />
               <span
-                className={`absolute h-0.5 w-4 bg-[#1D1D1F] dark:bg-[#F5F5F7] rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
+                className={`absolute h-0.5 w-4 bg-current rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
                   toolMenuOpen ? 'opacity-0 scale-0' : 'opacity-100'
                 }`}
               />
               <span
-                className={`absolute h-0.5 w-4 bg-[#1D1D1F] dark:bg-[#F5F5F7] rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
+                className={`absolute h-0.5 w-4 bg-current rounded-full transform-gpu transition-all duration-200 ease-in-out will-change-transform ${
                   toolMenuOpen ? '-rotate-45 translate-y-0' : 'translate-y-1.5'
                 }`}
               />
             </div>
-          </button>
+          </GlassButton>
 
           {/* Mobile & Desktop Backdrop Overlays */}
           <div
@@ -546,19 +555,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
         <div className="space-y-2.5 text-xs">
           <div className="flex items-center justify-between p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg">
-            <span className="font-semibold opacity-80">Focus Search Bar</span>
+            <span className="font-semibold opacity-80">Search</span>
             <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 rounded font-bold">/</kbd>
           </div>
           <div className="flex items-center justify-between p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg">
-            <span className="font-semibold opacity-80">Search Palette Modal</span>
+            <span className="font-semibold opacity-80">Quick Search</span>
             <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 rounded font-bold">Ctrl/Cmd + K</kbd>
           </div>
           <div className="flex items-center justify-between p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg">
-            <span className="font-semibold opacity-80">Close Search, Palette</span>
+            <span className="font-semibold opacity-80">Close Dialog</span>
             <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 rounded font-bold">Esc</kbd>
           </div>
           <div className="flex items-center justify-between p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg">
-            <span className="font-semibold opacity-80">Back to Home Page</span>
+            <span className="font-semibold opacity-80">Go Home</span>
             <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 rounded font-bold">Alt + ←</kbd>
           </div>
         </div>
@@ -585,22 +594,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="min-h-0 space-y-4 max-h-[55vh] overflow-y-auto text-xs leading-relaxed pr-1 custom-scrollbar">
+        <div className="min-h-0 space-y-3 max-h-[55vh] overflow-y-auto text-xs leading-relaxed pr-1 custom-scrollbar">
           <div className="space-y-1">
-            <h4 className="font-bold">Is my document uploaded to a server?</h4>
-            <p className="opacity-75 text-[11px]">Tools like Merge and Split work on your device. Some features, including AI tools, use online services.</p>
+            <h4 className="font-bold">Are my files uploaded?</h4>
+            <p className="opacity-75 text-[11px]">Most tools run directly on your device. AI and webpage tools use online services.</p>
           </div>
           <div className="space-y-1">
-            <h4 className="font-bold">Why does local processing matter?</h4>
-            <p className="opacity-75 text-[11px]">When a tool runs on your device, you can work on your file without sending it to a server.</p>
-          </div>
-          <div className="space-y-1">
-            <h4 className="font-bold">What is the maximum file size?</h4>
-            <p className="opacity-75 text-[11px]">Large PDFs may take longer to open. The size your browser can handle depends on the memory available on your device.</p>
+            <h4 className="font-bold">Is there a file size limit?</h4>
+            <p className="opacity-75 text-[11px]">No fixed limit, though very large files depend on your device.</p>
           </div>
         </div>
         <GlassDialogFooter>
-          <GlassDialogClose variant="solid">Back to Sidebar</GlassDialogClose>
+          <GlassDialogClose variant="solid">Done</GlassDialogClose>
         </GlassDialogFooter>
       </GlassDialogContent>
     </GlassDialog>

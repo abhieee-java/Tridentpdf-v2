@@ -748,7 +748,6 @@ export default function App() {
 
       {/* Main Container (Utilizes full screen width on PC for home page) */}
       <main
-        data-glass-skip=""
         data-workspace={currentTool === 'home' ? undefined : currentTool}
         className={`flex-1 w-full mx-auto py-4 sm:py-8 transition-all duration-200 ${
           currentTool === 'home'
@@ -759,10 +758,10 @@ export default function App() {
         {/* Global Breadcrumb Bar for active tools (Navbar provides the single sticky Back to Home button) */}
         {currentTool !== 'home' && (
           <div className="mb-4 sm:mb-6 flex items-center justify-between gap-3 pb-3 sm:pb-3.5 border-b border-black/[0.08] dark:border-white/[0.10] animate-in fade-in slide-in-from-left-2 duration-300">
-            <div className="flex items-center gap-1.5 text-xs text-[#6E6E73] dark:text-[#98989D] font-medium truncate">
-              <span className="font-medium">TridentPDF</span>
+            <div className="flex items-center gap-1.5 text-xs text-[#6E6E73] dark:text-[#98989D] font-medium min-w-0 flex-1">
+              <span className="font-medium shrink-0">TridentPDF</span>
               <ChevronRight className="w-3.5 h-3.5 text-[#86868B] dark:text-[#6E6E73] shrink-0" />
-              <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] capitalize truncate max-w-[220px] sm:max-w-none">
+              <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] capitalize truncate min-w-0">
                 {currentSeoConfig.title.split(' - ')[0] || currentTool.replace('-', ' ')}
               </span>
             </div>
@@ -835,7 +834,6 @@ export default function App() {
                     type="button"
                     material="tinted"
                     size="sm"
-                    pull={false}
                     onClick={() => setIsReplacementMode(false)}
                     className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] bg-black/[0.05] dark:bg-white/[0.09]"
                     title="Cancel document switch and keep current file"
@@ -951,9 +949,9 @@ export default function App() {
             {isLoading ? (
               <div className="py-6 sm:py-8 space-y-6 animate-fadeIn">
                 <PdfLoadingSkeleton
-                  fileName={documentInfo?.name || 'Processing PDF Document...'}
+                  fileName={documentInfo?.name || 'Opening PDF...'}
                   fileSize={documentInfo?.fileSize ? (documentInfo.fileSize > 1024 * 1024 ? `${(documentInfo.fileSize / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(documentInfo.fileSize / 1024)} KB`) : undefined}
-                  stepMessage="Rasterizing high-definition page canvases for signature stamping..."
+                  stepMessage="Preparing pages for signing..."
                   pageCountEstimate={3}
                 />
               </div>
@@ -1005,7 +1003,6 @@ export default function App() {
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={handleSwitchDocument}
                       icon={<Trash2 className="w-3.5 h-3.5" />}
                       className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/15"
@@ -1017,7 +1014,6 @@ export default function App() {
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={() => setCurrentTool('split')}
                       icon={<Scissors className="w-3.5 h-3.5" />}
                       className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] bg-black/[0.05] dark:bg-white/[0.09]"
@@ -1028,7 +1024,6 @@ export default function App() {
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={() => setShowAppendModal(true)}
                       icon={<PlusCircle className="w-3.5 h-3.5" />}
                       className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] bg-black/[0.05] dark:bg-white/[0.09]"
@@ -1039,7 +1034,6 @@ export default function App() {
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={() => setIsExportOpen(true)}
                       icon={<Download className="w-3.5 h-3.5" />}
                       className="text-xs font-semibold text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF]"
@@ -1123,7 +1117,6 @@ export default function App() {
                           type="button"
                           material="tinted"
                           size="sm"
-                          pull={false}
                           onClick={handleApplySingleTap}
                           icon={<Zap className="w-3.5 h-3.5" />}
                           className="text-xs font-semibold text-white bg-[#0071E3] dark:bg-[#0A84FF]"
@@ -1135,7 +1128,6 @@ export default function App() {
                           type="button"
                           material="tinted"
                           size="sm"
-                          pull={false}
                           onClick={() => setIsExportOpen(true)}
                           icon={<Download className="w-3.5 h-3.5" />}
                           className="text-xs font-semibold text-white bg-emerald-600"
@@ -1404,7 +1396,6 @@ export default function App() {
               type="button"
               material="tinted"
               size="sm"
-              pull={false}
               onClick={() => setShowAppendModal(false)}
               className="bg-black/[0.05] dark:bg-white/[0.09] text-[#6E6E73] dark:text-[#98989D] px-2"
               title="Close"

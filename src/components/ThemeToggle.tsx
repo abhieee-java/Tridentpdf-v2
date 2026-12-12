@@ -15,6 +15,8 @@ const THEME_OPTIONS: readonly GlassTabOption<ThemeMode>[] = [
   { value: 'system', label: 'Auto', icon: <Laptop className="w-3.5 h-3.5" />, 'aria-label': 'System Sync' },
 ];
 
+const THEME_GLASS_SLACK = { x: 24, y: 240, fixedWidth: true } as const;
+
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   variant = 'icon',
   className = '',
@@ -38,13 +40,16 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   return (
     <GlassButton
       id="theme-toggle-btn"
-      material="tinted"
+      material="clear"
       size="md"
-      pull={false}
+      tint={0.14}
+      pull={true}
+      slack={THEME_GLASS_SLACK}
+      tempo="quick"
       aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       onClick={(event) => setTheme(isDark ? 'light' : 'dark', event)}
-      className={`appearance-button w-10 !px-0 bg-[var(--app-fill)] text-[var(--app-ink)] ${className}`}
+      className={`w-10 !px-0 text-[var(--app-ink)] ${className}`}
     >
       {isDark ? <Sun size={19} /> : <Moon size={19} />}
     </GlassButton>

@@ -21,19 +21,19 @@ export function getPerformanceAssessment(bytes?: number, totalPages: number = 1)
   if (sizeMb < 15 && totalPages <= 50) {
     return {
       level: 'optimal',
-      label: 'Optimal RAM / GPU Speed',
+      label: 'Fast & smooth',
       colorClass: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25',
     };
   } else if (sizeMb < 60 && totalPages <= 200) {
     return {
       level: 'moderate',
-      label: 'Moderate Memory Usage',
+      label: 'Medium file',
       colorClass: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/25',
     };
   } else {
     return {
       level: 'heavy',
-      label: 'Heavy Canvas Allocation',
+      label: 'Large file',
       colorClass: 'text-[#0071E3] dark:text-[#0A84FF] bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 border-[#0071E3]/25',
     };
   }

@@ -2158,14 +2158,14 @@ export async function compressPdfDocument(
 
   // 4. Handle Mode: Lossless Vector & Stream Optimization (0% visual degradation)
   if (level === 'lossless') {
-    reportProcessingProgress(30, 'Optimizing vector streams, removing dead xref objects...', true);
+    reportProcessingProgress(30, 'Optimizing PDF without quality loss...', true);
     if (onProgress) {
       onProgress({
         phase: 'optimizing',
         currentPage: 1,
         totalPages: numPages,
         percent: 40,
-        message: 'Optimizing vector streams & recompressing object tables without loss...',
+        message: 'Optimizing PDF without quality loss...',
       });
     }
 
@@ -2439,7 +2439,7 @@ export async function compressPdfDocument(
         currentPage: numPages,
         totalPages: numPages,
         percent: 90,
-        message: 'Optimizing PDF object streams and cross-reference tables...',
+        message: 'Finalizing compressed PDF...',
       });
     }
 
@@ -2475,7 +2475,7 @@ export async function compressPdfDocument(
         currentPage: 1,
         totalPages: numPages,
         percent: 60,
-        message: `Adaptive Solver Pass 2: Tuning quantization to achieve < ${options.targetSizeKb} KB limit...`,
+        message: `Fine-tuning file size to fit under ${options.targetSizeKb} KB...`,
       });
     }
 

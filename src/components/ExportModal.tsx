@@ -446,7 +446,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           {/* Subtle note */}
           <div className="pt-1 flex items-center justify-center gap-1 text-[10px] opacity-70">
             <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Secure 100% offline client-side generation.</span>
+            <span>Processed privately on your device.</span>
           </div>
         </div>
       </GlassDialogContent>

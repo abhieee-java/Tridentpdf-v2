@@ -1089,7 +1089,7 @@ export const PdfCompareTool: React.FC<PdfCompareToolProps> = ({
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
-            <strong className="text-zinc-200 font-semibold">100% Client-Side Privacy:</strong> Both documents are processed exclusively in your browser. Original PDFs are strictly read-only and never modified.
+            <strong className="text-zinc-200 font-semibold">Private:</strong> Both PDFs stay on your device and are never modified.
           </span>
         </div>
       </div>

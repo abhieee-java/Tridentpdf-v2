@@ -328,7 +328,6 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
             type="button"
             material="tinted"
             size="sm"
-            pull={false}
             onClick={() => {
               setPendingPdf(null);
               setPdfPassword('');
@@ -388,7 +387,6 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               type="submit"
               material="tinted"
               size="md"
-              pull={false}
               disabled={isLoading || !pdfPassword}
               className="flex-1 bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#2E96FF] text-white font-semibold text-xs"
             >
@@ -409,7 +407,6 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
               type="button"
               material="tinted"
               size="md"
-              pull={false}
               onClick={() => {
                 setPendingPdf(null);
                 setPdfPassword('');
@@ -533,7 +530,6 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={() => setUploadCards((list) => list.filter((u) => u.status !== 'done'))}
                 className="bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-xs font-medium text-[#0071E3] dark:text-[#0A84FF]"
               >
@@ -658,7 +654,6 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                             type="button"
                             material="tinted"
                             size="sm"
-                            pull={false}
                             onClick={() => handleFiles([card.file])}
                             aria-label={`Retry ${card.name}`}
                             icon={<RotateCw className="w-3.5 h-3.5" />}
@@ -672,7 +667,6 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
                         type="button"
                         material="tinted"
                         size="sm"
-                        pull={false}
                         onClick={() => removeCard(card.id)}
                         aria-label={`Remove ${card.name}`}
                         className="bg-black/[0.05] dark:bg-white/[0.09] text-[#6E6E73] dark:text-[#98989D] px-2"

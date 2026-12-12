@@ -19,7 +19,13 @@ export const RippleEffect: React.FC = () => {
     const handlePointerDown = (e: PointerEvent) => {
       // Find nearest interactive button, role="button", or tab
       const target = (e.target as HTMLElement)?.closest('button, [role="button"], .btn-animate, .tool-card-interactive') as HTMLElement | null;
-      if (!target || target.hasAttribute('disabled') || target.getAttribute('aria-disabled') === 'true' || target.classList.contains('no-ripple')) {
+      if (
+        !target ||
+        target.hasAttribute('disabled') ||
+        target.getAttribute('aria-disabled') === 'true' ||
+        target.classList.contains('no-ripple') ||
+        target.closest('[data-glass-host], [data-glass-popup], [data-glass-anchor]')
+      ) {
         return;
       }
 
@@ -111,7 +117,11 @@ export const RippleEffect: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter') {
         const target = (e.target as HTMLElement)?.closest('button, [role="button"]') as HTMLElement | null;
-        if (target && !target.hasAttribute('disabled')) {
+        if (
+          target &&
+          !target.hasAttribute('disabled') &&
+          !target.closest('[data-glass-host], [data-glass-popup], [data-glass-anchor]')
+        ) {
           activeTarget = target;
           target.classList.add('is-tactile-pressed');
         }

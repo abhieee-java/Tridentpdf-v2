@@ -620,7 +620,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             type="button"
             material="tinted"
             size="sm"
-            pull={false}
             onClick={() => onSwitchTool('compress-jpg')}
             icon={<Minimize2 className="w-3.5 h-3.5" />}
             className="text-xs font-semibold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25"
@@ -700,7 +699,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               type="button"
               material="tinted"
               size="lg"
-              pull={false}
               onClick={handleUnlockAndLoad}
               icon={<Unlock className="w-4 h-4" />}
               className="text-white bg-[#0A84FF] hover:bg-[#1E8EFF] font-semibold"
@@ -732,11 +730,11 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
             </div>
 
             <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5">
-              Choose PDF Documents or Drag & Drop Here
+              Drop a PDF here
             </h3>
 
             <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-              Upload single or multiple PDFs to compress streams, downsample images, strip metadata, and meet upload limits.
+              Reduce file size for email or uploads.
             </p>
 
             <div className="mt-6 flex items-center justify-center gap-3 flex-wrap">
@@ -744,7 +742,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="md"
-                pull={false}
                 onClick={(e) => {
                   e.stopPropagation();
                   fileInputRef.current?.click();
@@ -759,7 +756,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="md"
-                pull={false}
                 onClick={(e) => {
                   e.stopPropagation();
                   multiFileInputRef.current?.click();
@@ -818,7 +814,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={() => multiFileInputRef.current?.click()}
                 icon={<Plus className="w-3.5 h-3.5" />}
                 className="bg-white/[0.08] hover:bg-white/[0.12] text-xs font-semibold text-zinc-200"
@@ -829,7 +824,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={handleReset}
                 icon={<Trash2 className="w-3.5 h-3.5" />}
                 className="bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300"
@@ -894,7 +888,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   type="button"
                   material="tinted"
                   size="md"
-                  pull={false}
                   disabled={isBatchCompressing || batchCompletedCount === batchQueue.length}
                   onClick={handleRunBatchCompression}
                   icon={<Minimize2 className="w-3.5 h-3.5" />}
@@ -908,7 +901,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                     type="button"
                     material="tinted"
                     size="md"
-                    pull={false}
                     onClick={handleDownloadAllZip}
                     icon={<Download className="w-3.5 h-3.5" />}
                     className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs"
@@ -1006,7 +998,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   type="button"
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={() => multiFileInputRef.current?.click()}
                   icon={<Plus className="w-3 h-3" />}
                   className="text-xs font-semibold text-[#0A84FF] hover:text-white bg-white/[0.08] hover:bg-white/[0.12]"
@@ -1053,7 +1044,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   type="button"
                   material="tinted"
                   size="sm"
-                  pull={false}
                   disabled={isCompressing}
                   onClick={handleReset}
                   icon={<Trash2 className="w-3.5 h-3.5" />}
@@ -1068,8 +1058,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
                   <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <div className="text-xs text-amber-200/90 leading-relaxed">
-                    <strong className="text-amber-300 font-semibold block mb-0.5">Cryptographic Digital Signature Detected</strong>
-                    This PDF contains an official digital signature (DSC / e-Sign). Modifying, recompressing, or re-rendering pages will alter byte ranges and invalidate the signature on government portals. If the receiving authority requires verification of the original signature, do not compress; or plan to re-sign after compression.
+                    <strong className="text-amber-300 font-semibold block mb-0.5">Digitally Signed PDF</strong>
+                    Compressing this file will break its existing digital signature. You may need to re-sign it afterward.
                   </div>
                 </div>
               )}
@@ -1080,11 +1070,8 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               <div>
                 <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-[#0A84FF]" />
-                  <span>Compression Mode & Presets</span>
+                  <span>Compression Mode</span>
                 </h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Choose optimization strategy, target upload size limit, or custom precision controls
-                </p>
               </div>
 
               {/* 6 Mode Selector Tabs */}
@@ -1109,53 +1096,29 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
 
               {/* Mode 1: Recommended */}
               {selectedLevel === 'recommended' && (
-                <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-300 leading-relaxed space-y-1.5">
-                  <div className="font-semibold text-[#0A84FF] flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4" />
-                    Recommended Preset (Standard 40%–75% reduction)
-                  </div>
-                  <p className="text-zinc-400">
-                    Uses balanced JPEG re-encoding. Review readability and note that modifying a signed PDF may invalidate its cryptographic signature. Ideal for invoices, contracts, and presentations.
-                  </p>
+                <div className="p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-400">
+                  Good balance of small size and clear reading. Best for most files.
                 </div>
               )}
 
               {/* Mode 2: High Compression */}
               {selectedLevel === 'high' && (
-                <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-300 leading-relaxed space-y-1.5">
-                  <div className="font-semibold text-[#0A84FF] flex items-center gap-1.5">
-                    <Minimize2 className="w-4 h-4" />
-                    High Compression (Maximum Size Reduction)
-                  </div>
-                  <p className="text-zinc-400">
-                    Aggressive size reduction (~50%–85% reduction) downscaling pages for email attachments and portal upload limits under 1–2 MB.
-                  </p>
+                <div className="p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-400">
+                  Maximum size reduction for tight email or portal limits.
                 </div>
               )}
 
-              {/* Mode 3: Pure Lossless Vector Stream Optimization */}
+              {/* Mode 3: Lossless */}
               {selectedLevel === 'lossless' && (
-                <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-300 leading-relaxed space-y-1.5">
-                  <div className="font-semibold text-white flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#0A84FF]" />
-                    Lossless vector stream compression
-                  </div>
-                  <p className="text-zinc-400">
-                    Keeps text and graphics sharp. The file size may stay the same.
-                  </p>
+                <div className="p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-400">
+                  Keeps original text and image sharpness. Size reduction may be modest.
                 </div>
               )}
 
               {/* Mode 4: Low Compression */}
               {selectedLevel === 'low' && (
-                <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-300 leading-relaxed space-y-1.5">
-                  <div className="font-semibold text-zinc-200 flex items-center gap-1.5">
-                    <Eye className="w-4 h-4" />
-                    Low Compression (Maximum Visual Fidelity)
-                  </div>
-                  <p className="text-zinc-400">
-                    Retains high 110+ DPI resolution and high-quality stream compression. Best for portfolios, graphics, and printable documents.
-                  </p>
+                <div className="p-3.5 rounded-2xl bg-[#141416] border border-white/[0.08] text-xs text-zinc-400">
+                  High quality for printing, portfolios, and graphics.
                 </div>
               )}
 
@@ -1240,11 +1203,11 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   {/* DPI Resolution Presets */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-zinc-200">Rendering Resolution</span>
+                      <span className="text-zinc-200">Image Quality</span>
                       <span className="text-zinc-300 font-mono text-xs">{customDpi} DPI</span>
                     </div>
                     <GlassTabs<string>
-                      aria-label="Rendering resolution DPI"
+                      aria-label="Image quality DPI"
                       size="sm"
                       className="dark w-full bg-white/[0.06]"
                       highlightClassName="bg-[#0A84FF] text-white"
@@ -1264,7 +1227,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
               {/* Advanced Privacy & Filtering Toggles */}
               <div className="p-4 rounded-2xl bg-[#141416] border border-white/[0.08] space-y-3">
                 <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                  Optimization & Privacy Filters
+                  Extra Options
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1279,7 +1242,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                         labelSide="left"
                         checked={grayscale}
                         onChange={setGrayscale}
-                        label="Grayscale Scans (-40%)"
+                        label="Black & White"
                       />
                     </div>
                   </div>
@@ -1295,7 +1258,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                         labelSide="left"
                         checked={stripMetadata}
                         onChange={setStripMetadata}
-                        label="Sanitize Metadata (GPS/Author)"
+                        label="Remove File Details"
                       />
                     </div>
                   </div>
@@ -1333,7 +1296,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-white">Compressing PDF...</h4>
-                      <p className="text-xs text-zinc-400">Processing pages and encoding streams</p>
+                      <p className="text-xs text-zinc-400">Optimizing pages</p>
                     </div>
                   </div>
                   <span className="text-base font-semibold font-mono text-[#0A84FF]">
@@ -1394,7 +1357,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 {/* Notice if already optimized */}
                 {compressionResult.isAlreadyOptimized && (
                   <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-xs text-zinc-300 leading-relaxed">
-                    💡 This document's vector text and streams were already highly compact. We optimized internal object tables and preserved full vector sharpness without bloating file size.
+                    This PDF is already compact — we trimmed extra overhead while keeping full sharpness.
                   </div>
                 )}
 
@@ -1628,7 +1591,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                     type="button"
                     material="tinted"
                     size="lg"
-                    pull={false}
                     onClick={handleDownload}
                     icon={<Download className="w-5 h-5" />}
                     className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm"
@@ -1641,7 +1603,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={() => setIsPreviewOpen(true)}
                       icon={<Eye className="w-3.5 h-3.5 text-[#0A84FF]" />}
                       className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 text-xs font-semibold"
@@ -1653,7 +1614,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={handleOpenInSignAndFill}
                       icon={<PenTool className="w-3.5 h-3.5 text-[#0A84FF]" />}
                       className="bg-[#0A84FF]/15 hover:bg-[#0A84FF]/25 text-zinc-100 text-xs font-semibold"
@@ -1665,7 +1625,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                       type="button"
                       material="tinted"
                       size="sm"
-                      pull={false}
                       onClick={handleReset}
                       icon={<RefreshCw className="w-3.5 h-3.5 text-zinc-400" />}
                       className="bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 text-xs font-semibold"
@@ -1700,14 +1659,10 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 <div className="w-12 h-12 mx-auto rounded-2xl bg-white/[0.06] border border-white/[0.08] text-[#0A84FF] flex items-center justify-center">
                   <Gauge className="w-6 h-6" />
                 </div>
-                <h4 className="text-sm font-semibold text-white">Ready for Instant Compression</h4>
-                <p className="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
-                  Click <strong className="text-white">“Compress PDF Now”</strong> on the left to reduce file size with live progress.
+                <h4 className="text-sm font-semibold text-white">Ready to compress</h4>
+                <p className="text-xs text-zinc-400 max-w-xs mx-auto">
+                  Pick a mode and click Compress PDF.
                 </p>
-                <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-zinc-500">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>100% Client-Side Privacy Guaranteed</span>
-                </div>
               </div>
             )}
           </div>
@@ -1738,7 +1693,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   type="button"
                   material="tinted"
                   size="sm"
-                  pull={false}
                   onClick={handleDownload}
                   icon={<Download className="w-3.5 h-3.5" />}
                   className="text-xs font-semibold text-white bg-emerald-600"
@@ -1750,7 +1704,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                   type="button"
                   material="tinted"
                   size="sm"
-                  pull={false}
                   disabled={isCompressing}
                   onClick={handleCompress}
                   icon={
@@ -1825,7 +1778,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={handleDownload}
                 icon={<Download className="w-3.5 h-3.5" />}
                 className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
@@ -1837,7 +1789,6 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({
                 type="button"
                 material="tinted"
                 size="sm"
-                pull={false}
                 onClick={() => setIsPreviewOpen(false)}
                 aria-label="Close Preview"
                 icon={<X className="w-4 h-4" />}

@@ -800,16 +800,26 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
           children.push({ node, childStyle: null, layer: 1, z: 0 })
           continue
         }
-        const childStyle = getComputedStyle(node)
-        // Most siblings on the way down to the region lie outside it, and nothing of such a box is
-        // painted (see `walk`): it is left out here, before its place among its siblings is worked
-        // out, which takes most of what is read of an element. Kept whatever its box: an element
-        // pinned to the viewport (it is met again at the end, and reported in `found`) and one
-        // without a box of its own (`display: contents`).
+        const tag = node.tagName
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') continue
+        if (skip?.(node)) continue
         let rect: DOMRect | undefined
+        if (region) {
+          rect = node.getBoundingClientRect()
+          // Non-empty boxes well outside the snapshot region cannot paint into it; skip BEFORE getComputedStyle.
+          // (Empty 0x0 boxes may be `display: contents`, so those still fall through to getComputedStyle.)
+          if (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            (rect.right < region.left - 64 || rect.left > region.right + 64 || rect.bottom < region.top - 64 || rect.top > region.bottom + 64)
+          ) {
+            continue
+          }
+        }
+        const childStyle = getComputedStyle(node)
         const position = childStyle.position
         if (position !== 'fixed' && position !== 'sticky' && childStyle.display !== 'contents') {
-          rect = node.getBoundingClientRect()
+          rect ??= node.getBoundingClientRect()
           if (isEmpty(rect) || !intersects(rect)) continue
         }
         const [layer, z] = layerOf(childStyle, inFlexOrGrid)

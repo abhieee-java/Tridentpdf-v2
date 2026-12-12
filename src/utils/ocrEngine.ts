@@ -955,7 +955,7 @@ export class OcrService {
       currentPage: 0,
       totalPages,
       percent: 15,
-      status: `Rendering ${pagesToProcess.length} pages for Baidu Unlimited-OCR VLM...`,
+      status: `Preparing ${pagesToProcess.length} pages for online OCR...`,
       currentStep: 'preprocessing',
     });
 
@@ -967,7 +967,7 @@ export class OcrService {
         currentPage: pageNum,
         totalPages,
         percent: pct,
-        status: `Rendering Page ${pageNum} of ${totalPages} at 300 DPI...`,
+        status: `Preparing page ${pageNum} of ${totalPages}...`,
         currentStep: 'preprocessing',
       });
 
@@ -992,7 +992,7 @@ export class OcrService {
       currentPage: 0,
       totalPages,
       percent: 45,
-      status: 'Executing Baidu Unlimited-OCR (Long-Horizon VLM Inference)...',
+      status: 'Reading text with online AI...',
       currentStep: 'ocr_recognition',
     });
 
