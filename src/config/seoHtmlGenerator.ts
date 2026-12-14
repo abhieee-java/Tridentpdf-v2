@@ -371,13 +371,11 @@ export function injectSeoIntoHtml(html: string, reqPath: string, hostHeader?: st
 
   newHtml = newHtml.replace('</head>', `${headReplacements}\n</head>`);
 
-  // Inject semantic crawlable body directly inside <div id="root">
-  // Crawlers and search bots parse the complete semantic structure and headings,
-  // while React 19's createRoot cleanly replaces it upon hydration.
+  // Keep the static directory available when scripting is disabled, without flashing it during startup.
   const crawlerBody = generateSemanticCrawlerBody(config, baseDomain);
   newHtml = newHtml.replace(
     '<div id="root"></div>',
-    `<div id="root">\n${crawlerBody}\n</div>`
+    `<div id="root"><noscript>\n${crawlerBody}\n</noscript></div>`
   );
 
   return newHtml;
