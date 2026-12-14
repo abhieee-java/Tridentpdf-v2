@@ -1380,7 +1380,7 @@ export default function App() {
       </main>
 
       {/* Global Modern Footer with DPDP Compliance Links */}
-      <Footer onOpenCompliance={handleOpenCompliance} isFullWidth={currentTool === 'home'} />
+      <Footer onOpenCompliance={handleOpenCompliance} />
 
       {/* Append Pages Modal */}
       <GlassDialog open={showAppendModal} onOpenChange={(open) => { if (!open) setShowAppendModal(false); }}>
